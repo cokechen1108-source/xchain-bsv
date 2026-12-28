@@ -560,6 +560,8 @@ libbitcoin_consensus_a_SOURCES = \
   script/conditional_tracker.h \
   script/interpreter.cpp \
   script/interpreter.h \
+  script/pq_signature.cpp \
+  script/pq_signature.h \
   script/int_serialization.h \
   script/limitedstack.cpp \
   script/limitedstack.h \
@@ -777,7 +779,7 @@ if GLIBC_BACK_COMPAT
 endif
 
 libbitcoinconsensus_la_LDFLAGS = $(AM_LDFLAGS) -no-undefined $(RELDFLAGS)
-libbitcoinconsensus_la_LIBADD = $(LIBSECP256K1) $(LIBBITCOIN_CRYPTO_SHANI)
+libbitcoinconsensus_la_LIBADD = $(LIBSECP256K1) $(LIBBITCOIN_CRYPTO_SHANI) $(OPENSSL_LIBS)
 libbitcoinconsensus_la_CPPFLAGS = $(AM_CPPFLAGS) $(BITCOIN_INCLUDES) $(OPENSSL_INCLUDES) $(OPENSSL_LDFLAGS) $(OPENSSL_LIBS) -I$(builddir)/obj -I$(srcdir)/secp256k1/include -DBUILD_BITCOIN_INTERNAL
 libbitcoinconsensus_la_CXXFLAGS = $(AM_CXXFLAGS) $(BITCOIN_INCLUDES) $(OPENSSL_INCLUDES) $(OPENSSL_LDFLAGS) $(OPENSSL_LIBS) $(PIE_FLAGS)
 

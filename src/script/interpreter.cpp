@@ -328,6 +328,13 @@ static ScriptError CheckPubKeyEncoding(const valtype& vchPubKey, uint32_t flags)
     return SCRIPT_ERR_OK;
 }
 
+ScriptError BaseSignatureChecker::CheckSigEncoding(
+    const valtype& signature, const valtype& publicKey, uint32_t flags) const
+{
+    const auto error = CheckSignatureEncoding(signature, flags, Version());
+    return error == SCRIPT_ERR_OK ? CheckPubKeyEncoding(publicKey, flags) : error;
+}
+
 static bool CheckMinimalPush(const valtype &data, opcodetype opcode) {
     if (data.size() == 0) {
         // Could have used OP_0.
@@ -1456,13 +1463,8 @@ std::optional<ScriptError> EvalScript(
                         LimitedVector &vchSig = stack.stacktop(-2);
                         LimitedVector &vchPubKey = stack.stacktop(-1);
 
-                        if(const ScriptError error{CheckSignatureEncoding(vchSig.GetElement(), flags, checker.Version())};
-                            error != SCRIPT_ERR_OK)
-                        {
-                            return error;
-                        }
-
-                        if(const ScriptError error{CheckPubKeyEncoding(vchPubKey.GetElement(), flags)};
+                        if(const ScriptError error{checker.CheckSigEncoding(
+                                vchSig.GetElement(), vchPubKey.GetElement(), flags)};
                            error != SCRIPT_ERR_OK)
                         {
                             return error;

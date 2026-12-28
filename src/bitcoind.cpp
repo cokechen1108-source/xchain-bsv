@@ -14,13 +14,19 @@
 #include "fs.h"
 #include "init.h"
 #include "noui.h"
+#include "rpc/server.h"
 #include "scheduler.h"
 #include "util.h"
 #include "utilstrencodings.h"
 #include <boost/algorithm/string/predicate.hpp>
 #include <boost/thread.hpp>
 
+#include <charconv>
 #include <cstdio>
+#include <filesystem>
+#include <openssl/evp.h>
+#include <set>
+#include <string_view>
 
 
 /* Introduction text for doxygen: */
@@ -43,6 +49,91 @@
  * Use the buttons <code>Namespaces</code>, <code>Classes</code> or
  * <code>Files</code> at the top of the page to start navigating the code.
  */
+
+// Do not inherit a Bitcoin configuration, external peers, wallets or paths.
+// Without a P2P port the test daemon accepts only local cookie-authenticated RPC.
+static void ConfigureIsolatedPQ(int argc, const char* const argv[]) {
+    namespace files = std::filesystem;
+    std::set<std::string_view> seen;
+    for (int i = 1; i < argc; ++i) {
+        const std::string_view arg{argv[i]};
+        const auto key = arg.substr(0, arg.find('='));
+        if (arg != "-xchainpq=1" && key != "-datadir" && key != "-rpcport" &&
+            key != "-port" && key != "-connect" && key != "-minminingtxfee")
+            throw std::runtime_error("Unsupported -xchainpq argument");
+        if (key != "-connect" && !seen.insert(key).second)
+            throw std::runtime_error("Duplicate -xchainpq argument");
+    }
+
+    const files::path dir{gArgs.GetArg("-datadir", "")};
+    const auto shared = files::perms::group_all | files::perms::others_all;
+    if (!dir.is_absolute() || dir == dir.root_path() || !files::is_directory(dir) ||
+        files::is_symlink(dir) || (files::status(dir).permissions() & shared) != files::perms::none)
+        throw std::runtime_error("Use a dedicated absolute -datadir with mode 0700");
+    for (const auto& entry : files::directory_iterator(dir))
+        if (entry.path().filename() != CBaseChainParams::XCHAIN_PQ ||
+            entry.is_symlink() || !entry.is_directory())
+            throw std::runtime_error("Refusing a non-PQ data directory");
+    for (const auto& entry : files::recursive_directory_iterator(dir))
+        if (entry.is_symlink())
+            throw std::runtime_error("Links are not allowed in the PQ data directory");
+
+    std::set<unsigned> ports;
+    const auto checkPort = [&ports](std::string_view value) {
+        unsigned port{};
+        const auto [end, err] = std::from_chars(value.data(), value.data()+value.size(), port);
+        if (err != std::errc{} || end != value.data()+value.size() || port < 1024 ||
+            port > 65535 || !ports.insert(port).second)
+            throw std::runtime_error("Use distinct unprivileged ports for local PQ testing");
+    };
+    checkPort(gArgs.GetArg("-rpcport", "39562"));
+    const bool p2p = gArgs.IsArgSet("-port");
+    if (p2p) {
+        const auto port = gArgs.GetArg("-port", "");
+        checkPort(port);
+        gArgs.ForceSetArg("-bind", "127.0.0.1:" + port);
+    }
+    if (gArgs.IsArgSet("-connect")) {
+        constexpr std::string_view local{"127.0.0.1:"};
+        for (const auto& peer : gArgs.GetArgs("-connect")) {
+            if (!p2p || !peer.starts_with(local))
+                throw std::runtime_error("PQ peers require -port and -connect=127.0.0.1:port");
+            checkPort(std::string_view{peer}.substr(local.size()));
+        }
+    } else {
+        gArgs.ForceSetArg("-connect", "0");
+    }
+
+    for (const auto* arg : {"-discover", "-dns", "-dnsseed", "-upnp", "-listenonion",
+                            "-persistmempool", "-dsnotifylevel", "-maxgenesisgracefulperiod"})
+        gArgs.ForceSetArg(arg, "0");
+    gArgs.ForceSetBoolArg("-listen", p2p);
+    gArgs.ForceSetBoolArg("-disablewallet", true);
+    gArgs.ForceSetArg("-rpcbind", "127.0.0.1");
+    gArgs.ForceSetArg("-rpcallowip", "127.0.0.1");
+    gArgs.ForceSetArg("-maxconnections", p2p ? "16" : "0");
+    gArgs.ForceSetArg("-maxconnectionsfromaddr", "8");
+    gArgs.ForceSetArg("-excessiveblocksize", "128000000");
+    gArgs.ForceSetArg("-maxstackmemoryusageconsensus", "100000000");
+    gArgs.SoftSetArg("-minminingtxfee", "0.00000001");
+    gArgs.ForceSetBoolArg("-acceptnonstdtxn", true);
+    gArgs.ForceSetBoolArg("-acceptnonstdoutputs", true);
+    // Fail at startup if this host cannot load the required algorithm.
+    auto* signature = EVP_SIGNATURE_fetch(nullptr, "ML-DSA-44", nullptr);
+    if (!signature)
+        throw std::runtime_error("OpenSSL ML-DSA-44 provider unavailable");
+    EVP_SIGNATURE_free(signature);
+
+    RPCServer::OnPreCommand([](const CRPCCommand& cmd) {
+        // These legacy tools use EC keys and do not validate PQ authorization.
+        static const std::set<std::string_view> disabled{
+            "addnode", "verifyscript", "verifymessage", "signmessagewithprivkey",
+            "createrawtransaction", "signrawtransaction", "validateaddress",
+            "createmultisig", "generatetoaddress"};
+        if (disabled.contains(cmd.name) || cmd.name.starts_with("set"))
+            throw JSONRPCError(RPC_METHOD_NOT_FOUND, "Disabled on the isolated PQ network");
+    });
+}
 
 void WaitForShutdown(boost::thread_group *threadGroup, const task::CCancellationToken& shutdownToken) {
 
@@ -104,6 +195,16 @@ bool AppInit(int argc, char *argv[]) {
 
     try
     {
+        const bool pq = gArgs.IsArgSet("-xchainpq");
+        if (pq) {
+            try {
+                ConfigureIsolatedPQ(argc, argv);
+            } catch (const std::exception& e) {
+                // No data directory or chain has been selected for logging.
+                std::cerr << "PQ startup rejected: " << e.what() << '\n';
+                return false;
+            }
+        }
         if(!fs::is_directory(GetDataDir(false)))
         {
             std::ignore = fprintf(stderr,
@@ -114,7 +215,11 @@ bool AppInit(int argc, char *argv[]) {
 
         try
         {
-            gArgs.ReadConfigFile(gArgs.GetArg("-conf", BITCOIN_CONF_FILENAME));
+            if (!pq) {
+                gArgs.ReadConfigFile(gArgs.GetArg("-conf", BITCOIN_CONF_FILENAME));
+                if (gArgs.IsArgSet("-xchainpq"))
+                    throw std::runtime_error("-xchainpq must be specified on the command line");
+            }
         }
         catch(const std::exception& e)
         {

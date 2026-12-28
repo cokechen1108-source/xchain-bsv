@@ -21,6 +21,7 @@ public:
     static const std::string TESTNET;
     static const std::string REGTEST;
     static const std::string STN;
+    static const std::string XCHAIN_PQ;
 
     CBaseChainParams(int port, const std::string& data_dir);
 

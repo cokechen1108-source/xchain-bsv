@@ -1558,6 +1558,34 @@ public:
     }
 };
 
+// Same PoW, fixed-difficulty mode, size policy and empty seeds as upstream
+// regtest. Only the isolated network identity and activation schedule differ.
+class XChainPQParams final : public CRegTestParams {
+public:
+    XChainPQParams() {
+        strNetworkID = CBaseChainParams::XCHAIN_PQ;
+        netMagic = {0x58, 0xde, 0x94, 0x74};
+        diskMagic = {0x07, 0xe0, 0x0a, 0x01};
+        nDefaultPort = 39563;
+        base58Prefixes[PUBKEY_ADDRESS] = {0x37};
+        base58Prefixes[SCRIPT_ADDRESS] = {0x75};
+        base58Prefixes[SECRET_KEY] = {0xb1};
+        base58Prefixes[EXT_PUBLIC_KEY] = {0x58, 0x50, 0x51, 0x01};
+        base58Prefixes[EXT_SECRET_KEY] = {0x58, 0x50, 0x51, 0x02};
+        consensus.nSubsidyHalvingInterval = 210000;
+        consensus.BIP34Height = consensus.BIP65Height = consensus.BIP66Height = 1;
+        consensus.CSVHeight = 1;
+        consensus.genesisHeight = 1; // Large public keys/signatures from the first spend.
+        genesis = CreateGenesisBlock("xChain PQ M1 | local only | 2026-01-01",
+            CScript() << OP_RETURN, 1767225600, 0, 0x207fffff, 1, Amount{0});
+        consensus.hashGenesisBlock = genesis.GetHash();
+        if (consensus.hashGenesisBlock !=
+            uint256S("6401552c78cde3290c5b27569b21aa078d008a05641440f09bae40d7558a9123"))
+            throw std::runtime_error("Unexpected xchain-pq-m1 genesis");
+        checkpointData.mapCheckpoints = {{0, consensus.hashGenesisBlock}};
+    }
+};
+
 static std::unique_ptr<CChainParams> globalChainParams;
 
 const CChainParams &Params() {
@@ -1587,6 +1615,8 @@ bool HexToArray(const std::string& hexstring, CMessageHeader::MessageMagic& arra
 }
 
 std::unique_ptr<CChainParams> CreateChainParams(const std::string &chain) {
+    if (chain == CBaseChainParams::XCHAIN_PQ)
+        return std::make_unique<XChainPQParams>();
     if (chain == CBaseChainParams::MAIN) {
         return std::unique_ptr<CChainParams>(new CMainParams());
     }
@@ -1608,6 +1638,8 @@ std::unique_ptr<CChainParams> CreateChainParams(const std::string &chain) {
 }
 
 void SelectParams(const std::string &network, const std::optional<std::string>& magicBytes) {
+    if (network == CBaseChainParams::XCHAIN_PQ && magicBytes)
+        throw std::runtime_error("xchain-pq-m1 network magic is fixed");
     SelectBaseParams(network);
     globalChainParams = CreateChainParams(network);
 

@@ -40,6 +40,7 @@
 #include "primitives/transaction.h"
 #include "processing_block_index.h"
 #include "protocol_era.h"
+#include "script/pq_signature.h"
 #include "safe_mode.h"
 #include "script/interpreter.h"
 #include "script/script_error.h"
@@ -1031,6 +1032,13 @@ CTxnValResult TxnValidation(
     ProtocolEra era { GetProtocolEra(config.GetConfigScriptPolicy(), chainActive.Height() + 1) };
     uint64_t maxTxSigOpsCountConsensusBeforeGenesis = config.GetMaxTxSigOpsCountConsensusBeforeGenesis();
     uint64_t maxTxSizeConsensus = config.GetMaxTxSize(era, true);
+    // Refuse excess signature work before pool input lookups and script checks.
+    if (config.GetChainParams().NetworkIDString() == CBaseChainParams::XCHAIN_PQ &&
+        tx.vin.size() > pq::maxTxChecks)
+    {
+        state.DoS(100, false, REJECT_INVALID, "pq-tx-budget");
+        return Result{state, pTxInputData};
+    }
     // Coinbase is only valid in a block, not as a loose transaction.
     if (!CheckRegularTransaction(tx, state, maxTxSigOpsCountConsensusBeforeGenesis, maxTxSizeConsensus, era)) 
     {
@@ -2859,6 +2867,34 @@ std::optional<bool> CheckInputs(
     if (!Consensus::CheckTxInputs(tx, state, inputs, spendHeight, frozenTXOCheck))
     {
         return false;
+    }
+
+    // Independent network only. Execute actual CHECKSIG with the ML-DSA
+    // checker before any legacy, assume-valid, or script-cache shortcut.
+    const auto& chain = config.GetChainParams();
+    if (chain.NetworkIDString() == CBaseChainParams::XCHAIN_PQ)
+    {
+        if (tx.vin.size() > pq::maxTxChecks)
+            return state.DoS(100, false, REJECT_INVALID, "pq-tx-budget");
+        const auto& policy = config.GetConfigScriptPolicy();
+        const auto era = GetProtocolEra(policy, spendHeight);
+        for (unsigned i = 0; i < tx.vin.size(); ++i)
+        {
+            const auto coin = inputs.GetCoinWithScript(tx.vin[i].prevout);
+            if (!coin || coin->IsSpent())
+                return state.Invalid(false, REJECT_INVALID, "bad-txns-inputs-missingorspent");
+            const int32_t height = coin->GetHeight() == MEMPOOL_HEIGHT ? spendHeight : coin->GetHeight();
+            const auto verifyFlags = flags | InputScriptVerifyFlags(era, GetProtocolEra(policy, height));
+            const auto checked = pq::VerifyInput(
+                token, make_verify_script_params(policy, verifyFlags, consensus), verifyFlags,
+                tx, i, coin->GetTxOut().scriptPubKey, coin->GetAmount(), txdata,
+                chain.GetConsensus().hashGenesisBlock);
+            if (!checked)
+                return std::nullopt;
+            if (*checked)
+                return state.DoS(100, false, REJECT_INVALID, *checked);
+        }
+        return true;
     }
 
     if(CFrozenTXOCheck::IsConfiscationTx(tx))
@@ -6068,6 +6104,22 @@ static bool ContextualCheckBlock(const Config &config, const CBlock &block,
                                         ? nMedianTimePast
                                         : block.GetBlockTime();
 
+    // Count against the complete candidate before any scripts run, regardless
+    // of fees, pooling, assumed-valid data or parallel validation grouping.
+    if (config.GetChainParams().NetworkIDString() == CBaseChainParams::XCHAIN_PQ)
+    {
+        size_t remaining = pq::maxBlockChecks;
+        for (const auto& tx : block.vtx)
+        {
+            if (tx->IsCoinBase())
+                continue;
+            if (tx->vin.size() > pq::maxTxChecks)
+                return state.DoS(100, false, REJECT_INVALID, "pq-tx-budget");
+            if (tx->vin.size() > remaining)
+                return state.DoS(100, false, REJECT_INVALID, "pq-block-budget");
+            remaining -= tx->vin.size();
+        }
+    }
     // Check that all transactions are finalized
     for (const auto &tx : block.vtx) {
         if (!ContextualCheckTransaction(config, *tx, state, nHeight,

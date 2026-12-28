@@ -51,6 +51,11 @@ uint256 SignatureHashBIP143(const CScript &scriptCode, const CTransaction &txTo,
 // NOLINTNEXTLINE(cppcoreguidelines-special-member-functions)
 class BaseSignatureChecker {
 public:
+    // Check the CHECKSIG operands in the encoding of this signature scheme.
+    virtual ScriptError CheckSigEncoding(const std::vector<uint8_t>& signature,
+                                         const std::vector<uint8_t>& publicKey,
+                                         uint32_t flags) const;
+
     virtual bool CheckSig(const std::vector<uint8_t>& /*scriptSig*/,
                           const std::vector<uint8_t>& /*vchPubKey*/,
                           const CScript& /*scriptCode*/,

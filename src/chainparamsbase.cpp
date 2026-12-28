@@ -13,6 +13,7 @@ const std::string CBaseChainParams::MAIN = "main";
 const std::string CBaseChainParams::TESTNET = "test";
 const std::string CBaseChainParams::REGTEST = "regtest";
 const std::string CBaseChainParams::STN = "stn";
+const std::string CBaseChainParams::XCHAIN_PQ = "xchain-pq-m1";
 //NOLINTEND(cert-err58-cpp)
 
 static std::unique_ptr<CBaseChainParams> globalChainBaseParams;
@@ -29,6 +30,8 @@ const CBaseChainParams &BaseParams() {
 
 std::unique_ptr<CBaseChainParams>
 CreateBaseChainParams(const std::string &chain) {
+    if (chain == CBaseChainParams::XCHAIN_PQ)
+        return std::make_unique<CBaseChainParams>(39562, chain);
     if (chain == CBaseChainParams::MAIN)
         return std::unique_ptr<CBaseChainParams>(
             new CBaseChainParams(8332, ""));
