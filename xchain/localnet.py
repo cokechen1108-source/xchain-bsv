@@ -3,6 +3,7 @@ import base64
 import hashlib
 import http.client
 import json
+import os
 import socket
 import struct
 import subprocess
@@ -50,14 +51,21 @@ def reject(daemon, data, flag=None):
 
 
 @contextmanager
-def running(daemon, data, serial=False):
+def running(daemon, data, serial=False, *, p2p=None, peers=()):
     daemon = Path(daemon).resolve(strict=True)
     data = Path(data).absolute()
     data.mkdir(mode=0o700, parents=True, exist_ok=True)
     args, port = command(daemon, data)
     if serial:
         args.append("-xchainserial")
-    proc = subprocess.Popen(args, cwd=data, stdin=subprocess.DEVNULL,
+    if p2p is not None:
+        args.append(f"-xchainp2p={p2p}")
+    args.extend(f"-xchainpeer={peer}" for peer in peers)
+    child_env = {k: v for k, v in os.environ.items() if k in {
+        "PATH", "LANG", "LC_ALL", "TMPDIR", "TZ", "SYSTEMROOT", "LD_LIBRARY_PATH",
+        "DYLD_LIBRARY_PATH"}}
+    child_env["HOME"] = str(data)
+    proc = subprocess.Popen(args, cwd=data, env=child_env, stdin=subprocess.DEVNULL,
                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
     def rpc(method, *params, expected_error=None):
@@ -94,12 +102,15 @@ def running(daemon, data, serial=False):
                     raise TimeoutError("RPC startup timeout") from None
                 time.sleep(0.2)
         check(info["chain"] == CHAIN, "wrong chain")
-        check(rpc("getnetworkinfo")["networkactive"] is False, "network is active")
-        check(rpc("getconnectioncount") == 0, "unexpected peers")
+        check(rpc("getnetworkinfo")["networkactive"] == (p2p is not None), "wrong network mode")
+        if p2p is None:
+            check(rpc("getconnectioncount") == 0, "unexpected peers")
         rpc("setnetworkactive", False, expected_error=-32601)
         check(rpc("getblockhash", 0) == GENESIS, "wrong genesis")
+        rpc.port = port
         yield rpc
-        check(rpc("getconnectioncount") == 0, "peers appeared")
+        if p2p is None:
+            check(rpc("getconnectioncount") == 0, "peers appeared")
         rpc("stop")
         check(proc.wait(timeout=30) == 0, "unclean shutdown")
     finally:
@@ -235,3 +246,32 @@ def relay(source, destination):
             check(status in (None, "duplicate"), f"relay rejected at {index}, {status}")
     check(tip(source) == tip(destination) == (height, digest), "relay tips diverged")
     return height - shared
+
+
+def free_ports(count):
+    """Choose distinct loopback endpoints. The daemon must still bind each one."""
+    from contextlib import ExitStack
+    with ExitStack() as stack:
+        ports = []
+        while len(ports) < count:
+            sock = stack.enter_context(socket.socket())
+            sock.bind((HOST, 0))
+            port = sock.getsockname()[1]
+            if port not in (39452, 39453, 39462, 39463, 39466, 39467):
+                ports.append(port)
+        return ports
+
+
+def wait_for(predicate, description, timeout=30):
+    deadline = time.monotonic() + timeout
+    pause = .005
+    while not predicate():
+        if time.monotonic() >= deadline:
+            raise TimeoutError(description)
+        time.sleep(pause)
+        pause = min(.15, pause * 1.5)
+
+
+def wait_tip(node, expected, timeout=30):
+    """Observe a P2P result without calling submitblock on the receiver."""
+    wait_for(lambda: node("getbestblockhash") == expected, "P2P tip " + expected, timeout)

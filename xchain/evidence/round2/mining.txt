@@ -1,0 +1,5 @@
+{"template": "empty", "height": 1, "job": 2, "share": 7, "nonce": 1, "hash": "2e5f03dbee433bc5d23cd7977610ab844d6b880bdfc5bff36ec5483a6910288d", "work": 4, "transactions": 0}
+{"template": "ordinary", "height": 102, "job": 5, "share": 1, "nonce": 0, "hash": "1aade81994b42716789ce95378ee484f5e2e6ae6bf7616ef0491a7247c9f8981", "work": 206, "transactions": 1}
+{"template": "escrow", "height": 103, "job": 6, "share": 0, "nonce": 1, "hash": "70213b3d5ffd7b9d7218258fd1e0d83e34ab9bbfc2cce9fa4f4b2c78398dbacb", "work": 208, "transactions": 1}
+{"template": "mixed", "height": 104, "job": 7, "share": 5, "nonce": 1, "hash": "3f45bffc2989a0efc775d146dffe72965d07420cf20bdec5e96b541162b709e3", "work": 210, "transactions": 2}
+PASS simulated worker and pool, stale job, disconnection, two daemon instances, verified reward proof

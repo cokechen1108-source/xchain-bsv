@@ -1,0 +1,32 @@
+卷可用空间低于 30 GB。只运行本次指定的隔离测试。
+本次测试记录目录 $TEST_ROOT/verify-PFhpucpb
+正在检查 vectors
+通过 vectors
+正在检查 wallet-guards
+通过 wallet-guards
+正在检查 lab
+通过 lab
+正在检查 localnet
+通过 localnet
+正在检查 pool
+通过 pool
+正在检查 consensus
+通过 consensus
+正在检查 view
+通过 view
+正在检查 mining
+通过 mining
+正在检查 bridge
+通过 bridge
+正在检查 quota
+通过 quota
+正在检查 restore
+通过 restore
+正在检查 r8
+通过 r8
+正在检查 identity
+通过 identity
+正在检查 capacity
+通过 capacity
+$XCHAIN_DAEMON: OK
+xchain/本机复测.sh: line 90: unexpected EOF while looking for matching `''

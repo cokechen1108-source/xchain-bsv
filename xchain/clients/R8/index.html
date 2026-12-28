@@ -7,17 +7,28 @@
 <body>
 <header><b>R8</b><span>文件交易</span><span id="mode"></span></header>
 <main>
-  <aside><span id="network">xchain-local-v2</span><span id="role"></span></aside>
+  <aside><span id="network">xchain-local-v2</span><span id="role"></span><button id="wallet" type="button">管理测试钱包</button></aside>
   <h1 id="title">正在检查连接</h1>
   <p id="guide"></p>
   <section>
     <form id="pick" hidden><label>合成文件　<input type="file" id="file" accept=".csv,.txt,.json,.bin"></label></form>
+    <div id="pricing" hidden>
+      <label>标价（最小单位）<input id="price" type="number" min="10000" max="100000000" step="1" value="100000"></label>
+      <label>平台比例（基点）<input id="rate" type="number" min="1" max="5000" step="1" value="3000"></label>
+      <small>100 个基点为 1%。平台分账向下取整，余数归卖家。</small>
+    </div>
     <div id="details"></div>
-    <div id="summary"><div>标价<strong>100,000</strong></div><div>卖家净收<strong>70,000</strong></div><div>平台分账<strong>30,000</strong></div></div>
+    <div id="summary"><div>标价<strong id="gross">—</strong></div><div>卖家净收<strong id="net">—</strong></div><div>平台分账<strong id="commission">—</strong></div></div>
     <small>单位为测试币最小单位。锁款费与结算费各 1,000。仅限合成数据。</small>
     <progress id="progress" max="100" value="0" hidden></progress>
     <p id="status" role="status"></p>
     <div id="actions"></div>
+  </section>
+  <section id="history" hidden>
+    <label for="orders">本次测试中的订单</label>
+    <select id="orders"></select>
+    <div><button id="refresh" type="button">刷新订单</button><button id="resume" type="button">接续所选订单</button></div>
+    <small>仅在本机服务和原测试钱包仍有效时接续，刷新不会发起付款或签字。未完成的签字请求请先人工核对。</small>
   </section>
   <h2>本单记录</h2><ol id="events"></ol>
 </main>

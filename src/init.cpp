@@ -3616,7 +3616,7 @@ bool AppInitMain(ConfigInit &config, boost::thread_group &threadGroup,
     }
     CConnman &connman = *g_connman;
     if (chainparams.NetworkIDString() == xchain::lab::network ||
-        chainparams.NetworkIDString() == xchain::local::network) {
+        (chainparams.NetworkIDString() == xchain::local::network && !gArgs.IsArgSet("-xchainp2p"))) {
         connman.SetNetworkActive(false);
     }
 

@@ -1,0 +1,7 @@
+仅使用合成测试文件和测试币。买卖双方将使用全新的临时配置，关闭任一交易窗口后本次会话结束。
+卷可用空间低于 30 GB。只运行本次指定的隔离测试。
+本次测试记录目录 $TEST_ROOT/verify-meXFyhml
+Evidence directory $TEST_ROOT/verify-meXFyhml/node-983wis9v
+{"phase": "profile", "ms": 1830, "role": "seller", "extensionId": "knkegpkpgboncfoekbdnemglgnhfkmka", "chrome": "148.0.7778.96"}
+{"phase": "profile", "ms": 2374, "role": "buyer", "extensionId": "knkegpkpgboncfoekbdnemglgnhfkmka", "chrome": "148.0.7778.96"}
+{"phase": "manual-ready", "ms": 2667, "bytes": 34603008, "requests": 0, "smoke": true}

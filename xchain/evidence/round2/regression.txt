@@ -1,0 +1,21 @@
+Upstream suites ['array_parser', 'cmpct_size', 'fixed_len_parser', 'fixed_len_multi_parser', 'single_seg_parser', 'tx_parser', 'txs_parser', 'block_parser', 'blocktxn_parser', 'cmpctblock_parser', 'prefilled_tx_parser', 'prefilled_txs_parser', 'msg_parser_buffer', 'pow', 'arith_uint256', 'uint256', 'amount', 'serialize', 'sighashtype', 'merkle', 'transaction', 'blockencodings']
+ninja: no work to do.
+To re-run tests using the same seed, set the following environment variable:
+[seed omitted]
+Running 201 test cases...
+To enable logging, run the unit tests with   -- --enable-logging
+
+Test module "Bitcoin Test Suite" has passed with:
+  201 test cases out of 203 passed
+  2 test cases out of 203 skipped
+  247226 assertions out of 247226 passed
+
+To re-run tests using the same seed, set the following environment variable:
+[seed omitted]
+Running 2 test cases...
+To enable logging, run the unit tests with   -- --enable-logging
+
+Test module "Bitcoin Test Suite" has passed with:
+  2 test cases out of 203 passed
+  201 test cases out of 203 skipped
+  7125 assertions out of 7125 passed

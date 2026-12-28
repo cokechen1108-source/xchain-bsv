@@ -1,0 +1,3 @@
+{"height": 1, "tip": "725739422233e4571a9140dd652e3dab07b95fa0ed8ab292747c9fe751a7bc11", "workers": {"north": {"active_blocks": 0, "detached": 0, "pending": 0, "shares": 1}, "south": {"active_blocks": 1, "detached": 0, "pending": 0, "shares": 1}}}
+{"height": 2, "tip": "50c432f27731d8cfd9fbe6dde577fbf030483a9cea990654bdaa2d5e442e7d71", "workers": {"north": {"active_blocks": 0, "detached": 0, "pending": 0, "shares": 1}, "south": {"active_blocks": 0, "detached": 1, "pending": 0, "shares": 1}}}
+PASS two workers, duplicate isolation, reorg and offline summary after restart

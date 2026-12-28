@@ -409,6 +409,8 @@ BOOST_AUTO_TEST_CASE(performance, * boost::unit_test::disabled()) {
         mempool.AddTx(tx);
     }
     
+    BOOST_REQUIRE_EQUAL(mempool.mapTx.size(), NUM_OF_TX);
+    BOOST_REQUIRE_EQUAL(mempool.links.size(), NUM_OF_TX);
     //auto t0 = std::chrono::high_resolution_clock::now();
     mempool.InitializeTracker();
     //auto t1 = std::chrono::high_resolution_clock::now();
@@ -416,6 +418,9 @@ BOOST_AUTO_TEST_CASE(performance, * boost::unit_test::disabled()) {
     {
         mempool.RemoveMostWorthless();
     }
+    BOOST_CHECK(mempool.mapTx.empty());
+    BOOST_CHECK(mempool.links.empty());
+    BOOST_CHECK(mempool.tracker->GetAllCandidates().empty());
     //auto t2 = std::chrono::high_resolution_clock::now();
 
     //std::cout << "InitializeTracker   " << std::chrono::duration_cast<std::chrono::milliseconds>(t1-t0).count() << "ms" << std::endl;

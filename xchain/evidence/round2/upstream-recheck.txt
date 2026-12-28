@@ -1,0 +1,32 @@
+To re-run tests using the same seed, set the following environment variable:
+[seed omitted]
+Running 12 test cases...
+To enable logging, run the unit tests with   -- --enable-logging
+Test case eviction_candidates_tracker_tests/single_long_chain did not check any assertions
+Test case eviction_candidates_tracker_tests/broad_tree did not check any assertions
+Test case eviction_candidates_tracker_tests/secondary_mempool_first did not check any assertions
+Test case eviction_candidates_tracker_tests/group_test did not check any assertions
+
+Test module "Bitcoin Test Suite" has passed with:
+  12 test cases out of 1119 passed
+  1107 test cases out of 1119 skipped
+  23 assertions out of 23 passed
+
+       24.38 real        21.88 user         0.43 sys
+          1413398528  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               86616  page reclaims
+                  11  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                1131  involuntary context switches
+        168292516738  instructions retired
+         69278390261  cycles elapsed
+          1399326112  peak memory footprint

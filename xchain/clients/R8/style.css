@@ -8,3 +8,11 @@ section{padding:24px;background:#fff;border-radius:15px;border:1px solid #d9e3df
 #summary{margin:18px 0 8px;border-top:1px solid #e3eae8;padding-top:14px;color:#5f746a}#summary div{flex:1}strong{display:block;font:600 24px/1.5 ui-rounded,system-ui;color:#16463f}
 progress{width:100%;accent-color:#006253;margin-top:16px}button{border:none;border-radius:8px;padding:12px 20px;background:#006253;color:white;font:inherit;font-weight:600;cursor:pointer}button+button{background:#e2f0eb;color:#16463f}button:disabled{opacity:.52}#details{font:13px/1.5 ui-monospace,monospace;overflow-wrap:anywhere}
 #details p{margin:6px 0}#status{font-weight:600;color:#006253}ol{font-size:14px;padding-left:20px;overflow-wrap:anywhere}li{margin:8px 0}body[data-state$="-review"] #status,body[data-state="error"] #status{color:#ae391c}
+[hidden]{display:none!important}
+#history{margin:16px 0}#history div{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+#pricing{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#pricing small{grid-column:1/-1}
+#pricing input,#orders{display:block;font:inherit;color:inherit;width:100%;margin:6px 0;padding:9px;border:1px solid #96b9b0;border-radius:8px;background:#fff}
+#orders{margin-bottom:14px}
+#actions{flex-wrap:wrap}#wallet{margin-left:auto;background:#e2f0eb;color:#16463f;font-size:14px;padding:7px 10px}
+@media(max-width:640px){#summary,aside{flex-wrap:wrap}#summary div{min-width:110px}strong{font-size:18px}#pricing{grid-template-columns:1fr}section{padding:15px}#wallet{margin-left:0}main{padding-top:18px}}

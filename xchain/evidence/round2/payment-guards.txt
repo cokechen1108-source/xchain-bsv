@@ -1,0 +1,23 @@
+PASS rejects minimum
+PASS rejects maximum
+PASS rejects fractional
+PASS rejects negative
+PASS rejects zero
+PASS rejects format
+PASS rejects count
+PASS rejects sum
+PASS rejects platform
+PASS rejects fee
+PASS rejects foreign
+PASS rejects checksum
+PASS rejects trailing
+PASS rejects truncated
+PASS rejects owner
+PASS rejects index
+PASS rejects overspend
+PASS rejects nothing
+PASS rejects unsafe
+PASS rejects expired
+PASS rejects range
+PASS rejects duplicate source
+PASS offline payment and variable price guards

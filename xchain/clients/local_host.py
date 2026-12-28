@@ -1,5 +1,6 @@
 """Disposable localhost host for two isolated xChain clients. No reusable credentials."""
 import contextlib
+import hashlib
 import json
 import re
 import threading
@@ -15,6 +16,10 @@ PORTS = {'seller':39466,'buyer':39467}
 def require(condition):
     if not condition:
         raise ValueError('invalid role, request or order state')
+
+
+class OrderBusy(ValueError):
+    pass
 
 
 class LocalHost:
@@ -39,16 +44,39 @@ class LocalHost:
             return dict(state,state=item['hold'])
         return state
 
+    def order_status(self,order,item):
+        receipts=item['receipts']
+        # A lost reply to a broadcast must NEVER turn into a second request.
+        if 'pending' in item or item['attempts'].difference(receipts):
+            return 'pending-review'
+        if 'lock' in receipts:
+            return self.status(order,item)['state']
+        if 'packed' in item:
+            return 'packed'
+        if 'packet' in item:
+            return 'pending-review'
+        return 'joined' if 'buyer' in item else 'listed'
+
     def api(self, role, op, p):
+        from r8_terms import check_approval
+        require(role in PORTS and isinstance(p,dict))
+        if op=='orders':
+            return [dict(order=k,amount=v['listing']['amount'],name=v['listing']['name'],
+                         joined='buyer' in v) for k,v in reversed(self.orders.items())]
         if op == 'info':
             return self.bridge.handle('info', {})
         if op == 'listing':
-            require(role == 'buyer' and self.current)
-            return self.orders[self.current]['listing']
+            requested=p.get('order',self.current)
+            require(role=='buyer' and requested in self.orders and 'buyer' not in self.orders[requested])
+            return self.orders[requested]['listing']
         order = p['order']
         require(re.fullmatch('[0-9a-f]{64}',order))
         if op == 'list':
-            require(role == 'seller' and order not in self.orders)
+            require(role=='seller' and order not in self.orders and len(self.orders)<32)
+            require(set(p)=={'order','name','size','fileHash','sellerKey','payeeKey','platformKey','amount','payouts','approval'})
+            require(type(p['size']) is int and 0<p['size']<=64*1024**2 and isinstance(p['name'],str)
+                    and re.fullmatch(r'[^/\\\x00-\x1f]{1,220}\.(csv|txt|json|bin)',p['name']))
+            check_approval(p,p['approval'])
             if self.sample is not None:
                 require(p['fileHash']==self.sample['sha256'] and p['name']==self.sample['name'] and
                         p['size']==self.sample['bytes'])
@@ -56,8 +84,14 @@ class LocalHost:
             self.current = order
             return {}
         item = self.orders[order]
+        if op == 'resume':
+            require(role=='seller' or 'buyer' in item)
+            return dict(listing=item['listing'],buyer=item.get('buyer'),state=self.order_status(order,item),
+                        proof=item.get('packed',{}).get('proof'),authorization=item.get('packed',{}).get('authorization'))
         if op == 'join':
-            require(role=='buyer' and 'buyer' not in item)
+            require(role=='buyer' and 'buyer' not in item and set(p)=={'order','buyerKey','receiver'})
+            require(re.fullmatch('[a-f0-9]{2624}',p['buyerKey']) and re.fullmatch('04[a-f0-9]{128}',p['receiver']))
+            require(p['buyerKey'] not in [item['listing'][k] for k in ('sellerKey','payeeKey','platformKey')])
             item['buyer'] = p
             return {}
         if op == 'joined':
@@ -65,6 +99,15 @@ class LocalHost:
             return item['buyer']
         if op == 'packed':
             require(role=='seller' and 'packet' in item and 'packed' not in item)
+            require(set(p)=={'order','proof','authorization','sender','iv','envelope'} and
+                    set(p['proof'])=={'digest','factorHash','secretHash','packageHash'} and
+                    all(re.fullmatch('[0-9a-f]{64}',v) for v in p['proof'].values()))
+            require(re.fullmatch('04[0-9a-f]{128}',p['sender']) and re.fullmatch('[0-9a-f]{24}',p['iv']))
+            env=p['envelope']
+            require(set(env)=={'iv','cipher'} and re.fullmatch('[0-9a-f]{24}',env['iv']) and
+                    re.fullmatch('(?:[0-9a-f]{2}){17,8192}',env['cipher']))
+            require(hashlib.sha256(item['packet']).hexdigest()==p['proof']['digest'])
+            check_approval(item['listing'],p['authorization'],item['buyer'],p['proof'])
             item['packed'] = p
             return {}
         if op == 'package':
@@ -90,29 +133,41 @@ class LocalHost:
         require(action in ('lock','claim','refund') and (action=='claim')==(role=='seller'))
         require(not ('claim' in receipts or 'refund' in receipts))
         require(('lock' in receipts)==(action!='lock'))
+        if op=='advance' or action=='lock':
+            # Only financial operations reserve the clock. Listing, joining and
+            # damaged pre-payment file checks never mine or block funds.
+            for other, row in self.orders.items():
+                if other==order:
+                    continue
+                if ('pending' in row or row['attempts'].difference(row['receipts']) or
+                        row.get('hold') or ('lock' in row['receipts'] and
+                        self.status(other,row)['state'] not in ('claimed','refunded'))):
+                    raise OrderBusy('another transaction requires settlement or review')
         if op == 'advance':
-            require(action!='lock')
+            require(action!='lock' and 'pending' not in item and not item['attempts'].difference(receipts))
             return self.bridge.handle(op,p)
         listing, buyer, proof = item['listing'],item['buyer'],item['packed']['proof']
         require(p['network']==NETWORK and p['buyerKey']==buyer['buyerKey'] and
                 p['payeeKey']==listing['payeeKey'] and p['sellerKey']==listing['sellerKey'] and p['platformKey']==listing['platformKey'] and
                 p['publicKey']==p[role+'Key'] and p['fileHash']==listing['fileHash'] and
                 p['packageHash']==proof['packageHash'] and p['secretHash']==proof['secretHash'] and
-                p['amount']==100000 and p['payouts']==[70000,30000] and
+                p['amount']==listing['amount'] and p['payouts']==listing['payouts'] and
                 ('secret' in p)==(action=='claim'))
         require(op in ('prepare','submit'))
         self.counts[op+'-'+action]=self.counts.get(op+'-'+action,0)+1
         if op=='prepare':
-            require('pending' not in item and action not in item['attempts'])
+            require('pending' not in item and not item['attempts'].difference(receipts) and action not in item['attempts'])
             q=self.bridge.handle(op,p)
             item['pending']=(action,q['digest'])
             return q
-        require(item.pop('pending')==(action,p['digest']) and action not in item['attempts'])
+        require(item.get('pending')==(action,p['digest']) and action not in item['attempts'])
+        item.pop('pending')
         item['attempts'].add(action)
         result=self.bridge.handle(op,p)
         require(result['network']==NETWORK and result['genesis']==GENESIS)
         receipts[action]=result
-        if action!='lock':
+        # Keep ciphertext for the buyer to recheck after a page reload, never on refund.
+        if action=='refund':
             item.pop('packet',None)
         return result
 
@@ -125,7 +180,11 @@ class LocalHost:
                 order=path[8:]
                 item=self.orders[order]
                 if data is not None:
-                    require(role=='seller' and 'buyer' in item and 'packet' not in item)
+                    require(role=='seller' and 'buyer' in item and 'packet' not in item and 'packed' not in item)
+                    size=item['listing']['size']
+                    chunks=1 if size<=32*1024**2 else (size+4*1024**2-1)//(4*1024**2)
+                    require(len(data)==size+16*chunks)
+                    require(sum(len(v.get('packet',b'')) for v in self.orders.values())+len(data)<=192*1024**2)
                     item['packet']=data
                     return 'application/json',b'{}'
                 require(role=='buyer' and 'packed' in item)
@@ -155,17 +214,22 @@ class LocalHost:
             def respond(self):
                 try:
                     host = '127.0.0.1:'+str(PORTS[role])
-                    require(self.headers['Host']==host)
+                    self.connection.settimeout(30)
+                    require(self.headers['Host']==host and not self.headers.get('Transfer-Encoding'))
                     require(self.headers.get('Sec-Fetch-Site') in ('same-origin','none'))
                     body=None
                     if self.command=='POST':
                         require(self.headers.get('Origin')=='http://'+host)
+                        expected='application/octet-stream' if self.path.startswith('/packet/') else 'application/json'
+                        require(self.headers.get_content_type()==expected and len(self.headers.get_all('Content-Length',[]))==1)
                         n=int(self.headers['Content-Length'])
                         require(0<n<=(65*1024**2 if self.path.startswith('/packet/') else 256*1024))
                         body=self.rfile.read(n)
                         require(len(body)==n)
                     mime,result=app.request(role,self.path,body)
                     status=200
+                except OrderBusy:
+                    status,mime,result=409,'text/plain',b'order-busy'
                 except Exception as error:
                     # Do not print any request, unknown exception message, token or signature.
                     import traceback

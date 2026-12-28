@@ -1,0 +1,5 @@
+卷可用空间低于 30 GB。只运行本次指定的隔离测试。
+本次测试记录目录 $TEST_ROOT/verify-pTP9Wbhf
+{"ready": true, "roles": ["seller", "buyer"], "orders": 0, "new_payment_requests": 0, "identical_extension": true}
+{"ready": true, "roles": ["seller", "buyer"], "orders": 0, "new_payment_requests": 0, "identical_extension": true}
+PASS same extension and isolated profiles after service restart, zero payment requests

@@ -1,0 +1,4 @@
+PASS rejected unknown client and wrong server certificate
+{"transport": "mutual TLS 1.3", "height": 13, "tip": "5e49e1cd8ed206796800ca3bb3870930861240b3faf7fed7660904a21443efcf", "bidirectional": true}
+PASS paired link restart and missed block recovery
+PASS distinct Stratum and P2P links, software block at height 15

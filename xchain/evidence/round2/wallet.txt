@@ -1,0 +1,82 @@
+worker-sha256 9431b7d75565450568da2e08fe4c6d0355838aab6eadc6f509f5a52ae28c059b
+PASS open extension dashboard
+PASS encrypted save
+PASS open extension dashboard
+PASS new temporary profile
+PASS site denied access to wallet management
+PASS encrypted save
+PASS separate platform identity
+PASS independent registration and three backup links
+PASS XCAI independent proof and anchor
+PASS Python restoration of all role envelopes
+PASS wallet address and daily identity
+PASS separate payout identities
+PASS reject excessive platform share
+PASS one extension confirmation
+PASS reviewed price and applicable payouts
+PASS independent approval signature
+PASS signed order history
+PASS one extension confirmation
+PASS reviewed price and applicable payouts
+PASS authorized lock
+PASS peer validated lock
+PASS one extension confirmation
+PASS reviewed price and applicable payouts
+PASS authorized refund
+PASS peer validated refund
+PASS refund confirmed
+PASS mempool accepted transfer
+PASS peer verified output
+PASS node index accepts signed wallet registration
+PASS node index accepts signed wallet registration
+PASS opaque wallet export
+PASS manual lock denies key lookup
+PASS reject incorrect password
+PASS open extension dashboard
+PASS restart locked
+PASS restart retains account and order keys
+PASS durable duplicate guard
+PASS identical encrypted identity exports after restart
+PASS verified previous output
+PASS mempool accepted transfer
+PASS peer verified output
+PASS recipient, amount and consumed UTXO
+txid fc9edbb34f306f505428785c085b214ae8933dff116b4076f642ff5ae984b86a
+PASS spent source cannot reach a second confirmation
+PASS buyer spent change after refund and browser restart
+PASS one extension confirmation
+PASS reviewed price and applicable payouts
+PASS seller authorizes existing listing after restart
+PASS one extension confirmation
+PASS reviewed price and applicable payouts
+PASS seller approves claim in extension
+PASS peer verified claim payout
+PASS verified previous output
+PASS mempool accepted transfer
+PASS peer verified output
+PASS recipient, amount and consumed UTXO
+txid 75c54f9dadb4fb3d117a88fa7c798210c48c1032cceb23e3ce181dc09feb3174
+PASS spent source cannot reach a second confirmation
+PASS seller spent its claimed payout
+PASS open extension dashboard
+PASS reject foreign chain
+PASS reject damaged archive
+PASS restore to new profile
+PASS restored orders frozen
+PASS restored wallet accepts new orders
+PASS verified previous output
+PASS mempool accepted transfer
+PASS peer verified output
+PASS recipient, amount and consumed UTXO
+txid 6ee131feb6a9b30646ecc61b00d776ded56ec9e563384150a7c32d72cc795179
+PASS spent source cannot reach a second confirmation
+PASS restored buyer spent refund after closed order
+PASS open extension dashboard
+PASS verified previous output
+PASS mempool accepted transfer
+PASS peer verified output
+PASS recipient, amount and consumed UTXO
+txid cc254c2c1c7a148224c0d897dea6105cf52d601668f0c7174b09dec7ef81bbaa
+PASS spent source cannot reach a second confirmation
+PASS independent platform spent its actual commission
+PASS nodes agree after all spends

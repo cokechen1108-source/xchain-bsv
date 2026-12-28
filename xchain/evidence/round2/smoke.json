@@ -1,0 +1,36 @@
+{
+  "mode": "node",
+  "genesis": "552d10b5d9eb6af3dd4516f072608cf1c089cca886ad27dd7b55e6c3aa7ed976",
+  "size": 34603008,
+  "fileHash": "59d8b2aea4b5a749b078f93edbc00cb8fae0a7d85bc232ed5848dbea509905c7",
+  "events": [
+    {
+      "phase": "profile",
+      "ms": 1727,
+      "role": "seller",
+      "extensionId": "icpmkbjajlbmakakdoilbdhfeocoagnb",
+      "chrome": "148.0.7778.96"
+    },
+    {
+      "phase": "profile",
+      "ms": 2406,
+      "role": "buyer",
+      "extensionId": "icpmkbjajlbmakakdoilbdhfeocoagnb",
+      "chrome": "148.0.7778.96"
+    },
+    {
+      "phase": "manual-ready",
+      "ms": 2741,
+      "bytes": 34603008,
+      "requests": 0,
+      "smoke": true
+    }
+  ],
+  "session": "manual-smoke",
+  "daemonSHA256": "53043bbae6f081f75320d1fa848bd4771405007cac31742815678fef85e62503",
+  "bridgeSHA256": "16e33fc675096bf4d038c90248d01a638f8e7eef8467cd271ea6fe3c367de687",
+  "extensionSHA256": "9431b7d75565450568da2e08fe4c6d0355838aab6eadc6f509f5a52ae28c059b",
+  "manualStarted": true,
+  "counts": {},
+  "hostErrors": []
+}

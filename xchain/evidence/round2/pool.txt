@@ -1,0 +1,9 @@
+Retained test directory $TEST_ROOT/verify-7LHZPWQ1/pool-cfw5oy6c
+PASS expired descendants, age transition, rollback revalidation
+reject bytes=248045 pool=64: xc-shape block=xc-shape
+reject bytes=244230 pool=16: xc-signature block=xc-signature
+reject bytes=248045 pool=64: xc-shape block=xc-shape
+reject bytes=244230 pool=16: xc-signature block=xc-signature
+PASS 64 inputs bytes=244230 txns=23 hash=1b992c557db6d0d8b9630710d9b11f648efa9eaaae23c544daa2727fab712aec
+PASS parallel xchain-local-v2 height=125 transactions=23 groups=2
+PASS serial xchain-local-v2 height=125 transactions=23 groups=1

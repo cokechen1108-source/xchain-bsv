@@ -1,0 +1,12 @@
+To re-run tests using the same seed, set the following environment variable:
+[seed omitted]
+Running 1 test case...
+To enable logging, run the unit tests with   -- --enable-logging
+Test case eviction_candidates_tracker_tests/performance did not check any assertions
+
+Test module "Bitcoin Test Suite" has passed with:
+  1 test case out of 1119 passed
+  1118 test cases out of 1119 skipped
+
+       22.59 real        22.01 user         0.45 sys
+time: sysctl kern.clockrate: Operation not permitted

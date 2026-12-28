@@ -1,0 +1,10 @@
+test_locked_and_claimed_restart (__main__.Orders) ... PASS fresh process verified lock in both node histories, no duplicate request
+ok
+test_lost_reply_after_broadcast (__main__.Orders) ... ok
+test_pending_restart_cannot_submit (__main__.Orders) ... ok
+test_refund_restart (__main__.Orders) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 72.575s
+
+OK

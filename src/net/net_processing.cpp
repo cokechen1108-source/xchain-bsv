@@ -4,6 +4,7 @@
 // Distributed under the Open BSV software license, see the accompanying file LICENSE.
 
 #include "net/net_processing.h"
+#include "xchain/local.h"
 #include "addrman.h"
 #include "arith_uint256.h"
 #include "block_file_access.h"
@@ -5238,7 +5239,7 @@ void SendAddrs(const CNodePtr& pto, CConnman &connman, const CNetMsgMaker& msgMa
     }
 }
 
-void SendBlockSync(const CNodePtr& pto, CConnman &connman, const CNetMsgMaker& msgMaker,
+void SendBlockSync(const Config& config, const CNodePtr& pto, CConnman &connman, const CNetMsgMaker& msgMaker,
     const CNodeStatePtr& state)
 {
     // Start block sync
@@ -5252,7 +5253,11 @@ void SendBlockSync(const CNodePtr& pto, CConnman &connman, const CNetMsgMaker& m
     if (!state->fSyncStarted && !pto->fClient && !fImporting && !fReindex) {
         // Only actively request headers from a single peer, unless we're close
         // to today.
-        if ((nSyncStarted == 0 && fFetch) ||
+        // A historical v2 test chain may never reach wall-clock time. Query
+        // all explicitly paired peers, including an inbound peer returning
+        // with a higher-work branch after a partition.
+        if (config.GetChainParams().NetworkIDString() == xchain::local::network ||
+            (nSyncStarted == 0 && fFetch) ||
             bestHeader.GetBlockTime() >
                 GetAdjustedTime() - 24 * 60 * 60) {
             state->fSyncStarted = true;
@@ -5937,7 +5942,7 @@ bool SendMessages(const Config& config,
     assert(state);
 
     // Synchronise blockchain
-    SendBlockSync(pto, connman, msgMaker, state);
+    SendBlockSync(config, pto, connman, msgMaker, state);
 
     // Resend wallet transactions that haven't gotten in a block yet
     // Except during reindex, importing and IBD, when old wallet transactions

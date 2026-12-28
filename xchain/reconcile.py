@@ -6,6 +6,7 @@ from pathlib import Path
 import sys
 from light import Headers,require
 from tx import txid,GENESIS,NETWORK,lock
+from r8_terms import FEE,validate_price
 from identity import parse_block
 
 def straight_chain(path):
@@ -55,23 +56,27 @@ def run(directory):
         ft,st=[rows[r['txid']][2] for r in (funding,settlement)]
         buyer=payment(proof['buyer'])
         seller=payment(proof['sellerIncome'])
+        amount,seller_net,commission=validate_price(proof)
+        platform=payment(proof['platform'])
+        require(len({seller,platform,buyer,payment(proof['sellerClaim'])})==4,'key separation')
+        require(len(ft['inputs'])==1 and ft['inputs'][0].endswith(':0'),'funding source')
         origin=rows[ft['inputs'][0].split(':')[0]][2]
-        require(origin['outputs']==[[5000000000,buyer]] and ft['outputs'][0][0]==101000 and
-                unspent[ft['txid']+':1']==[4999898000,buyer],'funding balance')
+        change=5000000000-amount-2*FEE
+        require(origin['outputs']==[[5000000000,buyer]] and len(ft['outputs'])==3 and ft['outputs'][0][0]==amount+FEE and
+                unspent[ft['txid']+':1']==[change,buyer],'funding balance')
         require(st['inputs']==[ft['txid']+':0'] and ft['txid']+':0' not in unspent,'wrong spend')
         age=settlement['height']-funding['height']
         final=[unspent[st['txid']+':'+str(i)] for i in range(len(st['outputs'])-1)]
         claim=proof['outcome']=='claim'
         if claim:
-            require(6<=age<=36 and len(final)==2 and final[0]==[70000,seller] and final[1][0]==30000 and
-                    final[1][1] not in (seller,buyer,payment(proof['sellerClaim'])),'split')
+            require(6<=age<=36 and len(final)==2 and final==[[seller_net,seller],[commission,platform]],'split')
         else:
-            require(age>=37 and final==[[100000,buyer]],'refund')
-        delta=4999898000+(0 if claim else 100000)-5000000000
-        require(delta+(100000 if claim else 0)+2000==0,'unbalanced')
+            require(age>=37 and final==[[amount,buyer]],'refund')
+        delta=change+(0 if claim else amount)-5000000000
+        require(delta+(amount if claim else 0)+2*FEE==0,'unbalanced')
         result.append(dict(outcome=proof['outcome'],lock=funding['height'],settled=settlement['height'],
-                           buyer_delta=delta,seller_delta=70000 if claim else 0,
-                           platform_delta=30000 if claim else 0,fees=2000))
+                           buyer_delta=delta,amount=amount,seller_delta=seller_net if claim else 0,
+                           platform_delta=commission if claim else 0,fees=2*FEE))
     return dict(nodes=len(snapshots),tip=tip,transactions=len(rows),orders=result)
 if __name__=='__main__':
     print(json.dumps(run(Path(sys.argv[1])),indent=2))

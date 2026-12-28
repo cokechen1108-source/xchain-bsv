@@ -1,0 +1,14 @@
+{"ready": true, "roles": ["seller", "buyer"], "orders": 0, "new_payment_requests": 0, "identical_extension": true}
+prepared publish ms 1538
+popup publish ms 209
+prepared pack ms 549
+popup pack ms 214
+checked package ms 386
+prepared lock ms 12494
+popup lock ms 457
+signed once and stopping both profiles, order host and two nodes
+{"ready": true, "roles": ["seller", "buyer"], "orders": 1, "new_payment_requests": 0, "identical_extension": true}
+PASS both original wallets and locked order restored without resubmission
+prepared claim ms 815
+popup claim ms 332
+PASS restored order and verified download 34603008 59d8b2aea4b5a749b078f93edbc00cb8fae0a7d85bc232ed5848dbea509905c7

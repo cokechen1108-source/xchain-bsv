@@ -1,0 +1,12 @@
+{"handshake": "ok", "initial": 110, "topology": "A-B-C"}
+{"admission_ms": 192, "block_ms": 532, "bytes": 497491, "parallel_rpc": 4, "propagation_tail_ms": 1038, "receipt": "verified", "signed": 128}
+Traceback (most recent call last):
+  File "$REPO/xchain/test_peers.py", line 118, in <module>
+    main()
+  File "$REPO/xchain/test_peers.py", line 101, in main
+    net.wait_tip(a, winner)
+  File "$REPO/xchain/localnet.py", line 271, in wait_tip
+    wait_for(lambda: node("getbestblockhash") == expected, "P2P tip " + expected, timeout)
+  File "$REPO/xchain/localnet.py", line 264, in wait_for
+    raise TimeoutError(description)
+TimeoutError: P2P tip 71dcccc343d49acdf04cc5ca0a2149de863ae8637de0de57aa19fea25e0f9127

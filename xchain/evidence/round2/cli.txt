@@ -1,0 +1,16 @@
+PASS preview without writes
+PASS reject wrong payee
+PASS reject amount
+PASS reject fee
+PASS reject wrong expiry
+PASS reject expired
+PASS reject immature
+PASS reject wrong txid
+PASS reject signature
+PASS reject foreign chain
+PASS reject uncertain receipt or previous reservation
+PASS reject uncertain receipt or previous reservation
+PASS timeout blocks a second send
+PASS reject already in mempool
+PASS reject already in block
+PASS single CLI send and mined payment f7fab35ace01c88255d0e9b5f59eb34f04ce36e99a2e7a9d780273371c89b7e3

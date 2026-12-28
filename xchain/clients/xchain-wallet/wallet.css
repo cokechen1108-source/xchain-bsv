@@ -1,0 +1,24 @@
+*{box-sizing:border-box}
+body{margin:0;background:#eff5f3;color:#183d37;font:15px/1.6 -apple-system,BlinkMacSystemFont,sans-serif}
+main{max-width:760px;margin:auto;padding:26px 20px 72px}
+header,.bar,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #cedfd9;padding-bottom:16px;justify-content:space-between}
+strong{font-size:21px;letter-spacing:-.6px;color:#025744}
+.bar{margin-top:20px}.bar b{margin-right:auto}
+section{padding:22px;margin-bottom:18px;background:white;border:1px solid #d9e6e3;border-radius:15px}
+h1{margin:22px 0 0;font-size:31px}h2{margin:0 0 12px;font-size:19px}
+p{color:#49645d;margin:6px 0 15px}
+#status{color:#7e4019;margin-top:15px}
+code{display:block;overflow-wrap:anywhere;color:#00594d;font:14px/1.6 ui-monospace,monospace}
+label{display:block;font-weight:550;margin-top:12px}.row label{flex:1;min-width:130px}
+button,input,a{padding:10px 16px;border-radius:8px;border:1px solid #9ebeb3;color:#0c4d40;background:white;font:inherit}
+button,a{cursor:pointer}button:hover,a:hover{background:#eff8f4}
+button.primary{background:#005a49;color:#fff}button:disabled{opacity:.55;cursor:wait}
+input{display:block;width:100%;margin:5px 0 13px}
+#files a{display:inline-block;text-decoration:none;margin:0 12px 12px 0}
+ol{padding-left:22px}li{overflow-wrap:anywhere;padding-bottom:8px}
+[hidden]{display:none!important}
+textarea{font:13px/1.5 ui-monospace,monospace;display:block;width:100%;resize:vertical;margin:6px 0 12px;border-radius:8px;border:1px solid #9ebeb3;padding:10px 14px}
+summary{cursor:pointer;margin:6px 0 10px;color:#005a49}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#eff5f3;border-radius:10px;padding:14px;line-height:1.8}
+#receipt a{display:inline-block;max-width:100%;overflow-wrap:anywhere;margin-top:14px}

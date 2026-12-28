@@ -10,6 +10,7 @@
 #include <set>
 #include <stdexcept>
 #include <string_view>
+#include <vector>
 
 namespace xchain::lab {
 namespace {
@@ -57,31 +58,61 @@ void checkDirectory(const files::path& dir, const char* chain, const char* hashE
 void configure(int argc, const char* const argv[]) {
     const bool v2 = gArgs.IsArgSet("-xchainlocal");
     const bool serial = v2 && gArgs.IsArgSet("-xchainserial");
-    if (argc != 3 + int(v2) + int(serial) || !gArgs.IsArgSet("-datadir") || !gArgs.IsArgSet("-rpcport")) {
-        throw std::runtime_error("usage: xchain-labd [-xchainlocal [-xchainserial]] -datadir=<private-directory> -rpcport=<port>");
+    const bool p2p = v2 && gArgs.IsArgSet("-xchainp2p");
+    const auto peers = gArgs.IsArgSet("-xchainpeer") ? gArgs.GetArgs("-xchainpeer")
+                                                     : std::vector<std::string>{};
+    if (peers.size() > 8 || (!peers.empty() && !p2p) ||
+        argc != 3 + int(v2) + int(serial) + int(p2p) + static_cast<int>(peers.size()) ||
+        !gArgs.IsArgSet("-datadir") || !gArgs.IsArgSet("-rpcport")) {
+        throw std::runtime_error("usage: xchain-labd [-xchainlocal [-xchainserial] "
+                                 "[-xchainp2p=<port> [-xchainpeer=<port> ...]]] "
+                                 "-datadir=<private-directory> -rpcport=<port>");
     }
     for (int i = 1; i < argc; ++i) {
         const std::string_view arg{argv[i]};
         if (arg != "-xchainlocal" && !(serial && arg == "-xchainserial") &&
+            !(p2p && (arg.starts_with("-xchainp2p=") || arg.starts_with("-xchainpeer="))) &&
             !arg.starts_with("-datadir=") && !arg.starts_with("-rpcport=")) {
             throw std::runtime_error("unsupported option");
         }
     }
-    const auto portArg = gArgs.GetArg("-rpcport", "");
-    unsigned port{};
-    const auto [end, ec] = std::from_chars(portArg.data(), portArg.data() + portArg.size(), port);
-    if (ec != std::errc{} || end != portArg.data() + portArg.size() ||
-        port < 1024 || port > 65535 || port == p2pPort || port == local::p2pPort) {
-        throw std::runtime_error("invalid unprivileged RPC port");
+    std::set<unsigned> ports;
+    auto parsePort = [&ports](const std::string& raw) {
+        unsigned port{};
+        const auto [end, ec] = std::from_chars(raw.data(), raw.data() + raw.size(), port);
+        if (ec != std::errc{} || end != raw.data() + raw.size() ||
+            port < 1024 || port > 65535 || !ports.insert(port).second) {
+            throw std::runtime_error("expected unique unprivileged ports");
+        }
+        return port;
+    };
+    const auto rpc = parsePort(gArgs.GetArg("-rpcport", ""));
+    if (rpc == p2pPort || rpc == local::p2pPort) {
+        throw std::runtime_error("reserved RPC port");
+    }
+    // The only opt-in transport is native v2 P2P on explicit loopback ports.
+    // Cross-host connections must terminate in an authenticated tunnel.
+    if (p2p) {
+        const auto localPort = std::to_string(parsePort(gArgs.GetArg("-xchainp2p", "")));
+        gArgs.ForceSetArg("-bind", "127.0.0.1:" + localPort);
+        gArgs.ForceSetArg("-port", localPort);
+        gArgs.ForceSetArg("-maxconnectionsfromaddr", "12");
+        // The isolated historical test clock can lag wall time by years.
+        gArgs.ForceSetArg("-maxtipage", "2147483647");
+        for (const auto& peer : peers) {
+            gArgs.ForceSetArg("-connect", "127.0.0.1:" + std::to_string(parsePort(peer)));
+        }
     }
     checkDirectory(gArgs.GetArg("-datadir", ""), v2 ? local::network : network,
                    v2 ? local::genesisHash : genesisHash);
-    for (const auto* option : {"-listen", "-discover", "-dns", "-dnsseed", "-upnp",
-                               "-listenonion", "-maxconnections", "-persistmempool"}) {
+    for (const auto* option : {"-discover", "-dns", "-dnsseed", "-upnp",
+                               "-listenonion", "-persistmempool"}) {
         gArgs.ForceSetArg(option, "0");
     }
     gArgs.ForceSetArg("-disablewallet", "1");
-    gArgs.ForceSetArg("-connect", "0");
+    gArgs.ForceSetArg("-listen", p2p ? "1" : "0");
+    gArgs.ForceSetArg("-maxconnections", p2p ? "24" : "0");
+    if (peers.empty()) gArgs.ForceSetArg("-connect", "0");
     gArgs.ForceSetArg("-rpcbind", "127.0.0.1");
     gArgs.ForceSetArg("-rpcallowip", "127.0.0.1");
     gArgs.ForceSetArg("-excessiveblocksize", std::to_string(v2 ? local::expandedBytes : blockBytes));
@@ -105,7 +136,8 @@ void configure(int argc, const char* const argv[]) {
         static const std::set<std::string> localOnly{
             "sendrawtransaction", "getrawmempool", "gettxout", "getblockheader",
             "invalidateblock", "reconsiderblock", "getchaintips", "getmempoolinfo",
-            "getrawtransaction", "gettxoutproof", "getmerkleproof2", "getdifficulty"
+            "getrawtransaction", "gettxoutproof", "getmerkleproof2", "getdifficulty",
+            "getpeerinfo", "getblocktemplate"
         };
         if (!allowed.contains(cmd.name) && !(v2 && localOnly.contains(cmd.name))) {
             throw JSONRPCError(RPC_METHOD_NOT_FOUND, "RPC disabled on xchain-labd");

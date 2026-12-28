@@ -1,0 +1,65 @@
+************************
+EXCEPTION: St16invalid_argument
+stoll: no conversion
+bitcoin in
+ArgsManager::GetArg 'NaN' is invalid value for argument -foo, must be numeric value.
+
+
+
+************************
+EXCEPTION: St16invalid_argument
+stoll: no conversion
+bitcoin in
+ArgsManager::GetArg 'NotANumber' is invalid value for argument -bar, must be numeric value.
+
+
+
+************************
+EXCEPTION: St13runtime_error
+NotANumber is invalid value.
+bitcoin in
+ArgsManager::GetArgAsBytes 'NotANumber' is invalid value for argument -bar, must be numeric value.
+
+
+
+************************
+EXCEPTION: St13runtime_error
+7kBMB is invalid value.
+bitcoin in
+ArgsManager::GetArgAsBytes '7kBMB' is invalid value for argument -foo, must be numeric value.
+
+
+
+************************
+EXCEPTION: St13runtime_error
+7kBMB is invalid value.
+bitcoin in
+ArgsManager::GetArgAsBytes '7kBMB' is invalid value for argument -foo, must be numeric value.
+
+To re-run tests using the same seed, set the following environment variable:
+[seed omitted]
+Running 1118 test cases...
+$REPO/src/test/msg_buffer_tests.cpp:147: error: in "msg_buffer_tests/write_read_past_the_end_of_header": check expected == e.what() has failed [msg_buffer::read(): end of data: iostream error != msg_buffer::read(): end of data: unspecified iostream_category error]
+$REPO/src/test/msg_buffer_tests.cpp:276: error: in "msg_buffer_tests/read_too_much": check expected == actual has failed [msg_buffer::read(): end of data: iostream error != msg_buffer::read(): end of data: unspecified iostream_category error]
+JSON NESTING DEPTH exceed 3 > 2
+
+
+************************
+EXCEPTION: St13runtime_error
+Testing validation throwing exception.
+bitcoin in ValidationScheduler
+
+
+
+************************
+EXCEPTION: St13runtime_error
+Testing validation throwing exception.
+bitcoin in ValidationScheduler
+
+
+Test module "Bitcoin Test Suite" has failed with:
+  1116 test cases out of 1119 passed
+  2 test cases out of 1119 failed
+  1 test case out of 1119 skipped
+  4958484 assertions out of 4958486 passed
+  2 assertions out of 4958486 failed

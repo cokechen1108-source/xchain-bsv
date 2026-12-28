@@ -126,6 +126,13 @@ BOOST_AUTO_TEST_CASE(write_read_happy_case)
                                   op2.cend());
 }
 
+// The library appends its own platform-specific iostream error description.
+static bool is_end_of_data(const std::ios_base::failure& error)
+{
+    const std::ios_base::failure expected("msg_buffer::read(): end of data");
+    return error.code() == expected.code() && std::string(error.what()) == expected.what();
+}
+
 BOOST_AUTO_TEST_CASE(write_read_past_the_end_of_header)
 {
     msg_buffer buff{msgbuf_type, msgbuf_version, msgbuff_max_size};
@@ -137,15 +144,8 @@ BOOST_AUTO_TEST_CASE(write_read_past_the_end_of_header)
     BOOST_CHECK_EQUAL(n, buff.size());
 
     vector<uint8_t> op(ip.size() + 1);
-    try
-    {
-        buff.read(span{op.data(), op.size()});
-    }
-    catch(const std::ios_base::failure& e)
-    {
-        const string expected{"msg_buffer::read(): end of data: iostream error"};
-        BOOST_CHECK_EQUAL(expected, e.what());
-    }
+    BOOST_CHECK_EXCEPTION(buff.read(span{op.data(), op.size()}),
+                          std::ios_base::failure, is_end_of_data);
 }
 
 BOOST_AUTO_TEST_CASE(write_read_past_the_end_of_payload)
@@ -176,15 +176,8 @@ BOOST_AUTO_TEST_CASE(write_read_past_the_end_of_payload)
     BOOST_CHECK_EQUAL(n, buff.size());
     
     vector<uint8_t> op2(ip2.size() + 1);
-    try
-    {
-        buff.read(span{op1.data(), op1.size()});
-    }
-    catch(const std::ios_base::failure& e)
-    {
-        const string expected{"msg_buffer::read(): end of data: iostream error"};
-        BOOST_CHECK_EQUAL(expected, e.what());
-    }
+    BOOST_CHECK_EXCEPTION(buff.read(span{op2.data(), op2.size()}),
+                          std::ios_base::failure, is_end_of_data);
 }
 
 BOOST_AUTO_TEST_CASE(write_read_std_header)
@@ -264,17 +257,8 @@ BOOST_AUTO_TEST_CASE(read_too_much)
     buff.write(std::span{payload.data(), payload.size()});
 
     vector<uint8_t> out(header.size() + payload.size() + 1);
-    try 
-    {
-        buff.read(span{out.data(), out.size()});
-        BOOST_FAIL("Expected runtime_error");
-    }
-    catch(const std::ios_base::failure& e)
-    {   
-        const string actual{e.what()};
-        const string expected{"msg_buffer::read(): end of data: iostream error"};
-        BOOST_CHECK_EQUAL(expected, actual);
-    }
+    BOOST_CHECK_EXCEPTION(buff.read(span{out.data(), out.size()}),
+                          std::ios_base::failure, is_end_of_data);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

@@ -1,0 +1,15 @@
+Retained test directory: $TEST_ROOT/verify-7LHZPWQ1/lab-qa-la5f2uyo
+Startup guards passed. Expected genesis 7bf4dd28e06e44864bac1a60c4bda234ba6800d48852ff3dba3e2cbb2baef093
+Verified P2P disabled, no connections, setnetworkactive blocked
+Rejected merkle bad-txnmrklroot tip unchanged
+Rejected nonzero xchain-lab-nonzero-or-spendable tip unchanged
+Rejected spendable xchain-lab-nonzero-or-spendable tip unchanged
+Rejected difficulty bad-diffbits tip unchanged
+1 417f275f41461ea0f60fc818fc7362caf79d6972a0c8d71664810c2c85d5b356
+2 694935e284297955bfb29005bd01726c4b51323884fbe7458fc8117ca4a705c8
+3 6af4d3645f84b6148bf800dc152193231dddf7d6e20cff50ed33122f9533ea6c
+Duplicate recognized, tip unchanged
+Verified P2P disabled, no connections, setnetworkactive blocked
+Verified P2P disabled, no connections, setnetworkactive blocked
+Second directory matches every block 6af4d3645f84b6148bf800dc152193231dddf7d6e20cff50ed33122f9533ea6c
+PASS isolated RPC, genesis, rejection cases, three blocks, restart and offline replay

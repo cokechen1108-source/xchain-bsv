@@ -1,0 +1,10 @@
+Retained test directory: $TEST_ROOT/verify-7LHZPWQ1/capacity-yehntwsd
+height=126 bytes=31999999 result=accepted
+height=127 bytes=32000001 result=bad-blk-length
+height=127 bytes=32000000 result=accepted
+height=128 bytes=32000001 result=accepted
+height=129 bytes=32999999 result=accepted
+height=130 bytes=33000001 result=bad-blk-length
+height=130 bytes=33000000 result=accepted
+PASS invalidate 128..130 then reconsider across capacity change
+PASS exact 32M/33M limits, height transition, signed spends and restart

@@ -1,0 +1,13 @@
+卷可用空间低于 30 GB。只运行本次指定的隔离测试。
+本次测试记录目录 $TEST_ROOT/verify-VGCqTdOu
+正在检查 peers
+通过 peers
+正在检查 link
+通过 link
+正在检查 stratum
+通过 stratum
+正在检查 sharebook
+通过 sharebook
+正在检查 follower
+通过 follower
+$XCHAIN_DAEMON: OK

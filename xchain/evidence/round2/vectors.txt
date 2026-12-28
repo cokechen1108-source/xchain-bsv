@@ -1,0 +1,1 @@
+{"group": 1, "tested": 15, "positive": 3, "negative": 12, "openssl_to_noble": true, "noble_to_openssl": true, "wrong_domain_rejected": true}

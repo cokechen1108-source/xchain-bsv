@@ -1,0 +1,11 @@
+{"handshake": "ok", "initial": 110, "topology": "A-B-C"}
+Traceback (most recent call last):
+  File "$REPO/xchain/test_peers.py", line 112, in <module>
+    main()
+  File "$REPO/xchain/test_peers.py", line 60, in main
+    net.mine(a, payout, [fan])
+  File "$REPO/xchain/localnet.py", line 214, in mine
+    check(result is None, f"submitblock rejected height {header['height'] + 1}, {result}")
+  File "$REPO/xchain/localnet.py", line 22, in check
+    raise AssertionError(label)
+AssertionError: submitblock rejected height 111, xc-shape

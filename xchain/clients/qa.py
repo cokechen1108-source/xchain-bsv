@@ -44,7 +44,7 @@ def manual_trial(pages,contexts,app,sample,expected,smoke,record):
     record('manual-ready',bytes=sample.stat().st_size,requests=0,smoke=smoke)
     if smoke: return
     print('卖家窗口点击“核对并上架”，买家下单后，由卖家准备密文。买家验包后逐次确认签字。',flush=True)
-    print('进入另一单前请先结清本单，再刷新两页。关闭任一交易页或按 Ctrl+C 结束，测试钱包不可恢复。',flush=True)
+    print('刷新后可选择原订单继续。关闭任一交易页或按 Ctrl+C 结束本次服务，订单不能跨服务恢复。',flush=True)
     # Never invoke a button, file picker or signature from this path.
     while not any(page.is_closed() for page in pages.values()):
         try:
@@ -124,6 +124,18 @@ def main():
         page.locator('#'+button).click()
         wait_state(page,state)
         record(button,role=role,elapsed=now()-t,state=state)
+    def restart_page(role,goal):
+        counts=dict(app.counts)
+        page=pages[role]
+        page.reload()
+        wait_state(page,'sell' if role=='seller' else 'buy')
+        page.locator('#orders').select_option(app.current)
+        step(role,'resume',goal)
+        check(app.counts==counts and len(contexts[role].pages)==1,'recovery requested a new signature')
+        check(page.locator('#lock').count()==0,'payment button returned after a confirmed lock')
+        check(expected in page.locator('#details').inner_text(),'recovered a different order')
+        record('recovered',order=app.current,role=role,state=goal,newRequests=0)
+
     def confirm(role,action,scenario):
         ctx=contexts[role]
         page=pages[role]
@@ -149,7 +161,10 @@ def main():
         rows=popup.locator('#rows').inner_text()
         check(title==dict(lock='买家锁款',claim='卖家领取并交付',refund='买家到期退款')[action],'popup title')
         check(expected in rows and app.current in rows and 'xchain-local-v2' in rows and '1,000' in rows,'popup binding')
-        if action!='refund':check('70,000' in rows and '30,000' in rows,'payouts')
+        terms=app.orders[app.current]['listing']
+        check(f"{terms['amount']:,}" in rows,'gross price')
+        if action!='refund':
+            check(all(f"{n:,}" in rows for n in terms['payouts']),'payouts')
         record('popup',action=action,latencyMs=now()-issued,extensionId=app.ids[role],title=title)
         capture(popup,scenario+'-'+action+'-popup')
         popup.locator('#approve').click()
@@ -189,9 +204,16 @@ def main():
             wait_state(page,'sell' if user=='seller' else 'buy')
         record('case',scenario=scenario)
         seller,buyer=pages['seller'],pages['buyer']
+        if scenario=='claim':
+            seller.locator('#price').fill('10001')
+            seller.locator('#rate').fill('300')
+            check(seller.locator('#net').inner_text()=='9,701' and seller.locator('#commission').inner_text()=='300','preview rounding')
         seller.locator('#file').set_input_files(str(sample))
         seller_approve('publish','listed','list-ready','卖家签署挂单',scenario)
         check(expected in seller.locator('#details').inner_text(),'listed fingerprint')
+        terms=app.orders[app.current]['listing']
+        check(terms['payouts']==([9701,300] if scenario=='claim' else [70000,30000]),'published split')
+        record('signed-price',order=app.current,amount=terms['amount'],payouts=terms['payouts'])
         step('buyer','join','joined')
         seller_approve('pack','packed','seal-ready','卖家签署交付条款',scenario)
         check(len(contexts['buyer'].pages)==1,'premature popup')
@@ -205,6 +227,10 @@ def main():
             return
         capture(buyer,scenario+'-precheck')
         h=confirm('buyer','lock',scenario)
+        if scenario=='claim':
+            restart_page('seller','packed')
+        if scenario=='refund':
+            restart_page('buyer','locked')
         if scenario in ('claim','dispute'):
             hc=confirm('seller','claim',scenario)
             check(h+6<=hc<=h+36,'claim timing')
@@ -219,6 +245,10 @@ def main():
                 check(not downloads and not buyer.locator('#actions button').count(),'dispute not frozen')
                 capture(buyer,'file-review')
                 return
+            step('buyer','review','claimed')
+            check(buyer.locator('#refund').count()==0,'stale refund after live review')
+            restart_page('buyer','claimed')
+            check(buyer.locator('#refund').count()==0,'refund offered after claim')
             with buyer.expect_download(timeout=90000) as download:
                 step('buyer','open','download')
             path=download.value.path()
@@ -239,6 +269,8 @@ def main():
             check(hr==h+37,'refund at first permitted block')
             check(not buyer.locator('#open').count() and 'secret' not in app.orders[app.current]['receipts']['refund'],'refund revealed material')
             capture(buyer,'refund')
+            step('seller','review','refund')
+            check(seller.locator('#claim').count()==0,'stale claim after refund')
             record('refund-verified',elapsedBlocks=hr-h)
             if args.mode=='mock':
                 app.bridge.locks[app.current].update(state='reorg-review')
@@ -279,16 +311,27 @@ def main():
                 return
             cases=['damaged','claim','refund']
             if args.mode=='mock': cases.append('dispute')
+            completed={}
             for scenario in cases:
+                if args.mode=='mock' and app.orders:
+                    # Each fault injection runs on a separate simulated chain.
+                    # Never unfreeze a reviewed order just to start the next test.
+                    completed.update(app.orders)
+                    app.orders={}
+                    app.current=None
+                    app.bridge=Mock()
                 run_case(scenario)
+            completed.update(app.orders)
             check(app.counts=={op+'-'+action:n for op in ('prepare','submit') for action,n in (('lock',len(cases)-1),('claim',len(cases)-2),('refund',1))},'duplicate requests')
             check(not app.errors,'unexpected service errors')
             report['proofs']=[dict(order=k,lock=v['receipts']['lock']['txid'],
               outcome='claim' if 'claim' in v['receipts'] else 'refund',
+              amount=v['listing']['amount'],payouts=v['listing']['payouts'],
+              platform=hashlib.sha256(bytes.fromhex(v['listing']['platformKey'])).hexdigest(),
               sellerIncome=hashlib.sha256(bytes.fromhex(v['listing']['payeeKey'])).hexdigest(),
               sellerClaim=hashlib.sha256(bytes.fromhex(v['listing']['sellerKey'])).hexdigest(),
               buyer=hashlib.sha256(bytes.fromhex(v['buyer']['buyerKey'])).hexdigest())
-              for k,v in app.orders.items() if 'lock' in v['receipts']]
+              for k,v in completed.items() if 'lock' in v['receipts']]
             a,b=report['proofs'][:2]
             check(a['sellerIncome']==b['sellerIncome'] and a['sellerClaim']!=b['sellerClaim'] and
                   all(row['sellerClaim']!=row['sellerIncome'] for row in (a,b)),'seller key isolation')

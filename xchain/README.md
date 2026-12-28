@@ -1,5 +1,7 @@
 # xChain 本地测试网络
 
+本轮新增 [P2P 与跨机配对](NETWORK.md)、[Stratum V1](STRATUM.md)、[钱包](clients/wallet.md)、[订单恢复](clients/R8-持久化.md) 与 [本轮测试记录](第二轮验收.md)。首版文档与 evidence 下的原始记录描述 7d094af。
+
 [首版 16 项本机验收报告](本机验收报告.md)记录了两套隔离节点、Chrome 测试钱包和 R8 的实测结果。矿机与矿池使用模拟器。实机试挖、跨设备验收及独立审查仍待进行，只能使用测试币和合成文件。
 
 | 内容 | 入口 |
@@ -26,11 +28,20 @@
 ```sh
 sh xchain/本机复测.sh build
 sh xchain/本机复测.sh core
+sh xchain/本机复测.sh network
+sh xchain/本机复测.sh stress
+sh xchain/本机复测.sh wallet
+sh xchain/本机复测.sh submit-check
+sh xchain/本机复测.sh session
+sh xchain/本机复测.sh store
+sh xchain/本机复测.sh durable-smoke
+sh xchain/本机复测.sh reopen
 sh xchain/本机复测.sh regression
+sh xchain/本机复测.sh performance
 sh xchain/本机复测.sh smoke
 sh xchain/本机复测.sh browser
 ```
 
-`smoke` 检查启动与退出，不下单。`browser` 用测试脚本点击签字并核账。如需自己操作，在已配置环境的终端运行 `sh xchain/本机复测.sh manual`，按[手动试用说明](clients/README.md#手动试用)完成两笔独立订单。付款失败时停止并核对该单，不自动重试。
+`upstream` 调用上游完整单元测试，含 4 GiB 级临时文件，启动前检查 30 GB 空闲空间。`smoke` 检查启动与退出，不下单。`browser` 用测试脚本点击签字并核账。如需自己操作，在已配置环境的终端运行 `sh xchain/本机复测.sh manual`，按[手动试用说明](clients/README.md#手动试用)完成两笔独立订单。付款失败时停止并核对该单，不自动重试。
 
 在仓库根目录执行 `shasum -a 256 -c xchain/SHA256SUMS` 可检查本次新增及修改的源码、说明和证据。验收日志中的本机路径已作脱敏处理。

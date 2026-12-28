@@ -1,0 +1,12 @@
+$TEST_ROOT/probe-cg4u4tmy
+Traceback (most recent call last):
+  File "<stdin>", line 6, in <module>
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/contextlib.py", line 117, in __enter__
+    return next(self.gen)
+  File "$REPO/xchain/localnet.py", line 93, in running
+    info = rpc("getblockchaininfo")
+  File "$REPO/xchain/localnet.py", line 67, in rpc
+    check(proc.poll() is None, f"daemon exited with code {proc.returncode}")
+  File "$REPO/xchain/localnet.py", line 22, in check
+    raise AssertionError(label)
+AssertionError: daemon exited with code 1

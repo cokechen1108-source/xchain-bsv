@@ -1,0 +1,19 @@
+REJECT unapproved-origin
+REJECT subframe
+REJECT wrong-role
+REJECT wrong-network
+REJECT wrong-genesis
+REJECT altered-fee
+REJECT reordered-payouts
+REJECT redirect-payee
+REJECT claimant-as-payee
+REJECT altered-order
+REJECT altered-file
+REJECT altered-package
+REJECT altered-wire
+REJECT altered-message
+REJECT wrong-lock-expiry
+REJECT wrong-redeem
+REJECT missing-approval
+REJECT confused-approval
+PASS synthetic lock and extension rejection cases

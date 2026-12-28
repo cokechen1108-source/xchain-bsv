@@ -1,0 +1,1 @@
+PASS sealed roles, 5 restore rejections, 3 ordinary quote rejections, fresh process, two nodes, restored 100000, spent 99000 + 1000 fee c5b9a9205583ea6568775526ca16a3af6dbc162dda584ceeda8e182f05d369a1

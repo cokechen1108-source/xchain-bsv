@@ -1,0 +1,64 @@
+{"block": "bad-txns-premature-spend-of-coinbase", "candidate": 100, "pool": "16: bad-txns-premature-spend-of-coinbase", "test": "reward-immature"}
+{"block": "xc-witness", "candidate": 101, "pool": "16: xc-witness", "test": "no-signature"}
+{"block": "xc-witness", "candidate": 101, "pool": "16: xc-witness", "test": "legacy-key"}
+{"block": "xc-witness", "candidate": 101, "pool": "16: xc-witness", "test": "unknown-algorithm"}
+{"block": "xc-signature", "candidate": 101, "pool": "16: xc-signature", "test": "network"}
+{"block": "xc-signature", "candidate": 101, "pool": "16: xc-signature", "test": "expiry-resign"}
+{"block": "xc-signature", "candidate": 101, "pool": "16: xc-signature", "test": "payee-resign"}
+{"block": "xc-redeem", "candidate": 101, "pool": "16: xc-redeem", "test": "wrong-redeem"}
+{"block": "xc-key", "candidate": 101, "pool": "16: xc-key", "test": "wrong-signer"}
+{"candidate": 101, "test": "pool-mature", "txid": "9be652fd0d9e2f9e2334c7698de22df0399715344aed71f814a896d56542411b"}
+{"height": 101, "index": "ec38d1d6d26259ebd13ed00e5a1f6131b1d230e478acfb19ff1f12b6dd63bc49", "test": "funding-spv-xcai", "txid": "9be652fd0d9e2f9e2334c7698de22df0399715344aed71f814a896d56542411b"}
+{"block": "xc-output", "candidate": 102, "pool": "16: xc-output", "test": "inspect-wrong-lock"}
+{"block": "xc-output", "candidate": 102, "pool": "16: xc-output", "test": "inspect-wrong-amount"}
+{"block": "xc-output", "candidate": 102, "pool": "16: xc-output", "test": "inspect-index"}
+{"block": "xc-source", "candidate": 102, "pool": "16: xc-source", "test": "inspect-position"}
+{"block": "xc-time", "candidate": 102, "pool": "16: xc-time", "test": "script-too-early"}
+{"block": "xc-quota-limit", "candidate": 102, "pool": "16: xc-quota-limit", "test": "quota-plus-one"}
+{"block": "xc-quota-successor", "candidate": 102, "pool": "16: xc-quota-successor", "test": "quota-reset"}
+{"block": "xc-quota-scope", "candidate": 102, "pool": "16: xc-quota-scope", "test": "quota-cross"}
+{"block": "xc-quota-scope", "candidate": 102, "pool": "16: xc-quota-scope", "test": "quota-redirect"}
+{"debit": 9000, "test": "quota-race", "winner": "8ed914602dbbc0cf981ab229cea7be6eea33d615359e1b64755324ec64860fb7"}
+{"block": "xc-roles", "candidate": 102, "pool": "16: xc-roles", "test": "spare-alone"}
+{"block": "xc-roles", "candidate": 102, "pool": "16: xc-roles", "test": "recovery-alone"}
+{"block": "xc-cosign", "candidate": 102, "pool": "16: xc-cosign", "test": "bad-cosigner"}
+{"block": "xc-pending", "candidate": 102, "pool": "16: xc-pending", "test": "recovery-redirect"}
+{"candidate": 102, "test": "pool-inspect-valid", "txid": "bee74ea8c537749b5bfbd9f061543674882ffabe0854fa44f94af7cde3cc9e6a"}
+{"block": "xc-quota-limit", "candidate": 103, "pool": "16: xc-quota-limit", "test": "quota-cumulative"}
+{"block": "xc-cancel", "candidate": 103, "pool": "16: xc-cancel", "test": "cannot-complete-at-s+1"}
+{"block": "xc-time", "candidate": 103, "pool": "16: xc-time", "test": "script-at-e-1"}
+{"candidate": 103, "test": "pool-expiry-e", "txid": "e12e3884a4bf3439cd61df2e7681fc58f1a4dc58cdc55c323ac4e74e6bd6ce55"}
+{"block": "xc-expired", "candidate": 104, "pool": "64: xc-expired", "test": "expiry-e+1"}
+{"block": "xc-cancel", "candidate": 104, "pool": "16: xc-cancel", "test": "cannot-complete-at-s+2"}
+{"candidate": 104, "test": "pool-cancel-s+2", "txid": "dc0aeeb6e23eb6b2df306a7f13f6079b79ed32cd36d825878e3d1df3f3f69618"}
+{"block": "xc-finish", "candidate": 105, "pool": "16: xc-finish", "test": "cannot-cancel-at-s+3"}
+{"candidate": 105, "test": "pool-finish-s+3", "txid": "31d8a6e310e3f084263a1c1d3fc5c2770ba4c42261a3502c41b4ee635149f441"}
+{"block": "xc-roles", "candidate": 106, "pool": "16: xc-roles", "test": "old-daily-after-recovery"}
+{"block": "xchain-local-nonfinal", "candidate": 106, "pool": "64: xchain-local-nonfinal", "test": "absolute-too-early"}
+{"block": "bad-txns-nonfinal", "candidate": 106, "pool": "64: non-BIP68-final", "test": "relative-too-early"}
+{"block": "xc-claim-window", "candidate": 106, "pool": "16: xc-claim-window", "test": "claim-h+5"}
+{"block": "xc-claim-proof", "candidate": 107, "pool": "16: xc-claim-proof", "test": "wrong-secret"}
+{"block": "xc-claim-proof", "candidate": 107, "pool": "16: xc-claim-proof", "test": "wrong-claim-key"}
+{"block": "xc-claim-window", "candidate": 107, "pool": "16: xc-claim-window", "test": "missing-expiry"}
+{"block": "xc-claim-expiry", "candidate": 107, "pool": "16: xc-claim-expiry", "test": "excessive-expiry"}
+{"block": "xc-split", "candidate": 107, "pool": "16: xc-split", "test": "split-order"}
+{"block": "xc-split", "candidate": 107, "pool": "16: xc-split", "test": "split-missing"}
+{"block": "xc-split", "candidate": 107, "pool": "16: xc-split", "test": "split-extra"}
+{"block": "xc-split", "candidate": 107, "pool": "16: xc-split", "test": "split-duplicate"}
+{"block": "xc-split", "candidate": 107, "pool": "16: xc-split", "test": "split-plus-one"}
+{"block": "xc-split", "candidate": 107, "pool": "16: xc-split", "test": "split-fee"}
+{"block": "xc-split", "candidate": 107, "pool": "16: xc-split", "test": "split-assistant"}
+{"block": "xc-refund", "candidate": 107, "pool": "16: xc-refund", "test": "refund-too-early"}
+{"candidate": 107, "test": "pool-absolute", "txid": "1ef9a7d21f1a68c92744d6c9b92167076296f29b18bf9a2f69154c29687753e5"}
+{"candidate": 107, "test": "pool-relative", "txid": "0dbf04d7349550156eaa9b4c704f6f5d68b87087d60e36e0f57828037ac542d7"}
+{"candidate": 107, "test": "pool-claim-h+6", "txid": "27c57a80968dde60cabb260b303086da9dfcbb7881f6e4802566e51dcf58326f"}
+{"candidate": 110, "test": "pool-new-quota-window", "txid": "0db805e0a04664b213375a38a29f5b8ab169f4cc66579373cef54c1d64b8be21"}
+{"candidate": 111, "test": "pool-revoke", "txid": "f703b62417febfd49a59ff7704b39f7a03a95d46ea0fede3704330a2811f22b5"}
+{"block": "xc-refund", "candidate": 137, "pool": "16: xc-refund", "test": "refund-h+36"}
+{"candidate": 137, "test": "pool-claim-h+36", "txid": "c31302b54b424dffb9ed03bb695fcabba3c3a92c1c6f4b8b42d4bebbb00eba24"}
+{"block": "xc-expired", "candidate": 138, "pool": "64: xc-expired", "test": "claim-h+37"}
+{"block": "xc-refund", "candidate": 138, "pool": "16: xc-refund", "test": "refund-redirect"}
+{"candidate": 138, "test": "pool-refund-h+37", "txid": "5be22e1001aecac54e7db73bfcf56a52d851aed46e44728be074b7115fbace64"}
+{"claim": "27c57a80968dde60cabb260b303086da9dfcbb7881f6e4802566e51dcf58326f", "last_claim": "c31302b54b424dffb9ed03bb695fcabba3c3a92c1c6f4b8b42d4bebbb00eba24", "refund": "5be22e1001aecac54e7db73bfcf56a52d851aed46e44728be074b7115fbace64", "test": "settlements"}
+{"height": 140, "removed": "6c6419b6061589d4d9c5083424c4c8e391611d3fa2baf1f346694198559725bc", "test": "reorg", "tip": "7c669e8d63a02f5f72607d0b4a85f61253d956ab59b7b67d91bcd8f3ea53a436"}
+{"complete": true, "recorded_events": 63, "restart_height": 140, "release_gate": "simulation-only", "network": "xchain-local-v2"}

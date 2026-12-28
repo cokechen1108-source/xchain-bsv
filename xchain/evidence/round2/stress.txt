@@ -1,0 +1,4 @@
+{"handshake": "ok", "initial": 110, "topology": "A-B-C"}
+{"admission_ms": 1510, "block_ms": 2284, "bytes": 3978453, "parallel_rpc": 4, "propagation_tail_ms": 12512, "receipt": "verified", "signed": 1024}
+{"height": 116, "replaced_height": 113, "tip": "1e3a0ecd56674ed495c5cebaf81e2d4c37152a2a86c7b37e3f68bf6c7af8cb7a", "work": 234}
+{"growth_crossed": true, "restart_height": 132, "tip": "0b82063c70596603bed5c243aa69c9e54b0d2f026ca2b6844a53d0b018ef404a"}

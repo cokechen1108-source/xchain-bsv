@@ -1,0 +1,44 @@
+{
+  "passed": true,
+  "mode": "mock",
+  "checks": [
+    [
+      "seller",
+      "wallet-opened"
+    ],
+    [
+      "seller",
+      "price-checked"
+    ],
+    [
+      "seller",
+      "publish"
+    ],
+    [
+      "seller",
+      "reselect"
+    ],
+    [
+      "buyer",
+      "joined"
+    ],
+    [
+      "seller",
+      "pack"
+    ],
+    [
+      "buyer",
+      "checked"
+    ],
+    [
+      "seller",
+      "pending-review"
+    ],
+    [
+      "buyer",
+      "pending-review"
+    ]
+  ],
+  "paymentRequests": 0,
+  "transactions": 0
+}

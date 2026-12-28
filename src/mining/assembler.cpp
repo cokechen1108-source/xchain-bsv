@@ -2,6 +2,7 @@
 // Distributed under the Open BSV software license, see the accompanying file LICENSE.
 
 #include "pow.h"
+#include "xchain/local.h"
 
 #include <chainparams.h>
 #include <config.h>
@@ -34,6 +35,14 @@ uint64_t BlockAssembler::ComputeMaxGeneratedBlockSize(const CBlockIndex* pindexP
         auto medianPastTime { pindexPrev->GetMedianTimePast() };
         maxGeneratedBlockSize = mConfig.GetMaxGeneratedBlockSize(medianPastTime);
         maxBlockSize = mConfig.GetMaxBlockSize();
+    }
+
+    // The test chain's capacity changes at a known height. Reserve the
+    // normal assembly margin so the pool can replace the placeholder coinbase.
+    if (pindexPrev && mConfig.GetChainParams().NetworkIDString() == xchain::local::network)
+    {
+        maxBlockSize = xchain::local::capacity(pindexPrev->GetHeight() + 1);
+        maxGeneratedBlockSize = maxBlockSize;
     }
 
     // Limit size to between 1K and MaxBlockSize-1K for sanity:

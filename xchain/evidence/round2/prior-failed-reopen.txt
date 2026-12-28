@@ -1,0 +1,15 @@
+{"ready": true, "roles": ["seller", "buyer"], "orders": 0, "new_payment_requests": 0, "identical_extension": true}
+Traceback (most recent call last):
+  File "$REPO/xchain/clients/test_durable_ui.py", line 113, in <module>
+    main()
+  File "$REPO/xchain/clients/test_durable_ui.py", line 108, in main
+    ids=ui(args,root,create)
+  File "$REPO/xchain/clients/durable_ui.py", line 89, in ui
+    test(app,pages)
+  File "$REPO/xchain/clients/test_durable_ui.py", line 72, in create
+    sign(app,seller,'seller','publish','list-ready','卖家签署挂单','listed')
+  File "$REPO/xchain/clients/test_durable_ui.py", line 24, in sign
+    check(page.locator('body').get_attribute('data-state')!='error','stopped before signing')
+  File "$REPO/xchain/clients/qa.py", line 23, in check
+    if not ok: raise AssertionError(label)
+AssertionError: stopped before signing

@@ -15,7 +15,7 @@ export function fromSender(sender: chrome.runtime.MessageSender) {
   return origin
 }
 
-import { verifyApproval } from './offer'
+import { checkPrice, verifyApproval } from './offer'
 import { bytesToHex as hex, hexToBytes as decode, concatBytes as join } from '@noble/hashes/utils.js'
 import { sha256 } from '@noble/hashes/sha2.js'
 declare const GENESIS: string, ORIGINS: string[]
@@ -50,17 +50,19 @@ export function validate(p:any, origin:string, ownKey:string, platform?:string) 
   requireOk(p.publicKey===ownKey && ownKey===(mode===1?p.sellerKey:p.buyerKey),'签字身份不符')
   if (mode===1) requireOk(platform===p.platformKey,'平台地址不符')
   const keys = [p.buyerKey,p.sellerKey,p.platformKey,p.payeeKey]
-  requireOk(new Set(keys).size===4 && p.fee===1000 && p.amount===100000 &&
-    Array.isArray(p.payouts) && p.payouts.length===2 && p.payouts[0]===70000 && p.payouts[1]===30000,'分账或费用不符')
+  requireOk(new Set(keys).size===4,'收款身份重复')
+  checkPrice(p)
+  const [sellerNet, commission] = p.payouts
+  const escrow = p.amount+p.fee
   const [buyer,seller,partner,payee] = keys.map(k=>sha256(field(k,1312)))
   const id = field(p.order)
-  const terms = join(b(2),id,buyer,seller,partner,field(p.secretHash),amount(70000),amount(30000),
-    amount(1000),field(p.fileHash),field(p.packageHash),payee)
+  const terms = join(b(2),id,buyer,seller,partner,field(p.secretHash),amount(sellerNet),amount(commission),
+    amount(p.fee),field(p.fileHash),field(p.packageHash),payee)
   // Recheck both independent seller approvals inside the extension, including for refunds.
   verifyApproval({...p,action:'publish'},p.listingApproval)
   verifyApproval({...p,action:'authorize'},p.orderApproval)
   const source = mode===0 ? ordinary(buyer) : terms
-  const value = mode===0 ? 5000000000 : 101000
+  const value = mode===0 ? 5000000000 : escrow
   requireOk(p.redeem===hex(source) && p.sourceValue===value, '原锁不符')
   const extra = mode===1 ? field(p.secret) : new Uint8Array()
   requireOk(mode===1 ? hex(sha256(extra))===p.secretHash : !('secret' in p),'交付承诺不符')
@@ -74,8 +76,8 @@ export function validate(p:any, origin:string, ownKey:string, platform?:string) 
   }
   const expiry = mode===1 ? p.lock.height+36 : 0
   requireOk(p.expiry===expiry, '到期高度不符')
-  const outputs = mode===0 ? [output(101000,terms),output(value-102000,ordinary(buyer))] :
-    mode===1 ? [output(70000,ordinary(payee)),output(30000,ordinary(partner))] : [output(100000,ordinary(buyer))]
+  const outputs = mode===0 ? [output(escrow,terms),output(value-escrow-p.fee,ordinary(buyer))] :
+    mode===1 ? [output(sellerNet,ordinary(payee)),output(commission,ordinary(partner))] : [output(p.amount,ordinary(buyer))]
   outputs.push(join(amount(0), b(7,0,0x6a,4), le(expiry)))
   const raw=join(le(2),b(1),field(p.sourceTxid).reverse(),le(0),b(0),le(0xffffffff),b(outputs.length),...outputs,le(0))
   requireOk(p.rawUnsigned===hex(raw),'待签交易不符')

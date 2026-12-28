@@ -1,0 +1,8 @@
+To re-run tests using the same seed, set the following environment variable:
+[seed omitted]
+Running 7 test cases...
+
+Test module "Bitcoin Test Suite" has passed with:
+  7 test cases out of 1119 passed
+  1112 test cases out of 1119 skipped
+  18 assertions out of 18 passed

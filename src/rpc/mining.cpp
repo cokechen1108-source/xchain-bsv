@@ -4,6 +4,7 @@
 // Distributed under the Open BSV software license, see the accompanying file LICENSE.
 
 #include "rpc/mining.h"
+#include "xchain/local.h"
 #include "amount.h"
 #include "block_index_store.h"
 #include "chain.h"
@@ -585,12 +586,16 @@ void getblocktemplate(const Config& config,
     }
 
     // "-standalone" is an undocumented option.
-    if ((g_connman->GetNodeCount(CConnman::CONNECTIONS_ALL) == 0) && !gArgs.IsArgSet("-standalone"))
+    // The isolated v2 chain bootstraps from its fixed test genesis without
+    // peers. Keep the upstream connection and sync gates for all other chains.
+    const bool localV2 = config.GetChainParams().NetworkIDString() == xchain::local::network;
+    if (!localV2 && (g_connman->GetNodeCount(CConnman::CONNECTIONS_ALL) == 0) &&
+        !gArgs.IsArgSet("-standalone"))
     {
         throw JSONRPCError(RPC_CLIENT_NOT_CONNECTED, "Bitcoin is not connected!");
     }
 
-    if (IsInitialBlockDownload()) {
+    if (!localV2 && IsInitialBlockDownload()) {
         throw JSONRPCError(RPC_CLIENT_IN_INITIAL_DOWNLOAD,
                            "Bitcoin is downloading blocks...");
     }
@@ -657,7 +662,7 @@ void getblocktemplate(const Config& config,
 
         if (pindexPrev != tip ||
             (mempool.GetTransactionsUpdated() != nTransactionsUpdatedLast &&
-             ((GetTime() - nStart > 5) || nTransactionsUpdatedLast < mempool.GetFrozenTxnUpdatedAt()))) {
+             (localV2 || (GetTime() - nStart > 5) || nTransactionsUpdatedLast < mempool.GetFrozenTxnUpdatedAt()))) {
             // Clear pindexPrev so future calls make a new block, despite any
             // failures from here on
             pindexPrev = nullptr;
@@ -670,7 +675,13 @@ void getblocktemplate(const Config& config,
             if(!mining::g_miningFactory) {
                 throw JSONRPCError(RPC_INTERNAL_ERROR, "No mining factory available");
             }
-            CScript scriptDummy = CScript() << OP_TRUE;
+            // Candidate checks require a syntactically valid v2 payout.
+            // Work providers replace the placeholder with their payout lock.
+            CScript scriptDummy;
+            if (localV2) {
+                scriptDummy << std::vector<uint8_t>(32, 0) << OP_DROP;
+            }
+            scriptDummy << OP_TRUE;
             pblocktemplate = mining::g_miningFactory->GetAssembler()->CreateNewBlock(scriptDummy, pindexPrev);
             if (!pblocktemplate) {
                 throw JSONRPCError(RPC_OUT_OF_MEMORY, "Out of memory");
@@ -771,6 +782,9 @@ void getblocktemplate(const Config& config,
 
         // NOLINTNEXTLINE(*-narrowing-conversions)
         int64_t defaultmaxBlockSize = config.GetChainParams().GetDefaultBlockSizeParams().maxGeneratedBlockSizeAfter;
+        if (localV2) {
+            defaultmaxBlockSize = static_cast<int64_t>(xchain::local::capacity(pindexPrev->GetHeight() + 1));
+        }
         jWriter.pushKV("sizelimit", defaultmaxBlockSize);
 
         jWriter.pushKV("curtime", pblock->GetBlockTime());

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>xChain · 测试钱包</title><link rel="stylesheet" href="wallet.css"></head>
+<body><main>
+<header><strong>xChain</strong><span id="mode"></span></header>
+<h1>测试钱包</h1>
+<p>仅限合成测试数据。使用全新的测试口令，切勿输入日常钱包资料或真实资金信息。</p>
+<div class="bar"><b id="state">正在检查钱包</b><button id="refresh">刷新记录</button><button id="lock" hidden>立即锁定</button></div>
+<p role="status" id="status"></p>
+<section id="account" hidden>
+<h2>本机账户</h2><label>日常公钥指纹</label><code id="id"></code>
+<label>测试收款地址</label><code id="address"></code>
+<details><summary>查看公开收款公钥</summary><textarea id="publicKey" readonly></textarea></details>
+<p>签字记录只反映本钱包已批准的动作。入块与到账请到交易页核对。</p>
+<ol id="orders"></ol>
+</section>
+<section id="access" hidden>
+<h2 id="heading"></h2><p id="hint"></p>
+<form id="login" autocomplete="off">
+<label>测试口令<input type="password" id="password" minlength="16" maxlength="128" required autocomplete="off"></label>
+<label id="repeat">再次输入<input type="password" id="confirm" minlength="16" maxlength="128" autocomplete="off"></label>
+<button id="submit" class="primary">确认</button>
+</form>
+</section>
+<section id="import" hidden>
+<h2>从加密备份恢复</h2>
+<p>仅可在新环境恢复同一网络、同一测试模式的账户。历史订单只读，不补发签字。R8 的包、订单和节点数据需单独保留。</p>
+<form id="recovery" autocomplete="off">
+<label>钱包文件<input id="file" type="file" accept=".xcw" required></label>
+<label>备份口令<input type="password" id="recoverPassword" autocomplete="off" required minlength="16" maxlength="128"></label>
+<button id="restore">恢复到此环境</button>
+</form>
+</section>
+<section id="saved" hidden>
+<h2>加密备份</h2>
+<p>包含收款账户和测试签字记录。请在订单状态变化后重新保存。自动验收环境每次启动都会新建浏览器配置。</p>
+<button id="backup" class="primary">保存钱包备份</button>
+</section>
+<section id="platform" hidden>
+<h2>卖方平台分账</h2>
+<p>仅卖方新订单使用。请从平台独立测试钱包复制公钥和指纹，核对后设置。平台持有自己的收款钥匙。临时演示订单不补发分账。</p>
+<code id="partner"></code>
+<form id="partnerForm" autocomplete="off">
+<label>平台公开收款公钥<textarea id="partnerKey" required maxlength="2624"></textarea></label>
+<label>平台公钥指纹<input id="fingerprint" required maxlength="64"></label>
+<button id="setPartner">核对并设置平台</button>
+</form></section>
+<section id="payment" hidden>
+<h2>普通转账</h2>
+<p>单笔、单个来源。支持日常账户收款、订单找零和退款。签字前请自行核实节点上该笔输出仍可用，核对收款地址和到期高度。钱包只导出已签交易，不广播。</p>
+<form id="transfer" autocomplete="off">
+<label>前序交易原文（十六进制）<textarea id="previous" maxlength="524288" required></textarea></label>
+<div class="row"><label>输出序号<input type="number" id="index" required min="0" max="127" value="0"></label>
+<label>到期高度<input type="number" id="payExpiry" required min="1" max="4294967295"></label></div>
+<label>收款地址<input id="recipient" required maxlength="77"></label>
+<label>转账金额（最小单位）<input type="number" id="value" required min="1"></label>
+<button id="review">预览转账明细</button></form>
+<div id="draft" hidden><pre id="details"></pre>
+<button id="cancelPayment">取消</button> <button id="confirmPayment" class="primary">确认签署并导出</button></div>
+<div id="receipt"></div>
+<h3>已签转账记录</h3><ol id="payments"></ol>
+</section>
+<section id="identity" hidden>
+<h2>三钥身份</h2><code id="owner"></code>
+<p>仅签署登记资料。登记生效还需用指定来源构造交易、入块并通过索引验证。身份编号不能单独证明归属。</p>
+<form id="registration" autocomplete="off">
+<label>测试输入（交易编号和输出序号）<input id="source" placeholder="64 位小写十六进制交易编号:0" required></label>
+<div class="row"><label>找回等待块数<input type="number" min="1" max="4294967295" value="3" required id="delay"></label>
+<label>登记到期高度<input type="number" min="1" max="4294967295" required id="expiry"></label></div>
+<p>每个角色都要设置独立的测试口令，至少 16 个字符。签署后请立即分别保存登记资料和三组加密备份。加密包可在解锁后重新下载。</p>
+<label>日常口令<input type="password" id="daily" autocomplete="off" required minlength="16" maxlength="128"></label>
+<label>备用口令<input type="password" id="spare" autocomplete="off" required minlength="16" maxlength="128"></label>
+<label>找回口令<input type="password" id="rekey" autocomplete="off" required minlength="16" maxlength="128"></label>
+<button id="register">签署本次身份登记资料</button>
+</form>
+<button id="reexport" hidden>重新导出登记和角色备份</button><div id="files"></div>
+</section>
+</main><script type="module" src="wallet.js"></script></body></html>
