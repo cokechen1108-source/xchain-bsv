@@ -1,0 +1,14 @@
+Bitcoin SV version v1.2.3.0-unk-dev
+Copyright (C) 2009-2026 The Bitcoin developers
+
+Please contribute if you find Bitcoin SV useful. Visit <https://bitcoinsv.io>
+for further information about the software.
+The source code is available from <https://github.com/bitcoin-sv/bitcoin-sv>.
+
+This is experimental software.
+Distributed under the Open BSV software license, see the accompanying file
+LICENSE
+
+This product includes software developed by the OpenSSL Project for use in the
+OpenSSL Toolkit <https://www.openssl.org> and cryptographic software written by
+Eric Young and UPnP software written by Thomas Bernard.

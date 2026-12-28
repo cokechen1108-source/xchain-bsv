@@ -1,0 +1,32 @@
+{
+  "changed_node_files": 0,
+  "daemon": "24cebd6749eaf4c10f2705e1be336ccf14a925dc13e0e649a5e5cec877028b19",
+  "exit_codes": {
+    "js": 0,
+    "nodes": 0,
+    "python": 0
+  },
+  "js_invalid": 41,
+  "js_restore": {
+    "independentBackups": 2,
+    "rejectedAfterDestroy": true,
+    "rejectedNetworkOrVersion": true,
+    "rejectedTamper": true,
+    "rejectedWrongPassword": true,
+    "sameIdentity": true,
+    "signedChange": true
+  },
+  "m2_source_matches": 47,
+  "node": "v22.23.2",
+  "openssl": "OpenSSL 3.6.5 29 Sep 2026 (Library: OpenSSL 3.6.5 29 Sep 2026)",
+  "python": "3.9.6",
+  "python_tests": 19,
+  "sdk_isolated_js_build_and_sign": true,
+  "sdk_isolated_python_sign_and_queries": true,
+  "sdk_zip_sha256": "83d2cecd7c2d1e0d83b6984d8041591aaa1e2291b4301a00329e90bbcbdcdbc7",
+  "sdk_zip_verified_files": 22,
+  "tree": "dbc8576f7c63d1c454abccbc7310f9fef74e5825",
+  "warnings": [
+    "Warning: Reducing -maxoutboundconnections from 8 to 0, because of system limitations"
+  ]
+}

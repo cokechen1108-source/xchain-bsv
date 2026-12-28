@@ -1,0 +1,72 @@
+{
+  "block_bytes": {
+    "maximum": 175039,
+    "mean": 103814.0,
+    "minimum": 39064,
+    "n": 126,
+    "p50": 97339,
+    "p95": 175039
+  },
+  "block_rpc_ns": {
+    "maximum": 37492000,
+    "mean": 24588107.492,
+    "minimum": 10927209,
+    "n": 126,
+    "p50": 24945166,
+    "p95": 35901333
+  },
+  "blocks_bytes": 13080564,
+  "confirmed": 3360,
+  "passed": true,
+  "peer_readback_ns": {
+    "maximum": 302488209,
+    "mean": 179343464.603,
+    "minimum": 136064000,
+    "n": 126,
+    "p50": 153838167,
+    "p95": 296156667
+  },
+  "rss_bytes": {
+    "a": {
+      "maximum": 178012160,
+      "mean": 166895582.834,
+      "minimum": 158138368,
+      "n": 247,
+      "p50": 166117376,
+      "p95": 176685056
+    },
+    "b": {
+      "maximum": 161759232,
+      "mean": 160662764.308,
+      "minimum": 158564352,
+      "n": 247,
+      "p50": 160661504,
+      "p95": 161677312
+    }
+  },
+  "sdk_verify_ns": {
+    "maximum": 2005625,
+    "mean": 151656.243,
+    "minimum": 84458,
+    "n": 3360,
+    "p50": 139833,
+    "p95": 237500
+  },
+  "seconds": 126.380033958,
+  "streams": {
+    "blocks.jsonl": "e2f699bf7a18540b7804380b3530ed4b37bef7484adb491fba5c2e3f9eeb0759",
+    "rss.jsonl": "0a275ab3a7c84cb3665b6fa90024c4a68609696312e9d2f70c81a98d65fa6675",
+    "summary.json": "453b7ee59d7ee2e31726b3bf9c40e46dd033b9297aff4d8faa39845fdc13ae92",
+    "transactions.jsonl": "6d7b4732fe347f3118c82704d7b6e30111d93d1352016847a0628ecf59851f99"
+  },
+  "submission_ns": {
+    "maximum": 10806875,
+    "mean": 2163594.159,
+    "minimum": 1147458,
+    "n": 3360,
+    "p50": 2108834,
+    "p95": 3146666
+  },
+  "tps": 26.5865,
+  "transfers_bytes": 13053600
+}

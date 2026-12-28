@@ -1,0 +1,5 @@
+ src/mining/journaling_block_assembler.cpp |  5 +++--
+ src/script/pq_signature.cpp               | 55 +++++++++++++++++++++++++++++++++++++++++++++----------
+ src/script/pq_signature.h                 |  5 +++--
+ src/validation.cpp                        | 11 ++++++-----
+ 4 files changed, 57 insertions(+), 19 deletions(-)

@@ -1,0 +1,50 @@
+{
+  "passed": true,
+  "branch": "dev/minimal-pq-bsv",
+  "base": "0b0bc2eb0554f953aaade611cb7e0c1820b8785a",
+  "result_tree": "09670dd1d38b9186c5f6306974a67dd4f565c134",
+  "unchanged_from_m3": 66,
+  "m4_files": 21,
+  "cumulative_files": 87,
+  "temporary_index_replays": 2,
+  "actual_index_clean": true,
+  "daemon_sha256": "24cebd6749eaf4c10f2705e1be336ccf14a925dc13e0e649a5e5cec877028b19",
+  "zip_sha256": "b48631f18c41f468475dbe0cd80db96359346a09cd055abcab773a3601e5845f",
+  "zip_members": 90,
+  "kit_rebuilt_binary_files_identical": 14,
+  "kit_startup": {
+    "ports": {
+      "39566": {
+        "assets_verified": 3,
+        "wrong_origin_status": 400
+      },
+      "39567": {
+        "assets_verified": 3,
+        "wrong_origin_status": 400
+      }
+    },
+    "isolated": true,
+    "connections": 0,
+    "payments": 0,
+    "initial_height": 0
+  },
+  "browser_automation_passed": true,
+  "windows": 15,
+  "payments": 2,
+  "records": 11,
+  "ratings": [
+    "honest",
+    "fraud"
+  ],
+  "failed_early_attempts": 3,
+  "failed_early_attempt_payment_requests": 0,
+  "corrupt_package_refused": true,
+  "download_sha256": "64d48f2591beb589610c1b00c55b18b9a0f0719915565180742e5b1bac1d6480",
+  "replay_matched": true,
+  "screenshots_verified": 27,
+  "offline_file_negative": 10,
+  "simulated_extension_refusals": 26,
+  "load_recomputed": true,
+  "confirmed": 3360,
+  "scope": "isolated local tests with synthetic data only"
+}

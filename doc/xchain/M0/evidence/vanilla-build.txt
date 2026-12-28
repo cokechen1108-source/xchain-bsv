@@ -1,0 +1,3 @@
+src/compat/glibc_sanity.cpp:16:18: error: exception specification in declaration does not match previous declaration
+src/net/fixed_len_multi_parser.cpp:74:37: error: no matching function for call to 'min'
+src/net/tx_parser.cpp:47:35: error: no matching function for call to 'min'

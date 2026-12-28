@@ -1,0 +1,84 @@
+{
+  "frozen": {
+    "bitcoind": "361099d0d4fce99b4dd77547f7e5a76d703fc81e0024de09906be832ee920f8c",
+    "accept.py": "a601b57d6f7377b7521aff88b3b9a021bf74672875813aedf1f8f372dc1bf335",
+    "authorization.py": "7f27b3751ed023082688b5ef356278ab72b7f056f7db518aedda874ddc019469",
+    "budget.py": "b43ebe28c374089d800d6cba521fdd44d06678862075b8ab7063e49f06368fdc",
+    "isolation.py": "767ad51b59a6cd2821f1e772e353aa4c77e34e62cd4003f0fa3902c6a2306b5e",
+    "policy.py": "2e71fa0677e1e5a3eed321672be1f68adc06d8d1675793f8f361fbc6ec7a1f2c",
+    "testkey.py": "e36ecb8f08ff10d52b0a1ff853eb4c861c494017b008759c5db2d717b73aaf26"
+  },
+  "cli_sha256": "1e3e2781dc0eec2e2a2e0ed83b64dd40ef7a3dc30d27f64ebd70bc0cabbe6fec",
+  "compatibility_headers": {
+    "apple-clang.cmake": "3abd96cd1d85671e027127e20334a33b7b6a87fd75b239761f0a41d1ce7fa795",
+    "darwin-memcpy.hpp": "cbd9990080edb4261b644aac675d6cc2de64351fc8bab57a6a200f734c627460",
+    "darwin-min.hpp": "0b3fe90302276954108336466e6fceb3d08ab7d0a93b0decddc6f6bc9060e095"
+  },
+  "verified_libraries": {
+    "src/crypto/libcrypto.a": "875857d703d2e85432cd02673f739ac691d3ca0dbf9894ea2ec052ff8cd97148",
+    "src/leveldb/crc32c/libcrc32c.a": "91e5bb6bc37748413240394c63e781ebdc9307e0edba74808c74089ffebcacc3",
+    "src/leveldb/libleveldb.a": "15b79aaa2853f5c52ec537c124102ef98225e28354073396c4251ca361c42166",
+    "src/libbitcoinconsensus.a": "89abd2092bdf7b485cff1daee145d1de556f7790d81ea18e975a14a35c829393",
+    "src/libcommon.a": "eace39742d085a196e84d0ede463ee8a2ca6db7f1764e3a4d1f6b4fdc50b720b",
+    "src/librpcclient.a": "105cfd25b77b999f347e1d34fc81a1a607374d6fd67200e15cbb9bcb941153ff",
+    "src/libserver.a": "9ccc9a54499a50944de1b4961b036d6fd1977eae0512153887934d20d31ca095",
+    "src/libutil.a": "46b3798e5ec1aea4f474bd32487348472672fe61f7088373842d2fd8dc6d8183",
+    "src/secp256k1/src/libsecp256k1.a": "36db318b5030be22cfab815ca2caa5fdb156c7a7d97e3e36ee4d0ec5d88e61a8",
+    "src/univalue/libunivalue.a": "027b08ab4f177bfb4c95514d77a588fbafb94a3b2a79677720ca49a3813e68ef"
+  },
+  "core_tests": 295,
+  "two_layer_rejections": [
+    "forged-signature",
+    "amount-after-signing",
+    "recipient-after-signing",
+    "other-genesis",
+    "other-domain",
+    "wrong-public-key",
+    "wrong-input-value",
+    "unsigned",
+    "bad-sighash",
+    "unknown-key-algorithm",
+    "trailing-data",
+    "over-transaction-budget",
+    "second-input-wrong-source-amount",
+    "unsigned-unrestricted-source",
+    "extra-stack-value",
+    "unapproved-sighash"
+  ],
+  "tests": {
+    "isolation": {
+      "exit": 0,
+      "events": 18
+    },
+    "accept": {
+      "exit": 0,
+      "events": 22
+    },
+    "authorization": {
+      "exit": 0,
+      "events": 5
+    },
+    "policy": {
+      "exit": 0,
+      "events": 1
+    },
+    "budget": {
+      "exit": 0,
+      "events": 4
+    }
+  },
+  "stderr": [
+    [
+      "isolation",
+      "Warning: Reducing -maxoutboundconnections from 8 to 0, because of system limitations"
+    ],
+    [
+      "accept",
+      "Warning: Reducing -maxoutboundconnections from 8 to 0, because of system limitations"
+    ],
+    [
+      "authorization",
+      "Warning: Reducing -maxoutboundconnections from 8 to 0, because of system limitations"
+    ]
+  ]
+}

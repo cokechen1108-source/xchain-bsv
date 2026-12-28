@@ -1,0 +1,18 @@
+{"case": "missing-dir", "reason": "dedicated absolute", "rejected": true, "untouched": true}
+{"case": "occupied-dir", "reason": "non-PQ data", "rejected": true, "untouched": true}
+{"case": "linked-dir", "reason": "dedicated absolute", "rejected": true, "untouched": true}
+{"case": "network-mix", "reason": "Unsupported", "rejected": true, "untouched": true}
+{"case": "magic-override", "reason": "Unsupported", "rejected": true, "untouched": true}
+{"case": "rpc-override", "reason": "Unsupported", "rejected": true, "untouched": true}
+{"case": "port-collision", "reason": "distinct unprivileged", "rejected": true, "untouched": true}
+{"case": "peer-without-opt-in", "reason": "PQ peers require", "rejected": true, "untouched": true}
+{"case": "other-loopback", "reason": "PQ peers require", "rejected": true, "untouched": true}
+{"bits": "0x207fffff", "bytes": 80, "case": "default-isolation", "chain": "xchain-pq-m1", "genesis": "6401552c78cde3290c5b27569b21aa078d008a05641440f09bae40d7558a9123", "p2p": false, "peers": 0}
+{"case": "restricted-rpc", "code": -32601, "method": "addnode"}
+{"case": "restricted-rpc", "code": -32601, "method": "setnetworkactive"}
+{"case": "restricted-rpc", "code": -32601, "method": "verifyscript"}
+{"case": "restricted-rpc", "code": -32601, "method": "signrawtransaction"}
+{"case": "restricted-rpc", "code": -32601, "method": "createrawtransaction"}
+{"case": "restricted-rpc", "code": -32601, "method": "validateaddress"}
+{"case": "local-restart", "disk_magic": "07e00a01", "net_magic": "58de9474", "peer": "127.0.0.1"}
+{"case": "isolation-complete", "passed": true}

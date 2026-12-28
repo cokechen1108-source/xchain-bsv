@@ -1,0 +1,20 @@
+ xchain/m3/CREDIT.md              |  52 +++++++++++++
+ xchain/m3/INDEX.md               |  43 +++++++++++
+ xchain/m3/JS.md                  |  82 ++++++++++++++++++++
+ xchain/m3/README.md              |  75 ++++++++++++++++++
+ xchain/m3/chain.py               |  65 ++++++++++++++++
+ xchain/m3/credit.py              | 183 ++++++++++++++++++++++++++++++++++++++++++++
+ xchain/m3/envelope.py            | 106 ++++++++++++++++++++++++++
+ xchain/m3/example.py             |  23 ++++++
+ xchain/m3/index.py               | 219 ++++++++++++++++++++++++++++++++++++++++++++++++++++
+ xchain/m3/local.py               |  46 +++++++++++
+ xchain/m3/query.py               |  27 +++++++
+ xchain/m3/sdk.mjs                | 248 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ xchain/m3/sdk.py                 | 167 ++++++++++++++++++++++++++++++++++++++++
+ xchain/m3/tests/acceptance.py    | 415 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ xchain/m3/tests/js_peer.mjs      |  44 +++++++++++
+ xchain/m3/tests/test_credit.py   | 176 ++++++++++++++++++++++++++++++++++++++++++
+ xchain/m3/tests/test_envelope.py | 120 +++++++++++++++++++++++++++++
+ xchain/m3/tests/test_index.py    | 173 +++++++++++++++++++++++++++++++++++++++++
+ xchain/m3/tests/test_js.mjs      | 174 ++++++++++++++++++++++++++++++++++++++++++
+ 19 files changed, 2438 insertions(+)
