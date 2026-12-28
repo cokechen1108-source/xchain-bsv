@@ -504,6 +504,9 @@ target_link_libraries(bitcoinconsensus common)
 
 # Bitcoin server facilities
 add_library(server
+	xchain/spend.cpp
+	xchain/spend.h
+	xchain/local.h
 	abort_node.cpp
 	abort_node.h
 	addrdb.cpp
@@ -712,6 +715,7 @@ target_include_directories(server
 )
 
 target_link_libraries(server
+	OpenSSL::Crypto
 	${EVENT_LIBRARY}
 	bitcoinconsensus
 	leveldb
@@ -818,6 +822,16 @@ if(BUILD_BITCOIN_MINER)
         target_link_libraries(bitcoin-miner ${TCMALLOC_LIBRARY})
     endif()
 
+endif()
+
+# Explicitly opt in to the wallet-free, non-monetary xChain boot test.
+if(NOT BUILD_BITCOIN_WALLET AND UNIX)
+    add_executable(xchain-labd EXCLUDE_FROM_ALL bitcoind.cpp xchain/lab_start.cpp)
+    target_compile_definitions(xchain-labd PRIVATE XCHAIN_LAB_ONLY=1)
+    target_link_libraries(xchain-labd server rpcclient $<$<PLATFORM_ID:Linux>:rt>)
+    if(ENABLE_TCMALLOC)
+        target_link_libraries(xchain-labd ${TCMALLOC_LIBRARY})
+    endif()
 endif()
 
 # bitcoind

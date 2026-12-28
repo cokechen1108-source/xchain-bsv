@@ -1,0 +1,5 @@
+*{box-sizing:border-box}body{margin:0;padding:22px 24px 86px;font:14px/1.45 -apple-system,BlinkMacSystemFont,sans-serif;color:#153339;background:#f7faf9}
+header{color:#457478}header b{font-size:19px;color:#006052}h1{font-size:23px;margin:15px 0 4px}p{margin:0 0 14px;color:#455c62}dl{display:grid;grid-template-columns:98px 1fr;gap:1px;background:#dce8e5;border:1px solid #dce8e5;border-radius:10px;overflow:hidden}
+dt,dd{padding:8px 10px;background:white;margin:0}dt{color:#39655c}dd{font:13px/1.45 ui-monospace,monospace;overflow-wrap:anywhere}
+footer{position:fixed;bottom:0;left:0;right:0;padding:15px 24px;background:#f7faf9;display:flex;gap:12px}
+button{font:inherit;border:1px solid #a0b9b1;border-radius:8px;padding:11px 18px;background:white;cursor:pointer;flex:1}#approve{color:white;background:#006052;flex:2}button:disabled{opacity:.45}

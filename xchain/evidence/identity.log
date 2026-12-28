@@ -1,0 +1,44 @@
+test_12_anchored_wire_registration (xchain.test_identity.TestIndex) ... ok
+test_12_public_schema_and_block_corruption (xchain.test_identity.TestIndex) ... ok
+test_12_unknown_types_missing_material_and_restart (xchain.test_identity.TestIndex) ... Public replay journal $RUN/scratch/verify-Z6b50IGf/reindex-7tkks1zz/public.json
+ok
+test_13_another_identity_cannot_reuse_a_retired_historical_lock (xchain.test_identity.TestIndex) ... ok
+test_13_full_lock_rotation_retirement_and_reorg (xchain.test_identity.TestIndex) ... ok
+test_14_account_roles_and_offline_reconstruction (xchain.test_identity.TestIndex) ... ok
+test_15_first_eligible_request_and_fork_order (xchain.test_identity.TestIndex) ... ok
+test_15_wait_boundaries_cancellation_and_late_refund (xchain.test_identity.TestIndex) ... ok
+test_16_lock_revoke_deliver_settle_and_rebuild (xchain.test_identity.TestIndex) ... ok
+test_16_scope_expiry_final_use_and_race (xchain.test_identity.TestIndex) ... ok
+test_live_recovery_delegation_and_reorg (xchain.test_identity_node.TestIdentityNode) ... Retained data $RUN/scratch/verify-Z6b50IGf/identity-node-f7_fyv5u
+{"block": "464a0d038f8e0d92931dffa8c26bf9958be3e7eecfd4dbae337bf36acf7aeeb8", "descriptor": "60c9492b7fbff7a69cea8cfee64c2a06b92879627254bb13a076993872909b5d", "event": "register", "height": 101, "result": "register", "transaction": "4e2f67537557f6f0a68504440d55744b7f70cafdc82a5dd4d8f2782e434faa7f"}
+{"block": "041fd4f9385e3c2488023dfc3fe02b4dfa6973e7eeb652e15315261b146da208", "descriptor": "3cda8558c0f36d1e36e5c45b713a2abed623032bbc11c8c337098f13214eea8a", "event": "rotate", "height": 102, "result": "rotate", "transaction": "5cbe8060416a07ca7d428958a4a660c105a84da85781cc597b7958b51b3e4bd4"}
+{"block": "711a26d066e2ee068870c778efe5cb876ad2171b92256d721ae009b0ce53711a", "descriptor": "47372b9d3245baf3956a5cb54a873570e1dd185f1942bb0ea7079c55cc299c29", "event": "rotate", "height": 103, "result": "rotate", "transaction": "cea904407d7d736c6f73e7a278620ba2ab848f986d59561b7c4cec69777ea771"}
+{"block": "511b5a021f81d12581df5ffab053bbecc6c72736a1027b2c1ced804ede1c4ce8", "descriptor": "585921a885e33b5a51cdb1e88c387ff1b73e32f56e6fb3f59eb434fec68379ca", "event": "request", "height": 104, "result": "request", "transaction": "97eedf3c8a1f711fba8663ec43c6bcc38984f7eb0d4198afb84bffc87a08830f"}
+{"block": "103377e6766560a161a70432378f2ebb6eb59fe2979ffa98a0bef90ef630ca5d", "descriptor": "e4af804478350ecc51e02bcc859e172b4ddc329c00e742dff12041cd434b56c8", "event": "register", "height": 105, "result": "rejected:lock_taken", "transaction": "d3c6fa12b1cc93edf7f83dfd7a6dbcbb19878f72d98765acf9d64f1e00eaca2e"}
+{"block": "30dc8c0280632d815a9830aa178cef89e8297844ca39acbc49d9a13020a46682", "descriptor": "63302c51716b3e4a7ad1c5fe896eb2df602763c1e98e42a6b0dc997239d07004", "event": "cancel", "height": 106, "result": "cancel", "transaction": "d94a4ac21e8d380f73c88d9949500a6d94dae90fb8a244b73a7c33e5caaaa58f"}
+{"block": "3b070c81008eab0b72554b96532566a9b0f7c94f728f83e839e73aaaec2b6e68", "descriptor": "8853728b9b2c1eea0513dc9757d346ec5361ad58b122c10a89d835179df1de46", "event": "request", "height": 107, "result": "request", "transaction": "4b5dd682edaf2529de1583d07d49a7c49de4193c872c3ebaaa8df884028c9c0c"}
+{"block": "0fe486ef832f3a4af4d4083d7368aa6042f68ebb90ff16a04346702324c5d018", "descriptor": "ee38075966aac99032a686d0322250bea1b86313e2d519b37ef2a9abf0098f37", "event": "register", "height": 108, "result": "rejected:lock_taken", "transaction": "b5574600a990c66e8165f17de07a284b1952951d0753939b531040716673c429"}
+{"block": "613976ffb154caa2d99999a67683870ebd653fa4d0746bfa3f93b11fbbf83b1f", "descriptor": "83552f3ab5675f9ed13d1f8a0c18f124a36d90a7b1f0ba68209fb5b9b5d44f87", "event": "finish", "height": 110, "result": "finish", "transaction": "50ba06723bdc19b73ff321a6f601d61ef5613ab0852ca0d54704f68769af99f3"}
+{"block": "6c07adc9d7c60c09436cb3db2b15cda234d02d470ca167fe4fddd160a4e37177", "descriptor": "53ded700063674bb472443249b48944d24532047535405d700509878ee2fb8a4", "event": "register", "height": 111, "result": "rejected:lock_taken", "transaction": "634eefd1fb94bc1c06fca4faf8c55888c2b278e51cafbdf0d9bfa465c05ab3bb"}
+{"block": "6072037dcb86abe2b8345e7046abd98da7ad528e5b1b40bf1db639cf9d262c17", "descriptor": "f132a8c33d262ed4934a74aa13d5eb325abc72e08f4fadcc130568a4b40b802c", "event": "data", "height": 112, "result": "data", "transaction": "4898fc3e679debcaedf5724dcc1fcae3c999648259fd38880d8bd015eac3c1ae"}
+{"block": "446a346c63f6dc612e98d17b556fbd503bd25dcdb22cd15116ae44437ce848a4", "descriptor": "fdc7d07e49ecc67829b99b07a9ee874d64649963e61be5112ac928307efa923d", "event": "grant", "height": 113, "result": "grant", "transaction": "c0351d8fce33327bbeed1d297e6a1d3950050614de47f4615f591021a70bba81"}
+{"block": "493fbf8cb96f6ba31d32821d87cbce071d2ea14e5ba14866d4fa07958a7141b1", "descriptor": "da55617f9711f7d2a8d46c3584c547a1805a8c34a56300c02c7701daa7c854a3", "event": "publish", "height": 114, "result": "rejected:authority", "transaction": "4111de41ac8e57825467d8f79c8dade89b33864d6c9763ac5e44b198e4573e28"}
+{"block": "6685c4bfe76d58ac0d4a7fd226e442a5ca5f7703f9c385211aa1b6a298ac7733", "descriptor": "10ce3fdb27ee95749d4ee051c1b92b579111c61e5b804c58f28d3c8b0d199095", "event": "publish", "height": 115, "result": "rejected:terms", "transaction": "18bfa61b2de090bc53715b7ce252de5287c06741e374e5832477d679e87ba403"}
+{"block": "6f06b6cf0da65c7780a5fb747c36f1b0446eaa40fb50d2127d8131acdb8edaef", "descriptor": "39446c973780b80060bd306b11bd089e8cec52be68c5d78d32cec4088b8890c2", "event": "publish", "height": 116, "result": "publish", "transaction": "3b0053de78a5f7b3497657433bc7ca934cec263aa2f6c47d933d5078903f117f"}
+{"block": "715b76e0df72a5243f99411ad09f26670386a99e632a9933a2f5ee4e03562471", "descriptor": "386fffbe9ded7fb77b9a11fd0758260f3e5ef408dae63f7b8ecc8865adebc29a", "event": "lock", "height": 117, "result": "lock", "transaction": "9ffbed8df73b8db62e9187a28d209eb4568a2fe06037cc0b30d0a80ac7decb03"}
+{"block": "7cb40cf92b2353aeaab0f6196fe7315f8a527321f14036060af97d5334b7b5e5", "descriptor": "c36b5b9a1b83c76160f656c59539d75f5b55a00146c54a41d98322a8b61d47da", "event": "revoke", "height": 118, "result": "revoke", "transaction": "b76bc6df0f3ff0b82575de8c678d925ba61c90756f1d04ec108020c2c7d155ba"}
+{"block": "140dd08fef69a2b11c397deea414f7a9e1e444a74bf929eecc200927fe81a3c2", "descriptor": "6952f5856e21311c41c138511b0a574c8c738a2afe6879a2a0c973115f458e1e", "event": "publish", "height": 119, "result": "rejected:grant_expired_or_revoked", "transaction": "990ef7c389d12df9dad89dca9010eb02c2c8082e3df3604f10e68a1dd7da070c"}
+{"block": "2e1a81a6bb36729334f212037165709fae30192463c5b5e725cd8d31a8458c73", "descriptor": "d87bafffbda5ce2c16170e150f0a16b9ff14700f79df8a54327f5bf6d6b25b2c", "event": "deliver", "height": 120, "result": "deliver", "transaction": "c478ede025fa44b28b6e1cc427263ec208a87c9fa8e22ac34b49ef44dd73e980"}
+{"block": "2eafc08af379b49ffd5aeec38ede8f69f876d8f9a2a5217ec5c3cf72c7006318", "descriptor": "b0c62a0a6441e204bcf1dfa81ba8f070c8583a999ab1c0b2ae0d513ead135cc0", "event": "retire", "height": 121, "result": "retire", "transaction": "d108ee1089c3259f6d3feecfab0c14304a0b79156a76aa33690386b6087f52e4"}
+{"block": "672db4001d2c9181c8f54a7263d7122200e19b70576e13154293afdb0e4ed24d", "descriptor": "d2b8bcb635c56e868ea64540f3a5303cbdb18f6d66883a8494a2661486f686ee", "event": "register", "height": 122, "result": "rejected:lock_taken", "transaction": "1c74f139cd2b34aae50ea8721856693e5a6c013906a6dfa4f3dc0ab3566bf52e"}
+{"block": "39e05c86090fa62a6f2e07cd150c700f901275e05fd013003c77a41818fbe509", "descriptor": "3d0889b2a9a91a16a67957b851d7b202c4b7330994ae243bc90f040dd1a15a4c", "event": "claim", "height": 123, "result": "claim", "transaction": "80142402afc44bb3e92ed94057d3a29bb2982d3c39d8d496ea35d6da3c6302c4"}
+{"block": "0657d0b21badd27641e2cf9d282f18a86500d0d39eab31a68f428c21ee6901b8", "descriptor": "f99aaec3d3c7116d6079e7e95d8e1ab16e0e19923a37138128e8f419ecda6650", "event": "refund", "height": 154, "result": "refund", "transaction": "08b02824f79c5693886483436a5e96aa41d8ede55be0855490ac09f9ba6b1a62"}
+{"reorg": {"detached": 1, "connected": 32, "height": 154, "tip": "0657d0b21badd27641e2cf9d282f18a86500d0d39eab31a68f428c21ee6901b8"}, "ancestor": "672db4001d2c9181c8f54a7263d7122200e19b70576e13154293afdb0e4ed24d", "local_disclosure": "disclosed_review", "remote_disclosure": "refund"}
+{"restarted": "a", "tip": "0657d0b21badd27641e2cf9d282f18a86500d0d39eab31a68f428c21ee6901b8", "height": 154, "fingerprint": "9c07617403326d924ae566fd43abb2b4d0b1d0a1d2df4d77038bb33f9b9a5a4c", "events": 23}
+{"restarted": "b", "tip": "0657d0b21badd27641e2cf9d282f18a86500d0d39eab31a68f428c21ee6901b8", "height": 154, "fingerprint": "9c07617403326d924ae566fd43abb2b4d0b1d0a1d2df4d77038bb33f9b9a5a4c", "events": 23}
+ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 5.997s
+
+OK

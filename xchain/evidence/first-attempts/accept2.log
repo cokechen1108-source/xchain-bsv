@@ -1,0 +1,36 @@
+{"block": "bad-txns-premature-spend-of-coinbase", "candidate": 100, "pool": "16: bad-txns-premature-spend-of-coinbase", "test": "reward-immature"}
+{"block": "xc-witness", "candidate": 101, "pool": "16: xc-witness", "test": "no-signature"}
+{"block": "xc-witness", "candidate": 101, "pool": "16: xc-witness", "test": "legacy-key"}
+{"block": "xc-witness", "candidate": 101, "pool": "16: xc-witness", "test": "unknown-algorithm"}
+{"block": "xc-signature", "candidate": 101, "pool": "16: xc-signature", "test": "network"}
+{"block": "xc-signature", "candidate": 101, "pool": "16: xc-signature", "test": "expiry-resign"}
+{"block": "xc-signature", "candidate": 101, "pool": "16: xc-signature", "test": "payee-resign"}
+{"block": "xc-redeem", "candidate": 101, "pool": "16: xc-redeem", "test": "wrong-redeem"}
+{"block": "xc-key", "candidate": 101, "pool": "16: xc-key", "test": "wrong-signer"}
+{"candidate": 101, "test": "pool-mature", "txid": "adad0c2b01cfd1c33c65be29ca98f0bfbd2077b362672cb548905472f8c7c946"}
+{"height": 101, "index": "2d57c25df1a2b1d56cce39514f96fe8c6d1ea09562ab08ae0429fc560adb8d08", "test": "funding-spv-xcai", "txid": "adad0c2b01cfd1c33c65be29ca98f0bfbd2077b362672cb548905472f8c7c946"}
+{"block": "xc-output", "candidate": 102, "pool": "16: xc-output", "test": "inspect-wrong-lock"}
+{"block": "xc-output", "candidate": 102, "pool": "16: xc-output", "test": "inspect-wrong-amount"}
+{"block": "xc-output", "candidate": 102, "pool": "16: xc-output", "test": "inspect-index"}
+{"block": "xc-source", "candidate": 102, "pool": "16: xc-source", "test": "inspect-position"}
+{"block": "xc-time", "candidate": 102, "pool": "16: xc-time", "test": "script-too-early"}
+{"block": "xc-quota-limit", "candidate": 102, "pool": "16: xc-quota-limit", "test": "quota-plus-one"}
+{"block": "xc-quota-successor", "candidate": 102, "pool": "16: xc-quota-successor", "test": "quota-reset"}
+{"block": "xc-quota-scope", "candidate": 102, "pool": "16: xc-quota-scope", "test": "quota-cross"}
+{"block": "xc-quota-scope", "candidate": 102, "pool": "16: xc-quota-scope", "test": "quota-redirect"}
+{"debit": 10000, "test": "quota-race", "winner": "ac5e75bdf7b0be1e01c86bc31b614390208705100f0793d036a5502d812466da"}
+{"block": "xc-roles", "candidate": 102, "pool": "16: xc-roles", "test": "spare-alone"}
+{"block": "xc-roles", "candidate": 102, "pool": "16: xc-roles", "test": "recovery-alone"}
+{"block": "xc-cosign", "candidate": 102, "pool": "16: xc-cosign", "test": "bad-cosigner"}
+{"block": "xc-pending", "candidate": 102, "pool": "16: xc-pending", "test": "recovery-redirect"}
+{"candidate": 102, "test": "pool-inspect-valid", "txid": "5360b0eec8e9706941a120954e695c08f3cb495c8f3cf67dd0fed579db361bce"}
+Traceback (most recent call last):
+  File "$REPO/xchain/test_consensus.py", line 274, in <module>
+    if __name__=='__main__': main()
+  File "$REPO/xchain/test_consensus.py", line 173, in main
+    lab.bad(Tx([srcq],[(2000,credit),(srcq.value-3000,lock(allot(10,amt+3000)))],109).signed(delegate,3),'xc-quota-limit','quota-cumulative')
+  File "$REPO/xchain/test_consensus.py", line 83, in allot
+    def allot(period,used): return quota(buyer.public,delegate.public,pay,10,10000,period,used,160)
+  File "$REPO/xchain/tx.py", line 55, in quota
+    if owner==delegate or interval==0 or used>limit: raise ValueError('invalid quota')
+ValueError: invalid quota

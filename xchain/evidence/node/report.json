@@ -1,0 +1,340 @@
+{
+  "mode": "node",
+  "genesis": "552d10b5d9eb6af3dd4516f072608cf1c089cca886ad27dd7b55e6c3aa7ed976",
+  "size": 34603008,
+  "fileHash": "59d8b2aea4b5a749b078f93edbc00cb8fae0a7d85bc232ed5848dbea509905c7",
+  "passed": true,
+  "events": [
+    {
+      "phase": "profile",
+      "ms": 2128,
+      "role": "seller",
+      "extensionId": "plpmcjcfikokobnjmbaojkonbeodjopi",
+      "chrome": "148.0.7778.96"
+    },
+    {
+      "phase": "profile",
+      "ms": 2707,
+      "role": "buyer",
+      "extensionId": "plpmcjcfikokobnjmbaojkonbeodjopi",
+      "chrome": "148.0.7778.96"
+    },
+    {
+      "phase": "case",
+      "ms": 2989,
+      "scenario": "damaged"
+    },
+    {
+      "phase": "list-ready",
+      "ms": 6359,
+      "fileMs": 3359
+    },
+    {
+      "phase": "seller-popup",
+      "ms": 6467,
+      "action": "publish",
+      "latencyMs": 108,
+      "title": "卖家签署挂单"
+    },
+    {
+      "phase": "listed",
+      "ms": 6608
+    },
+    {
+      "phase": "join",
+      "ms": 6711,
+      "role": "buyer",
+      "elapsed": 100,
+      "state": "joined"
+    },
+    {
+      "phase": "seal-ready",
+      "ms": 7257,
+      "fileMs": 546
+    },
+    {
+      "phase": "seller-popup",
+      "ms": 7441,
+      "action": "pack",
+      "latencyMs": 184,
+      "title": "卖家签署交付条款"
+    },
+    {
+      "phase": "packed",
+      "ms": 16006
+    },
+    {
+      "phase": "verify",
+      "ms": 16359,
+      "role": "buyer",
+      "elapsed": 352,
+      "state": "error"
+    },
+    {
+      "phase": "packet-rejected",
+      "ms": 16391,
+      "requests": 0
+    },
+    {
+      "phase": "case",
+      "ms": 16581,
+      "scenario": "claim"
+    },
+    {
+      "phase": "list-ready",
+      "ms": 16908,
+      "fileMs": 323
+    },
+    {
+      "phase": "seller-popup",
+      "ms": 17092,
+      "action": "publish",
+      "latencyMs": 184,
+      "title": "卖家签署挂单"
+    },
+    {
+      "phase": "listed",
+      "ms": 17244
+    },
+    {
+      "phase": "join",
+      "ms": 17321,
+      "role": "buyer",
+      "elapsed": 75,
+      "state": "joined"
+    },
+    {
+      "phase": "seal-ready",
+      "ms": 17861,
+      "fileMs": 540
+    },
+    {
+      "phase": "seller-popup",
+      "ms": 18057,
+      "action": "pack",
+      "latencyMs": 196,
+      "title": "卖家签署交付条款"
+    },
+    {
+      "phase": "packed",
+      "ms": 25287
+    },
+    {
+      "phase": "verify",
+      "ms": 25636,
+      "role": "buyer",
+      "elapsed": 348,
+      "state": "checked"
+    },
+    {
+      "phase": "signature-request",
+      "ms": 26171,
+      "role": "buyer",
+      "action": "lock",
+      "prepareMs": 508
+    },
+    {
+      "phase": "popup",
+      "ms": 26276,
+      "action": "lock",
+      "latencyMs": 105,
+      "extensionId": "plpmcjcfikokobnjmbaojkonbeodjopi",
+      "title": "买家锁款"
+    },
+    {
+      "phase": "receipt",
+      "ms": 26417,
+      "action": "lock",
+      "order": "30a8f70e2724d5435293535ccfd6f0400d4c6a7ec322a759ece87762fb71f7c7",
+      "txid": "331acb6f028f4bd4ed423619d91f688c3e0b47b7a68f44e0a9bca71e4a4013de",
+      "height": 101,
+      "blockHash": "1ef32babc955cffd5144c8a1e14887f8bb6d041660ad0ab3eaa2802eb8131a4d"
+    },
+    {
+      "phase": "signature-request",
+      "ms": 26527,
+      "role": "seller",
+      "action": "claim",
+      "prepareMs": 110
+    },
+    {
+      "phase": "popup",
+      "ms": 26714,
+      "action": "claim",
+      "latencyMs": 187,
+      "extensionId": "plpmcjcfikokobnjmbaojkonbeodjopi",
+      "title": "卖家领取并交付"
+    },
+    {
+      "phase": "receipt",
+      "ms": 26887,
+      "action": "claim",
+      "order": "30a8f70e2724d5435293535ccfd6f0400d4c6a7ec322a759ece87762fb71f7c7",
+      "txid": "b67ff1a7e6d753025248d42d0a2b6ff0c31f7b81e1144da35b150e47b9864514",
+      "height": 107,
+      "blockHash": "6b9dcf1c4a3b277c965c4d822b0e1214f9aac8502718d754d223f7fe8f72c50e"
+    },
+    {
+      "phase": "open",
+      "ms": 27243,
+      "role": "buyer",
+      "elapsed": 354,
+      "state": "download"
+    },
+    {
+      "phase": "verified-download",
+      "ms": 27342,
+      "bytes": 34603008,
+      "sha256": "59d8b2aea4b5a749b078f93edbc00cb8fae0a7d85bc232ed5848dbea509905c7"
+    },
+    {
+      "phase": "review",
+      "ms": 27368,
+      "role": "buyer",
+      "elapsed": 26,
+      "state": "download"
+    },
+    {
+      "phase": "case",
+      "ms": 27536,
+      "scenario": "refund"
+    },
+    {
+      "phase": "list-ready",
+      "ms": 27873,
+      "fileMs": 332
+    },
+    {
+      "phase": "seller-popup",
+      "ms": 28034,
+      "action": "publish",
+      "latencyMs": 161,
+      "title": "卖家签署挂单"
+    },
+    {
+      "phase": "listed",
+      "ms": 28144
+    },
+    {
+      "phase": "join",
+      "ms": 28220,
+      "role": "buyer",
+      "elapsed": 73,
+      "state": "joined"
+    },
+    {
+      "phase": "seal-ready",
+      "ms": 28757,
+      "fileMs": 537
+    },
+    {
+      "phase": "seller-popup",
+      "ms": 28879,
+      "action": "pack",
+      "latencyMs": 122,
+      "title": "卖家签署交付条款"
+    },
+    {
+      "phase": "packed",
+      "ms": 35512
+    },
+    {
+      "phase": "verify",
+      "ms": 35959,
+      "role": "buyer",
+      "elapsed": 447,
+      "state": "checked"
+    },
+    {
+      "phase": "signature-request",
+      "ms": 36536,
+      "role": "buyer",
+      "action": "lock",
+      "prepareMs": 544
+    },
+    {
+      "phase": "popup",
+      "ms": 36757,
+      "action": "lock",
+      "latencyMs": 221,
+      "extensionId": "plpmcjcfikokobnjmbaojkonbeodjopi",
+      "title": "买家锁款"
+    },
+    {
+      "phase": "receipt",
+      "ms": 36930,
+      "action": "lock",
+      "order": "393ef932a661eee8dcad8694149d040b5cc76d65214c6a916fa529ae75d5e4d9",
+      "txid": "609fded10ff47585b1af81307065254921deed4f46d5a21bf3dd4a6a1ced8ec2",
+      "height": 208,
+      "blockHash": "6d3796f5827115d3d7d27be01b0e4fa37ea318f840b3e62092343b8f202d6223"
+    },
+    {
+      "phase": "signature-request",
+      "ms": 37269,
+      "role": "buyer",
+      "action": "refund",
+      "prepareMs": 338
+    },
+    {
+      "phase": "popup",
+      "ms": 37463,
+      "action": "refund",
+      "latencyMs": 194,
+      "extensionId": "plpmcjcfikokobnjmbaojkonbeodjopi",
+      "title": "买家到期退款"
+    },
+    {
+      "phase": "receipt",
+      "ms": 37588,
+      "action": "refund",
+      "order": "393ef932a661eee8dcad8694149d040b5cc76d65214c6a916fa529ae75d5e4d9",
+      "txid": "364e3bb5c386da78f28f45d17d15a7f22e4da7f68ac8aa46a3499cfa42f27c6f",
+      "height": 245,
+      "blockHash": "12558e24c3023a7eb73428a1f5096264642b741d9fdedf3db8a7a331bbfbe586"
+    },
+    {
+      "phase": "refund-verified",
+      "ms": 37640,
+      "elapsedBlocks": 37
+    },
+    {
+      "phase": "review",
+      "ms": 37660,
+      "role": "buyer",
+      "elapsed": 20,
+      "state": "refund"
+    }
+  ],
+  "session": "automatic",
+  "daemonSHA256": "e6ccfcddf03ad46828a6db71a4d6c58f2d8fd4a5b054256a1ad26611ff1633a3",
+  "bridgeSHA256": "c286d384077251050893975e8683a163962ddf45653d4fc2733e3f1bd75c5592",
+  "extensionSHA256": "b91ac550d203122fdf5d31d3e7b9cdd9cec0a2f7f6beec80ad0f06fa95445f49",
+  "proofs": [
+    {
+      "order": "30a8f70e2724d5435293535ccfd6f0400d4c6a7ec322a759ece87762fb71f7c7",
+      "lock": "331acb6f028f4bd4ed423619d91f688c3e0b47b7a68f44e0a9bca71e4a4013de",
+      "outcome": "claim",
+      "sellerIncome": "7be1c7e9167069c95dd8490df0b5817a071114ad4b5ad105db73b677c23ae3ba",
+      "sellerClaim": "897be82516a4449fe99ff962fef8eb6131ae2912cd11b6da0746d4f8f48c1234",
+      "buyer": "5c6c37d9f521a1812700fa620563d4d78c7026acacc1e1a630e9348ef4d3bf1a"
+    },
+    {
+      "order": "393ef932a661eee8dcad8694149d040b5cc76d65214c6a916fa529ae75d5e4d9",
+      "lock": "609fded10ff47585b1af81307065254921deed4f46d5a21bf3dd4a6a1ced8ec2",
+      "outcome": "refund",
+      "sellerIncome": "7be1c7e9167069c95dd8490df0b5817a071114ad4b5ad105db73b677c23ae3ba",
+      "sellerClaim": "bbabb8b4d290b0743ee7c5851b167e746b4b139046fcf452507d2417e9aeecc5",
+      "buyer": "238a4caa98b2a41cf848d731c010a94f7db41e4de273e071205f8f0532651dfa"
+    }
+  ],
+  "counts": {
+    "prepare-lock": 2,
+    "submit-lock": 2,
+    "prepare-claim": 1,
+    "submit-claim": 1,
+    "prepare-refund": 1,
+    "submit-refund": 1
+  },
+  "hostErrors": []
+}

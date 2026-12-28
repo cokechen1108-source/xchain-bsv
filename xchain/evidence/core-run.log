@@ -1,0 +1,25 @@
+卷可用空间低于 30 GB。只运行本次指定的隔离测试。
+本次测试记录目录 $RUN/outputs/../scratch/verify-Z6b50IGf
+正在检查 vectors
+通过 vectors
+正在检查 wallet-guards
+通过 wallet-guards
+正在检查 lab
+通过 lab
+正在检查 localnet
+通过 localnet
+正在检查 pool
+通过 pool
+正在检查 consensus
+通过 consensus
+正在检查 view
+通过 view
+正在检查 mining
+通过 mining
+正在检查 bridge
+通过 bridge
+正在检查 identity
+通过 identity
+正在检查 capacity
+通过 capacity
+$XCHAIN_SCRATCH/lab-build/src/xchain-labd: OK

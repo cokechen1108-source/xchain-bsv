@@ -17,6 +17,8 @@
 #include "cfile_util.h"
 #include "chain.h"
 #include "chainparams.h"
+#include "xchain/lab.h"
+#include "xchain/local.h"
 #include "compat/sanity.h"
 #include "config.h"
 #include "consensus/consensus.h"
@@ -3613,6 +3615,10 @@ bool AppInitMain(ConfigInit &config, boost::thread_group &threadGroup,
                 std::chrono::milliseconds{duration > 0 ? duration : 0});
     }
     CConnman &connman = *g_connman;
+    if (chainparams.NetworkIDString() == xchain::lab::network ||
+        chainparams.NetworkIDString() == xchain::local::network) {
+        connman.SetNetworkActive(false);
+    }
 
     peerLogic = std::make_unique<PeerLogicValidation>(&connman);
     if (gArgs.IsArgSet("-broadcastdelay")) {

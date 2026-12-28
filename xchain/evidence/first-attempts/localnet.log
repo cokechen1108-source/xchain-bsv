@@ -1,0 +1,18 @@
+Retained test directory $RUN/scratch/network/localnet-x2ia7p8x
+PASS v2 isolation, genesis 552d10b5d9eb6af3dd4516f072608cf1c089cca886ad27dd7b55e6c3aa7ed976
+next_height=9 window_spacing=150 bits=203fffff
+next_height=17 window_spacing=600 bits=207ffffe
+next_height=25 window_spacing=1 bits=201fffff
+next_height=33 window_spacing=2000 bits=207ffffc
+next_height=41 window_spacing=900 bits=207fffff
+next_height=49 window_spacing=300 bits=207fffff
+Traceback (most recent call last):
+  File "$REPO/xchain/test_localnet.py", line 101, in <module>
+    main()
+  File "$REPO/xchain/test_localnet.py", line 84, in main
+    check(relay(first, second) == 3, "failed to reconnect")
+  File "$REPO/xchain/localnet.py", line 225, in relay
+    check(status in (None, "duplicate"), f"relay rejected at {index}, {status}")
+  File "$REPO/xchain/localnet.py", line 22, in check
+    raise AssertionError(label)
+AssertionError: relay rejected at 50, inconclusive

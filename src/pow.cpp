@@ -5,6 +5,8 @@
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
 #include "pow.h"
+#include "xchain/local.h"
+#include <algorithm>
 #include "arith_uint256.h"
 #include "config.h"
 #include "consensus/params.h"
@@ -92,6 +94,30 @@ static uint32_t GetNextEDAWorkRequired(const CBlockIndex *pindexPrev,
     return nPow.GetCompact();
 }
 
+// Observe exactly eight completed intervals on the candidate parent branch.
+// For height 9 the window is genesis..8. Never use candidate time to price itself.
+static uint32_t LocalWorkRequired(const CBlockIndex& tip, const Consensus::Params& params)
+{
+    constexpr int window = xchain::local::window;
+    constexpr uint32_t nominal = window * xchain::local::spacingSeconds;
+    if (tip.GetHeight() < window || tip.GetHeight() % window != 0)
+        return tip.GetBits();
+    const auto* anchor = tip.GetAncestor(tip.GetHeight() - window);
+    assert(anchor);
+    const int64_t elapsed = tip.GetBlockTime() - anchor->GetBlockTime();
+    const auto dt = static_cast<uint32_t>(std::clamp<int64_t>(elapsed, nominal / 4, nominal * 4));
+    const auto limit = UintToArith256(params.powLimit);
+    arith_uint256 previous;
+    previous.SetCompact(tip.GetBits());
+    // Exact floor(previous * dt / nominal), without overflowing the 256-bit product.
+    const arith_uint256 q = previous / arith_uint256(nominal);
+    if (q > limit / arith_uint256(dt)) return limit.GetCompact();
+    const arith_uint256 remainder = previous - q * nominal;
+    const arith_uint256 target = q * dt + arith_uint256(remainder.GetLow64() * dt / nominal);
+    if (target == 0) return arith_uint256{1}.GetCompact();
+    return std::min(target, limit).GetCompact();
+}
+
 uint32_t GetNextWorkRequired(const CBlockIndex* pindexPrev,
                              const CBlockHeader* pblock,
                              const Config& config)
@@ -102,6 +128,9 @@ uint32_t GetNextWorkRequired(const CBlockIndex* pindexPrev,
     if (pindexPrev == nullptr) {
         return UintToArith256(params.powLimit).GetCompact();
     }
+
+    if (config.GetChainParams().NetworkIDString() == xchain::local::network)
+        return LocalWorkRequired(*pindexPrev, params);
 
     // Special rule for regtest: we never retarget.
     if (params.fPowNoRetargeting) {

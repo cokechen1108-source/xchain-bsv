@@ -1,0 +1,17 @@
+{
+  "mode": "mock",
+  "genesis": "552d10b5d9eb6af3dd4516f072608cf1c089cca886ad27dd7b55e6c3aa7ed976",
+  "size": 34603008,
+  "fileHash": "59d8b2aea4b5a749b078f93edbc00cb8fae0a7d85bc232ed5848dbea509905c7",
+  "passed": false,
+  "events": [],
+  "error": "TargetClosedError",
+  "where": [
+    "_sync_base.py:115",
+    "_browser_type.py:166",
+    "_connection.py:83",
+    "_connection.py:559"
+  ],
+  "counts": {},
+  "hostErrors": []
+}

@@ -13,7 +13,11 @@
 #include <sys/select.h>
 #endif
 
+#if defined(__APPLE__)
+#include <cstring>
+#else
 extern "C" void *memcpy(void *a, const void *b, size_t c) noexcept;
+#endif
 void *memcpy_int(void *a, const void *b, size_t c) {
     return memcpy(a, b, c);
 }

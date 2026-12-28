@@ -1,0 +1,9 @@
+Retained test directory $RUN/scratch/verify-Z6b50IGf/localnet-zvef6gy7
+PASS v2 isolation, genesis 552d10b5d9eb6af3dd4516f072608cf1c089cca886ad27dd7b55e6c3aa7ed976
+next_height=9 window_spacing=150 bits=203fffff
+next_height=17 window_spacing=600 bits=207ffffe
+next_height=25 window_spacing=1 bits=201fffff
+next_height=33 window_spacing=2000 bits=207ffffc
+next_height=41 window_spacing=900 bits=207fffff
+next_height=49 window_spacing=300 bits=207fffff
+PASS two loopback nodes, RPC relay, offline fork, reconnect, rewind, restart 52 779a81d18fd56facbe36c16c5de44e2eb4659ee3072a44f290a56e16fb500ebd

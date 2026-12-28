@@ -1,0 +1,9 @@
+Retained test directory $RUN/scratch/verify-Z6b50IGf/pool-pzuzsp4v
+PASS expired descendants, age transition, rollback revalidation
+reject bytes=248045 pool=64: xc-shape block=xc-shape
+reject bytes=244230 pool=16: xc-signature block=xc-signature
+reject bytes=248045 pool=64: xc-shape block=xc-shape
+reject bytes=244230 pool=16: xc-signature block=xc-signature
+PASS 64 inputs bytes=244230 txns=23 hash=32c65e8b7a0a6d14fb5e093ee35c99311e4e3b3c4ed7497348c26ca75e71fe74
+PASS parallel xchain-local-v2 height=125 transactions=23 groups=2
+PASS serial xchain-local-v2 height=125 transactions=23 groups=1

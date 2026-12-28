@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>R8 · 本地文件交易</title><link href="/style.css" rel="stylesheet">
+</head>
+<body>
+<header><b>R8</b><span>文件交易</span><span id="mode"></span></header>
+<main>
+  <aside><span id="network">xchain-local-v2</span><span id="role"></span></aside>
+  <h1 id="title">正在检查连接</h1>
+  <p id="guide"></p>
+  <section>
+    <form id="pick" hidden><label>合成文件　<input type="file" id="file" accept=".csv,.txt,.json,.bin"></label></form>
+    <div id="details"></div>
+    <div id="summary"><div>标价<strong>100,000</strong></div><div>卖家净收<strong>70,000</strong></div><div>平台分账<strong>30,000</strong></div></div>
+    <small>单位为测试币最小单位。锁款费与结算费各 1,000。仅限合成数据。</small>
+    <progress id="progress" max="100" value="0" hidden></progress>
+    <p id="status" role="status"></p>
+    <div id="actions"></div>
+  </section>
+  <h2>本单记录</h2><ol id="events"></ol>
+</main>
+<script type="module" src="/src/app.js"></script>
+</body></html>

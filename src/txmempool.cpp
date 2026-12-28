@@ -4,6 +4,9 @@
 // Distributed under the Open BSV software license, see the accompanying file LICENSE.
 
 #include "txmempool.h"
+#include "block_index_store.h"
+#include "xchain/local.h"
+#include "xchain/spend.h"
 #include "txmempoolevictioncandidates.h"
 #include "clientversion.h"
 #include "config.h"
@@ -966,7 +969,10 @@ void CTxMemPool::RemoveForReorgNL(const Config& config,
         CCoinsViewCache viewMemPool{ view };
 
         CValidationState state;
-        if (!ContextualCheckTransactionForCurrentBlock(
+        std::string localReason;
+        if ((config.GetChainParams().NetworkIDString() == xchain::local::network &&
+             !xchain::local::CheckSpend(*tx, viewMemPool, nMemPoolHeight, localReason)) ||
+             !ContextualCheckTransactionForCurrentBlock(
                 config,
                 *tx,
                 tip.GetHeight(),
@@ -1031,6 +1037,19 @@ void CTxMemPool::RemoveForBlock(
 
     CEnsureNonNullChangeSet nonNullChangeSet{*this, changeSet};
 
+    // The connected block has already been flushed. Acquire its view before
+    // taking smtx and use GetNL below to avoid recursively taking the pool lock.
+    struct LocalSnapshot {
+        CoinsDBView tip{*pcoinsTip};
+        int32_t nextHeight{};
+    };
+    std::optional<LocalSnapshot> local;
+    if (config.GetChainParams().NetworkIDString() == xchain::local::network) {
+        const auto* connected = mapBlockIndex.Get(blockhash);
+        local.emplace();
+        assert(connected && local->tip.GetBestBlock() == blockhash);
+        local->nextHeight = connected->GetHeight() + 1;
+    }
     std::unique_lock lock{smtx};
 
     evictionTracker.reset();
@@ -1167,6 +1186,22 @@ void CTxMemPool::RemoveForBlock(
     // we want to try re-accept all transactions that were removed from primary mempool
     TryAcceptToPrimaryMempoolNL(std::move(toRecheck), nonNullChangeSet.Get(), false);
 
+    // Sweep after removing confirmed transactions, while holding the pool lock.
+    // Never drop children just because their parent confirmed on its last valid block.
+    if (local && !mapTx.empty()) {
+        CoinsViewLockedMemPoolNL view{*this, local->tip};
+        CCoinsViewCache cache{view};
+        setEntries expired;
+        for (auto it = mapTx.begin(); it != mapTx.end(); ++it) {
+            std::string reason;
+            // CheckSpend also covers expiry. Recovery and quota branches can
+            // change at a boundary without the envelope itself expiring.
+            if (!xchain::local::CheckSpend(*it->GetSharedTx(), cache, local->nextHeight, reason))
+                GetDescendantsNL(it, expired);
+        }
+        if (!expired.empty())
+            removeStagedNL(expired, nonNullChangeSet.Get(), noConflict, MemPoolRemovalReason::EXPIRY);
+    }
     lastRollingFeeUpdate = GetTime();
     blockSinceLastRollingFeeBump = true;
 }

@@ -16,6 +16,9 @@
 #include "blockindex_with_descendants.h"
 #include "blockstreams.h"
 #include "chainparams.h"
+#include "xchain/lab.h"
+#include "xchain/local.h"
+#include "xchain/spend.h"
 #include "checkpoints.h"
 #include "checkqueuepool.h"
 #include "config.h"
@@ -368,7 +371,11 @@ bool CheckSequenceLocks(
     CCoinsViewCache* viewMemPool)
 {
     // Post-genesis we don't care about the old sequence lock calculations
-    if(IsProtocolActive(GetProtocolEra(config.GetConfigScriptPolicy(), tip.GetHeight()), ProtocolName::Genesis))
+    if (config.GetChainParams().NetworkIDString() == xchain::local::network)
+    {
+        flags |= LOCKTIME_VERIFY_SEQUENCE;
+    }
+    else if(IsProtocolActive(GetProtocolEra(config.GetConfigScriptPolicy(), tip.GetHeight()), ProtocolName::Genesis))
     {
         return true;
     }
@@ -1326,6 +1333,11 @@ CTxnValResult TxnValidation(
     // We are getting flags as they would be if the utxos are before genesis. 
     // "CheckInputs" is adding specific flags for each input based on its height in the main chain
     uint32_t scriptVerifyFlags = GetScriptVerifyFlags(config, era);
+    if (config.GetChainParams().NetworkIDString() == xchain::local::network) {
+        // Proof items are consumed by CheckSpend, not by the marker script.
+        // The upstream CLEANSTACK bit is policy-only; keep push-only validation.
+        scriptVerifyFlags &= ~SCRIPT_VERIFY_CLEANSTACK;
+    }
     // Turn off flags that may be on in scriptVerifyFlags, but we explicitly want them to be skipped
     scriptVerifyFlags &= ~pTxInputData->GetSkipScriptFlags();
     // Check against previous transactions. This is done last to help
@@ -2861,6 +2873,13 @@ std::optional<bool> CheckInputs(
         return false;
     }
 
+    // Both the transaction pool and parallel block validation reach this point.
+    // Always revalidate against this branch before script/cache/assumevalid shortcuts.
+    if (config.GetChainParams().NetworkIDString() == xchain::local::network) {
+        std::string reason;
+        if (!xchain::local::CheckSpend(tx, inputs, spendHeight, reason))
+            return state.DoS(100, false, REJECT_INVALID, reason);
+    }
     if(CFrozenTXOCheck::IsConfiscationTx(tx))
     {
         // If we're checking inputs for confiscation transaction, scripts are valid by definition and do not need to be checked.
@@ -3465,6 +3484,8 @@ private:
         if (pindex_->GetHeight() >= consensusParams.CSVHeight) {
             // NOLINTNEXTLINE(*-narrowing-conversions)
             nLockTimeFlags |= StandardNonFinalVerifyFlags(era);
+            if (config_.GetChainParams().NetworkIDString() == xchain::local::network)
+                nLockTimeFlags |= LOCKTIME_VERIFY_SEQUENCE;
         }
 
         uint64_t maxTxSigOpsCountConsensusBeforeGenesis = config_.GetMaxTxSigOpsCountConsensusBeforeGenesis();
@@ -3583,6 +3604,11 @@ private:
         }
         LogPrint(BCLog::BENCH, "        - Group %ld transactions into %d groups of sizes [%s]: %.2fms\n",
             block_.vtx.size(), numGroups, groupSizesStr.str(), 0.001 * groupTime);
+
+        if (config_.GetChainParams().NetworkIDString() == xchain::local::network && block_.vtx.size() > 1) {
+            LogPrintf("xchain-local-v2 height=%d transactions=%u groups=%u\n",
+                      pindex_->GetHeight(), block_.vtx.size(), numGroups);
+        }
 
         std::vector<CValidationState> states(numGroups);
         std::vector<Amount> allFees(numGroups);
@@ -5755,7 +5781,8 @@ bool CheckBlock(const Config &config, const CBlock &block,
     // multiple threads under parallel block validation, so access it through
     // std::atomic_ref to avoid a data race (UB). Relaxed ordering is sufficient:
     // the flag publishes no other state, and recomputing CheckBlock() is harmless.
-    if (std::atomic_ref<bool>(block.fChecked).load(std::memory_order_relaxed)) {
+    const bool localV2 = config.GetChainParams().NetworkIDString() == xchain::local::network;
+    if (!localV2 && std::atomic_ref<bool>(block.fChecked).load(std::memory_order_relaxed)) {
         return true;
     }
 
@@ -5791,8 +5818,19 @@ bool CheckBlock(const Config &config, const CBlock &block,
                          "first tx is not coinbase");
     }
 
+    // Boot-only lab. Do not accept transfers or issue spendable rewards
+    // while the xChain signature rules are under development.
+    if (config.GetChainParams().NetworkIDString() == xchain::lab::network) {
+        const auto& outputs = block.vtx.front()->vout;
+        if (block.vtx.size() != 1 || outputs.size() != 1 ||
+            outputs.front().nValue != Amount{0} ||
+            outputs.front().scriptPubKey != (CScript() << OP_RETURN)) {
+            return state.DoS(100, false, REJECT_INVALID, "xchain-lab-nonzero-or-spendable");
+        }
+    }
+
     // Size limits.
-    auto nMaxBlockSize = config.GetMaxBlockSize();
+    const auto nMaxBlockSize = localV2 ? xchain::local::capacity(blockHeight) : config.GetMaxBlockSize();
     // This validation option shouldCheckMaxBlockSize() is set in generateBlocks() RPC.
     // If block size was checked during CreateNewBlock(), another check is not needed.
     // With setexcessiveblock() RPC method value maxBlockSize may change to lower value
@@ -5808,7 +5846,7 @@ bool CheckBlock(const Config &config, const CBlock &block,
 
     auto currentBlockSize = 
         ::GetSerializeSize(block, SER_NETWORK, PROTOCOL_VERSION);
-    if (validationOptions.shouldCheckMaxBlockSize()) {
+    if (localV2 || validationOptions.shouldCheckMaxBlockSize()) {
         if (currentBlockSize > nMaxBlockSize) {
             return state.DoS(100, false, REJECT_INVALID, "bad-blk-length",
                              "size limits failed");
@@ -5978,6 +6016,14 @@ bool ContextualCheckTransaction(const Config &config, const CTransaction &tx,
                                 CValidationState &state, int32_t nHeight,
                                 int64_t nLockTimeCutoff, bool fromBlock)
 {
+    if (nHeight > 0 && config.GetChainParams().NetworkIDString() == xchain::local::network) {
+        std::string reason;
+        if (!xchain::local::CheckShape(tx, nHeight, reason))
+            return state.DoS(100, false, REJECT_INVALID, reason);
+        // The local pool never parks future transfers in the non-final pool.
+        if (!IsFinalTx(tx, nHeight, nLockTimeCutoff))
+            return state.DoS(0, false, REJECT_INVALID, "xchain-local-nonfinal");
+    }
     if(!IsFinalTx(tx, nHeight, nLockTimeCutoff))
     {
         state.SetNonFinal();
@@ -6055,7 +6101,8 @@ static bool ContextualCheckBlock(const Config &config, const CBlock &block,
     const int64_t nMedianTimePast =
         pindexPrev == nullptr ? 0 : pindexPrev->GetMedianTimePast();
 
-    const uint64_t nMaxBlockSize = config.GetMaxBlockSize();
+    const uint64_t nMaxBlockSize = config.GetChainParams().NetworkIDString() == xchain::local::network
+        ? xchain::local::capacity(nHeight) : config.GetMaxBlockSize();
 
     const uint64_t currentBlockSize =
         ::GetSerializeSize(block, SER_NETWORK, PROTOCOL_VERSION);

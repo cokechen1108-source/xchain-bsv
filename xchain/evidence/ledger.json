@@ -1,0 +1,25 @@
+{
+  "nodes": 2,
+  "tip": "12558e24c3023a7eb73428a1f5096264642b741d9fdedf3db8a7a331bbfbe586",
+  "transactions": 250,
+  "orders": [
+    {
+      "outcome": "claim",
+      "lock": 101,
+      "settled": 107,
+      "buyer_delta": -102000,
+      "seller_delta": 70000,
+      "platform_delta": 30000,
+      "fees": 2000
+    },
+    {
+      "outcome": "refund",
+      "lock": 208,
+      "settled": 245,
+      "buyer_delta": -2000,
+      "seller_delta": 0,
+      "platform_delta": 0,
+      "fees": 2000
+    }
+  ]
+}

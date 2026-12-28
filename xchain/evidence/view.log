@@ -1,0 +1,10 @@
+PASS both validators rejected xc-view-output
+PASS both validators rejected xc-view-output
+PASS both validators rejected xc-view-fee
+PASS both validators rejected xc-view-input
+PASS both validators rejected xc-view-outpoint
+PASS both validators rejected xc-view-index
+PASS both validators rejected xc-view-budget
+PASS both validators rejected xc-time
+PASS both validators rejected xc-expired
+PASS accepted 25 independent spends, rollback of age and expiry, tip 106

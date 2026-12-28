@@ -8,6 +8,10 @@
 #endif
 
 #include "chainparams.h"
+#ifdef XCHAIN_LAB_ONLY
+#include "xchain/lab.h"
+#include "xchain/local.h"
+#endif
 #include "clientversion.h"
 #include "compat.h"
 #include "config.h"
@@ -81,6 +85,14 @@ bool AppInit(int argc, char *argv[]) {
     // main()
     gArgs.ParseParameters(argc, argv);
 
+#ifdef XCHAIN_LAB_ONLY
+    try {
+        xchain::lab::configure(argc, argv);
+    } catch (const std::exception& e) {
+        std::cerr << "xchain-labd: " << e.what() << '\n';
+        return false;
+    }
+#else
     // Process help and version before taking care about datadir
     if (gArgs.IsArgSet("-?") || gArgs.IsArgSet("-h") ||
         gArgs.IsArgSet("-help") || gArgs.IsArgSet("-version")) {
@@ -102,6 +114,7 @@ bool AppInit(int argc, char *argv[]) {
         return true;
     }
 
+#endif
     try
     {
         if(!fs::is_directory(GetDataDir(false)))
@@ -112,6 +125,10 @@ bool AppInit(int argc, char *argv[]) {
             return false;
         }
 
+#ifdef XCHAIN_LAB_ONLY
+        // Do not read bitcoin.conf or fall back to an upstream network.
+        SelectParams(gArgs.IsArgSet("-xchainlocal") ? xchain::local::network : xchain::lab::network);
+#else
         try
         {
             gArgs.ReadConfigFile(gArgs.GetArg("-conf", BITCOIN_CONF_FILENAME));
@@ -134,6 +151,7 @@ bool AppInit(int argc, char *argv[]) {
             return false;
         }
 
+#endif
         // Fill config with block size data
         config.SetDefaultBlockSizeParams(Params().GetDefaultBlockSizeParams());
 

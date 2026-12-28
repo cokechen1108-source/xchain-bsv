@@ -4,6 +4,8 @@
 // Distributed under the Open BSV software license, see the accompanying file LICENSE.
 
 #include "chainparamsbase.h"
+#include "xchain/lab.h"
+#include "xchain/local.h"
 
 #include "tinyformat.h"
 #include <cassert>
@@ -29,6 +31,10 @@ const CBaseChainParams &BaseParams() {
 
 std::unique_ptr<CBaseChainParams>
 CreateBaseChainParams(const std::string &chain) {
+    if (chain == xchain::local::network)
+        return std::make_unique<CBaseChainParams>(xchain::local::rpcPort, xchain::local::network);
+    if (chain == xchain::lab::network)
+        return std::make_unique<CBaseChainParams>(xchain::lab::rpcPort, xchain::lab::network);
     if (chain == CBaseChainParams::MAIN)
         return std::unique_ptr<CBaseChainParams>(
             new CBaseChainParams(8332, ""));

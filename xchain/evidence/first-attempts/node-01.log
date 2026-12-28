@@ -1,0 +1,39 @@
+test_live_recovery_delegation_and_reorg (xchain.test_identity_node.TestIdentityNode) ... Retained data $RUN/scratch/identity/identity-node-kav40yoa
+{"block": "5b593f792aa3321b15945d0f6fcd08948bc897d100c08e009c664d90d94cbd3b", "descriptor": "e3ff1cb7d346f32d1980f39593db07dd43c392ca8d20d8a59de48e428194f5e4", "event": "register", "height": 101, "result": "register", "transaction": "d19316a7f045d5d93582c72203992727951609e94dd6fc4b3520aa2cfd2af213"}
+{"block": "020e83005d4a09a373fb6df3934072565be474871ba692ef95f27b49b688613c", "descriptor": "ecbfb0b6d45387af606ebd78bf4e08174b65c7d59be62b1d74d7e328d333bd08", "event": "rotate", "height": 102, "result": "rotate", "transaction": "aedf26fb1ed8d83b32bf858f61bfd4f8da87539871ac54359ebfc3c0ad95e8f0"}
+{"block": "383c1c9d92c86bf63272a79b8997a06b88a4ec0c6226bdd86edafaab9af56bcc", "descriptor": "537e47a610383355e75a1020f855925447f81bca1e6a86fb9602435daf223403", "event": "rotate", "height": 103, "result": "rotate", "transaction": "7ffaf54ff8d31c50557ba5c8e52e372592153cc3fe06710e0e799c48f56aa9bd"}
+{"block": "4d8695491bda6a3ee2c94d02df9331a82a86cc29607a0e3abee7ec9d7ad321bc", "descriptor": "24f02cfa170c4e4951ec1f05c6b0e2bee4b7b1f15a3060e0b5f43d02e30e7499", "event": "request", "height": 104, "result": "request", "transaction": "df503ba973aa477b037cb2baa5b87c3b4845d4d3cbbae8b9e86b9e984c1b239c"}
+{"block": "36147139a32af3785d3c79e2f0ac9a4b0c5d53c345a3f70a99649b0f92633442", "descriptor": "b74a9fae3d85ea3e2fd2c8a78bbf284085277b330242ae759d037c5ed9d06c80", "event": "register", "height": 105, "result": "rejected:lock_taken", "transaction": "83b1938b5dd0f63fded5c2accedef298d0e2fc810c2c40eda953b9f74afe6ad9"}
+{"block": "4b81c2270feebd124416a99b549b56c7d6d434292cc326fc1330a973817c105d", "descriptor": "13f2acd4c811f1a0de9acaea526885595b81df9560838ae7aa7e29ea1a850a47", "event": "cancel", "height": 106, "result": "cancel", "transaction": "2de6bc81eadd999ddda97bc3a21f333c140e631c3213e4c1fce150b1807de8be"}
+{"block": "4e8cdbe5bfc64001ed07d6ec5e64244311327d5899d86c39de4131a1cc023e12", "descriptor": "1713b046e614ffe71e55a5d44ea24b23621ee12a62d75d4d91ae22f35c707be6", "event": "request", "height": 107, "result": "request", "transaction": "4f5c56081d48dd1926e602147e2e37541703d1ad6bedd23e0b5454e8f386ba0d"}
+{"block": "67d56d4e33fbcbca95903a488753d19c4d40333c104d1c2df20815e41dc4ca30", "descriptor": "2f434fe15c23d360f6dcf2d2dbf7dcfae1c637a7ba85a5b92830c8d2be59db67", "event": "register", "height": 108, "result": "rejected:lock_taken", "transaction": "4031ec1a3d6adf34fe2b96e7aa4b6fcfa3b40ff11da2c900e03134dd46f1f021"}
+{"block": "44abcd1423b7137e961de33dc05028253d01821e420ab24f46bd139c5d1300a3", "descriptor": "5eabf75434929ac5d2793c84fe3e3b80846b272aa594f79cd592243d4d445ea0", "event": "finish", "height": 110, "result": "finish", "transaction": "232c148d0fd6174dd98768aa925d96b7aa2e24eaea3b9bb76c53d847287800bd"}
+{"block": "191ec8ebfcab0da21c500f999838dd8a44b202e7b9dbcc05b68b494a62fd8354", "descriptor": "12a60c4d568e5ecba08a999c8799250d38acb8cbed14d0cf92fe69d2bb2c74cd", "event": "register", "height": 111, "result": "rejected:lock_taken", "transaction": "ece9333a898666d1af81de9cd92e16adb2e20ee3171d7d5b3e8d1915b7317fe3"}
+{"block": "0a69988114ad0efb34f0345d1f47dbaf3b8504a83b370cb5562dcc6370dde9f4", "descriptor": "13f38b378a561bad691adea505ddb2319d28f455fbe9dde2bb55b61345509e92", "event": "data", "height": 112, "result": "data", "transaction": "68e75934e5a4bb8b50f6bb970efdae243d4071ae6ccc2c12322cc4efaa31ab32"}
+{"block": "0c088ae6e6585d88a666d377a673e117025c3c409bd51d50ebd75d6b2c016c58", "descriptor": "c5e5ecc93a7f319173e8bea631815d099b40e62c86fd37efa6e6d929738d8ed6", "event": "grant", "height": 113, "result": "grant", "transaction": "315fe96146ccd0473c1b6517d2591d6dee4fa54a17f2e923109249004a7d2799"}
+{"block": "10c8cbd2dfba12fb01a2b5f28d0ced8efb352519ce76a922d288aa1ef163b9c8", "descriptor": "342661bd47bc8a60335e05b72851e4679418e18c03c11f26f2cfafbba34a8cac", "event": "publish", "height": 114, "result": "rejected:authority", "transaction": "52ae96f8fc0d7223d44a4ac30e5e1b78efcab7b2ce603e1e088021186f1b9a7a"}
+{"block": "5fd512aa52c78683d0d1d7b9890b19bcd11a746fd010ec88b1642cacfb56cde4", "descriptor": "d8ca1b694d2d4d4026ab3ec77bfd57507f370185ada23a827fa2fee745a9ff13", "event": "publish", "height": 115, "result": "rejected:terms", "transaction": "714cdfbe120a99e35719442e99c2a70ed39cb22609841d1bdc167d873c9b6a8b"}
+{"block": "59a2f1d216e96a7936f4dad85bd1286c21dc54ceb685c349af9c5f5630d8f976", "descriptor": "4556f435ae8ab3ec7471301c460916f42210611fd2c55bf2b07f9b36a0ede24e", "event": "publish", "height": 116, "result": "publish", "transaction": "4cb2d5cc0a75374569efd7891e5ea2d452ae1d3fa4cbab55e82508044c2e0060"}
+{"block": "6524cef0b27d6e47f62552ed8c2eadc768a4f6b7804539210821d5f7c2dfb8e7", "descriptor": "d7301eb033a99198af062d002e63c460fe260d601b51a97f16579b61876c8a93", "event": "lock", "height": 117, "result": "lock", "transaction": "a1ff8e353e37bcc97b011d942977741da2d9559f6975e42fb302d468095b7408"}
+{"block": "5b3e9f6321289f70cd0a6bfc92421b4c22d4204522ed1319dc1346842bad4a9f", "descriptor": "11d8c5f1eced184657a81b1efeee83320023cb5eaf4a2302de2c050e956e99c8", "event": "revoke", "height": 118, "result": "revoke", "transaction": "1b675ccd8308d97a206d3ab006d5aa8634fe8d4db8b5f1f5955f024587cbca22"}
+{"block": "1e15e6fcefd10a882399e252fbdbeae828d8e54679667e79aa8afa695cdd63db", "descriptor": "76fa2f556682e0da955cdc29072e0102de60042050b7d2120bc4cbf1abf84d29", "event": "publish", "height": 119, "result": "rejected:grant_head", "transaction": "81ef98b74241055c23f521c16967e1013219332e900811ca3299a869d45972f0"}
+FAIL
+
+======================================================================
+FAIL: test_live_recovery_delegation_and_reorg (xchain.test_identity_node.TestIdentityNode)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "$REPO/xchain/test_identity_node.py", line 164, in test_live_recovery_delegation_and_reorg
+    s.order_flow(*s.account_flow())
+  File "$REPO/xchain/test_identity_node.py", line 147, in order_flow
+    self.post("publish", {"publisher": pub}, dict(publish, head=revoked),
+  File "$REPO/xchain/test_identity_node.py", line 73, in post
+    net.check(outcome == (expected or kind), f"{kind} returned {outcome}")
+  File "$REPO/xchain/localnet.py", line 22, in check
+    raise AssertionError(label)
+AssertionError: publish returned rejected:grant_head
+
+----------------------------------------------------------------------
+Ran 1 test in 2.428s
+
+FAILED (failures=1)

@@ -4,6 +4,8 @@
 // Distributed under the Open BSV software license, see the accompanying file LICENSE.
 
 #include "chainparams.h"
+#include "xchain/lab.h"
+#include "xchain/local.h"
 
 #include "consensus/merkle.h"
 #include "logging.h"
@@ -1586,7 +1588,107 @@ bool HexToArray(const std::string& hexstring, CMessageHeader::MessageMagic& arra
     return true;
 }
 
+// This network is reachable only from the separate offline lab executable.
+// No inherited seed, trust anchor, key prefix or spendable genesis reward.
+class XChainLabParams final : public CChainParams {
+public:
+    XChainLabParams() {
+        namespace lab = xchain::lab;
+        strNetworkID = lab::network;
+        // First four bytes of SHA256("xchain-lab-v1:net") and ":disk".
+        netMagic = {0x15, 0x2f, 0xc9, 0x3a};
+        diskMagic = {0x98, 0x74, 0x05, 0x2b};
+        nDefaultPort = lab::p2pPort;
+        nPruneAfterHeight = 1000;
+        fDefaultConsistencyChecks = true;
+        fTestBlockCandidateValidity = true;
+        fRequireStandard = true;
+        fIsRegTest = true;
+        // Block tests only. Legacy wallet and address RPCs are disabled.
+        base58Prefixes[PUBKEY_ADDRESS] = {0x35};
+        base58Prefixes[SCRIPT_ADDRESS] = {0x73};
+        base58Prefixes[SECRET_KEY] = {0xaf};
+        base58Prefixes[EXT_PUBLIC_KEY] = {0x58, 0x43, 0x4c, 0x01};
+        base58Prefixes[EXT_SECRET_KEY] = {0x58, 0x43, 0x4c, 0x02};
+
+        consensus = {};
+        consensus.nSubsidyHalvingInterval = 150;
+        consensus.BIP34Height = 1;
+        consensus.BIP65Height = 1;
+        consensus.BIP66Height = 1;
+        consensus.CSVHeight = 1;
+        consensus.p2shHeight = 1;
+        consensus.genesisHeight = GENESIS_ACTIVATION_REGTEST;
+        consensus.chronicleHeight = CHRONICLE_ACTIVATION_REGTEST;
+        consensus.powLimit = uint256S("7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff");
+        consensus.nPowTargetTimespan = 14 * 24 * 60 * 60;
+        consensus.nPowTargetSpacing = lab::spacingSeconds;
+        // No DAA until its startup window has a separate specification.
+        consensus.fPowNoRetargeting = true;
+        defaultBlockSizeParams = {0, lab::blockBytes, lab::blockBytes, lab::blockBytes};
+        genesis = CreateGenesisBlock(lab::timestamp, CScript() << OP_RETURN,
+                                     lab::time, lab::nonce, lab::bits, 1, Amount{0});
+        consensus.hashGenesisBlock = genesis.GetHash();
+        if (genesis.hashMerkleRoot != uint256S(lab::merkle) ||
+            consensus.hashGenesisBlock != uint256S(lab::genesisHash)) {
+            throw std::runtime_error("xchain-labd: unexpected genesis block");
+        }
+        checkpointData.mapCheckpoints.emplace(0, consensus.hashGenesisBlock);
+    }
+};
+
+// Separate from the fail-closed, zero-value v1 bootstrap chain.
+class XChainLocalParams final : public CChainParams {
+public:
+    XChainLocalParams() {
+        namespace local = xchain::local;
+        strNetworkID = local::network;
+        // SHA256 of network name followed by ":net" and ":disk".
+        netMagic = {0x9f, 0x1d, 0x3a, 0x25};
+        diskMagic = {0x3e, 0xe1, 0x21, 0x6b};
+        nDefaultPort = local::p2pPort;
+        nPruneAfterHeight = 1000;
+        fDefaultConsistencyChecks = true;
+        fTestBlockCandidateValidity = true;
+        fRequireStandard = false; // xChain templates are enforced by the node.
+        fIsRegTest = true;
+        base58Prefixes[PUBKEY_ADDRESS] = {0x36};
+        base58Prefixes[SCRIPT_ADDRESS] = {0x74};
+        base58Prefixes[SECRET_KEY] = {0xb0};
+        base58Prefixes[EXT_PUBLIC_KEY] = {0x58, 0x43, 0x32, 0x01};
+        base58Prefixes[EXT_SECRET_KEY] = {0x58, 0x43, 0x32, 0x02};
+        consensus = {};
+        consensus.nSubsidyHalvingInterval = 210000;
+        consensus.BIP34Height = consensus.BIP65Height = consensus.BIP66Height = 1;
+        consensus.CSVHeight = consensus.p2shHeight = 1;
+        consensus.genesisHeight = 1; // post-Genesis push sizes for ML-DSA tests
+        consensus.chronicleHeight = 15000;
+        consensus.powLimit = uint256S("7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff");
+        consensus.nPowTargetSpacing = local::spacingSeconds;
+        consensus.nPowTargetTimespan = local::window * local::spacingSeconds;
+        consensus.fPowNoRetargeting = false;
+        // The HTTP transport permits the larger envelope; block acceptance
+        // enforces the height-specific cap even on old forks and on replay.
+        defaultBlockSizeParams = {0, local::expandedBytes, local::initialBytes, local::initialBytes};
+        genesis = CreateGenesisBlock(local::timestamp, CScript() << OP_RETURN,
+                                     local::time, local::nonce, local::bits, 1, Amount{0});
+        consensus.hashGenesisBlock = genesis.GetHash();
+        if (genesis.hashMerkleRoot != uint256S(local::merkle) ||
+            consensus.hashGenesisBlock != uint256S(local::genesisHash)) {
+            throw std::runtime_error("xchain-labd: unexpected local genesis");
+        }
+        checkpointData.mapCheckpoints.emplace(0, consensus.hashGenesisBlock);
+    }
+};
+
 std::unique_ptr<CChainParams> CreateChainParams(const std::string &chain) {
+    if (chain == xchain::local::network) {
+        return std::make_unique<XChainLocalParams>();
+    }
+    if (chain == xchain::lab::network) {
+        return std::make_unique<XChainLabParams>();
+    }
+
     if (chain == CBaseChainParams::MAIN) {
         return std::unique_ptr<CChainParams>(new CMainParams());
     }
@@ -1608,6 +1710,8 @@ std::unique_ptr<CChainParams> CreateChainParams(const std::string &chain) {
 }
 
 void SelectParams(const std::string &network, const std::optional<std::string>& magicBytes) {
+    if ((network == xchain::lab::network || network == xchain::local::network) && magicBytes.has_value())
+        throw std::runtime_error("xchain-labd: network magic is fixed");
     SelectBaseParams(network);
     globalChainParams = CreateChainParams(network);
 

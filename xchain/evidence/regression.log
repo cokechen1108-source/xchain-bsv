@@ -1,0 +1,54 @@
+Upstream suites ['array_parser', 'cmpct_size', 'fixed_len_parser', 'fixed_len_multi_parser', 'single_seg_parser', 'tx_parser', 'txs_parser', 'block_parser', 'blocktxn_parser', 'cmpctblock_parser', 'prefilled_tx_parser', 'prefilled_txs_parser', 'msg_parser_buffer', 'pow', 'arith_uint256', 'uint256', 'amount', 'serialize', 'sighashtype', 'merkle', 'transaction', 'blockencodings']
+[1/36] Generating data/base58_keys_valid.json.h
+[2/36] Generating data/base58_encode_decode.json.h
+[3/36] Generating data/script_tests.json.h
+[4/36] Generating data/base58_keys_invalid.json.h
+[5/36] Generating data/tx_invalid.json.h
+[6/36] Generating data/tx_valid.json.h
+[7/36] Generating data/sighash.json.h
+[8/36] Building CXX object src/test/CMakeFiles/test_bitcoin.dir/amount_tests.cpp.o
+[9/36] Building CXX object src/test/CMakeFiles/test_bitcoin.dir/arith_uint256_tests.cpp.o
+[10/36] Building CXX object src/test/CMakeFiles/test_bitcoin.dir/array_parser_tests.cpp.o
+[11/36] Building CXX object src/test/CMakeFiles/test_bitcoin.dir/block_parser_tests.cpp.o
+[12/36] Building CXX object src/test/CMakeFiles/test_bitcoin.dir/blocktxn_parser_tests.cpp.o
+[13/36] Building CXX object src/test/CMakeFiles/test_bitcoin.dir/blockencodings_tests.cpp.o
+[14/36] Building CXX object src/test/CMakeFiles/test_bitcoin.dir/cmpct_size_tests.cpp.o
+[15/36] Building CXX object src/test/CMakeFiles/test_bitcoin.dir/cmpctblock_parser_tests.cpp.o
+[16/36] Building CXX object src/test/CMakeFiles/test_bitcoin.dir/fixed_len_multi_parser_tests.cpp.o
+[17/36] Building CXX object src/test/CMakeFiles/test_bitcoin.dir/dummy_config.cpp.o
+[18/36] Building CXX object src/test/CMakeFiles/test_bitcoin.dir/fixed_len_parser_tests.cpp.o
+[19/36] Building CXX object src/test/CMakeFiles/test_bitcoin.dir/jsonutil.cpp.o
+[20/36] Building CXX object src/test/CMakeFiles/test_bitcoin.dir/msg_parser_buffer_tests.cpp.o
+[21/36] Building CXX object src/test/CMakeFiles/test_bitcoin.dir/merkle_tests.cpp.o
+[22/36] Building CXX object src/test/CMakeFiles/test_bitcoin.dir/prefilled_tx_parser_tests.cpp.o
+[23/36] Building CXX object src/test/CMakeFiles/test_bitcoin.dir/prefilled_txs_parser_tests.cpp.o
+[24/36] Building CXX object src/test/CMakeFiles/test_bitcoin.dir/pow_tests.cpp.o
+[25/36] Building CXX object src/test/CMakeFiles/test_bitcoin.dir/scriptflags.cpp.o
+[26/36] Building CXX object src/test/CMakeFiles/test_bitcoin.dir/serialize_tests.cpp.o
+[27/36] Building CXX object src/test/CMakeFiles/test_bitcoin.dir/sighashtype_tests.cpp.o
+[28/36] Building CXX object src/test/CMakeFiles/test_bitcoin.dir/sigutil.cpp.o
+[29/36] Building CXX object src/test/CMakeFiles/test_bitcoin.dir/single_seg_parser_tests.cpp.o
+[30/36] Building CXX object src/test/CMakeFiles/test_bitcoin.dir/test_bitcoin_main.cpp.o
+[31/36] Building CXX object src/test/CMakeFiles/test_bitcoin.dir/test_bitcoin.cpp.o
+[32/36] Building CXX object src/test/CMakeFiles/test_bitcoin.dir/testutil.cpp.o
+[33/36] Building CXX object src/test/CMakeFiles/test_bitcoin.dir/transaction_tests.cpp.o
+[34/36] Building CXX object src/test/CMakeFiles/test_bitcoin.dir/tx_parser_tests.cpp.o
+[35/36] Building CXX object src/test/CMakeFiles/test_bitcoin.dir/uint256_tests.cpp.o
+[36/36] Building CXX object src/test/CMakeFiles/test_bitcoin.dir/txs_parser_tests.cpp.o
+To re-run tests using the same seed, set the following environment variable:
+Running 201 test cases...
+To enable logging, run the unit tests with   -- --enable-logging
+
+Test module "Bitcoin Test Suite" has passed with:
+  201 test cases out of 203 passed
+  2 test cases out of 203 skipped
+  247226 assertions out of 247226 passed
+
+To re-run tests using the same seed, set the following environment variable:
+Running 2 test cases...
+To enable logging, run the unit tests with   -- --enable-logging
+
+Test module "Bitcoin Test Suite" has passed with:
+  2 test cases out of 203 passed
+  201 test cases out of 203 skipped
+  7117 assertions out of 7117 passed
