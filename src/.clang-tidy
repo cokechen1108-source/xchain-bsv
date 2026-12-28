@@ -1,0 +1,37 @@
+Checks: '-*,
+         performance*,
+         -performance-enum-size,
+
+         bugprone*,
+         -bugprone-easily-swappable-parameters,
+         -bugprone-suspicious-include, # Unity builds
+
+         cert-*,
+
+         clang-analyzer-*,
+
+         cppcoreguidelines*,
+         -cppcoreguidelines-avoid-do-while,
+         -cppcoreguidelines-avoid-magic-numbers,
+         -cppcoreguidelines-macro-usage,
+         -cppcoreguidelines-macro-to-enum,
+         -cppcoreguidelines-non-private-member-variables-in-classes,
+      '
+
+WarningsAsErrors: '*'
+HeaderFilterRegex: '.*'
+CheckOptions:    
+  - key:             bugprone-implicit-widening-of-multiplication-result.IgnoreConstantIntExpr
+    value:           'true'
+  - key:             cppcoreguidelines-avoid-non-const-global-variables.AllowInternalLinkage
+    value:           'true'
+  - key:             cppcoreguidelines-explicit-virtual-functions.IgnoreDestructors
+    value:           'true'
+  - key:             cppcoreguidelines-pro-type-member-init.IgnoreArrays
+    value:           'true'
+  - key:             cppcoreguidelines-rvalue-reference-param-not-moved.AllowPartialMove
+    value:           'true'
+  - key:             cppcoreguidelines-virtual-class-destructor.IgnoreDestructors
+    value:           'true'
+...
+
