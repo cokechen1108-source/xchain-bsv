@@ -12,12 +12,12 @@ def check_budget(daemon, scratch, key):
     a, b = ports(2)
     with node(daemon, scratch / 'origin', a) as rpc, node(daemon, scratch / 'peer', b, a) as peer:
         wait(lambda: rpc('getconnectioncount') == 1, 'peer connection')
-        for _ in range(101):
+        for _ in range(105):
             mine(rpc, lock)
         # Independent outputs avoid conflicts. Use 8 full transactions plus
         # one ordinary spend so only the aggregate limit is crossed.
         unit = (REWARD - 100_000) // 1025
-        fund = signed_tx(key, [(double(coinbase(1, lock)), 0, REWARD)],
+        fund = signed_tx(key, [(double(coinbase(5, lock)), 0, REWARD)],
                          [(unit, lock)] * 1025)
         parent = mine(rpc, lock, [fund])
         wait(lambda: peer('getbestblockhash') == parent, 'funding propagation')

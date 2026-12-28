@@ -13,7 +13,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent.parent/'m1'))
 sys.path.insert(0, str(HERE.parent/'sdk'))
 import sdk
-from accept import (REWARD, check, coinbase, mine, node, ports, report, txid,
+from accept import (FIRST_REWARD, REWARD, check, coinbase, mine, node, ports, report, txid,
                     wait, wait_tip)
 
 
@@ -69,7 +69,7 @@ def exercise(peers, wallet, bob, js):
     check(joint == js('jointAddress', bob, alice), 'consistent signer order')
     lock = bytes.fromhex(sdk.lock_hex(alice))
     wait(lambda: a('getconnectioncount') == b('getconnectioncount') == 1, 'connected')
-    for _ in range(103):
+    for _ in range(FIRST_REWARD + 102):
         tip = mine(a, lock)
     wait_tip(peers, tip)
     mining = [units(n('getsettings')['minminingtxfee']) for n in peers]
@@ -132,10 +132,10 @@ def exercise(peers, wallet, bob, js):
                peer_wire_verified=['python', 'js'])
         return dict(txid=tid, vout=0, **plan['outputs'][0])
 
-    change = transact('python-direct', 'payment', reward(1), bob, 15000000, 250)
+    change = transact('python-direct', 'payment', reward(FIRST_REWARD), bob, 15000000, 250)
     transact('js-direct', 'payment', change, alice, 3000000, 10000)
     for i, choice in enumerate(('release', 'split')):
-        source = transact('fund-'+choice, 'payment', reward(i+2), joint, 9000001, 10000)
+        source = transact('fund-'+choice, 'payment', reward(FIRST_REWARD+1+i), joint, 9000001, 10000)
         transact('joint-'+choice, choice, source, *([bob, 250] if not i else [10000]))
     report('sdk-node-complete', passed=True, height=a('getblockcount'))
 

@@ -16,12 +16,15 @@ import time
 from testkey import Key
 
 HOST = '127.0.0.1'
-CHAIN = 'xchain-pq-m1'
-GENESIS = '6401552c78cde3290c5b27569b21aa078d008a05641440f09bae40d7558a9123'
-DOMAIN = b'xchain-pq-m1/v1\x00' + bytes.fromhex(GENESIS)[::-1]
-REWARD = 5_000_000_000
-BITS = 0x207fffff
-EPOCH = int(time.time()) - 1800
+CHAIN = 'xchain-pq-v2'
+GENESIS = '1b19d18b39fc6a848dbfb6ce9a031b3c6f4cc58c990c961d720e9f8236b02f40'
+DOMAIN = b'xchain-pq-v2/v1\x00' + bytes.fromhex(GENESIS)[::-1]
+FIRST_REWARD = 5
+REWARD = 1_000_000_000
+BITS = 0x201fffff
+EPOCH = int(time.time()) - 120 * 400
+FAST_CHAIN = 'xchain-pq-fast-v2'
+FAST_GENESIS = '08a3a3f1827b4964682be6fa46267bb84e5e1d1669ffb0ca0745bb646acc74fa'
 
 
 def check(value, label):
@@ -53,12 +56,19 @@ def push(buf):
     return b'\x4d' + pack('<H', len(buf)) + buf
 
 
+def subsidy(height):
+    if height < FIRST_REWARD:
+        return 5_000_000_000 if height == 0 else 0
+    value = 5_000_000_000 >> (height // 1_050_000)
+    return value // 5 + int(height % 5 < value % 5)
+
+
 def coinbase(height, lock, tag=b''):
     first = (bytes([0x50 + height]) if height <= 16 else
              var(height.to_bytes((height.bit_length() + 8) // 8, 'little')))
     script = first + b'\x20' + double(tag)
     return (pack('<IB', 1, 1) + bytes(32) + b'\xff'*4 + var(script) +
-            pack('<IBQ', 0xffffffff, 1, REWARD) + var(lock) + bytes(4))
+            pack('<IBQ', 0xffffffff, 1, subsidy(height)) + var(lock) + bytes(4))
 
 
 def signed_tx(key, inputs, outputs, *, domain=DOMAIN, edit=None, source_lock=None,
@@ -79,7 +89,7 @@ def signed_tx(key, inputs, outputs, *, domain=DOMAIN, edit=None, source_lock=Non
     return version + count(len(inputs)) + b''.join(unlocks) + count(len(outputs)) + pay + locktime
 
 
-def block(height, prevhex, lock, txs=(), tag=b''):
+def block(height, prevhex, lock, txs=(), tag=b'', *, bits=BITS, stamp=None):
     items = [coinbase(height, lock, tag), *txs]
     hashes = [double(tx) for tx in items]
     while len(hashes) > 1:
@@ -87,18 +97,22 @@ def block(height, prevhex, lock, txs=(), tag=b''):
             hashes.append(hashes[-1])
         hashes = [double(a+b) for a, b in zip(hashes[::2], hashes[1::2])]
     header = pack('<I32s32sII', 0x20000000, bytes.fromhex(prevhex)[::-1],
-                  hashes[0], EPOCH + height, BITS)
-    for nonce in range(1024):
+                  hashes[0], EPOCH + 120 * height if stamp is None else stamp, bits)
+    limit = (bits & 0x7fffff) << (8 * ((bits >> 24) - 3))
+    for nonce in range(1_000_000):
         candidate = header + pack('<I', nonce)
         digest = double(candidate)
-        if int.from_bytes(digest, 'little') <= 0x7fffff << 232:
+        if int.from_bytes(digest, 'little') <= limit:
             return digest[::-1].hex(), candidate + count(len(items)) + b''.join(items)
     raise AssertionError('isolated proof-of-work search exhausted')
 
 
 def mine(rpc, lock, txs=(), tag=b''):
     h = rpc('getblockcount') + 1
-    blockid, raw = block(h, rpc('getbestblockhash'), lock, txs, tag)
+    bits = BITS if h < 147 else int(rpc('getblocktemplate')['bits'], 16)
+    tip = rpc('getbestblockhash')
+    stamp = max(EPOCH + 120 * h, rpc('getblockheader', tip)['mediantime'] + 1)
+    blockid, raw = block(h, tip, lock, txs, tag, bits=bits, stamp=stamp)
     result = rpc('submitblock', raw.hex())
     check(result is None and rpc('getbestblockhash') == blockid, (h, 'mine', result))
     return blockid
@@ -121,12 +135,17 @@ def wait(test, label, seconds=45):
 
 
 @contextmanager
-def node(daemon, data, p2p=None, peer=None, *, minfee='0.00000001'):
+def node(daemon, data, p2p=None, peer=None, *, minfee='0.00000001', lan=None, fast=False, profile=None):
     data = Path(data).absolute()
     data.mkdir(mode=0o700, parents=True, exist_ok=True)
     port = ports(1)[0]
     cmd = [str(Path(daemon).resolve(strict=True)), '-xchainpq=1', f'-datadir={data}',
            f'-rpcport={port}', f'-minminingtxfee={minfee}']
+    if lan:
+        cmd.append('-pqlan=' + lan)
+    if fast:
+        cmd.append('-pqfast=1')
+    chain, genesis = (FAST_CHAIN, FAST_GENESIS) if fast else (CHAIN, GENESIS)
     if p2p:
         cmd.append(f'-port={p2p}')
     if peer:
@@ -134,12 +153,14 @@ def node(daemon, data, p2p=None, peer=None, *, minfee='0.00000001'):
     env = {k: os.environ[k] for k in ('PATH', 'LANG', 'TMPDIR', 'LD_LIBRARY_PATH')
            if k in os.environ}
     env['HOME'] = str(data)
+    if profile is not None:
+        env['XCHAIN_PROFILE_PQ'] = '1'
     proc = subprocess.Popen(cmd, cwd=data, env=env, stdin=subprocess.DEVNULL,
-                            stdout=subprocess.DEVNULL)
+                            stdout=subprocess.DEVNULL, stderr=profile)
 
     def rpc(method, *params, reject=False):
         check(proc.poll() is None, (data.name, 'daemon exited', proc.returncode))
-        auth = base64.b64encode((data / CHAIN / '.cookie').read_bytes().strip()).decode()
+        auth = base64.b64encode((data / chain / '.cookie').read_bytes().strip()).decode()
         headers = {'Authorization': 'Basic ' + auth, 'Content-Type': 'application/json'}
         conn = http.client.HTTPConnection(HOST, port, timeout=60)
         try:
@@ -161,7 +182,7 @@ def node(daemon, data, p2p=None, peer=None, *, minfee='0.00000001'):
 
     try:
         wait(ready, 'startup ' + data.name)
-        check(rpc('getblockchaininfo')['chain'] == CHAIN and rpc('getblockhash', 0) == GENESIS,
+        check(rpc('getblockchaininfo')['chain'] == chain and rpc('getblockhash', 0) == genesis,
               'chain identity')
         yield rpc
         rpc('stop')
@@ -184,7 +205,9 @@ def reject(rpc, lock, raw, case, reason, *, check_pool=True):
     before = rpc('getbestblockhash')
     height = rpc('getblockcount') + 1
     error = rpc('sendrawtransaction', raw.hex(), reject=True) if check_pool else {}
-    candidate, body = block(height, before, lock, [raw], tag=case.encode())
+    stamp = max(EPOCH + 120 * height, rpc('getblockheader', before)['mediantime'] + 1)
+    bits = BITS if height <= 147 else int(rpc('getblocktemplate')['bits'], 16)
+    candidate, body = block(height, before, lock, [raw], tag=case.encode(), bits=bits, stamp=stamp)
     verdict = rpc('submitblock', body.hex())
     report(case, txid=txid(raw), candidate=candidate, height=height,
            pool=error, block=verdict)
@@ -238,7 +261,7 @@ def exercise(peers, key, other):
     own, dest = keylock(key), keylock(other)
 
     def source(height):
-        return [(double(coinbase(height, own)), 0, REWARD)]
+        return [(double(coinbase(height + FIRST_REWARD - 1, own)), 0, REWARD)]
 
     pay = [(REWARD - 1000, dest)]
     valid = signed_tx(key, source(1), pay)
@@ -318,7 +341,7 @@ def run(daemon, root, key, other):
 
     # C is offline from A/B while producing a branch with higher cumulative work.
     with node(daemon, root/'C', three) as c:
-        payment = signed_tx(key, [(double(coinbase(6, own)), 0, REWARD)],
+        payment = signed_tx(key, [(double(coinbase(6 + FIRST_REWARD - 1, own)), 0, REWARD)],
                             [(REWARD-1000, keylock(other))])
         mine(c, own, [payment], tag=b'winner')
         best = mine(c, own)

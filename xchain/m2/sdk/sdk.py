@@ -11,8 +11,8 @@ if __package__:
 else:
     import _openssl
 
-network = 'xchain-pq-m1'
-genesis = '6401552c78cde3290c5b27569b21aa078d008a05641440f09bae40d7558a9123'
+network = 'xchain-pq-v2'
+genesis = '1b19d18b39fc6a848dbfb6ce9a031b3c6f4cc58c990c961d720e9f8236b02f40'
 TX_DOMAIN = (network + '/v1\0').encode() + bytes.fromhex(genesis)[::-1]
 WEB_DOMAIN = (network + '/web/v1\0').encode() + bytes.fromhex(genesis)[::-1]
 VAULT_DOMAIN = (network + '/wallet/v1\0' + genesis).encode()
@@ -57,14 +57,14 @@ def public_address(public_key):
 
 
 def members(account):
-    _check(type(account) is str and len(account) in (78, 142), '收款地址长度错误')
+    _check(type(account) is str and len(account) in (78, 142), '收款目标必须是本链抗量子单签或有序双签地址')
     payload = account[6:-8]
     _bytes(payload, len(payload)//2)
     _check(_address(payload) == account, '网络或地址校验码错误')
     if len(payload) == 64:
         return [account]
     a, b = payload[:64], payload[64:]
-    _check(a < b, '双方地址必须不同且按顺序排列')
+    _check(a < b, '双签公钥摘要必须互不相同、严格按升序排列')
     return [_address(a), _address(b)]
 
 
@@ -192,11 +192,16 @@ def _price(source, targets, rate):
 
 
 def _plan(source, outputs, rate):
+    for out in outputs:
+        _fields(out, 'address', 'value')
+        _number(out['value'])
+        lock_hex(out['address'])
     return dict(network=network, source=source.copy(), outputs=outputs, rate=rate)
 
 
 def payment(source, to, amount, rate):
     _check(len(_input(source)) == 1, '直付必须使用单签来源')
+    members(to)
     outputs = [dict(address=to, value=_number(amount))]
     left = source['value'] - amount
     if left != _price(source, [to], rate)['fee']:

@@ -22,6 +22,12 @@ def guards(daemon, work):
     link = work / 'link'
     link.symlink_to(data, target_is_directory=True)
     rpc, p2p, peer = ports(3)
+    for option in ('-pqfast=1', '-pqlan=127.0.0.1/24'):
+        result = subprocess.run([str(daemon), option], cwd=home, env={'HOME': str(home)},
+                                capture_output=True, text=True, timeout=5)
+        check(result.returncode == 1 and '-xchainpq=1 is required' in result.stderr,
+              'missing PQ flag')
+        report('missing-chain', option=option, rejected=True)
     cases = (
         ('missing-dir', None, [], 'dedicated absolute'),
         ('occupied-dir', other, [], 'non-PQ data'),
@@ -30,9 +36,16 @@ def guards(daemon, work):
         ('magic-override', data, ['-magicbytes=01020304'], 'Unsupported'),
         ('rpc-override', data, ['-rpcbind=127.0.0.1'], 'Unsupported'),
         ('port-collision', data, [f'-port={rpc}'], 'distinct unprivileged'),
-        ('peer-without-opt-in', data, [f'-connect={HOST}:{peer}'], 'PQ peers require'),
+        ('peer-without-opt-in', data, [f'-connect={HOST}:{peer}'], 'PQ peer outside permitted subnet'),
+        ('no-malformed-prefix', data, [f'-port={p2p}', '-pqlan=127.0.0.1/2a'], 'Use -pqlan'),
+        ('no-wildcard', data, [f'-port={p2p}', '-pqlan=0.0.0.0/24'], 'Use -pqlan'),
+        ('no-global', data, [f'-port={p2p}', '-pqlan=192.0.2.10/24'], 'Use -pqlan'),
+        ('no-wide-cidr', data, [f'-port={p2p}', '-pqlan=10.8.0.1/8'], 'Use -pqlan'),
+        ('no-fast-lan', data, [f'-port={p2p}', '-pqlan=127.0.0.1/24', '-pqfast=1'], 'Use -pqlan'),
+        ('outside-cidr', data, [f'-port={p2p}', '-pqlan=127.0.0.1/24',
+                                f'-connect=127.0.1.1:{peer}'], 'PQ peer outside permitted subnet'),
         # A second loopback address exercises exact address matching without external traffic.
-        ('other-loopback', data, [f'-port={p2p}', f'-connect=127.0.0.2:{peer}'], 'PQ peers require'),
+        ('other-loopback', data, [f'-port={p2p}', f'-connect=127.0.0.2:{peer}'], 'PQ peer outside permitted subnet'),
     )
     env = {k: os.environ[k] for k in ('PATH', 'LANG', 'TMPDIR', 'LD_LIBRARY_PATH') if k in os.environ}
     env['HOME'] = str(home)
@@ -81,7 +94,7 @@ def main():
             report('restricted-rpc', method=name, code=error['code'])
     with (data / CHAIN / 'blocks' / 'blk00000.dat').open('rb') as stream:
         disk = stream.read(4)
-    check(disk.hex() == '07e00a01', 'disk magic')
+    check(disk.hex() == 'ca62ad29', 'disk magic')
     # Capture only the message prefix from the daemon's explicit local outbound peer.
     with socket.socket() as listener:
         listener.bind((HOST, 0))
@@ -94,7 +107,7 @@ def main():
                 conn.settimeout(10)
                 with conn.makefile('rb') as stream:
                     magic = stream.read(4)
-            check(addr[0] == HOST and magic.hex() == '58de9474' and magic != disk, 'network magic')
+            check(addr[0] == HOST and magic.hex() == 'c3b8da62' and magic != disk, 'network magic')
             report('local-restart', disk_magic=disk.hex(), net_magic=magic.hex(), peer=addr[0])
     report('isolation-complete', passed=True)
 

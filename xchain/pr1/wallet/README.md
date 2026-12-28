@@ -1,0 +1,47 @@
+# 钱包独立核账和签署恢复
+
+仅供隔离测试网 `xchain-pq-v2`。私链未验收，禁止合并。资金、密钥、签名、脚本与防堵设计均**需独立专家审查**。
+
+## 能做什么
+
+1. M2 和 M4 扩展共用 `signer.mjs`。每个交易请求只接受一个输入。钱包与两种 SDK 拒绝传统地址、原始脚本、双签摘要乱序和重复。M4 公开记录仍沿用 M3 的零金额数据输出和回到本人的找零。
+2. 网页只提供待核对的请求。扩展在打开弹窗前和用户确认后各自查询固定的本机只读服务。服务用可信节点的 `gettxout(txid, vout, true)`，包括等待入块的花费。服务核对网络、创世块、链头和整数金额。扩展比对来源编号、序号、实际金额和完整锁定脚本，普通来源至少确认 1 次，挖矿奖励至少确认 100 次。查询失败、来源已占用、结果不一致都拒签。最终提交仍由节点校验，核账无法锁住查询后发生的并发花费。
+3. `journal.mjs` 把签署原文和加密种子一起封装。首次签署后升为第 2 版备份。沿用 SDK 的 PBKDF2-HMAC-SHA256 600000 轮，单独的随机盐与 AES-256-GCM，使用每次新生成的 12 字节随机 IV，并绑定当前网络和创世块。先写入扩展本地存储，成功后才返回签名。密文的十六进制表示上限 8 MiB，写入失败不返回新结果，也不自动清除旧记录。
+4. 传输中断后，在钱包页选「查看已签记录」和「核账并保存原文」。来源仍未花费时，取回原半签或原完整交易。请核对原文后交给第二位签署或手工提交同一份交易。已入池或入块时先查原交易，禁止自动重签。M4 网页仅可请求取回同一网页来源签出的公开记录，须再次确认。付款结果只能在钱包页主动取回。
+5. 每次签署后应更新加密备份。在空白配置中恢复最新备份，可以继续防重签并取回未花费的原文。签署前的备份、其他离线副本和被回滚的存储，无法知道未广播的新签名。节点只能阻止已花费或池内已占用的来源。请只使用一个活跃副本。第 1 版兼容当前网络的 SDK 种子备份，第 2 版用本轮 M2 或 M4 扩展恢复。旧链备份不可直接导入。
+
+## 信任边界
+
+`guard.py` 由本机测试程序在 `with guard(rpc, extension_id)` 作用域内启动。M2 浏览器验收程序和 M4 的 `r8/session.py` 已接入。服务只在 `127.0.0.1:39568` 监听，独占端口，同时只允许指定扩展来源。每次请求附随机值，禁止缓存、携带网页凭据及跟随重定向。网页不得提供节点地址或凭据。接口仅查询指定来源，无签署、提交和任意 RPC 转发能力。运行两个验收流程时须依次使用该端口。
+
+此方案假设本机、服务、节点和扩展可信。扩展来源校验仅用于隔离网页。独占本机端口不能防御恶意本机进程抢占或主机失陷。不得把该服务暴露到局域网或公网。仅对临时测试币测试，生产密钥管理、跨设备防回滚和真实矿机均无验收数据。
+
+## 复验
+
+在仓库根目录运行。需要带本轮修改的节点、Node 22、Python 3.9 以上、OpenSSL 3.5 以上、Playwright 和 Chrome for Testing。使用已安装的 `esbuild@0.28.2`、`@noble/post-quantum@0.8.1` 和 `@noble/hashes@2.5.1`。指定独立的临时父目录 `SCRATCH`、节点 `DAEMON`、浏览器 `CHROME`、依赖目录 `NODE_MODULES` 和 OpenSSL 前缀 `XCHAIN_DEPS`。用 `PYTHON` 选择含 Playwright 的解释器。
+
+```sh
+set -eu
+umask 077
+: "${DAEMON:?}" "${CHROME:?}" "${NODE_MODULES:?}" "${XCHAIN_DEPS:?}" "${SCRATCH:?}"
+PYTHON=${PYTHON:-python3}
+export NODE_MODULES XCHAIN_DEPS PYTHONDONTWRITEBYTECODE=1
+LAB=$(mktemp -d "$SCRATCH/wallet-XXXXXXXX")
+mkdir -p "$LAB/sdk" "$LAB/runs"
+node xchain/m2/wallet/build.mjs "$NODE_MODULES" "$LAB/m2"
+node xchain/m4/wallet/build.mjs "$NODE_MODULES" "$LAB/m4"
+NODE_PATH="$NODE_MODULES" "$NODE_MODULES/esbuild/bin/esbuild" xchain/m4/wallet/test_worker.mjs \
+  --platform=node --bundle --format=esm --log-level=error --outfile="$LAB/test.mjs"
+node "$LAB/test.mjs" "$LAB/m4" > "$LAB/worker.json"
+"$PYTHON" -B xchain/m2/sdk/check_interop.py --scratch "$LAB/sdk" > "$LAB/interop.json"
+for test in joint_node sdk_node; do
+  "$PYTHON" -B "xchain/m2/tests/$test.py" --daemon "$DAEMON" --scratch "$LAB/runs" > "$LAB/$test.jsonl"
+done
+"$PYTHON" -B xchain/m2/wallet/browser_qa.py --chrome "$CHROME" --extension "$LAB/m2" \
+  --daemon "$DAEMON" --scratch "$LAB/runs" --out "$LAB/evidence"
+```
+
+- `worker.json` 使用模拟 Chrome 事件与模拟节点，检验 M4 弹窗前后状态变化、错误地址、备份篡改、恢复、原文一致和写入失败。
+- `interop.json` 在本机比对 JS 和 Python 产生的交易字节。两个 `.jsonl` 文件记录双节点接收、拒绝、确认和再次花费结果。
+- `evidence/wallet.json` 由真实 Chrome 扩展、Playwright 和隔离节点生成。五个临时配置覆盖网页虚报金额、输入脚本替换、不存在的来源、旧备份恢复后已花费输入、第一位中断后恢复原半签并完成第二位签署。金额均为最小单位，1 测试币等于 100,000,000 最小单位。请勿分发临时浏览器资料、节点数据、口令或备份。
+- `reorg.mjs` 仅供联合重组测试，以本地管道接收临时钱包和独立查询结果。它与扩展共用 `verifyInput` 及签署记录模块，不提供面向网页的接口。

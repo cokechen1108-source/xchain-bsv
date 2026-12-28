@@ -1558,31 +1558,63 @@ public:
     }
 };
 
-// Same PoW, fixed-difficulty mode, size policy and empty seeds as upstream
-// regtest. Only the isolated network identity and activation schedule differ.
-class XChainPQParams final : public CRegTestParams {
+// Fast mode has separate genesis, disk and wire identities.
+class XChainPQParams final : public CChainParams {
 public:
-    XChainPQParams() {
-        strNetworkID = CBaseChainParams::XCHAIN_PQ;
-        netMagic = {0x58, 0xde, 0x94, 0x74};
-        diskMagic = {0x07, 0xe0, 0x0a, 0x01};
-        nDefaultPort = 39563;
+    explicit XChainPQParams(bool fast) {
+        strNetworkID = fast ? CBaseChainParams::XCHAIN_FAST : CBaseChainParams::XCHAIN_PQ;
+        netMagic = fast ? CMessageHeader::MessageMagic{0xb6, 0xc2, 0xa3, 0x75}
+                        : CMessageHeader::MessageMagic{0xc3, 0xb8, 0xda, 0x62};
+        diskMagic = fast ? CMessageHeader::MessageMagic{0xbc, 0x95, 0xaa, 0x69}
+                         : CMessageHeader::MessageMagic{0xca, 0x62, 0xad, 0x29};
+        nDefaultPort = fast ? 39673 : 39663;
+        nPruneAfterHeight = 1000;
         base58Prefixes[PUBKEY_ADDRESS] = {0x37};
         base58Prefixes[SCRIPT_ADDRESS] = {0x75};
         base58Prefixes[SECRET_KEY] = {0xb1};
-        base58Prefixes[EXT_PUBLIC_KEY] = {0x58, 0x50, 0x51, 0x01};
-        base58Prefixes[EXT_SECRET_KEY] = {0x58, 0x50, 0x51, 0x02};
-        consensus.nSubsidyHalvingInterval = 210000;
+        base58Prefixes[EXT_PUBLIC_KEY] = {0x58, 0x50, 0x51, 0x02};
+        base58Prefixes[EXT_SECRET_KEY] = {0x58, 0x50, 0x52, 0x02};
+        consensus.subsidyFrequency = 5;
+        consensus.nSubsidyHalvingInterval = 210000 * consensus.subsidyFrequency;
         consensus.BIP34Height = consensus.BIP65Height = consensus.BIP66Height = 1;
-        consensus.CSVHeight = 1;
-        consensus.genesisHeight = 1; // Large public keys/signatures from the first spend.
-        genesis = CreateGenesisBlock("xChain PQ M1 | local only | 2026-01-01",
-            CScript() << OP_RETURN, 1767225600, 0, 0x207fffff, 1, Amount{0});
+        consensus.BIP34Hash = uint256();
+        consensus.CSVHeight = consensus.genesisHeight = 1;
+        consensus.chronicleHeight = CHRONICLE_ACTIVATION_REGTEST;
+        consensus.p2shHeight = P2SH_ACTIVATION_REGTEST;
+        consensus.uahfHeight = 0;
+        consensus.powLimit = uint256S(
+            "1fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff");
+        consensus.nPowTargetSpacing = 120;
+        // Cash DAA requires the first median endpoint at height >= 3
+        // and a full 144-block sample. Use upstream bootstrap before that.
+        consensus.daaHeight = 147;
+        consensus.nPowTargetTimespan = 2016 * consensus.nPowTargetSpacing;
+        consensus.fPowAllowMinDifficultyBlocks = false;
+        consensus.fPowNoRetargeting = fast;
+        consensus.nMinimumChainWork = consensus.defaultAssumeValid = uint256();
+        const char* label = fast ? "xChain PQ V2 | fast | 2026-12-28"
+                                 : "xChain PQ V2 | closed | 2026-12-28";
+        genesis = CreateGenesisBlock(label, CScript() << OP_RETURN, 1767225600, fast ? 9 : 7,
+                                     0x201fffff, 1, Amount{0});
         consensus.hashGenesisBlock = genesis.GetHash();
-        if (consensus.hashGenesisBlock !=
-            uint256S("6401552c78cde3290c5b27569b21aa078d008a05641440f09bae40d7558a9123"))
-            throw std::runtime_error("Unexpected xchain-pq-m1 genesis");
+        if (consensus.hashGenesisBlock != uint256S(fast
+            ? "08a3a3f1827b4964682be6fa46267bb84e5e1d1669ffb0ca0745bb646acc74fa"
+            : "1b19d18b39fc6a848dbfb6ce9a031b3c6f4cc58c990c961d720e9f8236b02f40"))
+            throw std::runtime_error("Unexpected xchain-pq-v2 genesis");
         checkpointData.mapCheckpoints = {{0, consensus.hashGenesisBlock}};
+        chainTxData = ChainTxData{0, 0, 0};
+        fMiningRequiresPeers = false;
+        fDefaultConsistencyChecks = true;
+        fRequireStandard = false;
+        fMineBlocksOnDemand = fast;
+        fIsRegTest = fast;
+        fTestBlockCandidateValidity = true;
+        fDisableBIP30Checks = false;
+        fCanDisableBIP30Checks = false;
+        defaultBlockSizeParams = DefaultBlockSizeParams{
+            REGTEST_NEW_BLOCKSIZE_ACTIVATION_TIME, REGTEST_DEFAULT_MAX_BLOCK_SIZE,
+            REGTEST_DEFAULT_MAX_GENERATED_BLOCK_SIZE_BEFORE,
+            REGTEST_DEFAULT_MAX_GENERATED_BLOCK_SIZE_AFTER};
     }
 };
 
@@ -1615,8 +1647,8 @@ bool HexToArray(const std::string& hexstring, CMessageHeader::MessageMagic& arra
 }
 
 std::unique_ptr<CChainParams> CreateChainParams(const std::string &chain) {
-    if (chain == CBaseChainParams::XCHAIN_PQ)
-        return std::make_unique<XChainPQParams>();
+    if (CBaseChainParams::IsPQ(chain))
+        return std::make_unique<XChainPQParams>(chain == CBaseChainParams::XCHAIN_FAST);
     if (chain == CBaseChainParams::MAIN) {
         return std::unique_ptr<CChainParams>(new CMainParams());
     }
@@ -1638,8 +1670,8 @@ std::unique_ptr<CChainParams> CreateChainParams(const std::string &chain) {
 }
 
 void SelectParams(const std::string &network, const std::optional<std::string>& magicBytes) {
-    if (network == CBaseChainParams::XCHAIN_PQ && magicBytes)
-        throw std::runtime_error("xchain-pq-m1 network magic is fixed");
+    if (CBaseChainParams::IsPQ(network) && magicBytes)
+        throw std::runtime_error("xchain-pq-v2 network magic is fixed");
     SelectBaseParams(network);
     globalChainParams = CreateChainParams(network);
 

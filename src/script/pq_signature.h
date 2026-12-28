@@ -17,6 +17,8 @@ namespace pq {
 // signatures, not inputs. The one- and two-key forms have fixed wire sizes.
 inline constexpr size_t maxTxChecks = 128;
 inline constexpr size_t maxBlockChecks = 1024;
+// Default pool policy only. Consensus still checks authorization at spend time.
+bool StandardOutputs(const CTransaction&);
 size_t SignatureCost(const CTransaction& tx);
 
 // None means cancelled, nullptr means valid, otherwise the reject reason.

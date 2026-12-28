@@ -1,6 +1,7 @@
 // Offline exercise of the compiled extension worker with a simulated Chrome API.
 // Keys, passwords and transaction bytes never leave this test process.
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import { pathToFileURL } from 'node:url'
 import { join } from 'node:path'
 import * as pq from '../../m2/sdk/sdk.mjs'
@@ -74,6 +75,18 @@ const source={address,value:1000000,txid:'0a'.repeat(32),vout:1}
 const record={namespace:'xchain.credit',type:'identity',ref:'',content:{profile_hash:'ab'.repeat(32)}}
 const entry={op:'record',source,rate:137,record}
 const pay={op:'pay',source,to:recipient,amount:10000,rate:137}
+let spent=false,badScript=false,failRPC=false,fakeGenesis=false,confirmations=1
+globalThis.fetch=async (endpoint,request)=>{
+  assert.equal(endpoint,'http://127.0.0.1:39568/source')
+  assert.equal(request.headers['X-Wallet'],id)
+  const req=JSON.parse(request.body)
+  assert.deepEqual(Object.keys(req).sort(),['nonce','txid','vout'])
+  return {ok:!failRPC,json:async()=>({genesis:fakeGenesis?'11'.repeat(32):pq.genesis,
+    network:pq.network,nonce:req.nonce,source:spent?null:{
+      txid:req.txid,vout:req.vout,value:source.value,coinbase:false,confirmations,
+      script:pq.lockHex(badScript?recipient:source.address)
+    }})}
+}
 const connect={op:'connect'}
 
 for(const override of [
@@ -86,6 +99,51 @@ for(const altered of [
   {record:{...record,extra:1}},{record:{...record,content:{label:'a\u202eb'}}}
 ]) await refused(request({...entry,...altered}))
 assert.equal(windowsCreated,0)
+for(const action of [pay,entry]) {
+  await refused(request({...action,source:{...source,value:source.value+1}}),'MISMATCH')
+  badScript=true
+  await refused(request(action),'MISMATCH')
+  badScript=false
+  fakeGenesis=true
+  await refused(request(action),'NODE')
+  fakeGenesis=false
+  failRPC=true
+  await refused(request(action),'NODE')
+  failRPC=false
+  confirmations=0
+  await refused(request(action),'UNCONFIRMED')
+  confirmations=1
+  spent=true
+  await refused(request(action),'SPENT')
+  spent=false
+}
+const [lo,hi]=[address,recipient].map(a=>a.slice(6,-8)).sort()
+function dual(payload) {
+  const head='xcpq2:'+payload
+  return head+createHash('sha256').update(head).digest('hex').slice(0,8)
+}
+const targets=['1BoatSLRHtKNngkdXEeobR76b53LETtpyT',dual(hi+lo),dual(lo+lo),
+               '76a914'+'00'.repeat(20)+'88ac']
+for(const to of targets) {
+  assert.throws(()=>pq.payment(source,to,pay.amount,pay.rate),/收款目标|双签/)
+  await refused(request({...pay,to}),'INVALID_TARGET')
+}
+assert.equal(windowsCreated,0)
+const changed=await prompt(pay)
+spent=true
+await modal('approve')
+await refused(changed.pending,'SPENT')
+spent=false
+// Failure to durably save a new result must never return a usable signature.
+const previous=structuredClone(state)
+const noSpace=await prompt({...pay,source:{...source,vout:9}})
+const write=local.set
+local.set=async()=>{throw Error('quota exceeded')}
+await modal('approve')
+await refused(noSpace.pending,'STORAGE')
+local.set=write
+assert.deepEqual(state,previous)
+assert.deepEqual((await internal({op:'list'})).result.items,[])
 
 const a=await prompt(connect,{origin:origin2,url:origin2+'/'})
 assert.equal(a.details.origin,origin2)
@@ -136,8 +194,29 @@ assert.equal((await internal({op:'unlock',password})).result.address,address)
 await refused(request(other),'ALREADY_SIGNED')
 await internal({op:'lock'})
 const backup=state.vault
+assert.equal(backup.version,2)
+assert(!JSON.stringify(backup).includes(source.txid))
+assert(!JSON.stringify(backup).includes(payment.share.signature))
 for(const k of Object.keys(state)) delete state[k]
+const damaged=structuredClone(backup)
+damaged.ciphertext=(damaged.ciphertext[0]==='a'?'b':'a')+damaged.ciphertext.slice(1)
+await refused(internal({op:'restore',password,backup:damaged}))
 assert.equal((await internal({op:'restore',password,backup})).result.address,address)
+await refused(request(entry),'ALREADY_SIGNED')
+await refused(request(other),'ALREADY_SIGNED')
+await refused(request({op:'recover',source},{url:origin2+'/',origin:origin2}),'MISSING')
+await refused(request({op:'recover',source:other.source}),'MISSING')
+const again=await prompt({op:'recover',source})
+assert(again.details.recovery)
+await modal('approve')
+assert.deepEqual((await again.pending).result.transaction,tx)
+assert.deepEqual((await internal({op:'retrieve',source:other.source})).result,payment)
+spent=true
+await refused(internal({op:'retrieve',source:other.source}),'SPENT')
+await refused(request({op:'recover',source}),'SPENT')
+assert.deepEqual(state.vault,backup)
 await internal({op:'lock'})
 console.log(JSON.stringify({passed:true,chrome:'simulated',refusals,windowsCreated,
-  directPayment:true,record:true,timeout:true,autoLock:true,restore:true}))
+  directPayment:true,record:true,timeout:true,autoLock:true,restore:true,
+  blockedTargetsPerLayer:targets.length,noSignatureOnStorageFailure:true,
+  chainCheckedBeforeAndAfterPrompt:true,exactRecovery:true,rejectedSpentAndTamperedBackup:true}))

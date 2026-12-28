@@ -17,6 +17,7 @@ namespace Consensus {
 struct Params {
     uint256 hashGenesisBlock;
     int nSubsidyHalvingInterval;
+    int subsidyFrequency{1}; // Blocks per original reward.
     /** Block height and hash at which BIP34 becomes active */
     int32_t BIP34Height;
     uint256 BIP34Hash;

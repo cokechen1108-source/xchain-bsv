@@ -91,7 +91,8 @@ class Miner:
         job, prev, left, right, branch, version, bits, stamp, _ = self.job
         compact = int(bits, 16)
         exponent = compact >> 24
-        check(compact == 0x207fffff, 'bad nbits')
+        check(3 <= exponent <= 32 and 0 < compact & 0xffffff < 0x800000 and
+              compact <= 0x201fffff, 'bad nbits')
         limit = (compact & 0xffffff) << (8 * (exponent - 3))
         check(limit <= self.share_limit, 'unexpected share target')
         extra2 = secrets.token_hex(4)

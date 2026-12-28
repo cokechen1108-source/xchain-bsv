@@ -13,6 +13,7 @@
 #include "config.h"
 #include "fs.h"
 #include "init.h"
+#include "net/netbase.h"
 #include "noui.h"
 #include "rpc/server.h"
 #include "scheduler.h"
@@ -58,8 +59,8 @@ static void ConfigureIsolatedPQ(int argc, const char* const argv[]) {
     for (int i = 1; i < argc; ++i) {
         const std::string_view arg{argv[i]};
         const auto key = arg.substr(0, arg.find('='));
-        if (arg != "-xchainpq=1" && key != "-datadir" && key != "-rpcport" &&
-            key != "-port" && key != "-connect" && key != "-minminingtxfee")
+        if (arg != "-xchainpq=1" && arg != "-pqfast=1" && key != "-datadir" && key != "-rpcport" &&
+            key != "-pqlan" && key != "-port" && key != "-connect" && key != "-minminingtxfee")
             throw std::runtime_error("Unsupported -xchainpq argument");
         if (key != "-connect" && !seen.insert(key).second)
             throw std::runtime_error("Duplicate -xchainpq argument");
@@ -71,7 +72,7 @@ static void ConfigureIsolatedPQ(int argc, const char* const argv[]) {
         files::is_symlink(dir) || (files::status(dir).permissions() & shared) != files::perms::none)
         throw std::runtime_error("Use a dedicated absolute -datadir with mode 0700");
     for (const auto& entry : files::directory_iterator(dir))
-        if (entry.path().filename() != CBaseChainParams::XCHAIN_PQ ||
+        if (entry.path().filename() != ChainNameFromCommandLine() ||
             entry.is_symlink() || !entry.is_directory())
             throw std::runtime_error("Refusing a non-PQ data directory");
     for (const auto& entry : files::recursive_directory_iterator(dir))
@@ -86,19 +87,51 @@ static void ConfigureIsolatedPQ(int argc, const char* const argv[]) {
             port > 65535 || !ports.insert(port).second)
             throw std::runtime_error("Use distinct unprivileged ports for local PQ testing");
     };
-    checkPort(gArgs.GetArg("-rpcport", "39562"));
+    checkPort(gArgs.GetArg("-rpcport", gArgs.GetBoolArg("-pqfast", false) ? "39672" : "39662"));
     const bool p2p = gArgs.IsArgSet("-port");
+    // -pqlan requires a single literal interface and an explicit narrow
+    // subnet. RPC stays on loopback. No DNS, wildcard or public interface.
+    const bool lan = gArgs.IsArgSet("-pqlan");
+    std::string host{"127.0.0.1"};
+    CSubNet subnet;
+    if (lan) {
+        const std::string spec = gArgs.GetArg("-pqlan", "");
+        const auto slash = spec.find('/');
+        host = spec.substr(0, slash);
+        const auto address = LookupNumeric(host.c_str());
+        if (!p2p || gArgs.GetBoolArg("-pqfast", false) ||
+            slash == std::string::npos || spec.size() != slash + 3 ||
+            spec.find_first_not_of("0123456789", slash+1) != std::string::npos ||
+            spec.substr(slash+1) < "24" || spec.substr(slash+1) > "30" ||
+            !address.IsIPv4() || address.ToStringIP() != host ||
+            !(address.IsRFC1918() || host == "127.0.0.1") ||
+            !LookupSubNet(spec.c_str(), subnet) || !subnet.Match(address))
+            throw std::runtime_error("Use -pqlan=private-IPv4/prefix (24..30) with -port");
+    }
     if (p2p) {
         const auto port = gArgs.GetArg("-port", "");
         checkPort(port);
-        gArgs.ForceSetArg("-bind", "127.0.0.1:" + port);
+        gArgs.ForceSetArg("-bind", host + ":" + port);
     }
     if (gArgs.IsArgSet("-connect")) {
-        constexpr std::string_view local{"127.0.0.1:"};
         for (const auto& peer : gArgs.GetArgs("-connect")) {
-            if (!p2p || !peer.starts_with(local))
-                throw std::runtime_error("PQ peers require -port and -connect=127.0.0.1:port");
-            checkPort(std::string_view{peer}.substr(local.size()));
+            const auto split = peer.find(':');
+            const auto ip = peer.substr(0, split);
+            const auto dest = LookupNumeric(ip.c_str());
+            if (!p2p || split == std::string::npos || !dest.IsIPv4() ||
+                dest.ToStringIP() != ip ||
+                (lan ? !subnet.Match(dest) : ip != "127.0.0.1"))
+                throw std::runtime_error("PQ peer outside permitted subnet");
+            const auto value = std::string_view{peer}.substr(split + 1);
+            // Separate machines may legitimately use the same P2P port.
+            if (ip == host)
+                checkPort(value);
+            else {
+                unsigned n{};
+                const auto [tail, err] = std::from_chars(value.data(), value.data()+value.size(), n);
+                if (err != std::errc{} || tail != value.data()+value.size() || n < 1024 || n > 65535)
+                    throw std::runtime_error("Invalid PQ peer port");
+            }
         }
     } else {
         gArgs.ForceSetArg("-connect", "0");
@@ -196,6 +229,10 @@ bool AppInit(int argc, char *argv[]) {
     try
     {
         const bool pq = gArgs.IsArgSet("-xchainpq");
+        if (!pq && (gArgs.IsArgSet("-pqfast") || gArgs.IsArgSet("-pqlan"))) {
+            std::cerr << "PQ startup rejected: -xchainpq=1 is required\n";
+            return false;
+        }
         if (pq) {
             try {
                 ConfigureIsolatedPQ(argc, argv);
@@ -217,7 +254,7 @@ bool AppInit(int argc, char *argv[]) {
         {
             if (!pq) {
                 gArgs.ReadConfigFile(gArgs.GetArg("-conf", BITCOIN_CONF_FILENAME));
-                if (gArgs.IsArgSet("-xchainpq"))
+                if (gArgs.IsArgSet("-xchainpq") || gArgs.IsArgSet("-pqfast") || gArgs.IsArgSet("-pqlan"))
                     throw std::runtime_error("-xchainpq must be specified on the command line");
             }
         }

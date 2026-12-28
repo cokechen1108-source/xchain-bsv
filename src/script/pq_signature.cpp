@@ -25,7 +25,7 @@ constexpr size_t pushPrefix = 3;
 constexpr size_t second = pushPrefix + sigItem;
 constexpr size_t singleUnlock = second + pushPrefix + keyItem;
 constexpr size_t keyLockBytes = 37;
-constexpr char domain[] = "xchain-pq-m1/v1"; // terminating NUL is part of the message
+constexpr char domain[] = "xchain-pq-v2/v1"; // terminating NUL is part of the message
 
 using View = std::span<const uint8_t>;
 
@@ -120,6 +120,18 @@ public:
     }
 };
 } // namespace
+
+bool StandardOutputs(const CTransaction& tx)
+{
+    return std::all_of(tx.vout.begin(), tx.vout.end(), [](const auto& output) {
+        const auto& s = output.scriptPubKey;
+        if (RequiredKeys({s.data(), s.size()}))
+            return true;
+        return output.nValue == Amount{0} &&
+               ((!s.empty() && s[0] == OP_RETURN) ||
+                (s.size() >= 2 && s[0] == OP_FALSE && s[1] == OP_RETURN));
+    });
+}
 
 size_t SignatureCost(const CTransaction& tx)
 {

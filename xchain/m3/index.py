@@ -44,13 +44,16 @@ class Index:
 
     def __init__(self, path, readonly=False):
         self.readonly = readonly
+        self._cache = None
         name = Path(path).absolute().as_uri() + "?mode=ro" if readonly else str(path)
         self._db = sqlite3.connect(name, uri=readonly, isolation_level=None)
         self._db.row_factory = sqlite3.Row
         try:
             self._db.execute("PRAGMA trusted_schema=OFF")
             self._db.execute("PRAGMA foreign_keys=ON")
-            identity = (1, sdk.network, sdk.genesis)
+            # v1 omitted multi-input and joint payments. Its missing rows cannot
+            # be recovered by just replaying accepted application records.
+            identity = (2, sdk.network, sdk.genesis)
             with self._transaction(write=not readonly):
                 present = self._db.execute("SELECT name FROM sqlite_master LIMIT 1").fetchone()
                 if not present and not readonly:
@@ -65,6 +68,7 @@ class Index:
             raise
 
     def close(self):
+        self._cache = None
         self._db.close()
 
     def __enter__(self):
@@ -176,6 +180,7 @@ class Index:
     def _insert(self, rpc, state, height, previous):
         block_id, txs = read_block(rpc, height, previous)
         self._db.execute("INSERT INTO blocks VALUES(?,?)", (height, block_id))
+        accepted = rejected = 0
         for pos, (txid, raw) in enumerate(txs[1:], 1):  # ignore block rewards
             payments, candidate = classify(raw)
             self._db.executemany("INSERT INTO payments VALUES(?,?,?,?,?,?,?)",
@@ -184,10 +189,21 @@ class Index:
                 reason = self._record(state, block_id, [height, pos], txid, candidate)
                 if reason:
                     self._db.execute("INSERT INTO rejected VALUES(?,?,?,?)", (txid, height, pos, reason))
-        return block_id
+                    rejected += 1
+                else:
+                    accepted += 1
+        return block_id, accepted, rejected
+
+    def _revision(self):
+        # data_version changes on commits by other connections, total_changes
+        # also detects writes by this connection that bypassed sync().
+        return self._db.execute("PRAGMA data_version").fetchone()[0], self._db.total_changes
 
     def sync(self, rpc):
         """Reconcile one branch atomically. Retry after a node error or moving tip."""
+        # Take exclusive ownership of the mutable projection. Never expose an
+        # uncommitted state on a failed RPC, rollback, or failed SQLite commit.
+        cache, self._cache = self._cache, None
         with self._transaction(write=True):
             info = rpc("getblockchaininfo")
             if info["chain"] != sdk.network or rpc("getblockhash", 0) != sdk.genesis:
@@ -207,13 +223,19 @@ class Index:
             if fork < current:
                 self._db.execute("DELETE FROM blocks WHERE height>?", (fork,))
                 _, tip = self._tip()
-            if fork < target:
+            if cache is not None and fork == current and cache[:3] == (current, tip, self._revision()):
+                state, records, rejected = cache[3:]
+            else:
                 state = self._restore()
-                for h in range(fork + 1, target + 1):
-                    tip = self._insert(rpc, state, h, tip)
+                records = self._db.execute("SELECT count(*) FROM records").fetchone()[0]
+                rejected = self._db.execute("SELECT count(*) FROM rejected").fetchone()[0]
+            for h in range(fork + 1, target + 1):
+                tip, ok, bad = self._insert(rpc, state, h, tip)
+                records += ok
+                rejected += bad
             if tip != expected or tip != rpc("getbestblockhash"):
                 raise ValueError("同步期间链头变化，本次更新已撤销，请重试")
-            records = self._db.execute("SELECT count(*) FROM records").fetchone()[0]
-            rejected = self._db.execute("SELECT count(*) FROM rejected").fetchone()[0]
-            return dict(height=target, tip=tip, added=target-fork, removed=current-fork,
-                        records=records, rejected=rejected)
+            revision = self._revision()
+        self._cache = target, tip, revision, state, records, rejected
+        return dict(height=target, tip=tip, added=target-fork, removed=current-fork,
+                    records=records, rejected=rejected)

@@ -1,0 +1,1 @@
+{"passed":true,"chrome":"simulated","refusals":51,"windowsCreated":10,"directPayment":true,"record":true,"timeout":true,"autoLock":true,"restore":true,"blockedTargetsPerLayer":4,"noSignatureOnStorageFailure":true,"chainCheckedBeforeAndAfterPrompt":true,"exactRecovery":true,"rejectedSpentAndTamperedBackup":true}

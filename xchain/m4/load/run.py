@@ -12,7 +12,7 @@ import time
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(ROOT), str(ROOT/'xchain/m1')]
-from accept import (REWARD, block, check, coinbase, mine, node, ports, txid,
+from accept import (FIRST_REWARD, REWARD, block, check, coinbase, mine, node, ports, txid,
                     wait, wait_tip)
 from xchain.m2 import sdk
 from xchain.m2.sdk import _openssl, sdk as wire
@@ -92,7 +92,7 @@ def phase(rpc, peer, wallet, dest, lock, coins, rate, duration, run, log, sample
         txs = [bytes.fromhex(t['data']) for t in chosen]
         check(len(batch)==len(txs) and {txid(raw):raw for raw in txs}==batch, 'template bytes')
         h = rpc('getblockcount')+1
-        best, body = block(h,rpc('getbestblockhash'),lock,txs)
+        best, body = block(h,rpc('getbestblockhash'),lock,txs, bits=int(rpc('getblocktemplate')['bits'],16))
         body_hex = body.hex()
         t = clock()
         result = rpc('submitblock',body_hex)
@@ -122,12 +122,12 @@ def phase(rpc, peer, wallet, dest, lock, coins, rate, duration, run, log, sample
     return result
 
 
-def verify_coins(peers, coins, lock):
+def verify_coins(peers, coins, lock, confirmations=1):
     from decimal import Decimal
     for rpc in peers:
         for c in coins:
             out = rpc('gettxout',c['txid'],c['vout'],False)
-            check(out and out['confirmations'] >= 1 and out['scriptPubKey']['hex']==lock.hex()
+            check(out and out['confirmations'] >= confirmations and out['scriptPubKey']['hex']==lock.hex()
                   and Decimal(str(out['value']))*100000000==c['value'],'confirmed change')
         check(not rpc('getrawmempool'),'pending after load')
 
@@ -143,13 +143,14 @@ def main(args):
         stack.callback(sender.close)
         stack.callback(dest.close)
         lock = bytes.fromhex(sdk.lock_hex(sender.address))
-        coins = [source(i,lock,sender.address) for i in range(1,max(RATES)+1)]
+        coins = [source(i,lock,sender.address) for i in range(FIRST_REWARD,FIRST_REWARD+max(RATES))]
         setup = max(RATES)+105
         with node(daemon,run/'a',p) as rpc, node(daemon,run/'b',q,p) as peer:
             wait(lambda: rpc('getconnectioncount') == peer('getconnectioncount') == 1, 'peering')
             for _ in range(setup):
                 best = mine(rpc,lock)
             wait_tip((peer,),best)
+            verify_coins([rpc,peer],coins,lock,confirmations=101)
             (run/'ready').touch(exist_ok=False)
             try:
                 wait(lambda: (run/'rss.jsonl').exists() and (run/'rss.jsonl').stat().st_size>0,

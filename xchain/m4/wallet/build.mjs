@@ -21,9 +21,9 @@ const manifest = {
   manifest_version:3, version:'0.4.0', name:'xChain · R8 测试钱包',
   description:'仅供本机隔离链测试。直付和公开记录均需本人逐笔核对。',
   action:{default_title:'打开 xChain 测试钱包'},
-  permissions:['storage'], background:{service_worker:'worker.js',type:'module'},
+  permissions:['storage'], host_permissions:['http://127.0.0.1/*'], background:{service_worker:'worker.js',type:'module'},
   externally_connectable:{matches:['http://127.0.0.1/*']},
-  content_security_policy:{extension_pages:"default-src 'self'; object-src 'none'; connect-src 'none'; base-uri 'none'; frame-ancestors 'none'"},
+  content_security_policy:{extension_pages:"default-src 'self'; object-src 'none'; connect-src http://127.0.0.1:39568; base-uri 'none'; frame-ancestors 'none'"},
 }
 writeFileSync(join(outdir, 'manifest.json'), JSON.stringify(manifest,null,2))
 for (const file of ['popup.html','wallet.html','style.css']) copyFileSync(join(original,file),join(outdir,file))

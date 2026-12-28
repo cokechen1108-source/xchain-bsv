@@ -477,7 +477,7 @@ std::string ChainNameFromCommandLine() {
         if (!gArgs.GetBoolArg("-xchainpq", false) || fRegTest || fTestNet || fStn ||
             gArgs.IsArgSet("-magicbytes"))
             throw std::runtime_error("Use -xchainpq=1 by itself, with fixed network magic.");
-        return CBaseChainParams::XCHAIN_PQ;
+        return gArgs.GetBoolArg("-pqfast", false) ? CBaseChainParams::XCHAIN_FAST : CBaseChainParams::XCHAIN_PQ;
     }
 
     if ((fTestNet && fRegTest) || (fTestNet && fStn) || (fRegTest && fStn))

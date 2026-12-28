@@ -1,11 +1,13 @@
 """Single-session R8 demonstrator. All authority to spend stays in the two extensions."""
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager, ExitStack
 from hashlib import sha256
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
 import re
+import secrets
 import sys
 import tempfile
 import threading
@@ -13,10 +15,11 @@ import threading
 from ...m2 import sdk as pay
 from ...m3 import credit, sdk
 from ...m3.envelope import canonical
+from ...pr1.wallet.guard import guard
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]/'m1'))
-from accept import node, ports, wait_tip, mine, txid, coinbase, REWARD
+from accept import node, ports, wait_tip, mine, txid, coinbase, REWARD, FIRST_REWARD
 
 HOST = '127.0.0.1'
 PORTS = {'seller':39566,'buyer':39567}
@@ -56,23 +59,32 @@ def record_for(action, party, listing, ids, price, evidence):
 
 
 class View:
-    """Callers hold the session lock. Keep SQLite handles local to the requesting thread."""
+    """Keep the incremental index and its SQLite handle on one thread per session."""
     def __init__(self,rpc,db):
-        self.rpc,self.db=rpc,db
+        self.worker = ThreadPoolExecutor(max_workers=1,thread_name_prefix='r8-index')
+        try:
+            self.client = self.worker.submit(sdk.Client,rpc,db).result()
+        except BaseException:
+            self.worker.shutdown()
+            raise
+
+    def close(self):
+        try:
+            self.worker.submit(self.client.close).result()
+        finally:
+            self.worker.shutdown()
 
     def __getattr__(self,name):
         if name not in {'sync','source','get','history','reviews','identities','snapshot'}:
             raise AttributeError(name)
         def invoke(*args,**kwargs):
-            with sdk.Client(self.rpc,self.db) as client:
-                return getattr(client,name)(*args,**kwargs)
+            return self.worker.submit(getattr(self.client,name),*args,**kwargs).result()
         return invoke
 
 
 class Session:
     def __init__(self, primary, replica, db, extension):
         self.primary, self.replica = primary,replica
-        self.idx = View(replica,db)
         self.extension = extension
         self.people, self.sources, self.ids, self.history = {},{},{},[]
         self.listing, self.packet, self.wrapped = None,None,None
@@ -82,16 +94,37 @@ class Session:
         self.ready = False
         self.round = 1
         self.tip = primary('getbestblockhash')
+        self.genesis = primary('getblockhash',0)
+        self.order = secrets.token_hex(16)
+        self.rollback = False
         self.height = 0
+        self.idx = View(replica,db)
+
+    def observe(self):
+        """Pause permanently if either node no longer confirms the recorded branch."""
+        if not self.ready or self.halted:
+            return
+        for rpc in (self.primary,self.replica):
+            if rpc('getbestblockhash')!=self.tip:
+                self.rollback = (rpc('getblockcount')<self.height or
+                                 rpc('getblockhash',self.height)!=self.tip)
+                # No automatic advance with external blocks, unsynchronised peers or a fork.
+                self.halted = True
+                if self.rollback:
+                    break
 
     def connect(self, role, req):
         require(role not in self.people and len(pay.members(req['address']))==1)
         require(valid_hex(req['public'],2368))
+        if self.sources:
+            require(req['address']==self.sources[role]['address'])
         require(not any(p['address']==req['address'] or p['public']==req['public']
                         for p in self.people.values()))
         self.people[role] = dict(address=req['address'],public=req['public'])
-        if len(self.people) == 2:
-            for n, who in enumerate(('seller','buyer'),1):
+        if len(self.people) == 2 and not self.ready:
+            for _ in range(1,FIRST_REWARD):
+                mine(self.primary,bytes.fromhex(pay.lock_hex(self.people['seller']['address'])))
+            for n, who in enumerate(('seller','buyer'),FIRST_REWARD):
                 address = self.people[who]['address']
                 lock = bytes.fromhex(pay.lock_hex(address))
                 mine(self.primary,lock)
@@ -101,15 +134,19 @@ class Session:
                 self.tip = mine(self.primary,lock)
             wait_tip((self.replica,),self.tip)
             self.height = self.idx.sync()['height']
+            for rpc in (self.primary,self.replica):
+                for src in self.sources.values():
+                    coin=rpc('gettxout',src['txid'],src['vout'],False)
+                    require(coin and coin['confirmations']>=101)
             self.ready = True
 
     def allow(self, role, action):
-        require(not self.halted and self.ready and self.primary('getbestblockhash')==self.tip
-                and self.replica('getbestblockhash')==self.tip)
+        self.observe()
+        require(not self.halted and self.ready)
         if action == 'identity':
             require('identity' not in self.people[role])
             return
-        require(all('identity' in p for p in self.people.values()))
+        require(len(self.people)==2 and all('identity' in p for p in self.people.values()))
         if action == 'next':
             require(role=='seller' and ('honest' in self.ids or 'fraud' in self.ids))
             return
@@ -218,12 +255,14 @@ class Session:
         return {'txid':tid}
 
     def state(self,role):
+        self.observe()
         public = dict(role=role,people=self.people,listing=self.listing if 'catalog' in self.ids else None,
                       history=self.history,ids=self.ids,height=self.height,tip=self.tip,round=self.round,
+                      order=self.order,genesis=self.genesis,rollback=self.rollback,
                       ready=self.ready,halted=self.halted,extension=self.extension)
         if self.ready:
             public['source']=self.sources[role]
-        if role=='buyer' and self.wrapped is not None:
+        if not self.halted and role=='buyer' and self.wrapped is not None:
             public['wrap']=self.wrapped
         return public
 
@@ -231,7 +270,8 @@ class Session:
         action=q['action']
         if action=='state':
             return self.state(role)
-        require(not self.halted)
+        self.observe()
+        require(not self.halted and q['order']==self.order)
         if action=='connect':
             self.connect(role,q)
         elif action=='intent':
@@ -243,6 +283,8 @@ class Session:
         elif action=='next':
             self.allow(role,'next')
             self.round += 1
+            self.order = secrets.token_hex(16)
+            self.people = {}
             self.listing,self.packet,self.wrapped = None,None,None
             self.ids = {}
         else:
@@ -294,9 +336,13 @@ def handler(session, role, web):
                 require(len(data)==length)
                 with session.lock:
                     if packet:
+                        require(self.headers.get('X-R8-Order')==session.order)
                         reply=session.upload(role,data)
                     elif self.path=='/download' and role=='buyer':
-                        require('promise' in session.ids and json.loads(data)['txid']==session.ids['catalog'])
+                        session.observe()
+                        query=json.loads(data)
+                        require(not session.halted and query['order']==session.order and
+                                'promise' in session.ids and query['txid']==session.ids['catalog'])
                         reply=session.packet
                     else:
                         require(self.path=='/api')
@@ -321,7 +367,9 @@ def start(daemon, root, web, extension):
     with ExitStack() as stack:
         left=stack.enter_context(node(daemon,root/'left',one))
         right=stack.enter_context(node(daemon,root/'right',two,one))
+        stack.enter_context(guard(left,extension))
         market=Session(left,right,root/'r8.sqlite',extension)
+        stack.callback(market.idx.close)
         for who,port in PORTS.items():
             http=ThreadingHTTPServer((HOST,port),handler(market,who,web))
             stack.callback(http.server_close)

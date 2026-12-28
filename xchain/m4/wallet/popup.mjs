@@ -60,7 +60,13 @@ try {
     const risk=d.locks.length || d.op!=='pay'
       ?'仅双方签名后才能放款。若一方一直不签，资金可能永久锁定。'
       :'直付确认后不可撤回。核对收款地址、找零与手续费后再确认。'
-    el('hint').textContent='请自行在节点核对来源。本机签后不再重复签署。'+risk
+    el('hint').textContent='签前将再次查账，签后可导出原文。'+risk
+  }
+  if (d.plan) row('独立节点已核对金额和脚本', '未花费 · '+d.confirmations+' 次确认')
+  if (d.recovery) {
+    el('caption').textContent='取回已签原文'
+    el('hint').textContent='将向原网页返回此前签署的同一份交易，网页可以广播。不会产生新签名。'
+    el('approve').textContent='同意取回原文'
   }
   el('approve').disabled=false
 } catch {el('hint').textContent='签名请求不可用，请关闭窗口。'}

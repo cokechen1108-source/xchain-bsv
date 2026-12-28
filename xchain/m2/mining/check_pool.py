@@ -86,12 +86,12 @@ def issue_rewards(peers, payout, owner, dest, password):
         first = exercises(port, password, headers(c))
         check(outputs(first.coinbase) == [(REWARD, payout)], 'reward amount and lock')
         wait_tip(peers, txid(first.header))
-        check(a('getblockcount') == 2, 'first pool reward height')
+        check(a('getblockcount') == 6, 'first pool reward height')
         payment, fee = signing(owner, first.coinbase, dest, AMOUNT)
         with Miner(port) as worker:
             worker.login(password)
-            for h in range(3, 102):
-                if h == 101:
+            for h in range(7, 106):
+                if h == 105:
                     check(a('gettxout', txid(first.coinbase), 0)['confirmations'] == 99, 'immature')
                     reject(a, payout, payment, 'immature-reward', 'bad-txns-premature-spend-of-coinbase')
                 solved = worker.solve()
@@ -103,7 +103,7 @@ def issue_rewards(peers, payout, owner, dest, password):
     for peer in peers:
         reward = peer('gettxout', txid(first.coinbase), 0)
         check(reward['confirmations'] == 100 and reward['coinbase'], 'mature reward')
-    report('pool-rewards', blocks=100, height=101, first=txid(first.header),
+    report('pool-rewards', blocks=100, height=105, first=txid(first.header),
            mature_reward=txid(first.coinbase), confirmations=100, tip=common)
     return first.coinbase, payment, fee, common
 
@@ -140,7 +140,7 @@ def check_proofs(rpc, ids, payment, destination, cases):
 
 
 def spend_rewards(a, b, payout, owner, dest, payment, fee, password):
-    second, extra_fee = signing(owner, coinbase(1, payout), dest, AMOUNT + 1)
+    second, extra_fee = signing(owner, coinbase(5, payout), dest, AMOUNT + 1)
     cases = {txid(tx): tx for tx in (payment, second)}
     for tid, raw in cases.items():
         check(a('sendrawtransaction', raw.hex()) == tid, 'spending accepted')
@@ -160,7 +160,7 @@ def spend_rewards(a, b, payout, owner, dest, payment, fee, password):
     for peer in (a, b):
         check(peer('getblock', loser, 0) == wire.hex(), 'raw block disagreement')
         check(peer('gettxout', txid(payment), 0, False)['confirmations'] == 1, 'confirmed payment')
-    report('reward-spent', height=102, block=loser, payment=txid(payment), tx_bytes=len(payment),
+    report('reward-spent', height=106, block=loser, payment=txid(payment), tx_bytes=len(payment),
            fee=fee, total_fees=fee + extra_fee, beneficiary=AMOUNT, peers=2)
     chain, receipt = check_proofs(b, ids, payment, bytes.fromhex(sdk.lock_hex(dest.address)), cases)
     return loser, ids[0], chain, receipt
@@ -171,7 +171,8 @@ def run(daemon, root, owner, dest):
     one, two, three = ports(3)
     payout = bytes.fromhex(sdk.lock_hex(owner.address))
     with node(daemon, root/'A', one) as a:
-        mine(a, payout)
+        for _ in range(5):
+            mine(a, payout)
         with node(daemon, root/'B', two, one) as b:
             with node(daemon, root/'C', three, two) as c:
                 reward, payment, fee, common = issue_rewards((a, b, c), payout, owner, dest, password)
@@ -190,7 +191,7 @@ def run(daemon, root, owner, dest):
             with node(daemon, root/'A', one, two) as a:
                 wait_tip((a, b, c), best)
                 for peer in (a, b, c):
-                    check(peer('getblockhash', 102) == winner, 'fork retained')
+                    check(peer('getblockhash', 106) == winner, 'fork retained')
                     check(peer('gettxout', orphan, 0, False) is None, 'orphan reward retained')
                     check(peer('gettxout', txid(payment), 0, False) is None, 'orphan payment retained')
                     check(peer('gettxout', txid(replacement), 0, False)['confirmations'] == 2,
@@ -200,9 +201,9 @@ def run(daemon, root, owner, dest):
                 denied('invalid inclusion', chain.receipt, *receipt)
                 ids = a('getblock', winner, 1)['tx']
                 check(ids[1] == txid(replacement), 'winning txid')
-                check(chain.receipt(replacement, 102, 1, 2, proof(ids, 1), 0, AMOUNT + 2,
+                check(chain.receipt(replacement, 106, 1, 2, proof(ids, 1), 0, AMOUNT + 2,
                                     bytes.fromhex(sdk.lock_hex(dest.address))) == 2, 'new receipt')
-                report('reorg', fork_height=101, stale=loser, winner=winner, tip=best, work=chain.work,
+                report('reorg', fork_height=105, stale=loser, winner=winner, tip=best, work=chain.work,
                        old_receipt_rejected=True, replacement=txid(replacement), confirmations=2, peers=3)
 
     with node(daemon, root/'A') as a:

@@ -1,8 +1,9 @@
-"""Stratum V1 work service for xchain-pq-m1. Only binds to IPv4 loopback."""
+"""Stratum V1 work service for xchain-pq-v2. Loopback unless a specific closed LAN is supplied."""
 import argparse
 from contextlib import contextmanager
 from dataclasses import dataclass
 import hmac
+import ipaddress
 import json
 import os
 from pathlib import Path
@@ -90,10 +91,9 @@ class Work:
         require(target(bits) == int(data['target'], 16) <= SHARE_LIMIT, 'invalid target')
         if rpc('getbestblockhash') != block_hash:
             return None
-        require(bits == BITS, 'unexpected nBits')
-        # Advance on the lab's virtual block clock, capped by the node's clock.
-        stamp = max(data['mintime'], min(parent['time'] + 1, data['curtime']))
-        require(stamp <= data['curtime'], 'invalid template time')
+        require(target(bits) <= target(BITS), 'unexpected nBits')
+        stamp = data['curtime']
+        require(stamp >= data['mintime'], 'invalid template time')
 
         ids, wires, fees = [], [], 0
         for row in data['transactions']:
@@ -104,7 +104,8 @@ class Work:
             wires.append(wire)
             fees += row['fee']
         require(len(set(ids)) == len(ids), 'duplicate transaction')
-        reward = (5_000_000_000 >> (height // 210_000)) + fees
+        base, extra = divmod(5_000_000_000 >> (height // 1_050_000), 5)
+        reward = (0 if height < 5 else base + int(height % 5 < extra)) + fees
         require(reward == data['coinbasevalue'], 'coinbase value mismatch')
         job_id = secrets.token_hex(12)
         coinbase = make_coinbase(height, payout, reward, tag=bytes.fromhex(job_id))
@@ -265,10 +266,22 @@ class Session(socketserver.BaseRequestHandler):
             return
 
 
+def interface(spec):
+    if spec is None:
+        return ipaddress.IPv4Interface('127.0.0.1/32')
+    addr = ipaddress.IPv4Interface(spec)
+    private = ('10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16')
+    require(str(addr) == spec and 24 <= addr.network.prefixlen <= 30 and
+            (str(addr.ip) == '127.0.0.1' or any(addr.ip in ipaddress.IPv4Network(n) for n in private))
+            and addr.ip not in (addr.network.network_address, addr.network.broadcast_address),
+            'expected private IPv4 interface with prefix 24..30')
+    return addr
+
+
 class PoolServer(socketserver.ThreadingTCPServer):
     daemon_threads = False
 
-    def __init__(self, rpc, payout, worker, password, port=0, ttl=JOB_TTL, *, accounts=None):
+    def __init__(self, rpc, payout, worker, password, port=0, ttl=JOB_TTL, *, accounts=None, pqlan=None):
         require(rpc('getblockchaininfo')['chain'] == CHAIN and
                 rpc('getblockhash', 0) == GENESIS, 'expected local PQ chain')
         require(len(payout) == 37 and payout[:3] == b'\x76\xa8\x20' and payout[-2:] == b'\x88\xac',
@@ -287,7 +300,11 @@ class PoolServer(socketserver.ThreadingTCPServer):
         self.submit_lock = threading.Lock()
         self.closing = threading.Event()
         self.clients = threading.BoundedSemaphore(MAX_CLIENTS)
-        super().__init__(('127.0.0.1', port), Session)
+        self.interface = interface(pqlan)
+        super().__init__((str(self.interface.ip), port), Session)
+
+    def verify_request(self, request, client_address):
+        return ipaddress.IPv4Address(client_address[0]) in self.interface.network
 
     def process_request(self, request, address):
         if not self.clients.acquire(blocking=False):
@@ -311,8 +328,8 @@ class PoolServer(socketserver.ThreadingTCPServer):
 
 
 @contextmanager
-def serve(rpc, payout, worker, password, port=0, *, ttl=JOB_TTL, accounts=None):
-    with PoolServer(rpc, payout, worker, password, port, ttl, accounts=accounts) as pool:
+def serve(rpc, payout, worker, password, port=0, *, ttl=JOB_TTL, accounts=None, pqlan=None):
+    with PoolServer(rpc, payout, worker, password, port, ttl, accounts=accounts, pqlan=pqlan) as pool:
         thread = threading.Thread(target=pool.serve_forever, args=(0.1,))
         thread.start()
         try:
@@ -334,6 +351,7 @@ def main():
     parser.add_argument('--data', type=Path, required=True, help='new private test directory')
     parser.add_argument('--address', required=True, help='single-key local reward address')
     parser.add_argument('--worker', default='lab.worker')
+    parser.add_argument('--pqlan', help='closed LAN interface, e.g. 192.168.5.8/28')
     parser.add_argument('--port', type=int, default=0)
     args = parser.parse_args()
     password = os.environ.pop('XCHAIN_STRATUM_PASSWORD')
@@ -348,7 +366,7 @@ def main():
         second = stack.enter_context(node(args.daemon, args.data/'B', two, one))
         third = stack.enter_context(node(args.daemon, args.data/'C', three, two))
         wait_tip((second, third), tip)
-        endpoint = stack.enter_context(serve(rpc, payout, args.worker, password, args.port))
+        endpoint = stack.enter_context(serve(rpc, payout, args.worker, password, args.port, pqlan=args.pqlan))
         print(json.dumps(dict(chain=CHAIN, host=endpoint[0], port=endpoint[1])), flush=True)
         try:
             threading.Event().wait()

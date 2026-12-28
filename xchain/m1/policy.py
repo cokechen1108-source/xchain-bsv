@@ -18,14 +18,14 @@ def exercise(daemon, tmp, key):
     with node(daemon, tmp / 'low', a) as low, \
          node(daemon, tmp / 'high', b, a, minfee='0.00010000') as high:
         wait(lambda: low('getconnectioncount') == 1, 'loopback pair')
-        for _ in range(101):
+        for _ in range(105):
             previous = mine(low, payment)
         wait(lambda: high('getbestblockhash') == previous, 'common history')
         mining = [rate(call('getsettings')['minminingtxfee']) for call in (low, high)]
         pool = [rate(call('getmempoolinfo')['mempoolminfee']) for call in (low, high)]
         check(mining == [1, 10000], ('fee configuration', mining))
         fee = 1000
-        raw = signed_tx(key, [(double(coinbase(1, payment)), 0, REWARD)],
+        raw = signed_tx(key, [(double(coinbase(5, payment)), 0, REWARD)],
                         [(REWARD-fee, payment)])
         check(mining[0]*len(raw) < fee*1000 < mining[1]*len(raw), 'fee outside test range')
         txid = low('sendrawtransaction', raw.hex())

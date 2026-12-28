@@ -429,7 +429,7 @@ JournalingBlockAssembler::AddTransactionResult JournalingBlockAssembler::addTran
     }
 
     // Included in GroupCheckpoint so a group rollback also restores its budget.
-    if (mConfig.GetChainParams().NetworkIDString() == CBaseChainParams::XCHAIN_PQ)
+    if (CBaseChainParams::IsPQ(mConfig.GetChainParams().NetworkIDString()))
     {
         const auto cost = pq::SignatureCost(*txn);
         if (cost > pq::maxBlockChecks - mState.mPQChecks)

@@ -1,10 +1,10 @@
-"""Header-chain and transaction inclusion checks for the fixed-target local chain."""
+"""Header-chain and transaction inclusion checks for the isolated 120-second chain."""
 from hashlib import sha256
 import time
 
-GENESIS = '6401552c78cde3290c5b27569b21aa078d008a05641440f09bae40d7558a9123'
-CHAIN = 'xchain-pq-m1'
-BITS = 0x207fffff
+GENESIS = '1b19d18b39fc6a848dbfb6ce9a031b3c6f4cc58c990c961d720e9f8236b02f40'
+CHAIN = 'xchain-pq-v2'
+BITS = 0x201fffff
 
 
 def require(flag, why):
@@ -28,6 +28,33 @@ def target(bits):
 
 def field(header, start):
     return int.from_bytes(header[start:start+4], 'little')
+
+
+def expected_bits(chain):
+    # Mirror GetNextCashWorkRequired including its exact swap order for ties.
+    if len(chain) <= 147:
+        return BITS
+
+    def median(last):
+        a, b, c = last - 2, last - 1, last
+        if stamp(a) > stamp(c):
+            a, c = c, a
+        if stamp(a) > stamp(b):
+            a, b = b, a
+        if stamp(b) > stamp(c):
+            b, c = c, b
+        return b
+
+    def stamp(i):
+        return field(chain[i], 68)
+
+    end = median(len(chain) - 1)
+    start = median(len(chain) - 145)
+    work = sum((1 << 256) // (target(field(h, 72)) + 1) for h in chain[start+1:end+1])
+    work = work * 120 // min(288 * 120, max(72 * 120, stamp(end) - stamp(start)))
+    value = min((1 << 253) - 1, ((1 << 256) - work) // work)
+    size = (value.bit_length() + 8) // 8
+    return (size << 24) | (value >> (8 * (size - 3)))
 
 
 def proof(ids, index):
@@ -57,11 +84,12 @@ class Headers:
             require(digest[::-1].hex() == GENESIS, 'wrong genesis')
         else:
             require(header[4:36] == hash256(self.chain[-1]), 'foreign parent')
+            require(4 <= field(header, 0) < 1 << 31, 'obsolete version')
             times = sorted(field(h, 68) for h in self.chain[-11:])
             require(field(header, 68) > times[len(times)//2], 'median time')
             require(field(header, 68) <= int(time.time()) + 7200, 'future time')
         bits = field(header, 72)
-        require(bits == BITS, 'wrong target')
+        require(bits == expected_bits(self.chain), 'wrong target')
         require(int.from_bytes(digest, 'little') <= target(bits), 'proof of work')
         self.chain.append(header)
         self.work += (1 << 256) // (target(bits) + 1)

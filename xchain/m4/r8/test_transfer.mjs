@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {createHash, randomBytes} from 'node:crypto'
 import {fileProgress} from './src/file-progress.js'
 import {encrypt,decrypt,identity,hex,preflight,wrap} from './src/transfer.js'
+import {seal,open as restoreVault} from './src/vault.js'
 
 const h=x=>createHash('sha256').update(x).digest('hex')
 const buyer=identity(), other=identity()
@@ -37,5 +38,20 @@ assert.equal(h(new Uint8Array(await restored.arrayBuffer())),h(source))
 await assert.rejects(encrypt(new Blob([])))
 buyer.secretKey.fill(0)
 other.secretKey.fill(0)
-console.log(JSON.stringify({passed:true,negative:10,bytes:source.length,cipherBytes:packet.size,
+const context={context:['lab',h('order'),h('genesis'),'buyer'],anchor:[h('catalog'),h('payment'),null]}
+const temporary=new Uint8Array(randomBytes(32))
+const sealed=await seal(context,temporary)
+assert(!sealed.key.extractable)
+await assert.rejects(crypto.subtle.exportKey('raw',sealed.key))
+const delivered={...context,anchor:[h('catalog'),h('payment'),h('delivery')]}
+assert.deepEqual(await restoreVault(sealed,delivered),temporary)
+await assert.rejects(restoreVault(sealed,{...delivered,context:['other']}))
+await assert.rejects(restoreVault(sealed,{...delivered,anchor:[h('catalog'),null,null]}))
+await assert.rejects(restoreVault(sealed,{...delivered,anchor:[h('catalog'),h('new-payment'),null]}))
+const forged={...sealed,bind:{...context,anchor:[h('catalog'),null,null]}}
+await assert.rejects(restoreVault(forged,delivered))
+new Uint8Array(sealed.cipher)[1]^=1
+await assert.rejects(restoreVault(sealed,delivered))
+temporary.fill(0)
+console.log(JSON.stringify({passed:true,negative:10,vault_rejections:6,bytes:source.length,cipherBytes:packet.size,
   blocks:2,sha256:meta.hash,matching:true}))

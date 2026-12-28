@@ -368,6 +368,12 @@ bool CConnman::CheckIncomingNonce(uint64_t nonce)
 
 CNodePtr CConnman::ConnectNode(NodeConnectInfo& connect)
 {
+    if (CBaseChainParams::IsPQ(config_->GetChainParams().NetworkIDString())) {
+        const auto peers = gArgs.GetArgs("-connect");
+        if (!connect.pszDest || std::string_view{connect.pszDest} == "0" ||
+            std::find(peers.begin(), peers.end(), connect.pszDest) == peers.end())
+            return nullptr;
+    }
     if (connect.pszDest == nullptr) {
         if (IsLocal(connect.addrConnect)) {
             return nullptr;
@@ -1369,6 +1375,15 @@ void CConnman::AcceptConnection(const ListenSocket& hListenSocket)
                       NetworkErrorString(nErr));
         }
         return;
+    }
+
+    if (CBaseChainParams::IsPQ(config_->GetChainParams().NetworkIDString())) {
+        CSubNet permitted;
+        const auto cidr = gArgs.GetArg("-pqlan", "127.0.0.1/32");
+        if (!LookupSubNet(cidr.c_str(), permitted) || !permitted.Match(addr)) {
+            CloseSocket(hSocket);
+            return;
+        }
     }
 
     if (!fNetworkActive) {

@@ -1,0 +1,27 @@
+Warning: Reducing -maxoutboundconnections from 8 to 0, because of system limitations
+confirmed 400
+confirmed 800
+confirmed 1200
+confirmed 1600
+confirmed 2000
+confirmed 2400
+confirmed 2800
+confirmed 3200
+confirmed 3600
+confirmed 4000
+confirmed 4400
+confirmed 4800
+confirmed 5200
+confirmed 5600
+confirmed 6000
+confirmed 6400
+confirmed 6800
+confirmed 7200
+confirmed 7600
+confirmed 8000
+confirmed 8400
+confirmed 8800
+confirmed 9200
+confirmed 9600
+confirmed 10000
+{'replay': 422.664834, 'incremental': 5.461875}

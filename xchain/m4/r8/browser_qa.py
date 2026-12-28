@@ -13,7 +13,8 @@ import time
 from playwright.sync_api import sync_playwright
 from ...m2 import sdk as pq
 from ...m3 import sdk
-from .session import PORTS, RATE, record_for, start
+from .session import PORTS, RATE, record_for, start, wait_tip
+from accept import block
 
 
 def check(ok, reason):
@@ -71,7 +72,7 @@ class Profile:
         stack.callback(self.ctx.close)
         self.ctx.set_default_timeout(20000)
         # Block non-loopback origins only. Keep the real extension and local HTTP sessions.
-        self.ctx.route(re.compile(r'^https?://(?!127\.0\.0\.1:(?:39566|39567)/)'),
+        self.ctx.route(re.compile(r'^https?://(?!127\.0\.0\.1:(?:39566|39567|39568)/)'),
                        lambda route: route.abort())
         worker = (self.ctx.service_workers or [self.ctx.wait_for_event('serviceworker')])[0]
         self.ext = worker.url.split('/')[2]
@@ -105,6 +106,73 @@ class Profile:
     def photo(self, name, page=None):
         (page or self.page).screenshot(path=self.audit.root/(name+'.png'),full_page=True)
 
+    def reload(self, marker, expect, reopen=False):
+        self.audit.step = marker
+        before = (len(self.windows),list(self.pay_requests))
+        if reopen:
+            self.page.close()
+            self.page = self.ctx.new_page()
+            check(self.windows.pop() is self.page,'wrong new tab')
+            self.page.on('request',self.count_pay)
+            self.page.goto(self.origin+'/')
+        else:
+            self.page.reload()
+        self.ready(expect)
+        check(before==(len(self.windows),self.pay_requests),'unexpected prompt after refresh')
+        self.audit.add('reopened' if reopen else 'refreshed',role=self.role,step=marker,
+                       next_action=expect,automatic_payment_requests=0,automatic_prompts=0)
+
+    def duplicate_tab(self):
+        self.audit.step='duplicate-tab'
+        before=(len(self.windows),list(self.pay_requests))
+        page=self.ctx.new_page()
+        check(self.windows.pop() is page,'unexpected tab')
+        page.on('request',self.count_pay)
+        try:
+            page.goto(self.origin+'/')
+            page.wait_for_selector('body[data-halted="1"]')
+            check('原页面' in page.inner_text('#error') and not page.locator('button:visible').count()
+                  and page.is_hidden('#download'),'second tab not locked out')
+        finally:
+            page.close()
+        check(before==(len(self.windows),self.pay_requests),'unexpected prompt from duplicate')
+        self.audit.add('duplicate-tab',role=self.role,blocked=True)
+
+    def vault(self, market, expected):
+        """Observe only necessary metadata, never return keys, IVs or ciphertext."""
+        with market.lock:
+            order=market.order
+            ids=market.ids.copy()
+        summary=self.page.evaluate("""({order,ids}) => new Promise((resolve,reject)=>{
+            const request=indexedDB.open('r8-order-keys-v1',1)
+            request.onsuccess=()=>{
+                const db=request.result
+                const op=db.transaction('orders').objectStore('orders').get(order)
+                op.onsuccess=()=>{
+                    const v=op.result
+                    db.close()
+                    if (!v) return resolve({status:'absent'})
+                    const linked=['catalog','promise','pay','paid','deliver'].every(
+                        (k,i)=>v.bind.anchor[i+5]===(ids[k]||null))
+                    if (v.saved) return resolve({status:'receipt',linked,
+                        secrets_removed:Object.keys(v).sort().join(',')==='bind,saved'})
+                    resolve({status:'sealed',linked,
+                        non_extractable:v.key instanceof CryptoKey && v.key.extractable===false &&
+                            v.key.algorithm.name==='AES-GCM',
+                        bytes:v.cipher.byteLength})
+                }
+                op.onerror=()=>reject(op.error)
+            }
+            request.onerror=()=>reject(request.error)
+        })""",{'order':order,'ids':ids})
+        check(summary['status']==expected and summary.get('linked',True),'vault state mismatch')
+        if expected=='sealed':
+            check(summary['non_extractable'] and
+                  summary['bytes']==(2416 if self.role=='buyer' else 48),'encryption metadata')
+        if expected=='receipt':
+            check(summary['secrets_removed'],'key removal')
+        self.audit.add('vault',role=self.role,**summary)
+
     def begin(self, step, number):
         self.audit.step = '%d-%s-%s' % (number,self.role,step)
         self.ready(step)
@@ -133,13 +201,14 @@ class Profile:
         self.begin(step,number)
         self.finish(step,number,expected)
 
-    def sign(self, market, step, number):
+    def sign(self, market, step, number, button=None, drop=False):
         before = len(market.history)
-        self.begin(step,number)
+        button=button or step
+        self.begin(button,number)
         # The file can take considerably longer than a new Chrome popup. Measure separately.
         self.page.wait_for_function("""([start,step])=>window.r8Log.slice(start)
           .some(e=>e.step===step && ['approval','error'].includes(e.stage))""",
-          arg=[self.before,step],polling=100,timeout=150000)
+          arg=[self.before,button],polling=100,timeout=150000)
         ready = millis()
         check(self.page.evaluate('document.body.dataset.phase')!='error', 'pre-sign failure')
         if len(self.windows)==self.opened:
@@ -152,6 +221,8 @@ class Profile:
         check(p.inner_text('#origin')==self.origin,'website origin')
         rows = p.inner_text('#rows')
         check(self.address in rows,'author missing')
+        if button=='recover':
+            check(p.inner_text('#caption')=='取回已签原文','not an explicit recovery')
         summary = dict(caption=p.inner_text('#caption'),rows_sha256=sha256(rows.encode()).hexdigest(),
                        origin=self.origin, preparation_ms=ready-self.started, popup_wait_ms=visible-ready)
         if step!='connect':
@@ -175,15 +246,18 @@ class Profile:
                     check(format(quote['change'],',') in rows,'wrong change')
                 check(format(quote['fee'],',') in p.locator('#rows dd').all_text_contents()
                       and format(quote['bytes'],',') in rows, 'fee or size mismatch')
+                check('未花费' in rows,'missing independent source check')
                 summary.update(bytes=quote['bytes'],fee=quote['fee'])
         self.photo(self.audit.step+'-popup',p)
         self.audit.add('approval',step=step,role=self.role,order=number,**summary)
         p.click('#approve')
         if not p.is_closed():
             p.wait_for_event('close',timeout=20000)
-        self.finish(step,number,prompt=True)
+        self.finish(button,number,expected='error' if drop else 'done',prompt=True)
         with market.lock:
-            if step=='connect':
+            if drop:
+                check(len(market.history)==before and not market.halted,'interrupted before submit')
+            elif step=='connect':
                 check(market.people[self.role]['address']==self.address,'wrong wallet bound')
             else:
                 last = market.history[-1]
@@ -222,6 +296,70 @@ def broken_package(market,buyer):
         buyer.page.unroute(endpoint,inject)
 
 
+def interrupted_record(market,actor,step):
+    """Drop only signed statements before submit, never the direct payment."""
+    check(step in ('paid','deliver'),'only statements can be interrupted')
+    dropped=[]
+    endpoint=actor.origin+'/api'
+    def drop(route):
+        body=route.request.post_data_json
+        if body.get('action')=='submit' and body.get('step')==step:
+            dropped.append(body['result']['transaction']['txid'])
+            route.abort()
+        else:
+            route.continue_()
+    actor.page.route(endpoint,drop)
+    try:
+        actor.sign(market,step,1,drop=True)
+        check(len(dropped)==1 and step not in market.ids,'expected transport interruption')
+        actor.photo('1-'+step+'-interrupted')
+        actor.audit.add('deliberate-interruption',step=step,automatic_retry=False,
+                        original_txid=dropped[0])
+    finally:
+        actor.page.unroute(endpoint,drop)
+    actor.reload(step+'-recovery','recover')
+    actor.sign(market,step,1,button='recover')
+    check(market.ids[step]==dropped[0],'new signature instead of retrieved statement')
+    actor.audit.add('record-restored',step=step,original_txid=dropped[0],same_txid=True,
+                    explicit_wallet_confirmation=True)
+
+
+def rollback(market,seller,buyer):
+    """Use a longer competing branch without the second payment."""
+    buyer.audit.step='rollback'
+    with market.lock:
+        before=market.tip
+        height=market.height
+        payment=market.ids['pay']
+        common=next(v['height'] for v in market.history if v['txid']==payment)-1
+        check(height-common>=2,'rollback too short')
+        tip=market.primary('getblockhash',common)
+        for n in range(common+1,height+2):
+            tip,raw=block(n,tip,market.locking,tag=b'fork')
+            market.primary('submitblock',raw.hex())
+        wait_tip((market.primary,market.replica),tip)
+        check(all(rpc('gettxout',payment,0,False) is None
+                  for rpc in (market.primary,market.replica)),'old payment remains on chain')
+        detected=millis()
+    for actor in (seller,buyer):
+        actor.page.wait_for_selector('body[data-halted="1"]',timeout=10000)
+        check('人工核账' in actor.page.inner_text('#stage') and
+              '已暂停' in actor.page.inner_text('#chain') and
+              not actor.page.inner_text('#status') and
+              actor.page.locator('button:visible').count()==0 and
+              actor.page.is_hidden('#download'),'rollback did not block actions')
+        actor.photo('2-rollback-'+actor.role)
+        actor.audit.add('halted',role=actor.role,reason='reorg',observed_ms=millis()-detected)
+    check(market.halted and market.rollback and buyer.pay_requests==['intent','submit']*2,
+          'rollback state or payment attempts')
+    buyer.page.reload()
+    buyer.page.wait_for_selector('body[data-halted="1"]',timeout=10000)
+    check('人工核账' in buyer.page.inner_text('#stage'),'rollback halt lost on refresh')
+    buyer.audit.add('rollback',previous_tip=before,new_tip=tip,detached=height-common,
+                    attached=height+1-common,both_halted=True,persisted_on_refresh=True,
+                    repeated_payments=0)
+
+
 def order(root,market,seller,buyer,n):
     original = fixture(root,n)
     file_size = original.stat().st_size
@@ -251,9 +389,21 @@ def order(root,market,seller,buyer,n):
     check(len(buyer.pay_requests)==2*(n-1), 'payment before buyer authorization')
     buyer.sign(market,'pay',n)
     check(buyer.pay_requests==['intent','submit']*n, 'duplicate or missing payment request')
-    buyer.sign(market,'paid',n)
     if n==1:
-        seller.sign(market,'deliver',n)
+        buyer.reload('after-payment','paid')
+        buyer.vault(market,'sealed')
+        buyer.duplicate_tab()
+        interrupted_record(market,buyer,'paid')
+        seller.reload('before-delivery','deliver',reopen=True)
+        seller.vault(market,'sealed')
+        interrupted_record(market,seller,'deliver')
+        seller.vault(market,'absent')
+        buyer.reload('after-delivery','decrypt',reopen=True)
+        buyer.vault(market,'sealed')
+        buyer.plain('decrypt',n)
+        check(buyer.page.is_hidden('#saved') and buyer.page.is_hidden('#honest'),
+              'cannot confirm before download')
+        buyer.reload('before-saving','decrypt')
         buyer.plain('decrypt',n)
         buyer.ready('download')
         with buyer.page.expect_download(timeout=30000) as download:
@@ -264,8 +414,15 @@ def order(root,market,seller,buyer,n):
         buyer.audit.add('download',order=n,bytes=file_size,original_sha256=expected,
                         downloaded_sha256=actual,identical=True)
         buyer.photo('1-after-decryption')
+        buyer.plain('saved',n)
+        buyer.vault(market,'receipt')
+        buyer.reload('after-saving','honest')
+        check(buyer.page.is_hidden('#decrypt') and not buyer.page.get_attribute('#download','href'),
+              'secret unexpectedly available after clearing')
+        buyer.photo('1-after-erasure')
         buyer.sign(market,'honest',n)
     else:
+        buyer.sign(market,'paid',n)
         check(market.wrapped is None and 'deliver' not in market.ids,'unexpected delivery')
         buyer.ready('evidence')
         buyer.page.fill('#evidence','合成测试订单已付款，测试卖方未交付文件。仅用于本机演示。')
@@ -273,16 +430,32 @@ def order(root,market,seller,buyer,n):
     buyer.photo(str(n)+'-buyer-complete')
     seller.ready('next')
     seller.photo(str(n)+'-seller-complete')
+    buyer.vault(market,'absent')
+    seller.vault(market,'absent')
 
 
 def exercise(run,market,seller,buyer):
     for actor in (seller,buyer):
         actor.page.goto(actor.origin+'/')
         actor.sign(market,'connect',1)
+    with market.lock:
+        confirmations = {role:market.replica('gettxout',s['txid'],s['vout'],False)['confirmations']
+                         for role,s in market.sources.items()}
+        heights = {role:market.height-c+1 for role,c in confirmations.items()}
+        check(heights=={'seller':5,'buyer':6} and min(confirmations.values())>=101,
+              'unexpected or immature reward')
+        buyer.audit.add('funding',height=market.height,sources=heights,confirmations=confirmations)
     seller.sign(market,'identity',1)
     buyer.sign(market,'identity',1)
+    first_recipient=market.people['buyer']['public']
     order(run,market,seller,buyer,1)
     seller.plain('next',1)
+    for actor in (seller,buyer):
+        actor.sign(market,'connect',2)
+    seller.sign(market,'identity',2)
+    buyer.sign(market,'identity',2)
+    check(first_recipient!=market.people['buyer']['public'],'reused order key')
+    buyer.audit.add('fresh-order-key',rotated=True)
     order(run,market,seller,buyer,2)
     with market.lock:
         synced = market.idx.sync()
@@ -290,12 +463,12 @@ def exercise(run,market,seller,buyer):
               market.tip==market.primary('getbestblockhash')==market.replica('getbestblockhash'),
               'node and index tips differ')
         steps = ['identity','identity','catalog','promise','pay','paid','deliver','honest',
-                 'catalog','promise','pay','paid','fraud']
+                 'identity','identity','catalog','promise','pay','paid','fraud']
         check([r['step'] for r in market.history]==steps and market.paid_attempts=={1,2},
               'unexpected history')
         check(not seller.pay_requests and buyer.pay_requests==['intent','submit']*2,
               'duplicate payments')
-        check(len(seller.windows)+len(buyer.windows)==len(steps)+2,'unexpected approval count')
+        check(len(seller.windows)+len(buyer.windows)==len(steps)+6,'unexpected approval count')
         check(synced['records']==len(steps)-2,'unexpected record count')
         reviews = market.idx.reviews(seller.address)
         check([v['type'] for v in reviews]==['honest','fraud'], 'credit records')
@@ -307,9 +480,10 @@ def exercise(run,market,seller,buyer):
                   and v['details']['data_hash']==market.idx.get(r['catalog'])['content']['hash'],
                   'review links')
         buyer.audit.add('final',tip=market.tip,height=market.height,
-                        payment_requests=len(buyer.pay_requests)//2,windows=len(steps)+2,
+                        payment_requests=len(buyer.pay_requests)//2,windows=len(steps)+6,
                         reviews=['honest','fraud'],transactions=market.history,
                         records=synced['records'],two_nodes_agree=True)
+    rollback(market,seller,buyer)
 
 
 def run(args):

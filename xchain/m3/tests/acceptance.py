@@ -1,6 +1,7 @@
 """Executable M3 acceptance on real isolated nodes. Synthetic keys only."""
 import argparse
 from contextlib import ExitStack, contextmanager
+from decimal import Decimal
 from hashlib import sha256
 import json
 import os
@@ -15,10 +16,32 @@ from ..envelope import canonical, encode_script, parse_script, seal
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]/'m1'))
-from accept import (REWARD, Key, check, coinbase, double, keylock, mine, node, ports, reject,
-                    report, signed_tx, txid, wait, wait_tip)
+from accept import (FIRST_REWARD, REWARD, Key, check, coinbase, double, keylock, mine, node, ports,
+                    reject, report, signed_tx, txid, wait, wait_tip)
 
 RATE = 137
+MATURITY = 100
+
+
+def prefund(rpc, locks):
+    """Skip unpaid bootstrap blocks and confirm all test sources before signing."""
+    last = FIRST_REWARD + len(locks) - 1
+    for height in range(1, last + MATURITY):
+        script = locks[height-FIRST_REWARD] if FIRST_REWARD <= height <= last else locks[-1]
+        mine(rpc, script)
+    rewards = []
+    depths = []
+    for height, script in enumerate(locks, FIRST_REWARD):
+        raw = coinbase(height, script)
+        coin = rpc('gettxout', txid(raw), 0, True)
+        check(coin and coin['coinbase'] and coin['confirmations'] >= MATURITY
+              and coin['scriptPubKey']['hex'] == script.hex()
+              and Decimal(str(coin['value'])) * 100_000_000 == REWARD,
+              ('confirmed reward source', height))
+        rewards.append(raw)
+        depths.append(coin['confirmations'])
+    return rewards, dict(first_height=FIRST_REWARD, last_height=last, tip=rpc('getblockcount'),
+                         min_confirmations=min(depths), units_per_reward=REWARD)
 
 
 def digest(text):
@@ -140,23 +163,23 @@ def interop(branch, alice, js_address, js, client):
            max_fee=quote['fee'], rate=RATE, wallet_and_node=True)
 
 
-def malformed(branch, key, alice, client):
+def malformed(branch, key, alice, client, rewards):
     """Correct native spend, but invalid or wrong-author memo. Consensus ignores its meaning."""
     lock = keylock(key)
     cases = {}
     raws = []
-    for n, reason in enumerate(('envelope', 'author', 'envelope', 'shape'), 5):
-        prev = coinbase(n, lock)
+    for n, reason in enumerate(('envelope', 'author', 'envelope', 'shape')):
+        prev = rewards[n]
         src = dict(txid=txid(prev), vout=0, address=alice.address, value=REWARD)
         env = seal(alice, src, custom('counterfeit', {'a':'text'}))
         script = encode_script(env)
-        if n == 5:
+        if n == 0:
             script = encode_script(dict(env, content={'a':'edit'}))
-        if n == 7:
+        if n == 2:
             # Neither a prefixed height nor a trailing field is part of version 1.
             script = script[:3] + (len(script)-1).to_bytes(2,'little') + script[5:9] + bytes(4) + script[9:]
         outputs = [(REWARD-10_000, lock), (0,script)]
-        if n == 8:
+        if n == 3:
             outputs.reverse()
         raw = signed_tx(key, [(double(prev),0,REWARD)], outputs)
         cases[txid(raw)] = reason
@@ -349,24 +372,21 @@ def run(daemon,root):
         stack.callback(key.close)
         addr,js = stack.enter_context(javascript(root, db))
         accounts = [seller.address,buyer.address,other.address,addr]
-        funds = {}
         lock = bytes.fromhex(pq.lock_hex(seller.address))
         with node(daemon,root/'a',one) as a:
-            for h in range(1,108):
-                script = keylock(key)
-                if h<=4:
-                    address = accounts[h-1]
-                    script = bytes.fromhex(pq.lock_hex(address))
-                    funds[address] = dict(txid=txid(coinbase(h,script)),vout=0,
-                                          value=REWARD,address=address)
-                base = mine(a,script)
+            scripts = [bytes.fromhex(pq.lock_hex(address)) for address in accounts]
+            rewards, proof = prefund(a, scripts + [keylock(key)]*4)
+            report('mature-rewards', **proof)
+            funds = {address:dict(txid=txid(raw), vout=0, value=REWARD, address=address)
+                     for address, raw in zip(accounts, rewards)}
+            base = a('getbestblockhash')
             with node(daemon,root/'b',two,one) as b, node(daemon,root/'c',three,two) as c:
                 wait_tip((b,c),base)
                 check([n('getconnectioncount') for n in (a,b,c)]==[1,2,1],'loopback topology')
                 active = Branch(a,lock,funds)
                 with sdk.Client(a,db) as client:
                     interop(active,seller,addr,js,client)
-                    malformed(active,key,seller,client)
+                    malformed(active,key,seller,client,rewards[len(accounts):])
                     paid,data_hash = commerce(active,seller,buyer,other,client)
                     external(daemon,root,one,active,other,seller.address)
                     client.sync()

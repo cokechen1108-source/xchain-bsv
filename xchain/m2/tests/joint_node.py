@@ -6,7 +6,7 @@ import sys
 import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'm1'))
-from accept import (Key, REWARD, block, check, coinbase, double, keylock, mine,
+from accept import (Key, FIRST_REWARD, REWARD, block, check, coinbase, double, keylock, mine,
                     node, ports, push, reject, report, signed_tx, txid, wait)
 
 
@@ -27,11 +27,11 @@ class Signers:
 
 def exercise(rpc, peer, a, b):
     plain, other, joint = keylock(a), keylock(b), joint_lock(a, b)
-    for _ in range(101):
+    for _ in range(FIRST_REWARD + 100):
         mine(rpc, plain)
     unit = (REWARD - 100_000) // 517
     locks = [joint]*512 + [plain, joint_lock(a, a), joint_lock(b, a), joint, joint]
-    fund = signed_tx(a, [(double(coinbase(1, plain)), 0, REWARD)],
+    fund = signed_tx(a, [(double(coinbase(FIRST_REWARD, plain)), 0, REWARD)],
                      [(unit, lock) for lock in locks])
     parent = mine(rpc, plain, [fund])
     wait(lambda: peer('getbestblockhash') == parent, 'funding')

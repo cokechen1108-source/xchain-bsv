@@ -5,6 +5,14 @@ const rpc=async msg=>{
   return answer.result
 }
 let screen='create', signed
+const explain=e=>({
+  ALREADY_SIGNED:'这笔来源已签署，请到下方取回原文，不要重新签署。', DENIED:'已取消签署。',
+  CLOSED:'确认窗口已关闭。', LOCKED:'请先解锁钱包。', BUSY:'尚有其他操作，请稍后核对。',
+  INVALID_TARGET:'收款目标必须是本链抗量子单签或公钥摘要不同且按升序排列的双签地址。',
+  NODE:'无法连接本机可信节点，已停止。', SPENT:'该来源已花费、待花费或不存在，已停止。',
+  MISMATCH:'来源金额或锁定脚本与节点不符，已拒绝签署。', UNCONFIRMED:'该来源尚未确认或奖励尚未成熟。',
+  STORAGE:'加密记录未写入，未返回签名。请核对本机存储。', MISSING:'找不到对应的原始签署记录。'
+})[e.message]||'请检查交易来源、金额、地址和另一方的签名。'
 const notice=(text='')=>{el('notice').textContent=text;el('notice').hidden=!text}
 function screenFor(mode,address='') {
   screen=mode
@@ -22,6 +30,9 @@ function screenFor(mode,address='') {
   el('enter').textContent=({create:'创建钱包',restore:'恢复钱包',unlock:'解锁钱包'})[mode]||''
   if (!address) {
     signed=undefined
+    el('saved').replaceChildren()
+    el('journal').hidden=true
+    el('logstatus').textContent=''
     el('send').reset()
     el('result').hidden=true
     el('review').hidden=false
@@ -53,7 +64,7 @@ el('login').onsubmit=async e=>{
     let backup
     if (screen==='restore') {
       const file=el('file').files[0]
-      if (!file || file.size>32768)throw Error()
+      if (!file || file.size>9*1024*1024)throw Error()
       backup=JSON.parse(await file.text())
     }
     const {address}=await rpc({op:screen,password,backup})
@@ -73,7 +84,33 @@ el('backup').onclick=async()=>{
     if (!vault) throw Error()
     save(vault,'xchain-pq-backup')
     notice('请把加密备份和测试密码分开保管。')
-  } catch {await refresh();notice('请先解锁钱包。')}
+  } catch(e) {await refresh();notice(explain(e))}
+}
+el('history').onclick=async()=>{
+  el('saved').replaceChildren()
+  el('journal').hidden=true
+  try {
+    const {items}=await rpc({op:'list'})
+    const title={pay:'付款',record:'公开记录',release:'共同放款',split:'共同平分'}
+    for(const {op,txid,vout,origin} of items.reverse()){
+      const option=document.createElement('option')
+      option.value=JSON.stringify({txid,vout})
+      option.textContent=title[op]+' · '+origin+' · '+txid+' #'+vout
+      el('saved').append(option)
+    }
+    el('journal').hidden=!items.length
+    el('logstatus').textContent=items.length?'请选择要取回的原始记录。':'当前备份没有已签记录。'
+  } catch(e) {el('logstatus').textContent=explain(e)}
+}
+el('retrieve').onclick=async()=>{
+  el('retrieve').disabled=true
+  try {
+    const source=JSON.parse(el('saved').value)
+    const original=await rpc({op:'retrieve',source})
+    save(original,'xchain-pq-original')
+    el('logstatus').textContent='已导出原始签署结果。未重新签字，未广播。'
+  } catch(e) {el('logstatus').textContent=explain(e)}
+  finally {el('retrieve').disabled=false}
 }
 const mode=()=>el('mode').value
 function modeChange(){
@@ -102,7 +139,7 @@ el('send').onsubmit=async e=>{
     const op=mode()==='joint'?'pay':mode()
     const source={txid:val('txid'),vout:Number(val('vout')),value:Number(val('value')),
                   address:op==='pay'?one:both}
-    const r={network:'xchain-pq-m1',op,id:crypto.randomUUID(),source,rate:Number(val('rate'))}
+    const r={network:'xchain-pq-v2',op,id:crypto.randomUUID(),source,rate:Number(val('rate'))}
     if (op!=='split') r.to=mode()==='joint'?both:val('to')
     if (op==='pay') r.amount=Number(val('amount'))
     else if (val('share')) {
@@ -115,8 +152,7 @@ el('send').onsubmit=async e=>{
     el('transaction').textContent=signed.transaction?.txid||'双方必须核对同一来源、金额、费率和去向。'
     el('result').hidden=false
   } catch(e) {
-    const hints={ALREADY_SIGNED:'这笔来源已签署，请核对原记录。',DENIED:'已取消签署。',CLOSED:'确认窗口已关闭。',LOCKED:'请先解锁钱包。'}
-    el('feedback').textContent=hints[e.message]||'请检查交易来源、金额、地址和另一方的签名。'
+    el('feedback').textContent=explain(e)
   } finally { el('review').disabled=false }
 }
 el('download').onclick=()=>{

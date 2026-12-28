@@ -6,6 +6,7 @@ from hashlib import sha256
 from importlib.metadata import version
 import json
 from pathlib import Path
+import re
 import secrets
 import sys
 import tempfile
@@ -13,9 +14,10 @@ import tempfile
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path[:0] = [str(ROOT/'m1'), str(ROOT/'m2'/'sdk')]
-from accept import node, mine, coinbase, txid, REWARD, check
+sys.path[:0] = [str(ROOT.parent), str(ROOT/'m1'), str(ROOT/'m2'/'sdk')]
+from accept import node, mine, coinbase, txid, FIRST_REWARD, REWARD, check
 import sdk
+from xchain.pr1.wallet.guard import guard
 
 ORIGIN = 'http://127.0.0.1:39566'
 OTHER = 'http://127.0.0.1:39567'
@@ -42,7 +44,7 @@ class Profile:
         self.site.goto(url+'/')
         self.site.evaluate("""ext => {
             window.request = q => chrome.runtime.sendMessage(ext, {
-                id:crypto.randomUUID(), network:'xchain-pq-m1', ...q
+                id:crypto.randomUUID(), network:'xchain-pq-v2', ...q
             });
         }""", self.ext)
 
@@ -139,18 +141,40 @@ def submit(rpc, lock, name, signed, first=None):
     return dict(txid=tx['txid'], vout=0, **plan['outputs'][0])
 
 
-def payments(a, b, c, rpc):
+def bad_targets(first, second):
+    def checksum(payload):
+        body = 'xcpq2:' + payload
+        return body + sha256(body.encode()).hexdigest()[:8]
+
+    low, high = sorted([first[6:-8], second[6:-8]])
+    return ['1BoatSLRHtKNngkdXEeobR76b53LETtpyT', checksum(high + low),
+            checksum(low + low), '76a914' + '00' * 20 + '88ac']
+
+
+def payments(a, b, c, rpc, opened, password, early_backup):
     lock = bytes.fromhex(sdk.lock_hex(a.address))
-    for _ in range(102):
+    for _ in range(FIRST_REWARD + 101):
         mine(rpc, lock)
 
     def pay(n, to):
         source = dict(address=a.address, value=REWARD, txid=txid(coinbase(n, lock)), vout=0)
         return dict(op='pay', source=source, to=to, amount=900_001, rate=1000)
 
-    direct = pay(1, b.address)
+    direct = pay(FIRST_REWARD, b.address)
     a.immediate(dict(direct, to=a.address), 'INVALID')
-    a.immediate(dict(direct, to=b.address[:-1]+'!'), 'INVALID')
+    a.immediate(dict(direct, to=b.address[:-1]+'!'), 'INVALID_TARGET')
+    for target in bad_targets(a.address, b.address):
+        a.immediate(dict(direct, to=target), 'INVALID_TARGET')
+        try:
+            sdk.payment(direct['source'], target, 1, 1000)
+            raise AssertionError('unauthorized payment target')
+        except ValueError as exc:
+            check('收款目标' in str(exc) or '双签' in str(exc), 'explicit Chinese reason')
+    passed('reject-legacy-reversed-duplicate-raw-script-both-wallet-and-sdk', cases=4)
+    a.immediate(dict(direct, source=dict(direct['source'], value=REWARD+1)), 'MISMATCH')
+    b.immediate(dict(direct, to=a.address, source=dict(direct['source'], address=b.address)), 'MISMATCH')
+    a.immediate(dict(direct, source=dict(direct['source'], txid='00'*32)), 'SPENT')
+    passed('independent-live-node-rejects-wrong-value-script-and-missing-input-before-prompt')
     a.immediate(dict(direct, source=dict(direct['source'], address=b.address)), 'INVALID')
     a.immediate(dict(direct, rate=0), 'INVALID')
     a.immediate(dict(direct, extra=True), 'INVALID')
@@ -166,12 +190,40 @@ def payments(a, b, c, rpc):
     a.immediate(direct, 'ALREADY_SIGNED')
     passed('duplicate-outpoint-refused')
 
+    # An older, seed-only backup knows nothing of the original payment.
+    with opened('prior') as prior:
+        check(prior.setup(password, backup=early_backup)==a.address, 'early backup restored')
+        prior.immediate(direct, 'SPENT')
+    passed('old-backup-spent-input-independently-refused')
+
+    # A different single-signature destination can spend the confirmed output again.
+    change = dict(txid=tx['transaction']['txid'],vout=0,**tx['plan']['outputs'][0])
+    single = dict(op='pay', source=change, to=a.address, amount=100000, rate=1000)
+    submit(rpc, lock, 'native-single-receive-and-reuse', b.approve(single))
+
     joint = sdk.joint_address(a.address, b.address)
-    funding = a.approve(pay(2, joint), 'joint')
+    funding = a.approve(pay(FIRST_REWARD+1, joint), 'joint')
     src = submit(rpc, lock, 'chrome-fund-joint', funding)
     q = dict(op='split', source=src, rate=1000)
     part = a.approve(q)
     check(part['transaction'] is None and sdk.verify_share(part['plan'], part['share']), 'first signature')
+    # Interrupt transmission before any party receives the first share.
+    original_digest = sha256(json.dumps(part, sort_keys=True).encode()).digest()
+    del part
+    archive = a.download('#backup')
+    check(json.loads(archive)['version']==2 and src['txid'].encode() not in archive,
+          'encrypted signed log')
+    with opened('after-fault') as restored:
+        check(restored.setup(password, backup=archive)==a.address, 'restore with signing history')
+        restored.immediate(q, 'ALREADY_SIGNED')
+        restored.immediate(dict(q, rate=2000), 'ALREADY_SIGNED')
+        restored.page.click('#history')
+        restored.page.wait_for_selector('#saved:visible')
+        check(src['txid'] in restored.page.locator('#saved option').first.inner_text(), 'outpoint on screen')
+        part = json.loads(restored.download('#retrieve'))
+        check(sha256(json.dumps(part,sort_keys=True).encode()).digest()==original_digest and
+              sdk.verify_share(part['plan'],part['share']), 'byte-for-byte first share recovery')
+    passed('restore-blocks-resigning-and-recovers-identical-first-share-without-rebroadcast')
     b.immediate(dict(q, share=part['share'], rate=2000), 'INVALID')
     b.immediate(dict(q, share=part['share'], op='release', to=b.address), 'INVALID')
     b.approve(dict(q, share=part['share']), decision='cancel')
@@ -181,7 +233,7 @@ def payments(a, b, c, rpc):
     check(both['plan'] == sdk.split(src, q['rate']), 'equal split plan')
     submit(rpc, lock, 'two-chrome-profiles-split', both, part['share'])
 
-    funding = a.approve(pay(3, sdk.joint_address(a.address, c.address)))
+    funding = a.approve(pay(FIRST_REWARD+2, sdk.joint_address(a.address, c.address)))
     src = submit(rpc, lock, 'chrome-fund-joint-openssl', funding)
     plan = sdk.release(src, c.address, 1000)
     first = sdk.sign_plan(c, plan)
@@ -207,8 +259,10 @@ def run(args):
                   '--no-first-run', '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1'])
         try:
             ctx.set_default_timeout(10000)
-            ctx.route('http**://**/*', lambda r: r.fulfill(status=200, content_type='text/html',
-                                                         body='<body>Local wallet test</body>'))
+            # Two synthetic test sites. The extension still queries the real node via its own bridge.
+            ctx.route(re.compile(r'^https?://'), lambda r: (
+                r.continue_() if r.request.url == 'http://127.0.0.1:39568/source' else
+                r.fulfill(status=200, content_type='text/html',body='<body>Local wallet test</body>')))
             yield Profile(ctx, args.out)
         finally:
             ctx.close()
@@ -258,12 +312,12 @@ def run(args):
                 check(not a.immediate(query)['verified'], 'cross-origin replay')
                 a.origin(ORIGIN)
                 passed('chrome-openssl-bidirectional-messages-tamper-and-replay')
-                with node(args.daemon, run/'node') as rpc:
-                    payments(a, b, c, rpc)
+                with node(args.daemon, run/'node') as rpc, guard(rpc, a.ext):
+                    payments(a, b, c, rpc, opened, password, backup)
             finally:
                 sdk.destroy_wallet(c)
     sources = [ROOT/'m2'/'sdk'/f for f in ('sdk.mjs', 'sdk.py', '_openssl.py')]
-    manifest = dict(network=sdk.network, genesis=sdk.genesis, profiles=3, events=events,
+    manifest = dict(network=sdk.network, genesis=sdk.genesis, profiles=5, events=events,
                     chrome=chrome_version, playwright=version('playwright'),
                     binaries={f.name:sha256(f.read_bytes()).hexdigest() for f in [args.daemon, *sources]},
                     extension={f.name:sha256(f.read_bytes()).hexdigest() for f in sorted(ext.iterdir())})

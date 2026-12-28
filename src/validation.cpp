@@ -1033,10 +1033,18 @@ CTxnValResult TxnValidation(
     uint64_t maxTxSigOpsCountConsensusBeforeGenesis = config.GetMaxTxSigOpsCountConsensusBeforeGenesis();
     uint64_t maxTxSizeConsensus = config.GetMaxTxSize(era, true);
     // Refuse excess signature work before pool input lookups and script checks.
-    if (config.GetChainParams().NetworkIDString() == CBaseChainParams::XCHAIN_PQ &&
+    if (CBaseChainParams::IsPQ(config.GetChainParams().NetworkIDString()) &&
         pq::SignatureCost(tx) > pq::maxTxChecks)
     {
         state.DoS(100, false, REJECT_INVALID, "pq-tx-budget");
+        return Result{state, pTxInputData};
+    }
+    // Pool-only policy. Even a block with a nonstandard output must still be
+    // evaluated under the unchanged consensus rules for creating outputs.
+    if (CBaseChainParams::IsPQ(config.GetChainParams().NetworkIDString()) &&
+        !pq::StandardOutputs(tx))
+    {
+        state.Invalid(false, REJECT_NONSTANDARD, "pq-nonstandard-output");
         return Result{state, pTxInputData};
     }
     // Coinbase is only valid in a block, not as a loose transaction.
@@ -2267,7 +2275,14 @@ Amount GetBlockSubsidy(int32_t nHeight, const Consensus::Params &consensusParams
     Amount nSubsidy = 50 * COIN;
     // Subsidy is cut in half every 210,000 blocks which will occur
     // approximately every 4 years.
-    return Amount(nSubsidy.GetSatoshis() >> halvings);
+    const auto value = nSubsidy.GetSatoshis() >> halvings;
+    const int frequency = consensusParams.subsidyFrequency;
+    // The upstream genesis subsidy is not spendable. Keep that entire
+    // group at height zero so its other slots cannot issue extra coins.
+    if (nHeight < frequency)
+        return Amount(nHeight == 0 ? value : 0);
+    // Share the integer remainder across each group without truncating the tail.
+    return Amount(value / frequency + (nHeight % frequency < value % frequency));
 }
 
 bool IsInitialBlockDownload() {
@@ -2872,7 +2887,7 @@ std::optional<bool> CheckInputs(
     // Independent network only. Execute actual CHECKSIG with the ML-DSA
     // checker before any legacy, assume-valid, or script-cache shortcut.
     const auto& chain = config.GetChainParams();
-    if (chain.NetworkIDString() == CBaseChainParams::XCHAIN_PQ)
+    if (CBaseChainParams::IsPQ(chain.NetworkIDString()))
     {
         if (pq::SignatureCost(tx) > pq::maxTxChecks)
             return state.DoS(100, false, REJECT_INVALID, "pq-tx-budget");
@@ -6106,7 +6121,7 @@ static bool ContextualCheckBlock(const Config &config, const CBlock &block,
 
     // Count against the complete candidate before any scripts run, regardless
     // of fees, pooling, assumed-valid data or parallel validation grouping.
-    if (config.GetChainParams().NetworkIDString() == CBaseChainParams::XCHAIN_PQ)
+    if (CBaseChainParams::IsPQ(config.GetChainParams().NetworkIDString()))
     {
         size_t remaining = pq::maxBlockChecks;
         for (const auto& tx : block.vtx)

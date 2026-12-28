@@ -272,7 +272,9 @@ uint32_t GetNextCashWorkRequired(const CBlockIndex *pindexPrev,
 
     // Compute the difficulty based on the full adjustment interval.
     const int32_t nHeight = pindexPrev->GetHeight();
-    assert(nHeight >= params.DifficultyAdjustmentInterval());
+    // Cash DAA needs 144 blocks plus a three-block median endpoint.
+    // Its lookback is independent of the legacy retarget interval.
+    assert(nHeight >= 144 + 3);
 
     // Get the last suitable block of the difficulty interval.
     const CBlockIndex *pindexLast = GetSuitableBlock(pindexPrev);

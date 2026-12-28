@@ -18,7 +18,7 @@
   </section>
   <section>
     <h1>测试转账</h1>
-    <p>请从本地节点核对资金来源。此钱包仅生成签名，签后须在本地节点提交。金额均为测试币最小单位。</p>
+    <p>签字前由钱包独立核账。钱包不广播，签后须在本地节点另行提交。金额均为测试币最小单位。</p>
     <form id="send">
       <label>用途<select id="mode">
         <option value="pay">直接付款</option><option value="joint">存入双方共同地址</option>
@@ -36,10 +36,20 @@
       <button id="review" type="submit">核对并签署</button>
     </form>
     <div id="result" hidden><h2 id="outcome"></h2><output id="transaction"></output>
-      <p class="warning">请先保存结果，再继续操作。本机已标记这笔来源，不能重复签署。锁定或关闭页面会清除本次结果。</p>
+      <p class="warning">请保存本次签署结果并更新加密备份。未花费时可从原文记录取回同一份签名，旧备份不含晚于备份的签名。</p>
       <button id="download">保存签署结果</button>
     </div>
     <p id="feedback" role="status"></p>
+  </section>
+  <section>
+    <h2>取回签署原文</h2>
+    <p>中断后可在此下载原半签或完整签署结果。先核对来源与收件方。不会重签或自动付款，已花费来源不能重播。</p>
+    <button class="muted" id="history">查看已签记录</button>
+    <div id="journal" hidden>
+      <label>用途与来源<select id="saved"></select></label>
+      <button id="retrieve">核账并保存原文</button>
+    </div>
+    <p id="logstatus" role="status"></p>
   </section>
 </div>
 <footer>仅限测试币 · 请勿使用真实资产或私钥</footer>

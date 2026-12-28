@@ -141,10 +141,14 @@ class State:
             out = lookup(*payment)
             _require(_position(lookup(ref, 0)) < _position(out) < _position(lookup(txid, 0)),
                      'credit-payment-order')
-            _require(out.get('payer') == buyer and out.get('payee') == seller and
+            joint = out.get('payer') == sdk.joint_address(buyer, seller)
+            _require((out.get('payer') == buyer or joint) and out.get('payee') == seller and
                      type(out.get('value')) is int and out['value'] == facts['amount'],
                      'credit-payment-mismatch')
-            return dict(facts, paid_txid=txid, **data), [buyer, seller]
+            result = dict(facts, paid_txid=txid, **data)
+            if joint:
+                result['joint_address'] = out['payer']
+            return result, [buyer, seller]
         if kind == 'deliver':
             _require(ref not in self._delivered, 'credit-repeat-delivery')
             _require(data['data_hash'] == facts['data_hash'], 'credit-wrong-delivery-hash')
@@ -157,8 +161,9 @@ class State:
     def apply(self, txid, author, kind, ref, content, lookup):
         """Accept one verified record or raise ValueError without changing state.
 
-        lookup(txid, vout) must provide a confirmed single-signer output with
-        payer, payee, value and [height, transaction_index] position, or None.
+        lookup(txid, vout) must provide a confirmed output with a single-key
+        payee, a direct or joint payer, value and [height, transaction_index]
+        position, or None. The payer of a release is the actual joint address.
         An unspent-only view cannot serve as the source of historical payments.
         """
         _require(_hash(txid) and txid not in self._events, 'credit-event-id')

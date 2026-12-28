@@ -4,8 +4,8 @@ import { ml_dsa44 as ml } from '@noble/post-quantum/ml-dsa.js'
 import { sha256 as hash } from '@noble/hashes/sha2.js'
 import { bytesToHex as hex, hexToBytes, concatBytes as join } from '@noble/hashes/utils.js'
 
-export const network = 'xchain-pq-m1'
-export const genesis = '6401552c78cde3290c5b27569b21aa078d008a05641440f09bae40d7558a9123'
+export const network = 'xchain-pq-v2'
+export const genesis = '1b19d18b39fc6a848dbfb6ce9a031b3c6f4cc58c990c961d720e9f8236b02f40'
 const b = (...args) => Uint8Array.of(...args)
 const utf = text => new TextEncoder().encode(text)
 const twice = data => hash(hash(data))
@@ -49,13 +49,13 @@ export function publicAddress(publicKey) {
   return address(hex(hash(join(b(1), bytes(publicKey, 1312)))))
 }
 export function members(account) {
-  check(typeof account === 'string' && [78, 142].includes(account.length), '收款地址长度错误')
+  check(typeof account === 'string' && [78, 142].includes(account.length), '收款目标必须是本链抗量子单签或有序双签地址')
   const payload = account.slice(6, -8)
   bytes(payload, payload.length / 2)
   check(account === address(payload), '网络或地址校验码错误')
   if (payload.length === 64) return [account]
   const a = payload.slice(0, 64), c = payload.slice(64)
-  check(a < c, '双方地址必须不同且按顺序排列')
+  check(a < c, '双签公钥摘要必须互不相同、严格按升序排列')
   return [address(a), address(c)]
 }
 export function jointAddress(a, c) {
@@ -90,7 +90,7 @@ export function destroyWallet(wallet) {
 function wellFormed(s) {
   return typeof s === 'string' && !/[\ud800-\udfff]/u.test(s)
 }
-async function vaultKey(password, salt) {
+export async function vaultKey(password, salt) {
   check(wellFormed(password) && Array.from(password).length >= 12 && utf(password).length <= 1024,
     '备份口令至少 12 个字符，且不超过 1024 字节')
   const passwordBytes = utf(password)
@@ -159,9 +159,18 @@ function price(source, targets, rate) {
     targets.reduce((n, to) => n + 9 + script(to).length, 0)
   return { bytes: size, rate, fee: Math.ceil(size * rate / 1000) }
 }
-const planOf = (source, outputs, rate) => ({ network, source: { ...source }, outputs, rate })
+function planOf(source, outputs, rate) {
+  for (const out of outputs) {
+    fields(out, ['address', 'value'])
+    digits(out.value)
+    // Construct only a canonical native lock; never forward a page-supplied script.
+    lockHex(out.address)
+  }
+  return { network, source: { ...source }, outputs, rate }
+}
 export function payment(source, to, amount, rate) {
   check(input(source).length === 1, '直付必须使用单签来源')
+  members(to)
   digits(amount)
   const outputs = [{ address: to, value: amount }]
   const remainder = source.value - amount

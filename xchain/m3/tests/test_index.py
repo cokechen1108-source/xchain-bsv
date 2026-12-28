@@ -125,7 +125,7 @@ class IndexTests(unittest.TestCase):
         self.assertIsNone(self.index.get(txid(claim)))
         self.assertEqual(self.index.history(self.b.address), [])
         self.assertEqual(self.index.history(self.a.address)[0]["txid"], txid(profile))
-        self.assertEqual(self.index.snapshot()["schema_version"], 1)
+        self.assertEqual(self.index.snapshot()["schema_version"], 2)
 
     def test_wrong_network_incomplete_or_inconsistent_block(self):
         for field, value in [("num_tx", 2), ("confirmations", -1), ("previousblockhash", "ff"*32),

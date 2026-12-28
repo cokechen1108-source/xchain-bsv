@@ -42,4 +42,7 @@ dl{margin:0}dt{font-size:13px;margin-top:14px}dd{margin:2px 0 0;font-weight:500;
 .event{border-top:1px solid #e3ebe5;display:grid;grid-template-columns:1fr 1fr 1fr 64px;align-items:center;padding:9px 0;gap:7px;font-size:14px}
 .event span:last-child{text-align:right;color:#197353}
 footer{font-size:13px;padding:20px 0 40px}
+body[data-halted="1"] #stage,body[data-halted="1"] #chain{color:#a32b11}
+body[data-halted="1"] #chain:before{background:#a32b11}
+body[data-halted="1"] #work{display:none}
 @media(max-width:780px){.bar,main{padding:0 16px}.intro{display:block;margin-top:24px}.grid{grid-template-columns:1fr}.card{padding:20px}.fields{display:block}ol{gap:6px}li{font-size:12px;flex-direction:column;gap:4px}.event{grid-template-columns:1fr 1fr 1fr}.event code{display:none}li:after{display:none}.bar>span:not(.chip){display:none}}

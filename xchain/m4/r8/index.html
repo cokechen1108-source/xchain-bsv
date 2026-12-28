@@ -25,7 +25,9 @@
 <button id="catalog" hidden>加密并签署目录</button><button id="promise" hidden>签署交付承诺</button>
 <button id="verify" hidden>核对密文包</button><button id="pay" hidden>核对并直接付款</button>
 <button id="paid" hidden>签署付款凭证</button><button id="deliver" hidden>加密交付密钥并签署履约</button>
+<button id="recover" hidden>取回已签记录并提交</button>
 <button id="decrypt" hidden>解密并核对原件</button><a id="download" hidden download="R8-data.bin">下载已验证文件</a>
+<button id="saved" hidden>已确认保存，清除本单密钥</button>
 <button id="honest" hidden>签署履约好评</button><button id="fraud" hidden>签署并公开指控</button>
 <button id="next" hidden>开始下一笔测试</button>
 </div>
@@ -35,6 +37,6 @@
 </div>
 <section class="card activity"><div class="row"><h3>两端确认记录</h3><small id="count"></small></div>
 <div id="events"></div></section>
-<footer>直付一经确认即转给卖方。付款前验包只核对密文，解密后才能检验原件。请保留两个测试窗口，关闭会丢失本次会话的文件密钥。</footer>
+<footer>直付后无法自动退款。验包只核对密文，解密后才能检验原件。同一浏览器配置可重开订单。请保留本机服务与站点数据，清除后将无法恢复密钥。</footer>
 </main>
 <script type="module" src="/app.js"></script></body></html>

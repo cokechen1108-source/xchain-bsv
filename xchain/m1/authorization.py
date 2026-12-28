@@ -9,12 +9,12 @@ from accept import (Key, REWARD, block, check, coinbase, double, keylock,
 
 def exercise(rpc, owner):
     lock = keylock(owner)
-    for _ in range(101):
+    for _ in range(105):
         mine(rpc, lock)
     # An upstream OP_TRUE output must never become an alternate authorization
     # mechanism. Keep this intentionally unspendable test value synthetic.
     unit = (REWARD - 10_000) // 3
-    source = signed_tx(owner, [(double(coinbase(1, lock)), 0, REWARD)],
+    source = signed_tx(owner, [(double(coinbase(5, lock)), 0, REWARD)],
                        [(unit, lock), (unit, lock), (unit, b'\x51')])
     parent = mine(rpc, lock, [source])
     digest = double(source)

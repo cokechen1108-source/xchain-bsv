@@ -22,6 +22,10 @@ public:
     static const std::string REGTEST;
     static const std::string STN;
     static const std::string XCHAIN_PQ;
+    static const std::string XCHAIN_FAST;
+    static bool IsPQ(const std::string& name) {
+        return name == XCHAIN_PQ || name == XCHAIN_FAST;
+    }
 
     CBaseChainParams(int port, const std::string& data_dir);
 
