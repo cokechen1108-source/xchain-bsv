@@ -1,0 +1,35 @@
+# M4 本机测试钱包
+
+只在独立 Chrome 测试配置中使用。创建全新的测试钱包或恢复 M2 的加密**测试**备份。直付与公开记录共用同一地址，锁定时销毁两个签名器。不要导入真实密钥、使用真实资产或发送含隐私的公开正文。资金、密钥、签名、脚本和防堵预算均**需独立专家审查**。
+
+扩展不联网。仅两个指定本机顶层网页可请求共享地址、签署直付或发布记录，每次须在独立窗口人工确认。请核对来源网页、本人身份、原始交易号与序号、正文、收款方、费用及找零。身份签名会授权将正文写入公开记录，签署曝光声明也需自行核查依据。扩展能检查来源的格式和地址归属，不能独立证明该笔来源真实存在、未被花费或声明内容属实。由调用端在可信隔离节点核对并广播。
+
+弹窗请求最长 90 秒，解锁有效期 5 分钟，确认后重新计时。浏览器提前挂起工作线程也可能让请求失效。收到拒绝、超时、网络错误或结果不确定时，立即停止并核对节点和已有记录，不能自动重签付款。扩展仅在本配置内保存加密备份与已签来源标记，后者跨操作生效，签后未广播也可能已标记，无法从加密备份恢复该标记。扩展不会补发丢失的签署结果。
+
+## 附录 A　接口
+
+仅允许 `http://127.0.0.1:39566`、`http://127.0.0.1:39567`。网页通过 `chrome.runtime.sendMessage(extensionId, request)` 调用。每次传入全新 `id`，推荐使用 `crypto.randomUUID()`。所有请求均包含 `network: 'xchain-pq-m1'` 与 `op`。其他字段不得混入。
+
+| 操作 | 额外字段 | 同意后的 result |
+|---|---|---|
+| `connect` | 无 | `{address}` |
+| `pay` | `source, to, amount, rate` | `{plan, share, transaction}` |
+| `record` | `source, record, rate` | `{transaction}`，内含签名信封与完整交易 |
+
+`source` 为单签来源的 `{txid,vout,address,value}`。金额用测试币最小单位，费率按每千字节计算。公开记录使用 `{namespace,type,ref,content}`。返回 `{ok:true,result}` 或 `{ok:false,code}`。禁止将钱包密码、备份或节点登录凭据传给网页。
+
+## 附录 B　构建与离线测试
+
+从仓库根目录运行。需要 Node 22 和 M2 固定版本依赖。构建直接读取 M2 钱包界面与样式、M2 和 M3 签名库，写入新的本机扩展目录并复制第三方许可证。通过 Chrome 开发者模式加载该目录。
+
+```sh
+set -eu
+umask 077
+: "${NODE_MODULES:?}"
+LAB=$(mktemp -d)
+node xchain/m4/wallet/build.mjs "$NODE_MODULES" "$LAB/extension"
+NODE_PATH="$NODE_MODULES" "$NODE_MODULES/esbuild/bin/esbuild" xchain/m4/wallet/test_worker.mjs --platform=node --bundle --format=esm --log-level=error --outfile="$LAB/test_worker.mjs"
+node "$LAB/test_worker.mjs" "$LAB/extension"
+```
+
+离线回归使用模拟浏览器事件及虚拟时钟、真实签名算法。它核对来源限制、重复签署、拒绝、超时、自动锁定、恢复和签名校验。浏览器真实弹窗和链上结果单独在 R8 联调中检查。

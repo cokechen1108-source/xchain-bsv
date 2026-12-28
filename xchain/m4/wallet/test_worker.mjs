@@ -1,0 +1,143 @@
+// Offline exercise of the compiled extension worker with a simulated Chrome API.
+// Keys, passwords and transaction bytes never leave this test process.
+import assert from 'node:assert/strict'
+import { pathToFileURL } from 'node:url'
+import { join } from 'node:path'
+import * as pq from '../../m2/sdk/sdk.mjs'
+import * as xcai from '../../m3/sdk.mjs'
+
+const id='abcdefghijklmnopabcdefghijklmnop'
+const getURL=name=>'chrome-extension://'+id+'/'+name
+const event=()=>({addListener(fn){ this.fire=fn }})
+const runtime={id,getURL,onMessage:event(),onMessageExternal:event()}
+const tabs={onRemoved:event(),onUpdated:event(),get:async id=>({id})}
+const state={}
+let opened, windowsCreated=0
+const windows={
+  onRemoved:event(),
+  create:async opts=>(opened={...opts,id:++windowsCreated}),
+  remove:async id=>{if(opened?.id===id)opened=undefined}
+}
+const local={
+  get:async k=>({[k]:structuredClone(state[k])}),
+  set:async data=>Object.assign(state,structuredClone(data))
+}
+globalThis.chrome={runtime,storage:{local},tabs,windows,action:{onClicked:event()}}
+const timers=new Map()
+let now=Date.now()
+Date.now=()=>now
+globalThis.setTimeout=(fn,ms)=>{const key=Symbol();timers.set(key,{fn,end:now+ms});return key}
+globalThis.clearTimeout=key=>timers.delete(key)
+function advance(ms) {
+  now+=ms
+  for(const [key,task] of timers) if(task.end<=now) {
+    timers.delete(key)
+    task.fn()
+  }
+}
+await import(pathToFileURL(join(process.argv[2],'worker.js')).href)
+
+const allowed='http://127.0.0.1:39566'
+const origin2='http://127.0.0.1:39567'
+const site={origin:allowed,url:allowed+'/',tab:{id:5},frameId:0}
+const request=(msg,override={})=>new Promise(reply=>{
+  runtime.onMessageExternal.fire({id:crypto.randomUUID(),network:pq.network,...structuredClone(msg)},
+                                 {...site,...override},reply)
+})
+const internal=(msg,url=getURL('wallet.html'))=>new Promise(reply=>{
+  runtime.onMessage.fire(msg,{id,frameId:0,tab:{id:6},url},reply)
+})
+const turn=()=>new Promise(resolve=>setImmediate(resolve))
+const modal=(op,window=opened)=>internal({op,token:window.url.split('#')[1]},window.url)
+let refusals=0
+async function refused(result,code='INVALID'){
+  const r=await result
+  assert(r.ok===false && r.code===code && !r.result,'missing refusal '+code)
+  refusals++
+}
+async function prompt(msg,override){
+  assert(!opened)
+  const pending=request(msg,override)
+  await turn()
+  assert(opened,'no approval prompt')
+  const view=await modal('view')
+  assert(view.ok)
+  return {pending,details:view.result}
+}
+
+const password=crypto.randomUUID()
+const {result:{address}}=await internal({op:'create',password})
+const temp=pq.createWallet()
+const recipient=temp.address
+pq.destroyWallet(temp)
+const source={address,value:1000000,txid:'0a'.repeat(32),vout:1}
+const record={namespace:'xchain.credit',type:'identity',ref:'',content:{profile_hash:'ab'.repeat(32)}}
+const entry={op:'record',source,rate:137,record}
+const pay={op:'pay',source,to:recipient,amount:10000,rate:137}
+const connect={op:'connect'}
+
+for(const override of [
+  {origin:'http://127.0.0.1:39568'},{url:'http://127.0.0.1:39568/'},
+  {frameId:1},{id:'other-extension'}
+]) await refused(request(entry,override))
+for(const altered of [
+  {network:'wrong'},{rate:0},{op:'unlock'},{amount:1},{id:'short'},
+  {source:{...source,address:recipient}},{source:{...source,extra:1}},
+  {record:{...record,extra:1}},{record:{...record,content:{label:'a\u202eb'}}}
+]) await refused(request({...entry,...altered}))
+assert.equal(windowsCreated,0)
+
+const a=await prompt(connect,{origin:origin2,url:origin2+'/'})
+assert.equal(a.details.origin,origin2)
+await modal('approve')
+assert.equal((await a.pending).result.address,address)
+const b=await prompt(entry)
+assert.deepEqual(b.details.record,record)
+assert.deepEqual(b.details.quote,xcai.quote(source,record,entry.rate))
+assert.equal(b.details.address,address)
+assert.deepEqual(b.details.plan.source,source)
+const closed=opened
+await refused(request(pay),'BUSY')
+await modal('reject')
+await refused(b.pending,'DENIED')
+await refused(modal('approve',closed))
+const c=await prompt(entry)
+advance(90001)
+await refused(c.pending,'CLOSED')
+const d=await prompt(entry)
+tabs.onUpdated.fire(5,{status:'loading'})
+await refused(d.pending,'CLOSED')
+const e=await prompt(entry)
+await internal({op:'lock'})
+await refused(e.pending,'LOCKED')
+await refused(request(entry),'LOCKED')
+await refused(internal({op:'unlock',password:crypto.randomUUID()}))
+assert.equal((await internal({op:'unlock',password})).result.address,address)
+assert.deepEqual(Object.keys(state),['vault'])
+
+const f=await prompt(entry)
+await modal('approve')
+const tx=(await f.pending).result.transaction
+assert(xcai.verifyTransaction(source,tx.hex,tx.envelope,entry.rate))
+assert.equal(f.details.quote.fee,tx.fee)
+assert.equal(f.details.quote.bytes,tx.bytes)
+await refused(request(pay),'ALREADY_SIGNED')
+await refused(request(entry),'ALREADY_SIGNED')
+const other={...pay,source:{...source,vout:2}}
+const g=await prompt(other)
+await modal('approve')
+const payment=(await g.pending).result
+assert(pq.verifyShare(payment.plan,payment.share))
+assert.deepEqual(pq.combine(payment.plan,[payment.share]),payment.transaction)
+await refused(request({...entry,source:other.source}),'ALREADY_SIGNED')
+advance(300001)
+await refused(request(connect),'LOCKED')
+assert.equal((await internal({op:'unlock',password})).result.address,address)
+await refused(request(other),'ALREADY_SIGNED')
+await internal({op:'lock'})
+const backup=state.vault
+for(const k of Object.keys(state)) delete state[k]
+assert.equal((await internal({op:'restore',password,backup})).result.address,address)
+await internal({op:'lock'})
+console.log(JSON.stringify({passed:true,chrome:'simulated',refusals,windowsCreated,
+  directPayment:true,record:true,timeout:true,autoLock:true,restore:true}))

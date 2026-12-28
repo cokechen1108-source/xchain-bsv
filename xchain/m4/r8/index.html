@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>R8 · 本地文件交易</title><link href="/style.css" rel="stylesheet">
+</head><body data-busy="0" data-phase="idle">
+<header><div class="bar"><strong><svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#143c37"/><path d="M8 10h11a6 6 0 0 1 0 12h-4m-4 4V16h8m0 6 5 5" stroke="#adf7c9" stroke-width="3" fill="none"/></svg>R8</strong>
+<span>数据交付</span><span class="chip" id="role"></span><div class="spacer"></div><span id="chain">正在连接</span></div></header>
+<main>
+<section class="intro"><div><div class="eyebrow" id="identityInfo">本机测试钱包</div><h1>加密文件交易</h1></div><p>本机隔离测试 · 仅限合成数据和测试币</p></section>
+<ol id="progress"><li>连接身份</li><li>加密上架</li><li>核验付款</li><li>交付文件</li><li>公开记录</li></ol>
+<div class="grid">
+<section class="card panel"><div class="tiny" id="round"></div>
+<h2 id="stage">正在读取账户</h2>
+<p id="guide"></p>
+<div id="error" hidden role="alert"></div>
+<div id="form" hidden>
+<label>测试文件<input type="file" id="file"></label>
+<div class="fields"><label>公开目录名称<input id="title" maxlength="72" placeholder="例如 城市能耗样例"></label>
+<label>价格 · 最小单位<input type="number" id="price" value="900001" min="1" max="10000000"></label></div>
+</div>
+<div id="evidenceBox" hidden><label>说明具体情况，仅公开证据摘要<textarea id="evidence" rows="2" maxlength="600" placeholder="仅使用合成的测试证据"></textarea></label><small>这是买方署名陈述。平台不裁决，也不会自动退款。</small></div>
+<div id="work" hidden><progress id="meter" max="100"></progress><span id="meterText"></span></div>
+<div class="actions">
+<button id="connect" hidden>连接本机测试钱包</button><button id="identity" hidden>签署身份声明</button>
+<button id="catalog" hidden>加密并签署目录</button><button id="promise" hidden>签署交付承诺</button>
+<button id="verify" hidden>核对密文包</button><button id="pay" hidden>核对并直接付款</button>
+<button id="paid" hidden>签署付款凭证</button><button id="deliver" hidden>加密交付密钥并签署履约</button>
+<button id="decrypt" hidden>解密并核对原件</button><a id="download" hidden download="R8-data.bin">下载已验证文件</a>
+<button id="honest" hidden>签署履约好评</button><button id="fraud" hidden>签署并公开指控</button>
+<button id="next" hidden>开始下一笔测试</button>
+</div>
+<p id="status" role="status"></p><small id="timing"></small>
+</section>
+<aside class="card"><h3>交易核对</h3><dl id="details"></dl></aside>
+</div>
+<section class="card activity"><div class="row"><h3>两端确认记录</h3><small id="count"></small></div>
+<div id="events"></div></section>
+<footer>直付一经确认即转给卖方。付款前验包只核对密文，解密后才能检验原件。请保留两个测试窗口，关闭会丢失本次会话的文件密钥。</footer>
+</main>
+<script type="module" src="/app.js"></script></body></html>
