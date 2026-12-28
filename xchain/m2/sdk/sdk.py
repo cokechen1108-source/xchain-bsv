@@ -1,0 +1,291 @@
+"""Local xChain PQ transaction and signing SDK. No network I/O or implicit broadcasting."""
+import hashlib
+import ipaddress
+import re
+import secrets
+import struct
+from urllib.parse import urlsplit
+
+if __package__:
+    from . import _openssl
+else:
+    import _openssl
+
+network = 'xchain-pq-m1'
+genesis = '6401552c78cde3290c5b27569b21aa078d008a05641440f09bae40d7558a9123'
+TX_DOMAIN = (network + '/v1\0').encode() + bytes.fromhex(genesis)[::-1]
+WEB_DOMAIN = (network + '/web/v1\0').encode() + bytes.fromhex(genesis)[::-1]
+VAULT_DOMAIN = (network + '/wallet/v1\0' + genesis).encode()
+MAX_MONEY = 2_100_000_000_000_000
+
+
+def _check(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def _hash(data):
+    return hashlib.sha256(data).digest()
+
+
+def _double(data):
+    return _hash(_hash(data))
+
+
+def _bytes(value, size):
+    _check(type(value) is str and len(value) == size*2 and re.fullmatch('[0-9a-f]+', value),
+           '十六进制编码错误')
+    return bytes.fromhex(value)
+
+
+def _fields(obj, *names):
+    _check(type(obj) is dict and obj.keys() == set(names), '字段缺失或多余')
+
+
+def _number(value, maximum=MAX_MONEY, minimum=1):
+    _check(type(value) is int and minimum <= value <= maximum, '数值不在允许范围')
+    return value
+
+
+def _address(payload):
+    body = ('xcpq1:' if len(payload) == 64 else 'xcpq2:') + payload
+    return body + _hash(body.encode()).hex()[:8]
+
+
+def public_address(public_key):
+    return _address(_hash(b'\x01' + _bytes(public_key, 1312)).hex())
+
+
+def members(account):
+    _check(type(account) is str and len(account) in (78, 142), '收款地址长度错误')
+    payload = account[6:-8]
+    _bytes(payload, len(payload)//2)
+    _check(_address(payload) == account, '网络或地址校验码错误')
+    if len(payload) == 64:
+        return [account]
+    a, b = payload[:64], payload[64:]
+    _check(a < b, '双方地址必须不同且按顺序排列')
+    return [_address(a), _address(b)]
+
+
+def joint_address(a, b):
+    _check(len(members(a)) == len(members(b)) == 1 and a != b, '需要两个不同的单签地址')
+    return _address(''.join(sorted([a[6:-8], b[6:-8]])))
+
+
+def lock_hex(account):
+    parties = members(account)
+    return ''.join('76a820' + addr[6:-8] + ('88ac' if i+1 == len(parties) else '88ad')
+                   for i, addr in enumerate(parties))
+
+
+class _Wallet:
+    __slots__ = ('_seed', '_key')
+
+    def __init__(self, seed):
+        self._seed = bytearray(seed)
+        self._key = _openssl.Key(seed)
+
+    @property
+    def public_key(self):
+        return self._key.public.hex()
+
+    @property
+    def address(self):
+        return public_address(self.public_key)
+
+    def close(self):
+        self._key.close()
+        self._seed[:] = bytes(len(self._seed))
+        self._seed.clear()
+
+    def __reduce__(self):
+        raise TypeError('请使用加密备份导出钱包')
+
+
+def create_wallet():
+    return _Wallet(secrets.token_bytes(32))
+
+
+def destroy_wallet(wallet):
+    wallet.close()
+
+
+def _vault_key(password, salt):
+    _check(type(password) is str and len(password) >= 12 and len(password.encode()) <= 1024,
+           '备份口令至少 12 个字符，且不超过 1024 字节')
+    return hashlib.pbkdf2_hmac('sha256', password.encode(), salt, 600_000, dklen=32)
+
+
+def backup_wallet(wallet, password):
+    _check(len(wallet._seed) == 32, '请先解锁钱包')
+    salt, iv = secrets.token_bytes(16), secrets.token_bytes(12)
+    cipher = _openssl.vault(_vault_key(password, salt), iv, VAULT_DOMAIN,
+                            bytes(wallet._seed), encrypt=True)
+    return dict(network=network, version=1, salt=salt.hex(), iv=iv.hex(), ciphertext=cipher.hex())
+
+
+def restore_wallet(data, password):
+    _fields(data, 'network', 'version', 'salt', 'iv', 'ciphertext')
+    _check(data['network'] == network and _number(data['version'], 1), '备份网络或版本不符')
+    salt, iv, cipher = _bytes(data['salt'], 16), _bytes(data['iv'], 12), _bytes(data['ciphertext'], 48)
+    return _Wallet(_openssl.vault(_vault_key(password, salt), iv, VAULT_DOMAIN, cipher, encrypt=False))
+
+
+def _sign(wallet, message):
+    return dict(publicKey=wallet.public_key, signature=wallet._key.sign(message).hex())
+
+
+def _verify(message, proof):
+    _fields(proof, 'publicKey', 'signature')
+    return _openssl.verify(_bytes(proof['publicKey'], 1312), message, _bytes(proof['signature'], 2420))
+
+
+def _u32(n):
+    return struct.pack('<I', n)
+
+
+def _web_bytes(origin, message):
+    _check(type(origin) is str and len(origin) <= 255 and
+           re.fullmatch(r'https?://[a-z0-9.-]+(:[0-9]+)?', origin), '网页来源错误')
+    url = urlsplit(origin)
+    host, port = url.hostname, url.port
+    _check(host and (url.scheme == 'https' or host in ('127.0.0.1', 'localhost')) and
+           all(re.fullmatch('[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?', label)
+               for label in host.split('.')), '网页来源须使用规范化 HTTPS 或本机地址')
+    if re.fullmatch(r'(?:[0-9]+|0x[0-9a-f]*)', host.split('.')[-1]):
+        _check(str(ipaddress.IPv4Address(host)) == host, '非规范 IP')
+    _check(port != 0 and port != (80 if url.scheme == 'http' else 443) and
+           url.netloc == (host if port is None else f'{host}:{port}'), '端口错误')
+    _check(type(message) is str and 0 < len(message.encode()) <= 16384, '消息长度错误')
+    o, m = origin.encode(), message.encode()
+    return WEB_DOMAIN + _u32(len(o)) + o + _u32(len(m)) + m
+
+
+def sign_message(wallet, origin, message):
+    return _sign(wallet, _web_bytes(origin, message))
+
+
+def verify_message(origin, message, proof):
+    try:
+        return _verify(_web_bytes(origin, message), proof)
+    except (TypeError, ValueError, RuntimeError, KeyError):
+        return False
+
+
+def _input(source):
+    _fields(source, 'txid', 'vout', 'value', 'address')
+    _bytes(source['txid'], 32)
+    _number(source['vout'], 0xfffffffe, 0)
+    _number(source['value'])
+    return members(source['address'])
+
+
+def _script(account):
+    return bytes.fromhex(lock_hex(account))
+
+
+def _price(source, targets, rate):
+    _number(rate, 100_000_000)
+    size = 10 + 36 + 3 + 3740*len(_input(source)) + 4 + sum(9+len(_script(a)) for a in targets)
+    return dict(bytes=size, rate=rate, fee=(size*rate + 999)//1000)
+
+
+def _plan(source, outputs, rate):
+    return dict(network=network, source=source.copy(), outputs=outputs, rate=rate)
+
+
+def payment(source, to, amount, rate):
+    _check(len(_input(source)) == 1, '直付必须使用单签来源')
+    outputs = [dict(address=to, value=_number(amount))]
+    left = source['value'] - amount
+    if left != _price(source, [to], rate)['fee']:
+        change = left - _price(source, [to, source['address']], rate)['fee']
+        _check(change > 0, '余额不足以支付金额及手续费')
+        outputs.append(dict(address=source['address'], value=change))
+    return _plan(source, outputs, rate)
+
+
+def release(source, to, rate):
+    who = _input(source)
+    _check(len(who) == 2 and to in who, '放款地址须为双方之一')
+    amount = _number(source['value'] - _price(source, [to], rate)['fee'])
+    return _plan(source, [dict(address=to, value=amount)], rate)
+
+
+def split(source, rate):
+    who = _input(source)
+    _check(len(who) == 2, '需要双方签名来源')
+    net = source['value'] - _price(source, who, rate)['fee']
+    first = _number(net//2)
+    return _plan(source, [dict(address=who[0], value=first),
+                          dict(address=who[1], value=net-first)], rate)
+
+
+def quote(plan):
+    _fields(plan, 'network', 'source', 'outputs', 'rate')
+    source, outputs, rate = plan['source'], plan['outputs'], plan['rate']
+    _check(plan['network'] == network and type(outputs) is list and len(outputs) in (1, 2),
+           '交易网络或输出数量错误')
+    for out in outputs:
+        _fields(out, 'address', 'value')
+        _number(out['value'])
+    if len(_input(source)) == 1:
+        wanted = payment(source, outputs[0]['address'], outputs[0]['value'], rate)
+    else:
+        wanted = release(source, outputs[0]['address'], rate) if len(outputs) == 1 else split(source, rate)
+    _check(wanted == plan, '收款、找零或手续费错误')
+    return _price(source, [out['address'] for out in outputs], rate)
+
+
+def _var(data):
+    length = len(data)
+    return (bytes([length]) if length < 253 else b'\xfd' + struct.pack('<H', length)) + data
+
+
+def _tx(plan, unlock=None):
+    quote(plan)
+    source, outputs = plan['source'], plan['outputs']
+    prev = bytes.fromhex(source['txid'])[::-1] + _u32(source['vout'])
+    pay = b''.join(struct.pack('<Q', o['value']) + _var(_script(o['address'])) for o in outputs)
+    version, seq, locktime = _u32(2), _u32(0xffffffff), _u32(0)
+    if unlock is not None:
+        return version + b'\x01' + prev + _var(unlock) + seq + bytes([len(outputs)]) + pay + locktime
+    digest = _double(version + _double(prev) + _double(seq) + prev +
+                     _var(_script(source['address'])) + struct.pack('<Q', source['value']) +
+                     seq + _double(pay) + locktime + _u32(0x41))
+    return TX_DOMAIN + digest
+
+
+def sign_plan(wallet, plan):
+    message = _tx(plan)
+    _check(wallet.address in members(plan['source']['address']), '钱包不是此输入的持钥人')
+    return _sign(wallet, message)
+
+
+def verify_share(plan, proof):
+    try:
+        return (public_address(proof['publicKey']) in members(plan['source']['address']) and
+                _verify(_tx(plan), proof))
+    except (TypeError, ValueError, KeyError, RuntimeError):
+        return False
+
+
+def _push(data):
+    return b'\x4d' + struct.pack('<H', len(data)) + data
+
+
+def combine(plan, shares):
+    costs = quote(plan)
+    who = members(plan['source']['address'])
+    _check(type(shares) in (list, tuple) and len(shares) == len(who), '签名数量错误')
+    pairs = {}
+    for proof in shares:
+        _check(verify_share(plan, proof), '签名不匹配')
+        owner = public_address(proof['publicKey'])
+        _check(owner not in pairs, '签名人重复')
+        pairs[owner] = (_push(bytes.fromhex(proof['signature']) + b'\x41') +
+                        _push(b'\x01' + bytes.fromhex(proof['publicKey'])))
+    raw = _tx(plan, b''.join(pairs[account] for account in reversed(who)))
+    _check(len(raw) == costs['bytes'], '签名后体积不匹配')
+    return dict(hex=raw.hex(), txid=_double(raw)[::-1].hex(), fee=costs['fee'], bytes=len(raw))

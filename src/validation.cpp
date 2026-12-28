@@ -1034,7 +1034,7 @@ CTxnValResult TxnValidation(
     uint64_t maxTxSizeConsensus = config.GetMaxTxSize(era, true);
     // Refuse excess signature work before pool input lookups and script checks.
     if (config.GetChainParams().NetworkIDString() == CBaseChainParams::XCHAIN_PQ &&
-        tx.vin.size() > pq::maxTxChecks)
+        pq::SignatureCost(tx) > pq::maxTxChecks)
     {
         state.DoS(100, false, REJECT_INVALID, "pq-tx-budget");
         return Result{state, pTxInputData};
@@ -2874,7 +2874,7 @@ std::optional<bool> CheckInputs(
     const auto& chain = config.GetChainParams();
     if (chain.NetworkIDString() == CBaseChainParams::XCHAIN_PQ)
     {
-        if (tx.vin.size() > pq::maxTxChecks)
+        if (pq::SignatureCost(tx) > pq::maxTxChecks)
             return state.DoS(100, false, REJECT_INVALID, "pq-tx-budget");
         const auto& policy = config.GetConfigScriptPolicy();
         const auto era = GetProtocolEra(policy, spendHeight);
@@ -6113,11 +6113,12 @@ static bool ContextualCheckBlock(const Config &config, const CBlock &block,
         {
             if (tx->IsCoinBase())
                 continue;
-            if (tx->vin.size() > pq::maxTxChecks)
+            const auto cost = pq::SignatureCost(*tx);
+            if (cost > pq::maxTxChecks)
                 return state.DoS(100, false, REJECT_INVALID, "pq-tx-budget");
-            if (tx->vin.size() > remaining)
+            if (cost > remaining)
                 return state.DoS(100, false, REJECT_INVALID, "pq-block-budget");
-            remaining -= tx->vin.size();
+            remaining -= cost;
         }
     }
     // Check that all transactions are finalized

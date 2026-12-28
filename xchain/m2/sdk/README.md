@@ -1,0 +1,69 @@
+# xChain M2 本地签名 SDK
+
+只用于 `xchain-pq-m1` 隔离网络、临时密钥和测试币。资金、密钥、签名、脚本与防堵预算均**需独立专家审查**。
+
+## 复测
+
+Python 端用标准库通过 OpenSSL 3.5 以上的 libcrypto 调用 ML-DSA-44、AES-256-GCM。若系统库不满足要求，把 `XCHAIN_DEPS` 指到含 `lib/libcrypto.3.dylib` 或 `lib/libcrypto.so.3` 的安装前缀。JS 端依赖见本目录 `package.json`，在浏览器安全上下文或 Node 20.19 以上运行。esbuild 仅用于测试打包。
+
+在本目录执行以下命令。已有依赖可将 `NODE_MODULES` 指向现有 `node_modules` 绝对路径，未设置时使用本目录的 `node_modules`。将 `SDK_SCRATCH` 指向本轮测试临时目录。
+
+```sh
+python3 -B check_interop.py --scratch "${SDK_SCRATCH:?请指定本轮测试临时目录}"
+```
+
+离线测试用两个实现分别生成临时钱包，双向恢复、验网页签名和验交易签名，核对 6 笔交易的完整字节、费用和交易 ID，并检查无效输入。测试进程只通过本地管道传递加密备份和临时口令，日志仅记录结果。节点接收与出块由上层集成测试另验。
+
+## Python 直付示例
+
+在仓库根目录运行。示例中的交易号只用于检验序列化。实际付款前，应用必须从可信节点复核未花费输出、金额和收款锁，并让用户明确核对金额、地址、找零与费率。
+
+```python
+from xchain.m2 import sdk
+
+a, b = sdk.create_wallet(), sdk.create_wallet()
+try:
+    source = dict(txid="ab"*32, vout=1, value=100000, address=a.address)
+    plan = sdk.payment(source, b.address, 50000, 137)
+    costs = sdk.quote(plan)
+    share = sdk.sign_plan(a, plan)
+    raw = sdk.combine(plan, [share])
+    assert raw["bytes"] == costs["bytes"] == 3885
+    assert raw["fee"] == costs["fee"] == 533
+finally:
+    sdk.destroy_wallet(a)
+    sdk.destroy_wallet(b)
+```
+
+## JS 共签示例
+
+从同目录导入 `sdk.mjs`。演示合并时两把临时钥匙在同一进程，实际应由双方分别确认同一计划并各自签名。仅交换计划和签名。
+
+```js
+import * as sdk from './sdk.mjs'
+
+const a = sdk.createWallet(), b = sdk.createWallet()
+try {
+  const address = sdk.jointAddress(a.address, b.address)
+  const source = { txid: 'cd'.repeat(32), vout: 0, value: 50000, address }
+  const plan = sdk.split(source, 137)
+  const first = sdk.signPlan(a, plan)
+  if (!sdk.verifyShare(plan, first)) throw new Error('第一份签名无效')
+  const second = sdk.signPlan(b, plan)
+  const raw = sdk.combine(plan, [first, second])
+  if (raw.bytes !== 7625 || raw.fee !== 1045) throw new Error('报价不符')
+} finally {
+  sdk.destroyWallet(a)
+  sdk.destroyWallet(b)
+}
+```
+
+## 接口和边界
+
+- JS 的 `backupWallet(wallet, password)`、`restoreWallet(backup, password)` 需 `await`，Python 的 `backup_wallet`、`restore_wallet` 为同步调用。口令至少 12 个字符，UTF-8 不超过 1024 字节。备份使用随机 16 字节盐、PBKDF2-HMAC-SHA256 600000 轮、随机 12 字节 IV、AES-256-GCM 和 16 字节标签。仅持久化加密备份，口令单独保管。销毁钱包会释放句柄、清理可写私钥缓冲，无法保证运行时的临时副本全部擦除。
+- `members(address)` 校验前缀、长度、排序和校验码，返回一个或两个单签地址。`publicAddress(publicKey)` 从 1312 字节公钥生成单签地址，Python 名为 `public_address`。地址主体为 `xcpq1:` 加一个摘要，或 `xcpq2:` 加两个互异升序摘要。摘要为 SHA-256(01 字节拼接公钥) 的小写十六进制，主体后追加其 ASCII 字节的 SHA-256 前 8 个十六进制字符。`lockHex` 和 `lock_hex` 返回对应锁定脚本。
+- `signMessage(wallet, origin, message)` 和 `verifyMessage(origin, message, proof)` 对应 Python 的 `sign_message`、`verify_message`。网页签名域与交易签名域分开。来源必须取自浏览器实际页面，使用规范小写 HTTPS 来源或本机 localhost、127.0.0.1 的 HTTP 来源，不带路径。消息为 1 至 16384 字节 UTF-8。调用方还要核对 `publicAddress(proof.publicKey)` 与预期地址相同，并自行生成和消费一次性挑战。
+- 交易只接收普通 JSON。来源为单个未花费输出，交易号为显示顺序的小写十六进制，序号从 0 开始，金额用最小单位整数。费率为每 1000 字节的最小单位数，SDK 接受 1 至 100000000 整数，手续费按完整签名后的字节数向上取整。该范围是输入校验，节点接收和矿工打包仍受实际策略影响。
+- `payment(source, to, amount, rate)` 支持支付至单签或双方地址，找零固定回付款地址。恰好付清金额和无找零交易费时省略找零。差额不够含找零交易费就拒绝。`release(source, to, rate)` 付给共签双方之一，`split(source, rate)` 扣费后对半分，余 1 单位时给排序靠后的地址。
+- `quote(plan)` 完整复算输出和费用。`signPlan` 与 `verifyShare` 对应 Python 的 `sign_plan` 与 `verify_share`。每份签名为 `{publicKey, signature}`，字段均为小写十六进制。`combine(plan, shares)` 复核签名和身份，按锁定脚本顺序的逆序组装，返回 `{hex, txid, bytes, fee}`，无自动广播。
+- 单签锁长 37 字节，双方锁长 74 字节。双签中双方都签完整锁定脚本和同一笔交易，解锁区先放第二人的 3740 字节，再放第一人的 3740 字节。链上要求双方授权。放款对象和对半分规则由本 SDK 审核，双方若都同意可通过其他实现签出不同分配方案。缺少任何一份有效签名时资金继续锁定。

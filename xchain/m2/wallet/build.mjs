@@ -1,0 +1,35 @@
+// Scoped adaptation of the archived local-only extension build.
+import {createRequire} from 'node:module'
+import {join, dirname, resolve} from 'node:path'
+import {fileURLToPath} from 'node:url'
+import {readFileSync, writeFileSync, mkdirSync, copyFileSync} from 'node:fs'
+
+const src = dirname(fileURLToPath(import.meta.url))
+const [modules, destination] = process.argv.slice(2)
+if (!modules || !destination) throw Error('node build.mjs NODE_MODULES NEW_OUTPUT_DIRECTORY')
+const root = resolve(modules), outdir = resolve(destination)
+for (const [name, version] of Object.entries({
+  '@noble/post-quantum':'0.8.1', '@noble/hashes':'2.5.1', esbuild:'0.28.2'
+})) {
+  const pkg = JSON.parse(readFileSync(join(root, name, 'package.json'), 'utf8'))
+  if (pkg.version !== version) throw Error('Unexpected dependency version ' + name)
+}
+mkdirSync(outdir, {mode:0o700})
+const origins = ['http://127.0.0.1:39566', 'http://127.0.0.1:39567']
+const manifest = {
+  manifest_version:3, version:'0.3.0', name:'xChain · 双签测试钱包',
+  description:'仅供本机隔离链测试。所有签名均需本人核对。',
+  action:{default_title:'打开 xChain 测试钱包'},
+  permissions:['storage'], background:{service_worker:'worker.js',type:'module'},
+  externally_connectable:{matches:['http://127.0.0.1/*']},
+  content_security_policy:{extension_pages:"default-src 'self'; object-src 'none'; connect-src 'none'; base-uri 'none'; frame-ancestors 'none'"},
+}
+writeFileSync(join(outdir, 'manifest.json'), JSON.stringify(manifest,null,2))
+for (const file of ['popup.html','wallet.html','style.css']) copyFileSync(join(src,file),join(outdir,file))
+for (const pkg of ['post-quantum','hashes'])
+  copyFileSync(join(root,'@noble',pkg,'LICENSE'),join(outdir,'LICENSE-noble-'+pkg+'.txt'))
+await createRequire(import.meta.url)(join(root,'esbuild')).build({
+  entryPoints:['worker','wallet','popup'].map(n => join(src,n+'.mjs')),
+  nodePaths:[root], outdir, bundle:true, platform:'browser', format:'esm', target:'chrome120',
+  minifyWhitespace:true, legalComments:'inline', define:{ORIGINS:JSON.stringify(origins)}
+})

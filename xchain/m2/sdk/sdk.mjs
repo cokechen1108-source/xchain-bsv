@@ -1,0 +1,237 @@
+// Browser/Node implementation for the isolated xChain network only.
+// Adapted from the archived wallet's tagged-key, hashing and LE wire utilities.
+import { ml_dsa44 as ml } from '@noble/post-quantum/ml-dsa.js'
+import { sha256 as hash } from '@noble/hashes/sha2.js'
+import { bytesToHex as hex, hexToBytes, concatBytes as join } from '@noble/hashes/utils.js'
+
+export const network = 'xchain-pq-m1'
+export const genesis = '6401552c78cde3290c5b27569b21aa078d008a05641440f09bae40d7558a9123'
+const b = (...args) => Uint8Array.of(...args)
+const utf = text => new TextEncoder().encode(text)
+const twice = data => hash(hash(data))
+const txDomain = join(utf(network + '/v1\0'), hexToBytes(genesis).reverse())
+const webDomain = join(utf(network + '/web/v1\0'), hexToBytes(genesis).reverse())
+const vaultDomain = utf(network + '/wallet/v1\0' + genesis)
+const maxMoney = 2100000000000000
+const check = (ok, msg) => { if (!ok) throw new Error(msg) }
+function fields(obj, names) {
+  check(obj && typeof obj === 'object' && !Array.isArray(obj) &&
+    Object.keys(obj).length === names.length &&
+    names.every(name => Object.hasOwn(obj, name)), '字段缺失或多余')
+}
+function digits(value, max = maxMoney, min = 1) {
+  check(Number.isSafeInteger(value) && value >= min && value <= max, '数值不在允许范围')
+  return value
+}
+function bytes(s, length) {
+  check(typeof s === 'string' && s.length === 2 * length && !/[^0-9a-f]/.test(s), '十六进制编码错误')
+  return hexToBytes(s)
+}
+function le(n, length) {
+  const out = new Uint8Array(length)
+  const view = new DataView(out.buffer)
+  if (length === 8) view.setBigUint64(0, BigInt(n), true)
+  else if (length === 4) view.setUint32(0, n, true)
+  else view.setUint16(0, n, true)
+  return out
+}
+const u32 = n => le(n, 4)
+const u64 = n => le(n, 8)
+const push = data => join(b(0x4d), le(data.length, 2), data)
+const variable = s => join(s.length < 253 ? b(s.length) : join(b(253), le(s.length, 2)), s)
+
+// Addresses contain one or two tagged public-key digests, never a script digest.
+function address(payload) {
+  const body = (payload.length === 64 ? 'xcpq1:' : 'xcpq2:') + payload
+  return body + hex(hash(utf(body))).slice(0, 8)
+}
+export function publicAddress(publicKey) {
+  return address(hex(hash(join(b(1), bytes(publicKey, 1312)))))
+}
+export function members(account) {
+  check(typeof account === 'string' && [78, 142].includes(account.length), '收款地址长度错误')
+  const payload = account.slice(6, -8)
+  bytes(payload, payload.length / 2)
+  check(account === address(payload), '网络或地址校验码错误')
+  if (payload.length === 64) return [account]
+  const a = payload.slice(0, 64), c = payload.slice(64)
+  check(a < c, '双方地址必须不同且按顺序排列')
+  return [address(a), address(c)]
+}
+export function jointAddress(a, c) {
+  check(members(a).length === 1 && members(c).length === 1 && a !== c, '需要两个不同的单签地址')
+  return address([a, c].map(s => s.slice(6, -8)).sort().join(''))
+}
+export function lockHex(account) {
+  const parties = members(account)
+  return parties.map((who, i) => '76a820' + who.slice(6, -8) +
+    (i + 1 === parties.length ? '88ac' : '88ad')).join('')
+}
+
+// Keep key material outside enumerable properties, backups and page requests.
+const secrets = new WeakMap()
+function open(seed) {
+  const { publicKey, secretKey } = ml.keygen(seed)
+  const wallet = Object.freeze({ address: publicAddress(hex(publicKey)), publicKey: hex(publicKey) })
+  secrets.set(wallet, { seed, secretKey })
+  return wallet
+}
+function state(wallet) {
+  const key = secrets.get(wallet)
+  check(key, '请先解锁钱包')
+  return key
+}
+const random = n => crypto.getRandomValues(new Uint8Array(n))
+export function createWallet() { return open(random(32)) }
+export function destroyWallet(wallet) {
+  const key = secrets.get(wallet)
+  if (key) { key.seed.fill(0); key.secretKey.fill(0); secrets.delete(wallet) }
+}
+function wellFormed(s) {
+  return typeof s === 'string' && !/[\ud800-\udfff]/u.test(s)
+}
+async function vaultKey(password, salt) {
+  check(wellFormed(password) && Array.from(password).length >= 12 && utf(password).length <= 1024,
+    '备份口令至少 12 个字符，且不超过 1024 字节')
+  const passwordBytes = utf(password)
+  try {
+    const material = await crypto.subtle.importKey('raw', passwordBytes, 'PBKDF2', false, ['deriveKey'])
+    return await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: 600000 },
+      material, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt'])
+  } finally { passwordBytes.fill(0) }
+}
+export async function backupWallet(wallet, password) {
+  const salt = random(16), iv = random(12)
+  const key = await vaultKey(password, salt)
+  const ciphertext = await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: vaultDomain },
+    key, state(wallet).seed)
+  return { network, version: 1, salt: hex(salt), iv: hex(iv), ciphertext: hex(new Uint8Array(ciphertext)) }
+}
+export async function restoreWallet(data, password) {
+  fields(data, ['network', 'version', 'salt', 'iv', 'ciphertext'])
+  check(data.network === network && data.version === 1, '备份网络或版本不符')
+  const iv = bytes(data.iv, 12), cipher = bytes(data.ciphertext, 48)
+  const key = await vaultKey(password, bytes(data.salt, 16))
+  let plaintext
+  try {
+    plaintext = await crypto.subtle.decrypt({ name: 'AES-GCM', iv, additionalData: vaultDomain }, key, cipher)
+  } catch { throw new Error('口令错误或备份已损坏') }
+  return open(new Uint8Array(plaintext))
+}
+
+function sign(wallet, message) {
+  return { publicKey: wallet.publicKey, signature: hex(ml.sign(message, state(wallet).secretKey)) }
+}
+function verify(message, proof) {
+  fields(proof, ['publicKey', 'signature'])
+  return ml.verify(bytes(proof.signature, 2420), message, bytes(proof.publicKey, 1312))
+}
+function webBytes(origin, message) {
+  check(typeof origin === 'string' && origin.length <= 255 &&
+    /^https?:\/\/[a-z0-9.-]+(:[0-9]+)?$/.test(origin), '网页来源错误')
+  const url = new URL(origin)
+  check(url.origin === origin && (!url.port || Number(url.port) > 0) &&
+    (url.protocol === 'https:' || ['127.0.0.1', 'localhost'].includes(url.hostname)) &&
+    url.hostname.split('.').every(s => /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/.test(s)),
+    '网页来源须使用规范化 HTTPS 或本机地址')
+  check(wellFormed(message) && message.length && utf(message).length <= 16384, '消息长度错误')
+  const m = utf(message), o = utf(origin)
+  return join(webDomain, u32(o.length), o, u32(m.length), m)
+}
+export function signMessage(wallet, origin, message) { return sign(wallet, webBytes(origin, message)) }
+export function verifyMessage(origin, message, proof) {
+  try { return verify(webBytes(origin, message), proof) } catch { return false }
+}
+
+// The plan is an intent for one UTXO. No script, change destination or fee
+// supplied by an untrusted page is passed through to the signed bytes.
+function input(source) {
+  fields(source, ['txid', 'vout', 'value', 'address'])
+  bytes(source.txid, 32)
+  digits(source.vout, 0xfffffffe, 0)
+  digits(source.value)
+  return members(source.address)
+}
+const script = account => hexToBytes(lockHex(account))
+function price(source, targets, rate) {
+  digits(rate, 100000000)
+  const size = 10 + 36 + 3 + 3740 * input(source).length + 4 +
+    targets.reduce((n, to) => n + 9 + script(to).length, 0)
+  return { bytes: size, rate, fee: Math.ceil(size * rate / 1000) }
+}
+const planOf = (source, outputs, rate) => ({ network, source: { ...source }, outputs, rate })
+export function payment(source, to, amount, rate) {
+  check(input(source).length === 1, '直付必须使用单签来源')
+  digits(amount)
+  const outputs = [{ address: to, value: amount }]
+  const remainder = source.value - amount
+  if (remainder !== price(source, [to], rate).fee) {
+    const change = remainder - price(source, [to, source.address], rate).fee
+    check(change > 0, '余额不足以支付金额及手续费')
+    outputs.push({ address: source.address, value: change })
+  }
+  return planOf(source, outputs, rate)
+}
+export function release(source, to, rate) {
+  const who = input(source)
+  check(who.length === 2 && who.includes(to), '放款地址须为双方之一')
+  return planOf(source, [{ address: to, value: digits(source.value - price(source, [to], rate).fee) }], rate)
+}
+export function split(source, rate) {
+  const who = input(source)
+  check(who.length === 2, '需要双方签名来源')
+  const net = source.value - price(source, who, rate).fee
+  const first = digits(Math.floor(net / 2))
+  return planOf(source, [{ address: who[0], value: first }, { address: who[1], value: net - first }], rate)
+}
+export function quote(plan) {
+  fields(plan, ['network', 'source', 'outputs', 'rate'])
+  const { source, outputs, rate } = plan
+  check(plan.network === network && Array.isArray(outputs) && [1, 2].includes(outputs.length),
+    '交易网络或输出数量错误')
+  for (const out of outputs) { fields(out, ['address', 'value']); digits(out.value) }
+  const { address, value } = outputs[0]
+  const wanted = input(source).length === 1 ? payment(source, address, value, rate) :
+    outputs.length === 1 ? release(source, address, rate) : split(source, rate)
+  check(wanted.outputs.length === outputs.length && wanted.outputs.every((out, i) =>
+    out.address === outputs[i].address && out.value === outputs[i].value), '收款、找零或手续费错误')
+  return price(source, outputs.map(o => o.address), rate)
+}
+
+function tx(plan, unlock) {
+  quote(plan)
+  const { source, outputs } = plan
+  const prev = join(bytes(source.txid, 32).reverse(), u32(source.vout))
+  const pay = join(...outputs.map(o => join(u64(o.value), variable(script(o.address)))))
+  const version = u32(2), seq = u32(0xffffffff), locktime = u32(0)
+  if (unlock) return join(version, b(1), prev, variable(unlock), seq, b(outputs.length), pay, locktime)
+  const digest = twice(join(version, twice(prev), twice(seq), prev, variable(script(source.address)),
+    u64(source.value), seq, twice(pay), locktime, u32(0x41)))
+  return join(txDomain, digest)
+}
+export function signPlan(wallet, plan) {
+  const message = tx(plan)
+  check(members(plan.source.address).includes(wallet.address), '钱包不是此输入的持钥人')
+  return sign(wallet, message)
+}
+export function verifyShare(plan, proof) {
+  try {
+    return members(plan.source.address).includes(publicAddress(proof.publicKey)) && verify(tx(plan), proof)
+  } catch { return false }
+}
+export function combine(plan, shares) {
+  const fees = quote(plan)
+  const who = members(plan.source.address)
+  check(Array.isArray(shares) && shares.length === who.length, '签名数量错误')
+  const pairs = new Map()
+  for (const proof of shares) {
+    check(verifyShare(plan, proof), '签名不匹配')
+    const owner = publicAddress(proof.publicKey)
+    check(!pairs.has(owner), '签名人重复')
+    pairs.set(owner, join(push(join(bytes(proof.signature, 2420), b(0x41))),
+      push(join(b(1), bytes(proof.publicKey, 1312)))))
+  }
+  const raw = tx(plan, join(...who.reverse().map(a => pairs.get(a))))
+  check(raw.length === fees.bytes, '签名后体积不匹配')
+  return { hex: hex(raw), txid: hex(twice(raw).reverse()), fee: fees.fee, bytes: raw.length }
+}

@@ -13,10 +13,11 @@ struct PrecomputedTransactionData;
 namespace task { class CCancellationToken; }
 
 namespace pq {
-// Experimental consensus ceilings, subject to independent review. Every
-// authorized input executes exactly one CHECKSIG. Coinbase executes none.
+// Experimental consensus ceilings, subject to independent review. Count
+// signatures, not inputs. The one- and two-key forms have fixed wire sizes.
 inline constexpr size_t maxTxChecks = 128;
 inline constexpr size_t maxBlockChecks = 1024;
+size_t SignatureCost(const CTransaction& tx);
 
 // None means cancelled, nullptr means valid, otherwise the reject reason.
 std::optional<const char*> VerifyInput(

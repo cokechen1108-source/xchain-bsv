@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <array>
 #include <memory>
+#include <span>
 #include <vector>
 
 namespace pq {
@@ -22,20 +23,37 @@ constexpr size_t keyItem = 1 + keySize;
 constexpr size_t sigItem = signatureSize + 1;
 constexpr size_t pushPrefix = 3;
 constexpr size_t second = pushPrefix + sigItem;
+constexpr size_t singleUnlock = second + pushPrefix + keyItem;
+constexpr size_t keyLockBytes = 37;
 constexpr char domain[] = "xchain-pq-m1/v1"; // terminating NUL is part of the message
 
-// DUP SHA256 <hash of tagged public key> EQUALVERIFY CHECKSIG.
-// The script itself verifies possession. No redeem script or metadata.
-bool IsKeyLock(const CScript& s)
+using View = std::span<const uint8_t>;
+
+bool IsKeyClause(View s, uint8_t opcode)
 {
-    return s.size() == 37 && s[0] == OP_DUP && s[1] == OP_SHA256 &&
-           s[2] == 32 && s[35] == OP_EQUALVERIFY && s[36] == OP_CHECKSIG;
+    return s.size() == keyLockBytes && s[0] == OP_DUP && s[1] == OP_SHA256 &&
+           s[2] == 32 && s[35] == OP_EQUALVERIFY && s[36] == opcode;
+}
+
+// With two distinct key hashes A < B the script checks A, then B. Both
+// checks sign the entire locking script and all outputs. No recovery path.
+size_t RequiredKeys(View script)
+{
+    if (IsKeyClause(script, OP_CHECKSIG))
+        return 1;
+    if (script.size() != 2 * keyLockBytes ||
+        !IsKeyClause(script.first(keyLockBytes), OP_CHECKSIGVERIFY) ||
+        !IsKeyClause(script.last(keyLockBytes), OP_CHECKSIG))
+        return 0;
+    const auto a = script.subspan(3, 32);
+    const auto b = script.subspan(keyLockBytes + 3, 32);
+    return std::lexicographical_compare(a.begin(), a.end(), b.begin(), b.end()) ? 2 : 0;
 }
 
 // Only two minimal data pushes. Bound all parsing before invoking the VM.
-bool IsUnlock(const CScript& s)
+bool IsUnlock(View s)
 {
-    return s.size() == second + pushPrefix + keyItem &&
+    return s.size() == singleUnlock &&
            s[0] == OP_PUSHDATA2 && ReadLE16(s.data() + 1) == sigItem &&
            s[second - 1] == hashType && s[second] == OP_PUSHDATA2 &&
            ReadLE16(s.data() + second + 1) == keyItem &&
@@ -69,7 +87,8 @@ public:
     bool CheckSig(const Bytes& sig, const Bytes& key, const CScript& script,
                   bool) const override
     {
-        if (CheckSigEncoding(sig, key, 0) != SCRIPT_ERR_OK || !IsKeyLock(script))
+        if (CheckSigEncoding(sig, key, 0) != SCRIPT_ERR_OK ||
+            !RequiredKeys({script.data(), script.size()}))
             return false;
         // Fixed ALL|FORKID. Include the spent amount, outpoint, full lock,
         // sequence, all outputs and transaction lock time via upstream BIP143.
@@ -102,15 +121,31 @@ public:
 };
 } // namespace
 
+size_t SignatureCost(const CTransaction& tx)
+{
+    if (tx.IsCoinBase())
+        return 0;
+    if (tx.vin.size() > maxTxChecks)
+        return maxTxChecks + 1;
+    // Valid authorizations have an exact length forced below, before VM
+    // execution. A shorter or noncanonical pair cannot invoke two checks.
+    return tx.vin.size() + std::count_if(tx.vin.begin(), tx.vin.end(),
+        [](const auto& in) { return in.scriptSig.size() == 2 * singleUnlock; });
+}
+
 std::optional<const char*> VerifyInput(
     const task::CCancellationToken& token, const verify_script_params& params, uint32_t flags,
     const CTransaction& tx, unsigned index, const CScript& lock, const Amount& amount,
     const PrecomputedTransactionData& cache, const uint256& genesis)
 {
-    if (!IsKeyLock(lock))
+    const auto keys = RequiredKeys({lock.data(), lock.size()});
+    if (!keys)
         return "pq-key-lock";
     const auto& unlock = tx.vin[index].scriptSig;
-    if (!IsUnlock(unlock))
+    const View data{unlock.data(), unlock.size()};
+    // The last push is on top of the stack: B's pair is pushed before A's.
+    if (data.size() != keys * singleUnlock || !IsUnlock(data.first(singleUnlock)) ||
+        (keys == 2 && !IsUnlock(data.last(singleUnlock))))
         return "pq-encoding";
     const auto result = VerifyScript(params, token, unlock, lock, flags,
                                      Checker{tx, index, amount, cache, genesis});
