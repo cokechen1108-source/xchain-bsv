@@ -41,8 +41,15 @@ const push = data => join(b(0x4d), le(data.length, 2), data)
 const variable = s => join(s.length < 253 ? b(s.length) : join(b(253), le(s.length, 2)), s)
 
 // Addresses contain one or two tagged public-key digests, never a script digest.
+// Selected once by the bundle's fixed network. A caller cannot switch signing domains.
+const prefix = {
+  'xchain-pq-v3': 'xccl',
+  'xchain-pq-fast-v3': 'xcft',
+  'xchain-pq-load-v3': 'xcld'
+}[network]
+check(prefix, '未识别的钱包网络')
 function address(payload) {
-  const body = (payload.length === 64 ? 'xcpq1:' : 'xcpq2:') + payload
+  const body = prefix + (payload.length === 64 ? '1:' : '2:') + payload
   return body + hex(hash(utf(body))).slice(0, 8)
 }
 export function publicAddress(publicKey) {
@@ -50,6 +57,8 @@ export function publicAddress(publicKey) {
 }
 export function members(account) {
   check(typeof account === 'string' && [78, 142].includes(account.length), '收款目标必须是本链抗量子单签或有序双签地址')
+  check(account.slice(0,6) === prefix + (account.length === 78 ? '1:' : '2:'),
+    '地址不属于当前网络或使用旧前缀，请向收款人重新核对地址')
   const payload = account.slice(6, -8)
   bytes(payload, payload.length / 2)
   check(account === address(payload), '网络或地址校验码错误')
@@ -57,6 +66,15 @@ export function members(account) {
   const a = payload.slice(0, 64), c = payload.slice(64)
   check(a < c, '双签公钥摘要必须互不相同、严格按升序排列')
   return [address(a), address(c)]
+}
+// Only for authenticated old records. Never use as a fallback on payment input.
+export function readLegacyAddress(account) {
+  check(typeof account === 'string' && [78,142].includes(account.length) &&
+    account.slice(0,6) === (account.length === 78 ? 'xcpq1:' : 'xcpq2:') &&
+    account.slice(-8) === hex(hash(utf(account.slice(0,-8)))).slice(0,8), '旧记录地址无效')
+  const current = address(account.slice(6,-8))
+  members(current)
+  return current
 }
 export function jointAddress(a, c) {
   check(members(a).length === 1 && members(c).length === 1 && a !== c, '需要两个不同的单签地址')
@@ -207,12 +225,12 @@ export function quote(plan) {
   return price(source, outputs.map(o => o.address), rate)
 }
 
-function tx(plan, unlock) {
+function tx(plan, unlock, wireVersion = 1) {
   quote(plan)
   const { source, outputs } = plan
   const prev = join(bytes(source.txid, 32).reverse(), u32(source.vout))
   const pay = join(...outputs.map(o => join(u64(o.value), variable(script(o.address)))))
-  const version = u32(2), seq = u32(0xffffffff), locktime = u32(0)
+  const version = u32(wireVersion), seq = u32(0xffffffff), locktime = u32(0)
   if (unlock) return join(version, b(1), prev, variable(unlock), seq, b(outputs.length), pay, locktime)
   const digest = twice(join(version, twice(prev), twice(seq), prev, variable(script(source.address)),
     u64(source.value), seq, twice(pay), locktime, u32(0x41)))
@@ -222,6 +240,21 @@ export function signPlan(wallet, plan) {
   const message = tx(plan)
   check(members(plan.source.address).includes(wallet.address), '钱包不是此输入的持钥人')
   return sign(wallet, message)
+}
+// Verify the complete old payment using its original transaction version.
+// New signing and assembly have no public version option.
+export function verifyArchivedPayment(plan, share, transaction) {
+  try {
+    const fees = quote(plan)
+    if (members(plan.source.address).length !== 1 || publicAddress(share.publicKey) !== plan.source.address ||
+        !verify(tx(plan, undefined, 2), share)) return false
+    const unlock = join(push(join(bytes(share.signature, 2420), b(0x41))),
+      push(join(b(1), bytes(share.publicKey, 1312))))
+    const raw = tx(plan, unlock, 2)
+    fields(transaction, ['hex','txid','fee','bytes'])
+    return transaction.hex === hex(raw) && transaction.txid === hex(twice(raw).reverse()) &&
+      transaction.fee === fees.fee && transaction.bytes === raw.length
+  } catch { return false }
 }
 export function verifyShare(plan, proof) {
   try {

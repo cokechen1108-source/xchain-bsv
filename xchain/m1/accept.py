@@ -1,6 +1,7 @@
 """M1-only node acceptance. Loopback peers, generated test keys, virtual coins."""
 import argparse
 import base64
+import errno
 from contextlib import contextmanager, ExitStack
 from hashlib import sha256
 import http.client
@@ -23,7 +24,7 @@ from pq_network import (BITS, CHAIN, FIELD, GENESIS, LOAD, FAST_NAME as FAST_CHA
 DOMAIN = (CHAIN + '/v1\x00').encode() + bytes.fromhex(GENESIS)[::-1]
 FIRST_REWARD = 5
 REWARD = 1_000_000_000
-EPOCH = int(time.time()) - 120 * 400
+EPOCH = int(time.time()) - 120 * 720
 
 
 def check(value, label):
@@ -44,6 +45,8 @@ def keylock(key):
 
 
 def count(n):
+    if n > 65535:
+        return b'\xfe' + pack('<I', n)
     return bytes([n]) if n < 253 else b'\xfd' + pack('<H', n)
 
 
@@ -71,7 +74,7 @@ def coinbase(height, lock, tag=b''):
 
 
 def signed_tx(key, inputs, outputs, *, domain=DOMAIN, edit=None, source_lock=None,
-              version=2, sequence=0xffffffff, locktime=0):
+              version=1, sequence=0xffffffff, locktime=0):
     """Independent BIP143 ALL|FORKID encoder. Inputs are (raw digest, index, value)."""
     source = keylock(key) if source_lock is None else source_lock
     prev = [digest + pack('<I', index) for digest, index, _ in inputs]
@@ -173,6 +176,17 @@ def node(daemon, data, p2p=None, peer=None, *, minfee='0.00000001', lan=None, fa
             body = dict(method=method, params=params, id=1)
         conn = http.client.HTTPConnection(HOST, port, timeout=120)
         try:
+            # Long 500-block fixtures can exhaust macOS ephemeral ports.
+            # Retry connect only, strictly before the first RPC byte is sent.
+            deadline = time.monotonic() + 75
+            while True:
+                try:
+                    conn.connect()
+                    break
+                except OSError as exc:
+                    if exc.errno != errno.EADDRNOTAVAIL or time.monotonic() >= deadline:
+                        raise
+                    time.sleep(.25)
             conn.request('POST', '/', json.dumps(body), headers)
             reply = json.loads(conn.getresponse().read())
         finally:
@@ -299,16 +313,17 @@ def exercise(peers, key, other):
     for label, edit in [
         ('unsigned', lambda s, k: b''),
         ('bad-sighash', lambda s, k: push(s[:-1]+b'\x01') + push(k)),
+        ('chronicle-sighash', lambda s, k: push(s[:-1]+b'\x61') + push(k)),
         ('unknown-key-algorithm', lambda s, k: push(s) + push(b'\x02'+k[1:])),
         ('trailing-data', lambda s, k: push(s) + push(k) + b'\x00'),
     ]:
         reject(a, own, signed_tx(key, source(1), pay, edit=edit), label, 'pq-encoding')
     # Upstream nLockTime is still enforced for block acceptance.
-    future = signed_tx(key, source(1), pay, locktime=400, sequence=0xfffffffe)
+    future = signed_tx(key, source(1), pay, locktime=a("getblockcount")+400, sequence=0xfffffffe)
     reject(a, own, future, 'upstream-locktime', 'bad-txns-nonfinal', check_pool=False)
 
     # First four bytes of a former expiry memo equal 1, far below this spend height.
-    # A v2 sequence of 65,535 is also deliberately larger than this coin's age.
+    # A sequence of 65,535 is also deliberately larger than this coin's age.
     fanout = [(2_000_000, own)] * 129 + [(REWARD - 258_001_000, own)]
     funding = signed_tx(key, source(5), fanout)
     pack_from_template(peers, own, {
@@ -337,10 +352,18 @@ def run(daemon, root, key, other):
     one, two, three = ports(3)
     own = keylock(key)
     with node(daemon, root/'A', one) as a:
-        for _ in range(110):
-            common = mine(a, own)
         with node(daemon, root/'B', two, one) as b, node(daemon, root/'C', three, two) as c:
             peers = (a, b, c)
+            limits = {}
+            for h in range(1, 511):
+                if h in (127, 128, 129):
+                    template = a('getblocktemplate')
+                    check(template['height'] == h and int(template['bits'], 16) == BITS,
+                          'height or target mismatch')
+                    limits[h] = template['sizelimit']
+                common = mine(a, own)
+            check(len(limits) == 3 and len(set(limits.values())) == 1, 'template size changed at height 128')
+            report('upstream-template', heights=limits, bits=hex(BITS))
             wait_tip(peers, common)
             topology = [n('getconnectioncount') for n in peers]
             check(topology == [1, 2, 1], 'unexpected topology')
@@ -369,19 +392,7 @@ def run(daemon, root, key, other):
                     check(n('gettxout', txid(payment), 0, False)['confirmations'] == 2,
                           'winning branch spend not recovered')
                 report('reorg', fork=fork, old=loser, new=best, new_tx=txid(payment))
-                limits = {}
-                while a('getblockcount') < 129:
-                    h = a('getblockcount') + 1
-                    if h in (127, 128, 129):
-                        template = a('getblocktemplate')
-                        check(template['height'] == h and int(template['bits'], 16) == BITS,
-                              'height or target mismatch')
-                        limits[h] = template['sizelimit']
-                    tip = mine(a, own)
-                    wait_tip((b, c), tip)
-                check(len(limits) == 3 and len(set(limits.values())) == 1,
-                      'template size changed at height 128')
-                report('upstream-template', heights=limits, bits=hex(BITS))
+                tip = best
     with node(daemon, root/'A') as a:
         check(a('getbestblockhash') == tip, 'tip not persisted')
         check(a('gettxout', txid(payment), 0, False), 'reorg state lost on restart')

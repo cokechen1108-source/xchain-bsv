@@ -39,3 +39,5 @@ button:disabled{opacity:.55;cursor:default}
 dl{margin:12px 0 0}
 dd{font-size:13px;margin:1px 0 8px}
 dd:last-child{margin-bottom:0}
+
+#acknowledged{display:inline-block;width:auto;margin-right:8px;vertical-align:middle;accent-color:var(--accent)}

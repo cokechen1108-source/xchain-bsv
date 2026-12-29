@@ -130,14 +130,14 @@ class Session:
                 mine(self.primary,lock)
                 self.sources[who] = dict(txid=txid(coinbase(n,lock)),vout=0,address=address,value=REWARD)
             self.locking = lock
-            for _ in range(100):
+            for _ in range(500):
                 self.tip = mine(self.primary,lock)
             wait_tip((self.replica,),self.tip)
             self.height = self.idx.sync()['height']
             for rpc in (self.primary,self.replica):
                 for src in self.sources.values():
                     coin=rpc('gettxout',src['txid'],src['vout'],False)
-                    require(coin and coin['confirmations']>=101)
+                    require(coin and coin['confirmations']>=501)
             self.ready = True
 
     def allow(self, role, action):
@@ -206,8 +206,11 @@ class Session:
         raw = signed['transaction']['hex']
         if step=='pay':
             plan = pay.payment(src,intent['to'],intent['amount'],RATE)
-            expected = pay.combine(plan,[signed['share']])
-            require(expected['hex']==raw and signed['plan']==plan)
+            if raw.startswith('02000000'):
+                require(pay.verify_archived_payment(plan, signed['plan'], signed['share'], signed['transaction']))
+            else:
+                expected = pay.combine(plan,[signed['share']])
+                require(expected['hex']==raw and signed['plan']==plan)
             vout, change = 1, plan['outputs'][1]['value']
         else:
             rec = intent['record']

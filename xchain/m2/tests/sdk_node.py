@@ -47,7 +47,7 @@ def check_from_peer(remote_hex, plan, js, signatures):
     """Extract authorizations from the peer's actual wire bytes, not the signing buffer."""
     wire = bytes.fromhex(remote_hex)
     length = signatures * 3740
-    check(wire[4] == 1 and wire[41:44] == b'\xfd'+length.to_bytes(2, 'little'),
+    check(int.from_bytes(wire[:4], "little") == 1 and wire[4] == 1 and wire[41:44] == b'\xfd'+length.to_bytes(2, 'little'),
           'one input with canonical unlock')
     proofs = []
     for offset in range(44, 44+length, 3740):
@@ -69,7 +69,7 @@ def exercise(peers, wallet, bob, js):
     check(joint == js('jointAddress', bob, alice), 'consistent signer order')
     lock = bytes.fromhex(sdk.lock_hex(alice))
     wait(lambda: a('getconnectioncount') == b('getconnectioncount') == 1, 'connected')
-    for _ in range(FIRST_REWARD + 102):
+    for _ in range(FIRST_REWARD + 502):
         tip = mine(a, lock)
     wait_tip(peers, tip)
     mining = [units(n('getsettings')['minminingtxfee']) for n in peers]
@@ -126,7 +126,7 @@ def exercise(peers, wallet, bob, js):
                 check(utxo['scriptPubKey']['hex'] == sdk.lock_hex(dest['address']) and
                       units(utxo['value']) == dest['value'] and utxo['confirmations'] == 1,
                       'new output confirmed')
-        report(label, txid=tid, tip=tip, rate=price['rate'], signatures=len(shares),
+        report(label, txid=tid, tip=tip, wire_version=int.from_bytes(raw[:4], "little"), rate=price['rate'], signatures=len(shares),
                bytes=size, fee=fee, outputs=len(plan['outputs']), templates=actual,
                submit_rpc_us=rpc_us, peer_observed_us=relay_us, utxos_checked_on=2,
                peer_wire_verified=['python', 'js'])

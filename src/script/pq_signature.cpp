@@ -1,6 +1,9 @@
 #include "script/pq_signature.h"
 
 #include "crypto/common.h"
+#include "hash.h"
+#include "protocol_era.h"
+#include "script/scriptcache.h"
 #include "script/interpreter.h"
 #include <openssl/core_names.h>
 #include <openssl/evp.h>
@@ -68,11 +71,27 @@ class Checker final : public BaseSignatureChecker
     const PrecomputedTransactionData& cache;
     std::string_view network;
     const uint256& genesis;
+    const uint256 context;
+    const bool store;
+    mutable std::array<uint256, 2> pending{};
+    mutable size_t count{0};
 
 public:
     Checker(const CTransaction& t, unsigned i, const Amount& a,
-            const PrecomputedTransactionData& c, const uint256& g, std::string_view net)
-        : tx{t}, index{i}, amount{a}, cache{c}, network{net}, genesis{g} {}
+            const PrecomputedTransactionData& c, const uint256& g, std::string_view net,
+            uint32_t flags, ProtocolEra outputEra, bool cacheStore)
+        : tx{t}, index{i}, amount{a}, cache{c}, network{net}, genesis{g},
+          context{(CHashWriter(SER_GETHASH, 0) << std::string{"pq-verified-input/v1"}
+                   << GetScriptCacheKey(t, flags) << i << static_cast<int>(outputEra)
+                   << std::string{net} << g).GetHash()},
+          store{cacheStore} {}
+
+    void Commit() const
+    {
+        // Never retain partial successes from a failed or cancelled 2-of-2.
+        for (size_t n = 0; n < count; ++n)
+            AddKeyInScriptCache(pending[n]);
+    }
 
     int32_t Version() const override { return tx.nVersion; }
 
@@ -95,6 +114,14 @@ public:
         // sequence, all outputs and transaction lock time via upstream BIP143.
         const auto hash = SignatureHashBIP143(script, tx, index, SigHashType{hashType},
                                               amount, &cache);
+        // Share BSV's bounded, salted, mutex-protected cache, but never cache a
+        // whole-script verdict. Always run encoding, VM limits and cancellation.
+        // BIP143 binds the lock and amount; the actual key and signature bind
+        // each distinct CHECKSIG even in a two-party input.
+        const auto entry = (CHashWriter(SER_GETHASH, 0)
+                            << context << hash << key << sig).GetHash();
+        if (IsKeyInScriptCache(entry, !store))
+            return true;
         Bytes msg(network.size() + sizeof(suffix) + 64);
         auto it = std::copy(network.begin(), network.end(), msg.begin());
         it = std::copy_n(suffix, sizeof(suffix), it);
@@ -115,20 +142,27 @@ public:
         const int imported = EVP_PKEY_fromdata(ctx.get(), &raw, EVP_PKEY_PUBLIC_KEY, params);
         Key pub{raw, EVP_PKEY_free};
         Digest md{EVP_MD_CTX_new(), EVP_MD_CTX_free};
-        return imported == 1 && pub && md &&
+        const bool valid = imported == 1 && pub && md &&
                EVP_DigestVerifyInit_ex(md.get(), nullptr, nullptr, nullptr, nullptr,
                                        pub.get(), nullptr) == 1 &&
                EVP_DigestVerify(md.get(), sig.data(), signatureSize, msg.data(), msg.size()) == 1;
+        if (valid && store && count < pending.size())
+            pending[count++] = entry;
+        return valid;
     }
 };
 } // namespace
 
 bool StandardOutputs(const CTransaction& tx)
 {
-    return std::all_of(tx.vout.begin(), tx.vout.end(), [](const auto& output) {
+    size_t dataRemaining = 65536; // Per transaction, including all data script headers.
+    return std::all_of(tx.vout.begin(), tx.vout.end(), [&](const auto& output) {
         const auto& s = output.scriptPubKey;
         if (RequiredKeys({s.data(), s.size()}))
-            return true;
+            return output.nValue >= Amount{10};
+        if (s.size() > dataRemaining)
+            return false;
+        dataRemaining -= s.size();
         return output.nValue == Amount{0} &&
                ((!s.empty() && s[0] == OP_RETURN) ||
                 (s.size() >= 2 && s[0] == OP_FALSE && s[1] == OP_RETURN));
@@ -147,24 +181,35 @@ size_t SignatureCost(const CTransaction& tx)
         [](const auto& in) { return in.scriptSig.size() == 2 * singleUnlock; });
 }
 
-std::optional<const char*> VerifyInput(
-    const task::CCancellationToken& token, const verify_script_params& params, uint32_t flags,
-    const CTransaction& tx, unsigned index, const CScript& lock, const Amount& amount,
-    const PrecomputedTransactionData& cache, const uint256& genesis, std::string_view network)
+const char* CheckForm(const CScript& lock, const CScript& unlock)
 {
     const auto keys = RequiredKeys({lock.data(), lock.size()});
     if (!keys)
         return "pq-key-lock";
-    const auto& unlock = tx.vin[index].scriptSig;
     const View data{unlock.data(), unlock.size()};
     // The last push is on top of the stack: B's pair is pushed before A's.
     if (data.size() != keys * singleUnlock || !IsUnlock(data.first(singleUnlock)) ||
         (keys == 2 && !IsUnlock(data.last(singleUnlock))))
         return "pq-encoding";
-    const auto result = VerifyScript(params, token, unlock, lock, flags,
-                                     Checker{tx, index, amount, cache, genesis, network});
+    return nullptr;
+}
+
+std::optional<const char*> VerifyInput(
+    const task::CCancellationToken& token, const verify_script_params& params, uint32_t flags,
+    const CTransaction& tx, unsigned index, const CScript& lock, const Amount& amount,
+    const PrecomputedTransactionData& cache, const uint256& genesis, std::string_view network,
+    ProtocolEra outputEra, bool cacheStore)
+{
+    const auto& unlock = tx.vin[index].scriptSig;
+    if (const char* reason = CheckForm(lock, unlock))
+        return reason;
+    const Checker checker{tx, index, amount, cache, genesis, network, flags, outputEra, cacheStore};
+    const auto result = VerifyScript(params, token, unlock, lock, flags, checker);
     if (!result)
         return std::nullopt;
-    return *result == SCRIPT_ERR_OK ? nullptr : "pq-signature";
+    if (*result != SCRIPT_ERR_OK)
+        return "pq-signature";
+    checker.Commit();
+    return nullptr;
 }
 } // namespace pq

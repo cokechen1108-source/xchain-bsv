@@ -67,7 +67,7 @@ def run(args, root, evidence):
         one, two = ports(2)
         stream = stack.enter_context(log.open('xb', buffering=0))
         rpc = stack.enter_context(node(args.probe, root/'a', one, profile=stream))
-        for _ in range(115):
+        for _ in range(515):
             mine(rpc, lock)
         peer = stack.enter_context(node(args.daemon, root/'b', two, one))
         wait_tip([peer], rpc('getbestblockhash'))

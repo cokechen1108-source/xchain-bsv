@@ -7,6 +7,7 @@
 #define BITCOIN_CONSENSUS_PARAMS_H
 
 #include "uint256.h"
+#include "consensus/consensus.h"
 
 namespace Consensus {
 
@@ -17,6 +18,7 @@ namespace Consensus {
 struct Params {
     uint256 hashGenesisBlock;
     int nSubsidyHalvingInterval;
+    int coinbaseMaturity{COINBASE_MATURITY};
     int subsidyFrequency{1}; // Blocks per original reward.
     /** Block height and hash at which BIP34 becomes active */
     int32_t BIP34Height;

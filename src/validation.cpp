@@ -1041,11 +1041,18 @@ CTxnValResult TxnValidation(
     }
     // Pool-only policy. Even a block with a nonstandard output must still be
     // evaluated under the unchanged consensus rules for creating outputs.
-    if (CBaseChainParams::IsPQ(config.GetChainParams().NetworkIDString()) &&
-        !pq::StandardOutputs(tx))
-    {
-        state.Invalid(false, REJECT_NONSTANDARD, "pq-nonstandard-output");
-        return Result{state, pTxInputData};
+    const auto& network = config.GetChainParams().NetworkIDString();
+    if (CBaseChainParams::IsPQ(network)) {
+        // Native PQ bypasses legacy script standardness, not our local bounds.
+        if (tx.GetTotalSize() > config.GetMaxTxSize(era, false)) {
+            state.Invalid(false, REJECT_NONSTANDARD, "pq-tx-size-policy");
+            return Result{state, pTxInputData};
+        }
+        const size_t maxOutputs = network == CBaseChainParams::XCHAIN_LOAD ? 9000 : 2048;
+        if (tx.vout.size() > maxOutputs || !pq::StandardOutputs(tx)) {
+            state.Invalid(false, REJECT_NONSTANDARD, "pq-nonstandard-output");
+            return Result{state, pTxInputData};
+        }
     }
     // Coinbase is only valid in a block, not as a loose transaction.
     if (!CheckRegularTransaction(tx, state, maxTxSigOpsCountConsensusBeforeGenesis, maxTxSizeConsensus, era)) 
@@ -2531,7 +2538,9 @@ CScriptCheck::CScriptCheck(
     unsigned int nInIn,
     uint32_t nFlagsIn,
     bool cacheIn,
-    const PrecomputedTransactionData& txdataIn)
+    const PrecomputedTransactionData& txdataIn,
+    const CChainParams* pqChainIn,
+    ProtocolEra outputEra)
     : scriptPubKey{scriptPubKeyIn},
       amount{amountIn},
       ptxTo{&txToIn},
@@ -2539,12 +2548,26 @@ CScriptCheck::CScriptCheck(
       nFlags{nFlagsIn},
       cacheStore{cacheIn},
       txdata{txdataIn},
-      params_{params}
+      params_{params},
+      pqChain{pqChainIn},
+      pqOutputEra{outputEra}
 {
 }
 
 std::optional<bool> CScriptCheck::operator()(const task::CCancellationToken& token)
 {
+    if (pqChain)
+    {
+        const auto checked = pq::VerifyInput(
+            token, params_, nFlags, *ptxTo, nIn, scriptPubKey, amount, txdata,
+            pqChain->GetConsensus().hashGenesisBlock, pqChain->NetworkIDString(),
+            pqOutputEra, cacheStore);
+        if (!checked)
+            return std::nullopt;
+        pqReject = *checked;
+        return pqReject == nullptr;
+    }
+
     const CScript &scriptSig = ptxTo->vin[nIn].scriptSig;
 
     const auto o = VerifyScript(params_,
@@ -2638,7 +2661,7 @@ bool CheckTxInputs(const CTransaction& tx, CValidationState& state,
 
         // If prev is coinbase, check that it's matured
         if (coin->IsCoinBase()) {
-            if (nSpendHeight - coin->GetHeight() < COINBASE_MATURITY) {
+            if (nSpendHeight - coin->GetHeight() < ::Params().GetConsensus().coinbaseMaturity) {
                 return state.Invalid(
                     false, REJECT_INVALID,
                     "bad-txns-premature-spend-of-coinbase",
@@ -2884,8 +2907,8 @@ std::optional<bool> CheckInputs(
         return false;
     }
 
-    // Independent network only. Execute actual CHECKSIG with the ML-DSA
-    // checker before any legacy, assume-valid, or script-cache shortcut.
+    // PQ checks precede every legacy, assume-valid and whole-script shortcut.
+    // When assume-valid disables the legacy queue, run PQ verification inline.
     const auto& chain = config.GetChainParams();
     if (CBaseChainParams::IsPQ(chain.NetworkIDString()))
     {
@@ -2893,21 +2916,35 @@ std::optional<bool> CheckInputs(
             return state.DoS(100, false, REJECT_INVALID, "pq-tx-budget");
         const auto& policy = config.GetConfigScriptPolicy();
         const auto era = GetProtocolEra(policy, spendHeight);
+        const bool queue = pvChecks && fScriptChecks;
+        if (queue)
+            pvChecks->reserve(tx.vin.size());
         for (unsigned i = 0; i < tx.vin.size(); ++i)
         {
             const auto coin = inputs.GetCoinWithScript(tx.vin[i].prevout);
             if (!coin || coin->IsSpent())
                 return state.Invalid(false, REJECT_INVALID, "bad-txns-inputs-missingorspent");
             const int32_t height = coin->GetHeight() == MEMPOOL_HEIGHT ? spendHeight : coin->GetHeight();
-            const auto verifyFlags = flags | InputScriptVerifyFlags(era, GetProtocolEra(policy, height));
-            const auto checked = pq::VerifyInput(
-                token, make_verify_script_params(policy, verifyFlags, consensus), verifyFlags,
-                tx, i, coin->GetTxOut().scriptPubKey, coin->GetAmount(), txdata,
-                chain.GetConsensus().hashGenesisBlock, chain.NetworkIDString());
+            const auto outputEra = GetProtocolEra(policy, height);
+            const auto verifyFlags = flags | InputScriptVerifyFlags(era, outputEra);
+            const auto& lock = coin->GetTxOut().scriptPubKey;
+            // Reject invalid forms before copying a potentially very large script
+            // to the queue. Only bounded, canonical PQ scripts can reach workers.
+            if (const char* reason = pq::CheckForm(lock, tx.vin[i].scriptSig))
+                return state.DoS(100, false, REJECT_INVALID, reason);
+            CScriptCheck check(make_verify_script_params(policy, verifyFlags, consensus),
+                               lock, coin->GetAmount(), tx, i, verifyFlags, sigCacheStore,
+                               txdata, &chain, outputEra);
+            if (queue)
+            {
+                pvChecks->push_back(std::move(check));
+                continue;
+            }
+            const auto checked = check(token);
             if (!checked)
                 return std::nullopt;
-            if (*checked)
-                return state.DoS(100, false, REJECT_INVALID, *checked);
+            if (!*checked)
+                return state.DoS(100, false, REJECT_INVALID, check.PQRejectReason());
         }
         return true;
     }
@@ -3477,6 +3514,8 @@ private:
                             }
                             else if(!scriptRes.value())
                             {
+                                if (const char* reason = check.PQRejectReason())
+                                    return state.DoS(100, false, REJECT_INVALID, reason);
                                 return state.DoS(100, false, REJECT_INVALID,
                                    strprintf("blk-bad-inputs (%s)", ScriptErrorString(check.GetScriptError())));
                             }
@@ -3751,16 +3790,22 @@ private:
                 }
 
                 CValidationState state;
-                state.Invalid( false,
-                               REJECT_INVALID,
-                               strprintf("blk-bad-inputs (%s)",
-                                         ScriptErrorString(check.GetScriptError())));
+                if (const char* reason = check.PQRejectReason())
+                    state.DoS(100, false, REJECT_INVALID, reason);
+                else
+                    state.Invalid(false, REJECT_INVALID, strprintf("blk-bad-inputs (%s)",
+                                  ScriptErrorString(check.GetScriptError())));
                 if(g_connman)
                 {
                     g_connman->getInvalidTxnPublisher().Publish( { *it, pindex_, state } );
                 }
             }
 
+            // Shape errors are rejected before dispatch. All failed PQ worker
+            // jobs return the same precise consensus reason as the inline path.
+            for (const auto& check : failedChecks)
+                if (const char* reason = check.PQRejectReason())
+                    return state_.DoS(100, false, REJECT_INVALID, reason);
             return state_.DoS(100, false, REJECT_INVALID, "blk-bad-inputs",
                              "parallel script check failed");
         }

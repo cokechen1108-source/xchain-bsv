@@ -5,6 +5,7 @@ import io
 import json
 from pathlib import Path
 from queue import Queue
+import secrets
 import socket
 import tempfile
 import time
@@ -24,6 +25,10 @@ class ClockTest(unittest.TestCase):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.root = Path(folder.name).resolve()
+        self.key = secrets.token_bytes(32)
+        prompt=patch.object(clock.auth,'prompt',side_effect=lambda:bytearray(self.key))
+        prompt.start()
+        self.addCleanup(prompt.stop)
 
     def cli(self, action, name='clock-01.json', expect=0):
         record = self.root/name
@@ -125,12 +130,12 @@ class ClockTest(unittest.TestCase):
             end=time.monotonic()+clock.TIMEOUT
             ready=Queue()
             with ThreadPoolExecutor(max_workers=1) as io_pool:
-                future=io_pool.submit(clock.server,LOOP,LOOP,port,end,ready.put)
+                future=io_pool.submit(clock.server,LOOP,LOOP,port,end,self.key,ready.put)
                 listening=ready.get(timeout=3)
                 if attempt==2:
                     self.assertEqual(port,listening)
                 port=listening
-                a=clock.client(LOOP,LOOP,port,end)
+                a=clock.client(LOOP,LOOP,port,end,self.key)
                 self.assertEqual(a,future.result(timeout=4))
             clock.confirm_closed(LOOP,port)
             self.assertLessEqual(abs(a['b_minus_a_ns'])+a['bound_ns'],clock.LIMIT)
@@ -140,7 +145,7 @@ class ClockTest(unittest.TestCase):
     def test_listener_closes_on_timeout(self):
         ready=Queue()
         with self.assertRaises(socket.timeout):
-            clock.server(LOOP,LOOP,0,time.monotonic()+0.15,ready.put)
+            clock.server(LOOP,LOOP,0,time.monotonic()+0.15,self.key,ready.put)
         clock.confirm_closed(LOOP,ready.get(timeout=1))
 
 

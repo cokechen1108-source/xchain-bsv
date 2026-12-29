@@ -92,6 +92,9 @@ class Profile:
             return r['result']
 
     def approve(self, q, screenshot=None, decision='approve', dashboard=False):
+        if dashboard:
+            self.page.bring_to_front()
+            check(self.page.locator('#send').evaluate('(f)=>f.checkValidity()'), 'invalid payment form')
         with self.ctx.expect_page() as popup:
             if dashboard:
                 self.page.click('#review')
@@ -116,7 +119,11 @@ class Profile:
         if decision == 'close':
             p.close()
         else:
-            p.click('#'+decision)
+            # The worker sends its response before asynchronously closing the
+            # approval window. Finish the previous dialog lifecycle before
+            # interacting with a different tab. Never retry a payment request.
+            with p.expect_event('close'):
+                p.click('#'+decision)
         if dashboard:
             self.page.wait_for_selector('#result')
             check(self.page.is_hidden('#review'), 'save before next payment')
@@ -152,7 +159,7 @@ def submit(rpc, lock, name, signed, first=None):
 
 def bad_targets(first, second):
     def checksum(payload):
-        body = 'xcpq2:' + payload
+        body = 'xcft2:' + payload
         return body + sha256(body.encode()).hexdigest()[:8]
 
     low, high = sorted([first[6:-8], second[6:-8]])
@@ -162,7 +169,7 @@ def bad_targets(first, second):
 
 def payments(a, b, c, rpc, opened, password, early_backup):
     lock = bytes.fromhex(sdk.lock_hex(a.address))
-    for _ in range(FIRST_REWARD + 101):
+    for _ in range(FIRST_REWARD + 501):
         mine(rpc, lock)
 
     def pay(n, to):
@@ -187,14 +194,28 @@ def payments(a, b, c, rpc, opened, password, early_backup):
     a.immediate(dict(direct, source=dict(direct['source'], address=b.address)), 'INVALID')
     a.immediate(dict(direct, rate=0), 'INVALID')
     a.immediate(dict(direct, extra=True), 'INVALID')
-    a.approve(direct, decision='cancel')
+    immature = pay(FIRST_REWARD+3,b.address)
+    mature = pay(FIRST_REWARD+2,b.address)
+    for request,depth in [(immature,499),(mature,500)]:
+        coin=rpc('gettxout',request['source']['txid'],0,True)
+        check(coin['coinbase'] and coin['confirmations']==depth, 'simulated reward depth')
+    a.immediate(immature,'UNCONFIRMED')
+    a.approve(mature, decision='cancel')
+    passed('reward-depth-499-blocked-500-approval-cancelled',refused=499,allowed=500)
     check(not rpc('getrawmempool'), 'refused payment never sent')
     passed('payment-invalid-address-owner-rate-unknown-field-and-cancel')
     p = a.page
     for field, value in dict(txid=direct['source']['txid'], value=REWARD, to=b.address,
                              amount=direct['amount']).items():
         p.fill('#'+field, str(value))
-    tx = a.approve(direct, 'direct', dashboard=True)
+    try:
+        tx = a.approve(direct, 'direct', dashboard=True)
+    except Exception:
+        diagnostic = dict(case='dashboard-stopped',mempool=len(rpc('getrawmempool')),
+                          feedback=p.inner_text('#feedback')[:96],pages=len(a.ctx.pages),
+                          result_visible=p.is_visible('#result'))
+        (a.evidence/'dashboard-stop.json').write_text(json.dumps(diagnostic,ensure_ascii=False))
+        raise
     submit(rpc, lock, 'chrome-dashboard-to-node', tx)
     a.immediate(direct, 'ALREADY_SIGNED')
     passed('duplicate-outpoint-refused')
@@ -300,6 +321,14 @@ def run(args):
             passed('new-wallet-v3-authenticated-empty-history-lock-wrong-password-unlock')
         with opened('restored') as a, opened('second') as b:
             check(a.setup(password, backup=backup) == address, 'Chrome restore into new profile')
+            a.page.wait_for_selector('#readonly')
+            check(a.page.is_hidden('#payments') and a.page.is_disabled('#backup'), 'first restore is read-only')
+            a.immediate(dict(op='signMessage',message='测试'), 'UNVERIFIED')
+            a.page.fill('#serial','0')  # independently observed empty history at export
+            a.page.check('#acknowledged')
+            a.page.click('#enable')
+            a.page.wait_for_selector('#payments')
+            passed('fresh-profile-readonly-before-independent-serial-confirmation')
             check(b.setup(secrets.token_hex(20)) != address, 'independent second profile')
             a.page.screenshot(path=args.out/'wallet.png', full_page=True)
             passed('chrome-authenticated-zero-history-restore-and-independent-profiles')

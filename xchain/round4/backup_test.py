@@ -22,6 +22,9 @@ class RewardBackup(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         cls.addClassCleanup(temp.cleanup)
         cls.root = Path(temp.name).resolve()
+        registry = patch.object(wallet.history, 'registry', return_value=cls.root/'checkpoints')
+        registry.start()
+        cls.addClassCleanup(registry.stop)
         cls.folder = cls.root/'original'
         cls.exported = cls.root/'complete.json'
         cls.password = secrets.token_hex(24)

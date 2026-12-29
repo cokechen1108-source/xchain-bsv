@@ -9,7 +9,7 @@ from accept import (Key, REWARD, block, check, coinbase, double, keylock,
 
 def exercise(rpc, owner):
     lock = keylock(owner)
-    for _ in range(105):
+    for _ in range(505):
         mine(rpc, lock)
     # An upstream OP_TRUE output must never become an alternate authorization
     # mechanism. Keep this intentionally unspendable test value synthetic.

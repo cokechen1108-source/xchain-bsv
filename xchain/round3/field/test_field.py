@@ -60,6 +60,9 @@ class OfflineTests(unittest.TestCase):
 
     def test_manual_authorization_and_no_blind_retry(self):
         root = Path(tempfile.mkdtemp())
+        registry = patch.object(wallet.history, 'registry', return_value=root.resolve()/'checkpoints')
+        registry.start()
+        self.addCleanup(registry.stop)
         backup = root/'vault'
         password = secrets.token_hex(24)
         with patch.object(wallet, 'getpass', return_value=password), redirect_stdout(io.StringIO()):
@@ -139,29 +142,29 @@ class OfflineTests(unittest.TestCase):
         with closing(sdk.create_wallet()) as a, closing(sdk.create_wallet()) as b:
             lock = bytes.fromhex(sdk.lock_hex(a.address))
             cb = stratum.make_coinbase(5, lock, 1_000_000_000, b'fixture')
-            coin = dict(coinbase=True, value=10, scriptPubKey={'hex':lock.hex()}, confirmations=99,
-                        bestblock=fake_hash(104))
+            coin = dict(coinbase=True, value=10, scriptPubKey={'hex':lock.hex()}, confirmations=499,
+                        bestblock=fake_hash(504))
             values = {('getblockhash',5):fake_hash(5),
                       ('getblock',fake_hash(5),1):dict(tx=[light.txid(cb)]),
                       ('getblock',fake_hash(5),2):dict(tx=[dict(txid=light.txid(cb),hex=cb.hex())]),
-                      ('gettxout',light.txid(cb),0,True):coin, ('getbestblockhash',):fake_hash(104)}
+                      ('gettxout',light.txid(cb),0,True):coin, ('getbestblockhash',):fake_hash(504)}
             def rpc(*args):
                 return values[args]
             with self.assertRaises(ValueError):
                 wallet.funding(rpc, 5, a.address)
-            coin['confirmations'] = 100
+            coin['confirmations'] = 500
             src = wallet.funding(rpc, 5, a.address)
             plan = sdk.payment(src, b.address, 1000000, 1000)
             signed = sdk.combine(plan, [sdk.sign_plan(a, plan)])
             tid = signed['txid']
             receipt = dict(genesis=light.GENESIS, source=src, height=5, txid=tid,
                            outputs=plan['outputs'], **sdk.quote(plan))
-            values['getbestblockhash',] = fake_hash(105)
-            values['getblockcount',] = 105
-            values['getblockhash',105] = fake_hash(105)
-            values['getblock',fake_hash(105),2] = dict(tx=[signed])
+            values['getbestblockhash',] = fake_hash(505)
+            values['getblockcount',] = 505
+            values['getblockhash',505] = fake_hash(505)
+            values['getblock',fake_hash(505),2] = dict(tx=[signed])
             values['gettxout',tid,0,True] = dict(coinbase=False, value=0.01, confirmations=1,
-                bestblock=fake_hash(105), scriptPubKey=dict(hex=sdk.lock_hex(b.address)))
+                bestblock=fake_hash(505), scriptPubKey=dict(hex=sdk.lock_hex(b.address)))
             self.assertEqual(wallet.verify(rpc, receipt, 'A', a.address)['txid'], tid)
             self.assertEqual(wallet.verify(rpc, receipt, 'B', b.address)['txid'], tid)
             with self.assertRaisesRegex(ValueError, '本机独立'):
@@ -226,7 +229,7 @@ class OfflineTests(unittest.TestCase):
             return log + [row(86410,'end')]
         a, b, pool = [session(role) for role in ('A','B','pool')]
         proofs = [dict(role=role, genesis=light.GENESIS, txid=fake_hash(999), reward_height=5,
-                       reward=fake_hash(5), block=fake_hash(105), height=105, fee=1, amount=100,
+                       reward=fake_hash(5), block=fake_hash(505), height=505, fee=1, amount=100,
                        payer='A', recipient='B', checked_address=role, confirmations=1) for role in ('A','B')]
         result, rows, _ = summary.summarize(a,b,pool,proofs,5,1)
         self.assertTrue(result['ready_for_review'])

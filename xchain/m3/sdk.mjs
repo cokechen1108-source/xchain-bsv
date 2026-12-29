@@ -171,12 +171,12 @@ export function decodeRecord(source, script) {
 }
 
 // One input, one positive change output to its owner, one zero-valued record.
-function layout(source, envelope, rate) {
+function layout(source, envelope, rate, wireVersion = 1) {
   integer(rate, 100000000)
   const prev = outpoint(source)
   const record = memo(envelope)
   const lock = variable(hexToBytes(lockHex(source.address)))
-  const version = u32(2), seq = u32(0xffffffff), locktime = u32(0)
+  const version = u32(wireVersion), seq = u32(0xffffffff), locktime = u32(0)
   const outputs = value => join(u64(value), lock, u64(0), variable(record))
   const encode = (unlock, pay) => join(version, octets(1), prev, variable(unlock),
     seq, octets(2), pay, locktime)
@@ -212,7 +212,8 @@ export function verifyTransaction(source, rawHex, envelope, rate) {
   try {
     const checked = envelopeOf(envelope)
     if (!verifyRecord(source, checked)) return false
-    const { bytes, message, raw } = layout(source, checked, rate)
+    // Reconstruct a v2 message only to verify already signed bytes.
+    const { bytes, message, raw } = layout(source, checked, rate, rawHex.startsWith('02000000') ? 2 : 1)
     if (!validHex(rawHex, bytes)) return false
     // First push starts after version, input count, outpoint and CompactSize.
     const signature = hexToBytes(rawHex.slice(47 * 2, (47 + 2420) * 2))

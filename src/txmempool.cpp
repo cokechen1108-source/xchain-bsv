@@ -1000,7 +1000,7 @@ void CTxMemPool::RemoveForReorgNL(const Config& config,
                 if (!coin.has_value() || coin->IsSpent() ||
                     (coin->IsCoinBase() &&
                      nMemPoolHeight - coin->GetHeight() <
-                         COINBASE_MATURITY) ||
+                         config.GetChainParams().GetConsensus().coinbaseMaturity) ||
                     (coin->IsConfiscation() &&
                      nMemPoolHeight - coin->GetHeight() <
                          CONFISCATION_MATURITY)) {

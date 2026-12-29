@@ -31,10 +31,10 @@ export async function readArchive(local,header) {
   return {...fields,records}
 }
 
-export async function append(local,bank,header,item) {
+export async function append(checkpoint,bank,header,item) {
   validate({...header,bank})
   // One storage mutation commits the encrypted entry and the updated proof.
-  await local.set({vault:{...header,bank},[slot(bank,header.count-1)]:item})
+  await checkpoint.commit(header,item,{vault:{...header,bank},[slot(bank,header.count-1)]:item})
 }
 
 // Stage under a unique bank. Only a fully verified import can become active.

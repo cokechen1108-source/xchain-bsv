@@ -14,6 +14,7 @@ from .common import check, guard, light, local_args, local_node, private_folder,
 from ...m2 import sdk
 from ...m3.chain import _transaction
 from ...round4 import backup
+from ...round6 import backup as history
 
 
 @contextmanager
@@ -41,7 +42,14 @@ def open_vault(folder):
     with locked(folder):
         password = getpass('本机测试钱包口令 ')
         state = load(folder, password)
-        return sdk.restore_wallet(state['seed'], password)
+        owner = sdk.restore_wallet(state['seed'], password)
+        try:
+            with history.locked_history(owner, state) as (confirmed, _):
+                check(confirmed, history.UNKNOWN)
+            return owner
+        except Exception:
+            owner.close()
+            raise
 
 
 def create(folder):
@@ -51,6 +59,8 @@ def create(folder):
     with closing(sdk.create_wallet()) as wallet:
         state = dict(seed=sdk.backup_wallet(wallet, password), records={})
         save(folder/'encrypted.json', backup.seal(state, password, 'local'))
+        with history.locked_history(wallet, state) as (_, write):
+            write('active')
         with closing(open_vault(folder)) as restored:
             check(wallet.address == restored.address, '本机加密备份复验失败')
         print(wallet.address)
@@ -60,16 +70,26 @@ def export_full(folder, path):
     with locked(folder):
         password = getpass('本机测试钱包口令 ')
         state = load(folder, password)
-        save(path, backup.seal(state, password, 'export'))
-        check(backup.read(path, password, 'export') == state, '完整备份复验失败')
-        print('完整备份已复验，签字记录数', len(state['records']))
+        with closing(sdk.restore_wallet(state['seed'], password)) as owner, \
+             history.locked_history(owner,state) as (confirmed,_):
+            check(confirmed, history.UNKNOWN)
+            save(path, backup.seal(state, password, 'export'))
+            check(backup.read(path, password, 'export') == state, '完整备份复验失败')
+            count, head = history.checkpoint(state)
+            print('完整备份已复验，最新签字序号', count, '历史指纹', head)
+            print('请独立留存本回执并作废旧备份，不得从待恢复文件反推序号。')
 
 
 def restore_full(folder, path):
     password = getpass('完整备份口令 ')
     state = backup.read(path, password, 'export')
-    with closing(sdk.restore_wallet(state['seed'], password)) as owner:
-        check(all(row['quote']['source']['address'] == owner.address
+    with closing(sdk.restore_wallet(state['seed'], password)) as owner, \
+         history.locked_history(owner, state) as (confirmed, write):
+        def owner_of(row):
+            address = row['quote']['source']['address']
+            # Compare legacy metadata only after authenticated decryption.
+            return sdk.read_legacy_address(address) if address.startswith('xcpq1:') else address
+        check(all(owner_of(row) == owner.address
                   for row in state['records'].values()), '记录不属于该钱包')
         folder.mkdir(mode=0o700)
         with locked(folder) as fd:
@@ -79,7 +99,22 @@ def restore_full(folder, path):
             save(folder/'encrypted.json', backup.seal(state, password, 'local'))
             os.fsync(fd)
             check(load(folder, password) == state, '恢复记录复验失败')
+            if not confirmed:
+                write('readonly')
+                print(history.UNKNOWN)
+        print('已恢复签字记录数', len(state['records']), '可签字' if confirmed else '只读')
         print(owner.address)
+
+
+def confirm_latest(folder):
+    with locked(folder):
+        password = getpass('本机测试钱包口令 ')
+        state = load(folder, password)
+        with closing(sdk.restore_wallet(state['seed'], password)) as owner, \
+             history.locked_history(owner,state) as (confirmed,write):
+            check(not confirmed, '本机已确认该记录，无需再次确认。')
+            history.confirm(state, write)
+            print('已记录人工核对。每次签字后须立即导出最新完整备份，作废旧备份。')
 
 
 def units(coin):
@@ -93,7 +128,7 @@ def funding(rpc, height, owner):
     block = rpc('getblockhash', height)
     reward = rpc('getblock', block, 1)['tx'][0]
     out = rpc('gettxout', reward, 0, True)
-    check(out and out['coinbase'] and out['confirmations'] >= 100 and
+    check(out and out['coinbase'] and out['confirmations'] >= 500 and
           out['bestblock'] == rpc('getbestblockhash') and
           out['scriptPubKey']['hex'] == sdk.lock_hex(owner) and
           block == rpc('getblockhash', height), '奖励未成熟、已花费、链头变化或地址不符')
@@ -106,13 +141,17 @@ def pay(rpc, folder, height, to, amount, rate, receipt):
     with locked(folder) as fd:
         password = getpass('本机测试钱包口令 ')
         state = load(folder, password)
-        with closing(sdk.restore_wallet(state['seed'], password)) as wallet:
-            quote, tx = sign_reward(rpc, folder, height, to, amount, rate, fd, state, wallet)
-        temp = folder/('pending-' + secrets.token_hex(16))
-        save(temp, backup.seal(state, password, 'local'))
-        os.replace(temp, folder/'encrypted.json')
-        os.fsync(fd)
-        check(load(folder, password) == state, '签字记录未准确保存，停止广播')
+        with closing(sdk.restore_wallet(state['seed'], password)) as wallet, \
+             history.locked_history(wallet, state) as (confirmed, write):
+            check(confirmed, history.UNKNOWN)
+            quote, tx = sign_reward(rpc, folder, height, to, amount, rate, fd, state, wallet, write)
+            temp = folder/('pending-' + secrets.token_hex(16))
+            save(temp, backup.seal(state, password, 'local'))
+            os.replace(temp, folder/'encrypted.json')
+            os.fsync(fd)
+            check(load(folder, password) == state, '签字记录未准确保存，停止广播')
+            write('active')
+            print('已签字，序号', len(state['records']), '请立即导出最新完整备份并作废旧备份。')
     source = quote['source']
     save(receipt, dict(genesis=light.GENESIS, txid=tx['txid'], **quote))
     check(funding(rpc, height, source['address']) == source, '广播前来源发生变化')
@@ -120,7 +159,7 @@ def pay(rpc, folder, height, to, amount, rate, receipt):
     print('本机节点已接收，尚需自然出块确认', tx['txid'])
 
 
-def sign_reward(rpc, folder, height, to, amount, rate, fd, state, wallet):
+def sign_reward(rpc, folder, height, to, amount, rate, fd, state, wallet, write):
     check(to != wallet.address and len(sdk.members(to)) == 1, '请用另一测试钱包的单签地址')
     source = funding(rpc, height, wallet.address)
     if source['txid'] in state['records']:
@@ -135,6 +174,7 @@ def sign_reward(rpc, folder, height, to, amount, rate, fd, state, wallet):
     # Exclusive durable reservation survives a lost RPC response. Never retry
     # by signing again. Keep this directory private, including signed bytes.
     reservation = folder/(source['txid']+'.reserved')
+    write('pending')
     save(reservation, dict(reserved=True))
     os.fsync(fd)
     tx = sdk.combine(plan, [sdk.sign_plan(wallet, plan)])
@@ -154,7 +194,7 @@ def verify(rpc, receipt, role, local_address):
     check(output and not output['coinbase'] and output['confirmations'] > 0 and
           output['bestblock'] == tip, '请等待自然确认，或核对已花费与重组情况')
     mined = rpc('getblockcount') - output['confirmations'] + 1
-    check(height >= 5 and mined-height >= 100, '支出区块或奖励成熟度异常')
+    check(height >= 5 and mined-height >= 500, '支出区块或奖励成熟度异常')
     block = rpc('getblockhash', mined)
     raw = next(bytes.fromhex(t['hex']) for t in rpc('getblock', block, 2)['tx'] if t['txid'] == txid)
     prev, pays = _transaction(raw)
@@ -187,6 +227,7 @@ def main():
     commands = parser.add_subparsers(dest='action', required=True)
     new = commands.add_parser('new')
     new.add_argument('--vault', type=Path, required=True)
+    commands.add_parser('confirm-latest').add_argument('--vault', type=Path, required=True)
     for action in ('export', 'restore'):
         cmd = commands.add_parser(action)
         cmd.add_argument('--vault', type=Path, required=True)
@@ -219,6 +260,8 @@ def main():
     check(sys.stdin.isatty(), '请在本机交互终端操作')
     if args.action == 'new':
         create(args.vault)
+    elif args.action == 'confirm-latest':
+        confirm_latest(args.vault)
     elif args.action == 'export':
         export_full(args.vault, args.backup)
     elif args.action == 'restore':

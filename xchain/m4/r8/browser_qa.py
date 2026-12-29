@@ -502,7 +502,7 @@ def exercise(run,market,seller,buyer):
         confirmations = {role:market.replica('gettxout',s['txid'],s['vout'],False)['confirmations']
                          for role,s in market.sources.items()}
         heights = {role:market.height-c+1 for role,c in confirmations.items()}
-        check(heights=={'seller':5,'buyer':6} and min(confirmations.values())>=101,
+        check(heights=={'seller':5,'buyer':6} and min(confirmations.values())>=501,
               'unexpected or immature reward')
         buyer.audit.add('funding',height=market.height,sources=heights,confirmations=confirmations)
     seller.sign(market,'identity',1)

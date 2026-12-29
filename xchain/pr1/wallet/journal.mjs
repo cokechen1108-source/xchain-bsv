@@ -20,7 +20,7 @@ export function verifyInput(source, live) {
   require(nameOf(source)===nameOf(live) && Number.isSafeInteger(live.value) &&
     live.value===source.value && live.script===lockHex(source.address), 'MISMATCH')
   require(Number.isSafeInteger(live.confirmations) && typeof live.coinbase==='boolean' &&
-    live.confirmations>=(live.coinbase ? 100 : 1), 'UNCONFIRMED')
+    live.confirmations>=(live.coinbase ? 500 : 1), 'UNCONFIRMED')
 }
 
 export async function verifyNode(source) {

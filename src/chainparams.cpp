@@ -1602,11 +1602,12 @@ public:
         base58Prefixes[EXT_PUBLIC_KEY] = {0x58, 0x50, 0x51, 0x02};
         base58Prefixes[EXT_SECRET_KEY] = {0x58, 0x50, 0x52, 0x02};
         consensus.subsidyFrequency = 5;
+        consensus.coinbaseMaturity = 5 * COINBASE_MATURITY;
         consensus.nSubsidyHalvingInterval = 210000 * consensus.subsidyFrequency;
         consensus.BIP34Height = consensus.BIP65Height = consensus.BIP66Height = 1;
         consensus.BIP34Hash = uint256();
         consensus.CSVHeight = consensus.genesisHeight = 1;
-        consensus.chronicleHeight = CHRONICLE_ACTIVATION_REGTEST;
+        consensus.chronicleHeight = 1;
         consensus.p2shHeight = P2SH_ACTIVATION_REGTEST;
         consensus.uahfHeight = 0;
         consensus.powLimit = fast

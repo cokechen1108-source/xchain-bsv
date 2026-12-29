@@ -1,6 +1,7 @@
 // Built for a disposable extension origin only. No web messages, node RPC or broadcast.
 import * as sdk from '../../m2/sdk/sdk.mjs'
 import { createJournal, openJournal } from '../../pr1/wallet/journal.mjs'
+import { activate } from '../../pr1/wallet/checkpoint.mjs'
 import { append, stage, readArchive } from '../../pr1/wallet/storage.mjs'
 
 function check(ok) { if(!ok)throw Error('Capacity test failed') }
@@ -21,7 +22,7 @@ async function signAll(local,password) {
     const vault=await stage(local,fresh)
     const {bank}=vault
     const log=await openJournal(fresh,password)
-    await local.set({vault})
+    const checkpoint=await activate(local,vault,fresh,sender,true)
     const start=performance.now()
     for(let i=1;i<=total;i++) {
       const source=input(sender.address,i)
@@ -33,7 +34,7 @@ async function signAll(local,password) {
       const transaction=sdk.combine(plan,[share])
       await log.save(detail,{plan,share,transaction},async (header,item)=>{
         check(header.count===i)
-        await append(local,bank,header,item)
+        await append(checkpoint,bank,header,item)
         totalRowBytes+=item.length
         maxRow=Math.max(maxRow,item.length)
       })
@@ -51,7 +52,7 @@ async function exportBackup(local) {
   check(archive.count===total && archive.records.length===total)
   const backup=JSON.stringify(archive)
   check(!backup.includes(archive.network+':') && !backup.includes('signature') &&
-        !backup.includes('xcpq1:') && !backup.includes(input('',1).txid))
+        !backup.includes('xcft1:') && !backup.includes(input('',1).txid))
   return backup
 }
 
@@ -78,6 +79,14 @@ async function importThroughWallet(backup,password) {
   mark('restore-form')
   while(el('enter').disabled)await new Promise(resolve=>setTimeout(resolve,50))
   check(!el('dashboard').hidden && !el('password').value)
+  check(!el('readonly').hidden && el('payments').hidden)
+  const blocked=await chrome.runtime.sendMessage({op:'backup'})
+  check(!blocked.ok && blocked.code==='UNVERIFIED')
+  el('serial').value=String(total)
+  el('acknowledged').checked=true
+  el('enable').click()
+  while(el('enable').disabled)await new Promise(resolve=>setTimeout(resolve,50))
+  check(el('readonly').hidden && !el('payments').hidden)
   mark('read-restored')
   const current=await chrome.runtime.sendMessage({op:'backup'})
   check(current.ok && current.result.vault.count===total)

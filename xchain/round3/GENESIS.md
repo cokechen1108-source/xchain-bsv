@@ -32,7 +32,7 @@ python3 -B -m xchain.round3.genesis serve \
 | 密码 | 本次在 A 输入的临时口令 |
 | 协议 | Stratum V1，固定区块版本，不开启版本滚动 |
 
-创世提交和最终写文件前都按本机时钟检查，未来容差为 0 秒。时间刚好相等可继续检查，超前 1 秒就拒绝本次提交，不写证明。若矿机时间早于任务发布时间也会拒绝。选择零容差是为了避免拿到一份两机尚不能立即使用的证明。请事先离线对时，若有超前只等待本机时钟自然追上，禁止改系统时间或证明内容。
+创世提交和最终写文件前都按本机时钟检查，未来容差为 0 秒。时间刚好相等可继续检查，超前 1 秒就拒绝本次提交，不写证明。若矿机时间早于任务发布时间也会拒绝。两机时差在允许范围内，仍可能导致落后的机器短暂拒绝。请事先离线对时，若有超前只等待本机时钟自然追上，禁止改系统时间或证明内容。
 
 设备提交的普通有效份额只能用于确认有提交到达。即使看到 `accepted partial share`，也要等待完整创世工作量通过校验。只有输出证明文件并通过下节核验，才能进入后续步骤。程序超时、拒绝连接、提交异常或现场隔离条件失效时，先暂停矿机，按 Ctrl+C 结束仍在运行的临时服务，关闭 3332，保留记录供人工核对。不得写占位证明、降难度、替换成快测网结果或覆盖已有文件。
 
@@ -47,9 +47,10 @@ export RUN="$HOME/xc-field-01"
 unset XCHAIN_BENCH8336 XCHAIN_FIELD_GENESIS
 python3 -B -m xchain.round3.genesis verify --fresh "$RUN/seal.txt"
 shasum -a 256 "$RUN/seal.txt"
+python3 -B -m xchain.round6.time_wait
 ```
 
-用负责人批准的离线介质把这一个 `seal.txt` 原样传递给 B。不要复制钱包、临时口令、节点数据目录或日志。B 不另行挖创世块。以下只读介质路径按现场替换，目标已存在时停止。
+核对[对时记录](../round5/CLOCK.md)有效，过期先重测。A 机完成上面的 4 秒自然等待后，用负责人批准的离线介质把这一个 `seal.txt` 原样传递给 B。不要复制钱包、临时口令、节点数据目录或日志。B 不另行挖创世块。以下只读介质路径按现场替换，目标已存在时停止。
 
 ```bash
 set -eu
@@ -62,6 +63,7 @@ python3 -B -m xchain.round3.genesis verify --fresh "$SOURCE"
 ( set -C; cat "$SOURCE" > "$RUN/seal.txt" )
 python3 -B -m xchain.round3.genesis verify --fresh "$RUN/seal.txt"
 shasum -a 256 "$RUN/seal.txt"
+python3 -B -m xchain.round6.time_wait
 ```
 
 两名现场人员逐字核对两台机器的完整创世哈希与原件文件 SHA-256。两项都要相同。将最终创世哈希作为这条链的固定身份，连同文件指纹、时间和两人确认记录离线留存。上面 `--fresh` 按首次起链检查，超前或已满 86,400 秒均停止。已出过第 1 块的原链重启用[联调手册第 2 节](field/README.md)检查现有文件和高度，不重新执行创世流程。

@@ -143,7 +143,7 @@ for(const action of [pay,entry]) {
 }
 const [lo,hi]=[address,recipient].map(a=>a.slice(6,-8)).sort()
 function dual(payload) {
-  const head='xcpq2:'+payload
+  const head='xcft2:'+payload
   return head+createHash('sha256').update(head).digest('hex').slice(0,8)
 }
 const targets=['1BoatSLRHtKNngkdXEeobR76b53LETtpyT',dual(hi+lo),dual(lo+lo),
@@ -195,7 +195,9 @@ await refused(e.pending,'LOCKED')
 await refused(request(entry),'LOCKED')
 await refused(internal({op:'unlock',password:crypto.randomUUID()}))
 assert.equal((await internal({op:'unlock',password})).result.address,address)
-assert.deepEqual(Object.keys(state),['vault'])
+const checkpointKey=Object.keys(state).find(k=>k.startsWith('checkpoint:'))
+assert(checkpointKey && state[checkpointKey].count===0 && state[checkpointKey].active)
+assert.equal(Object.keys(state).length,2)
 
 const f=await prompt(entry)
 await modal('approve')
@@ -270,9 +272,95 @@ spent=true
 await refused(internal({op:'retrieve',source:other.source}),'SPENT')
 await refused(request({op:'recover',source:other.source,step:'pay'}),'SPENT')
 assert.deepEqual(await readArchive(local,state.vault),backup)
+spent=false
+const next=n=>({...pay, source:{...source, vout:n+10}})
+assert((await internal({op:'state'})).result.readonly)
+await refused(request(next(7)), 'UNVERIFIED')
+await refused(internal({op:'confirmLatest',serial:'5',acknowledged:true}),'UNVERIFIED')
+await refused(internal({op:'confirmLatest',serial:'6'}),'UNVERIFIED')
+assert((await internal({op:'confirmLatest',serial:'6',acknowledged:true})).ok)
+assert.equal(state[checkpointKey].confirmation.count,6)
+const originalIds=[]
+let hundred
+for(let n=7;n<=101;n++) {
+  const sign=await prompt(next(n))
+  await modal('approve')
+  const signed=await sign.pending
+  assert(signed.ok && pq.verifyShare(signed.result.plan,signed.result.share))
+  originalIds.push(signed.result.transaction.txid)
+  if(n===100)hundred=await readArchive(local,state.vault)
+}
+const latest=await readArchive(local,state.vault)
+assert.equal(hundred.count,100)
+assert.equal(latest.count,101)
+assert.equal(state[checkpointKey].count,101)
 await internal({op:'lock'})
-console.log(JSON.stringify({passed:true,chrome:'simulated',refusals,windowsCreated,
+// Only the active bank is replaced during a local restore. Keep the independent
+// high-water key. Nothing was broadcast and the RPC mock sees the source as free.
+delete state.vault
+const staleHeader=await stage(local,hundred)
+await refused(internal({op:'restore',password,backup:staleHeader}),'OLD_BACKUP')
+assert.equal(state.vault,undefined)
+assert.equal(state[checkpointKey].count,101)
+await discard(local,staleHeader)
+const current=await stage(local,latest)
+const restoredLatest=await internal({op:'restore',password,backup:current})
+assert(restoredLatest.ok && !restoredLatest.result.readonly)
+assert.deepEqual(await readArchive(local,state.vault),latest)
+assert.equal((await internal({op:'list'})).result.items.length,101)
+await refused(request(next(101)),'ALREADY_SIGNED')
+assert.equal((await internal({op:'retrieve',source:next(101).source})).result.transaction.txid,
+             originalIds.at(-1))
+await internal({op:'lock'})
+for(const k of Object.keys(state))delete state[k]
+const clean=await stage(local,hundred)
+assert((await internal({op:'restore',password,backup:clean})).result.readonly)
+await refused(request(next(101)),'UNVERIFIED')
+await internal({op:'lock'})
+assert((await internal({op:'unlock',password})).result.readonly)
+await refused(request(next(101)),'UNVERIFIED')
+await internal({op:'lock'})
+let legacyV2=null
+if(process.argv[3]) {
+  // Explicitly supply the independently bundled fifth-round SDK and journal.
+  const old=await import(pathToFileURL(process.argv[3]).href)
+  const owner=old.createWallet(),receiver=old.createWallet()
+  const archived={...source,address:owner.address}
+  const plan=old.payment(archived,receiver.address,10000,137)
+  const share=old.signPlan(owner,plan)
+  const result={plan,share,transaction:old.combine(plan,[share])}
+  assert.equal(result.transaction.hex.slice(0,8),'02000000')
+  assert(archived.address.startsWith('xcpq1:'))
+  const empty=await old.createJournal(await old.backupWallet(owner,password),password)
+  const log=await old.openJournal(empty,password)
+  let oldBackup
+  await log.save({origin:allowed,op:'pay',plan,address:owner.address,
+      quote:old.quote(plan),owners:[owner.address],locks:[],hasShare:false},result,
+    async(header,item)=>{oldBackup={...header,records:[item]}})
+  old.destroyWallet(owner)
+  old.destroyWallet(receiver)
+  for(const k of Object.keys(state))delete state[k]
+  const loaded=await stage(local,oldBackup)
+  const restored=await internal({op:'restore',password,backup:loaded})
+  assert.equal(restored.result.address,pq.readLegacyAddress(archived.address))
+  source.address=restored.result.address
+  const oldRequest=await prompt({op:'recover',step:'pay',source:archived})
+  await modal('approve')
+  const original=(await oldRequest.pending).result
+  assert.deepEqual(original,result)
+  assert.deepEqual((await internal({op:'retrieve',source:archived})).result,result)
+  const currentPlan=pq.payment(source,pq.readLegacyAddress(plan.outputs[0].address),10000,137)
+  assert(pq.verifyArchivedPayment(currentPlan,share,original.transaction))
+  await refused(request({...pay,source}),'ALREADY_SIGNED')
+  await internal({op:'lock'})
+  legacyV2={oldPrefix:true,version:2,exactBytes:true,signatureVerified:true,
+            readonlyRecovery:true,duplicateRefused:true}
+}
+console.log(JSON.stringify({passed:true,chrome:'simulated',refusals,windowsCreated,legacyV2,
   directPayment:true,record:true,timeout:true,autoLock:true,restore:true,
+  snapshot:100,latestRestored:101,olderRejected:true,latestHistoryIdentical:true,
+  latestDuplicateBlocked:true,blankProfileReadOnly:true,readonlyAfterRelock:true,
+  independentConfirmationRecorded:true,broadcasts:0,mempool:0,blocks:0,
   blockedTargetsPerLayer:targets.length,noSignatureOnStorageFailure:true,recovered:[...signed.keys()],
   alteredOrIncompleteBackupsRejected:6,seedOnlyImportRejected:true,seedOnlyUnlockRejected:true,
   seedOnlyCode:'SEED_ONLY',freshAuthenticatedEmptyJournal:true,newWalletSigns:true,

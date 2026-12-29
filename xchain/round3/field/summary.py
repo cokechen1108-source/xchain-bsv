@@ -61,7 +61,7 @@ def same_payment(proofs, main):
             a.get('checked_address') == a.get('payer') and b.get('checked_address') == b.get('recipient')
             and a.get('payer') != a.get('recipient') and
             all(a[k] == b[k] for k in fields) and min(a['confirmations'], b['confirmations']) >= 1
-            and a['reward_height'] >= 5 and a['height']-a['reward_height'] >= 100
+            and a['reward_height'] >= 5 and a['height']-a['reward_height'] >= 500
             and a['height'] <= len(main) and main[a['height']-1]['hash'] == a['block']
             and main[a['reward_height']-1]['hash'] == a['reward'])
 

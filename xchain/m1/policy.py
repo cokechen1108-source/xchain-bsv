@@ -18,7 +18,7 @@ def exercise(daemon, tmp, key):
     with node(daemon, tmp / 'low', a) as low, \
          node(daemon, tmp / 'high', b, a, minfee='0.00010000') as high:
         wait(lambda: low('getconnectioncount') == 1, 'loopback pair')
-        for _ in range(105):
+        for _ in range(505):
             previous = mine(low, payment)
         wait(lambda: high('getbestblockhash') == previous, 'common history')
         mining = [rate(call('getsettings')['minminingtxfee']) for call in (low, high)]

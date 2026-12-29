@@ -24,6 +24,15 @@ def check_start(rpc, args):
     return current['stamp']
 
 
+def guarded_mining_rpc(rpc, stamp):
+    """Re-read height for every template, proposal and submission, even between pulses."""
+    def call(method, *args, **kwargs):
+        if method in ('getblocktemplate', 'submitblock'):
+            check_time(stamp, rpc('getblockcount'))
+        return rpc(method, *args, **kwargs)
+    return call
+
+
 def launch(serve, interface, difficulty):
     os.umask(0o077)
     parser = argparse.ArgumentParser(description=__doc__)
@@ -36,12 +45,12 @@ def launch(serve, interface, difficulty):
     local_args(parser)
     pair_args(parser)
     args = parser.parse_args()
-    rpc = local_node(args)
     from ...m2 import sdk
     from ...m2.mining import light
     check(sdk.network == light.CHAIN and sdk.genesis == light.GENESIS, 'SDK 网络不符')
     payout = bytes.fromhex(sdk.lock_hex(args.address))
     check(len(payout) == 37, '奖励地址须为单签')
+    rpc = local_node(args)
     check(not interface(args.pqlan).ip.is_loopback and 1024 <= args.port <= 65535,
           '请使用封闭局域网本机地址和非特权端口')
     args.expected_pair = prompt_pair()
@@ -53,7 +62,7 @@ def launch(serve, interface, difficulty):
     stamp = check_start(rpc, args)  # Input at the password prompt may take time.
     stop = stopping()
     with journal(args.log, 'pool', share_difficulty=difficulty) as log:
-        with serve(rpc, payout, args.worker, password, args.port,
+        with serve(guarded_mining_rpc(rpc, stamp), payout, args.worker, password, args.port,
                    pqlan=args.pqlan, journal=log) as endpoint:
             print(json.dumps(dict(host=endpoint[0], port=endpoint[1], worker=args.worker,
                                   share_difficulty=difficulty)), flush=True)

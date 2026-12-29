@@ -20,7 +20,7 @@ from accept import (FIRST_REWARD, REWARD, Key, check, coinbase, double, keylock,
                     reject, report, signed_tx, txid, wait, wait_tip)
 
 RATE = 137
-MATURITY = 100
+MATURITY = 500
 
 
 def prefund(rpc, locks):
@@ -264,7 +264,7 @@ def external(daemon, root, port, active, owner, subject):
     data.mkdir(mode=0o700)
     db = root/'external.sqlite'
     p2p,rpc_port = ports(2)
-    args = [str(daemon.resolve()), '-xchainpq=1', f'-datadir={data}', f'-port={p2p}',
+    args = [str(daemon.resolve()), '-xchainpq=1', '-pqfast=1', f'-datadir={data}', f'-port={p2p}',
             f'-rpcport={rpc_port}', f'-connect=127.0.0.1:{port}']
     rpc = sdk.LocalNode(data,rpc_port)
     env = {k:os.environ[k] for k in ('PATH','LANG','TMPDIR','LD_LIBRARY_PATH') if k in os.environ}

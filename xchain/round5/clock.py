@@ -13,6 +13,7 @@ import socket
 import struct
 import time
 
+from ..round6 import time_auth as auth
 from ..m2.mining.stratum import interface
 from ..round3.field.common import check, private_folder, save
 
@@ -82,25 +83,32 @@ def resolution():
     return max(1, math.ceil(time.get_clock_info('time').resolution * NS))
 
 
-def client(local, peer, port, end):
+def client(local, peer, port, end, key):
     with socket.socket() as conn:
         conn.bind((local,0))
         timeout(conn,end)
         conn.connect((peer,port))
-        tag = secrets.token_bytes(16)
+        ctx = auth.context(local,peer,port)
+        challenge = secrets.token_bytes(32)
+        question = auth.frame(key,b'1',ctx,challenge)
         start = time.monotonic_ns()
         a0 = time.time_ns()
-        conn.sendall(tag)
-        reply = receive(conn,32,end)
+        conn.sendall(question)
+        packet = receive(conn,48+auth.TAG_SIZE,end)
         a1 = time.time_ns()
         elapsed = time.monotonic_ns()-start
-        check(reply[:16] == tag, '对时会话不一致')
-        b,tick = struct.unpack('!QQ',reply[16:])
+        ctx += challenge
+        reply = auth.verify(key,b'2',ctx,packet)
+        ctx += reply
+        b,tick = struct.unpack('!QQ',reply[32:])
+        check(0<tick<2**63, UNTRUSTED)
         raw = (a0,a1,b,elapsed,tick+resolution())
+        sample = SAMPLE.pack(*raw)
         timeout(conn,end)
-        conn.sendall(SAMPLE.pack(*raw))
+        conn.sendall(auth.frame(key,b'3',ctx,sample))
         result = evaluate(*raw)
-        check(receive(conn,2,end)==b'OK', 'B 机未确认对时')
+        receipt = receive(conn,2+auth.TAG_SIZE,end)
+        check(auth.verify(key,b'4',ctx+sample,receipt)==b'OK','B 机未确认对时')
         return result
 
 
@@ -113,7 +121,7 @@ def confirm_closed(local, port):
               '未确认对时端口关闭，停止起链')
 
 
-def server(local, peer, port, end, ready=None):
+def server(local, peer, port, end, key, ready=None):
     with socket.socket() as listener:
         # A previous one-shot exchange may still be in TIME_WAIT.
         listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
@@ -133,15 +141,22 @@ def server(local, peer, port, end, ready=None):
     with conn:
         confirm_closed(local,port)
         check(address[0]==peer, '对时来源不是指定的 A 机')
-        tag = receive(conn,16,end)
+        ctx = auth.context(peer,local,port)
+        question = receive(conn,32+auth.TAG_SIZE,end)
+        ctx += auth.verify(key,b'1',ctx,question)
         tick = resolution()
         b = time.time_ns()
-        conn.sendall(tag+struct.pack('!QQ',b,tick))
-        raw = SAMPLE.unpack(receive(conn,SAMPLE.size,end))
+        reply = secrets.token_bytes(32)+struct.pack('!QQ',b,tick)
+        timeout(conn,end)
+        conn.sendall(auth.frame(key,b'2',ctx,reply))
+        ctx += reply
+        packet = receive(conn,SAMPLE.size+auth.TAG_SIZE,end)
+        sample = auth.verify(key,b'3',ctx,packet)
+        raw = SAMPLE.unpack(sample)
         check(raw[2] == b and raw[4] >= tick, '对时读数不一致')
         result = evaluate(*raw)
         timeout(conn,end)
-        conn.sendall(b'OK')
+        conn.sendall(auth.frame(key,b'4',ctx+sample,b'OK'))
         return result
 
 
@@ -152,7 +167,7 @@ def validate(record, role, lan, peer):
           '对时记录与本机或指定对端不一致')
     raw = [record.get(k) for k in ('a_start_ns','a_end_ns','b_ns','elapsed_ns','tick_ns')]
     result = evaluate(*raw)
-    check(record == dict(**result,role=role,pqlan=lan,peer=peer,port=PORT) and raw[4]>0,
+    check(record == dict(**result,role=role,pqlan=lan,peer=peer,port=PORT,auth=auth.METHOD) and raw[4]>0,
           '对时记录内容不一致')
     age = time.time_ns() - (result['a_end_ns'] if role=='A' else result['b_ns'])
     check(0 <= age < EXPIRY, '对时记录在未来或已满 30 分钟，请两机重新测量')
@@ -200,8 +215,12 @@ def run(args):
     else:
         check(not path.exists() and not path.is_symlink(), '请为本次对时指定一个新记录文件')
         exchange = server if args.role=='B' else client
-        result = exchange(local,peer,PORT,time.monotonic()+TIMEOUT)
-        record = dict(**result,role=args.role,pqlan=args.pqlan,peer=peer,port=PORT)
+        key = auth.prompt()  # No port is opened until the interactive prompt returns.
+        try:
+            result = exchange(local,peer,PORT,time.monotonic()+TIMEOUT,key)
+        finally:
+            key[:] = bytes(len(key))
+        record = dict(**result,role=args.role,pqlan=args.pqlan,peer=peer,port=PORT,auth=auth.METHOD)
     result = validate(record,args.role,args.pqlan,peer)
     require_latest(path,number)
     if args.role=='B':
@@ -210,7 +229,7 @@ def run(args):
         save(path,dict(**record,attempt=number))
     if args.role=='B':
         print('B 机对时端口 39661 已确认关闭')
-    print('对时通过，A UTC',result['a_mid_utc'],'B UTC',result['b_utc'],
+    print('对时通过，已验证临时报文认证，A UTC',result['a_mid_utc'],'B UTC',result['b_utc'],
           f" B 减 A {result['b_minus_a_ns']/NS:+.9f} 秒，误差界 {result['bound_ns']/NS:.9f} 秒，阈值 2 秒")
 
 

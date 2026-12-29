@@ -189,6 +189,10 @@ static void ConfigureIsolatedPQ(int argc, const char* const argv[]) {
     gArgs.ForceSetArg("-maxconnections", p2p ? "16" : "0");
     gArgs.ForceSetArg("-maxconnectionsfromaddr", "8");
     gArgs.ForceSetArg("-excessiveblocksize", "128000000");
+    // Local template and relay policy only. The loopback load fixture
+    // needs room for 8,336 PQ checks plus credit envelopes.
+    gArgs.ForceSetArg("-blockmaxsize", load ? "48000000" : "8000000");
+    gArgs.ForceSetArg("-maxtxsizepolicy", "1000000");
     gArgs.ForceSetArg("-maxstackmemoryusageconsensus", "100000000");
     gArgs.SoftSetArg("-minminingtxfee", "0.00000001");
     gArgs.ForceSetBoolArg("-acceptnonstdtxn", true);

@@ -93,14 +93,14 @@ def main():
                          ['-pqfast=1','-pqbench8336=1'])
             with closing(Key()) as k1, closing(Key()) as k2:
                 a,b = sorted((k1,k2), key=keylock)
-                for _ in range(106):
+                for _ in range(506):
                     mine(rpc,keylock(a))
                 funding, _ = policy(rpc,a,b)
                 mine(rpc,keylock(a),[funding])
                 pair = spend(rpc,funding,a,b)
                 mine(rpc,keylock(a),pair)
                 report('pool-outputs',single=len(keylock(a)),dual=len(joint_lock(a,b)),memo_value=0,
-                       spend_confirmed=rpc('getblockcount')==108)
+                       spend_confirmed=rpc('getblockcount')==508)
             report('network-isolation', passed=True)
 
 

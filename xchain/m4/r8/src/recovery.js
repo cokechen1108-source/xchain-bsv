@@ -1,6 +1,6 @@
 // Recheck the wallet's original signed bytes against the interrupted operation.
 // Verification and assembly only. This module never signs or sends a transaction.
-import { combine, genesis, payment } from '../../../m2/sdk/sdk.mjs'
+import { combine, genesis, payment, readLegacyAddress, verifyArchivedPayment } from '../../../m2/sdk/sdk.mjs'
 import { quote, verifyTransaction } from '../../../m3/sdk.mjs'
 import { sha256 } from '@noble/hashes/sha2.js'
 import { bytesToHex, hexToBytes } from '@noble/hashes/utils.js'
@@ -39,12 +39,21 @@ export function checkPending(state,request) {
 export function verifyOriginal(state,request,result) {
   checkPending(state,request)
   const {step,intent,txid}=request
-  const {source,rate}=intent
+  const {rate}=intent
   const tx=result.transaction
   check(tx && (!txid || txid===tx.txid))
+  // Read the saved plan, never change the signed bytes or a new destination.
+  const archived=tx.hex.startsWith('02000000')
+  const current=a=>archived && a.startsWith('xcpq') ? readLegacyAddress(a) : a
+  const source={...intent.source,address:current(intent.source.address)}
   if(step==='pay') {
-    const plan=payment(source,intent.to,intent.amount,rate)
-    check(equal(plan,result.plan) && equal(combine(plan,[result.share]),tx))
+    const plan=payment(source,current(intent.to),intent.amount,rate)
+    if(archived) {
+      const old=result.plan
+      const normalized={...old,source:{...old.source,address:readLegacyAddress(old.source.address)},
+        outputs:old.outputs.map(o=>({...o,address:readLegacyAddress(o.address)}))}
+      check(equal(plan,normalized) && verifyArchivedPayment(plan,result.share,tx))
+    } else check(equal(plan,result.plan) && equal(combine(plan,[result.share]),tx))
   } else {
     const {namespace,type,ref,content}=tx.envelope
     const size=quote(source,intent.record,rate)

@@ -22,13 +22,13 @@ def verify_record(source, envelope):
         return False
 
 
-def _format(source, script, rate):
+def _format(source, script, rate, *, wire_version=1):
     """Return the exact preimage and wire slices for one single-key change output and one memo."""
     require(len(pq._input(source)) == 1, 'single-key source required')
     pq._number(rate, 100_000_000)
     lock = pq._var(bytes.fromhex(pq.lock_hex(source['address'])))
     prev = bytes.fromhex(source['txid'])[::-1] + pq._u32(source['vout'])
-    version, sequence, locktime = pq._u32(2), b'\xff'*4, bytes(4)
+    version, sequence, locktime = pq._u32(wire_version), b'\xff'*4, bytes(4)
     payload = bytes(8) + pq._var(script)
     # Same single-input serialization as M2. The 3-byte CompactSize precedes
     # the 3740-byte tagged ML-DSA-44 unlock.
@@ -74,7 +74,11 @@ def verify_transaction(source, envelope, rate, raw_hex):
     try:
         if not verify_record(source, envelope):
             return False
-        message, prefix, suffix, size, _ = _format(source, encode_script(envelope), rate)
+        # Only the verifier may reconstruct previously signed version 2 bytes.
+        if type(raw_hex) is not str:
+            return False
+        message, prefix, suffix, size, _ = _format(
+            source, encode_script(envelope), rate, wire_version=2 if raw_hex.startswith('02000000') else 1)
         wire = pq._bytes(raw_hex, size)
         key = envelope['auth']['publicKey']
         start = len(prefix) + 3 + 3

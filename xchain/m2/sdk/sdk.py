@@ -52,8 +52,16 @@ def _number(value, maximum=MAX_MONEY, minimum=1):
     return value
 
 
+# The prefix is presentation only. All network tags have a fixed six-byte width.
+_PREFIX = {
+    'xchain-pq-v3': 'xccl',
+    'xchain-pq-fast-v3': 'xcft',
+    'xchain-pq-load-v3': 'xcld',
+}[network]
+
+
 def _address(payload):
-    body = ('xcpq1:' if len(payload) == 64 else 'xcpq2:') + payload
+    body = _PREFIX + ('1:' if len(payload) == 64 else '2:') + payload
     return body + _hash(body.encode()).hex()[:8]
 
 
@@ -63,6 +71,8 @@ def public_address(public_key):
 
 def members(account):
     _check(type(account) is str and len(account) in (78, 142), '收款目标必须是本链抗量子单签或有序双签地址')
+    _check(account[:6] == _PREFIX + ('1:' if len(account) == 78 else '2:'),
+           '地址不属于当前网络或使用旧前缀，请向收款人重新核对地址')
     payload = account[6:-8]
     _bytes(payload, len(payload)//2)
     _check(_address(payload) == account, '网络或地址校验码错误')
@@ -71,6 +81,16 @@ def members(account):
     a, b = payload[:64], payload[64:]
     _check(a < b, '双签公钥摘要必须互不相同、严格按升序排列')
     return [_address(a), _address(b)]
+
+
+def read_legacy_address(account):
+    """Authenticated history only. Never fall back to this when parsing a new payment."""
+    _check(type(account) is str and len(account) in (78, 142) and
+           account[:6] == ('xcpq1:' if len(account) == 78 else 'xcpq2:') and
+           account[-8:] == _hash(account[:-8].encode('ascii')).hex()[:8], '旧记录地址无效')
+    current = _address(account[6:-8])
+    members(current)
+    return current
 
 
 def joint_address(a, b):
@@ -253,12 +273,12 @@ def _var(data):
     return (bytes([length]) if length < 253 else b'\xfd' + struct.pack('<H', length)) + data
 
 
-def _tx(plan, unlock=None):
+def _tx(plan, unlock=None, *, wire_version=1):
     quote(plan)
     source, outputs = plan['source'], plan['outputs']
     prev = bytes.fromhex(source['txid'])[::-1] + _u32(source['vout'])
     pay = b''.join(struct.pack('<Q', o['value']) + _var(_script(o['address'])) for o in outputs)
-    version, seq, locktime = _u32(2), _u32(0xffffffff), _u32(0)
+    version, seq, locktime = _u32(wire_version), _u32(0xffffffff), _u32(0)
     if unlock is not None:
         return version + b'\x01' + prev + _var(unlock) + seq + bytes([len(outputs)]) + pay + locktime
     digest = _double(version + _double(prev) + _double(seq) + prev +
@@ -271,6 +291,26 @@ def sign_plan(wallet, plan):
     message = _tx(plan)
     _check(wallet.address in members(plan['source']['address']), '钱包不是此输入的持钥人')
     return _sign(wallet, message)
+
+
+def verify_archived_payment(plan, old, share, transaction):
+    """Read-only pre-round-six R8 single-payment verification. No signing or transmission."""
+    try:
+        fields = dict(old, source=dict(old['source'], address=read_legacy_address(old['source']['address'])),
+                      outputs=[dict(o, address=read_legacy_address(o['address'])) for o in old['outputs']])
+        if fields != plan or len(members(plan['source']['address'])) != 1:
+            return False
+        fees = quote(plan)
+        if (public_address(share['publicKey']) != plan['source']['address'] or
+                not _verify(_tx(plan, wire_version=2), share)):
+            return False
+        unlock = (_push(bytes.fromhex(share['signature']) + b'\x41') +
+                  _push(b'\x01' + bytes.fromhex(share['publicKey'])))
+        raw = _tx(plan, unlock, wire_version=2)
+        return transaction == dict(hex=raw.hex(), txid=_double(raw)[::-1].hex(),
+                                   fee=fees['fee'], bytes=len(raw))
+    except (TypeError, ValueError, KeyError, RuntimeError):
+        return False
 
 
 def verify_share(plan, proof):

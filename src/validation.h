@@ -991,6 +991,11 @@ class CScriptCheck
     ScriptError error = SCRIPT_ERR_UNKNOWN_ERROR;
     PrecomputedTransactionData txdata;
     verify_script_params params_;
+    // The immutable chain parameters outlive all jobs, like ptxTo. Never
+    // retain a UTXO view or a reference to a shard's scratch space here.
+    const CChainParams* pqChain;
+    ProtocolEra pqOutputEra;
+    const char* pqReject{nullptr};
 
 public:
     CScriptCheck(const verify_script_params&,
@@ -1000,7 +1005,11 @@ public:
                  unsigned int nIn,
                  uint32_t flags,
                  bool cache,
-                 const PrecomputedTransactionData&);
+                 const PrecomputedTransactionData&,
+                 const CChainParams* pqChainIn = nullptr,
+                 ProtocolEra outputEra = ProtocolEra::Unknown);
+
+    const char* PQRejectReason() const { return pqReject; }
 
     std::optional<bool> operator()(const task::CCancellationToken& token);
 

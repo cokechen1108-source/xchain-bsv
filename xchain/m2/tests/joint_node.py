@@ -27,7 +27,7 @@ class Signers:
 
 def exercise(rpc, peer, a, b):
     plain, other, joint = keylock(a), keylock(b), joint_lock(a, b)
-    for _ in range(FIRST_REWARD + 100):
+    for _ in range(FIRST_REWARD + 500):
         mine(rpc, plain)
     unit = (REWARD - 100_000) // 517
     locks = [joint]*512 + [plain, joint_lock(a, a), joint_lock(b, a), joint, joint]
@@ -43,6 +43,7 @@ def exercise(rpc, peer, a, b):
 
     release = [(unit-100_000, other)]
     for label, partial, reason in [
+        ('chronicle-joint', lambda x, y: x[:2423]+b'\x61'+x[2424:]+y, 'pq-encoding'),
         ('only-first', lambda x, y: y, 'pq-encoding'),
         ('only-second', lambda x, y: x, 'pq-encoding'),
         ('first-twice', lambda x, y: y+y, 'pq-signature'),

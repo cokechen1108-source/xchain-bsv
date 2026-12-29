@@ -29,6 +29,7 @@ def guards(daemon, work):
               'missing PQ flag')
         report('missing-chain', option=option, rejected=True)
     cases = (
+        ('chronicle-override', data, ['-pqfast=1','-chronicleactivationheight=15000'], 'Unsupported -xchainpq argument'),
         ('no-seal', data, [], 'requires a mined'),
         ('missing-expected', data, ['-pqgenesis='+'0'*96], '预期创世指纹'),
         ('bad-expected', data, ['-pqgenesis='+'0'*96, '-pqexpected='+'A'*64], '预期创世指纹'),

@@ -8,6 +8,7 @@
 struct Amount;
 class CScript;
 class CTransaction;
+enum class ProtocolEra : int;
 class uint256;
 class verify_script_params;
 struct PrecomputedTransactionData;
@@ -25,9 +26,12 @@ inline constexpr size_t maxBlockChecks(bool loopbackLoadNetwork)
 bool StandardOutputs(const CTransaction&);
 size_t SignatureCost(const CTransaction& tx);
 
+const char* CheckForm(const CScript& lock, const CScript& unlock);
+
 // None means cancelled, nullptr means valid, otherwise the reject reason.
 std::optional<const char*> VerifyInput(
     const task::CCancellationToken&, const verify_script_params&, uint32_t flags,
     const CTransaction&, unsigned index, const CScript& lock, const Amount&,
-    const PrecomputedTransactionData&, const uint256& genesis, std::string_view network);
+    const PrecomputedTransactionData&, const uint256& genesis, std::string_view network,
+    ProtocolEra outputEra, bool cacheStore);
 } // namespace pq

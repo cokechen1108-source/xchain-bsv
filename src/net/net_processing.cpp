@@ -59,6 +59,8 @@
 #include <memory>
 #include <optional>
 #include <shared_mutex>
+#include <map>
+#include <mutex>
 
 #if defined(NDEBUG)
 #error "Bitcoin cannot be compiled without assertions."
@@ -614,7 +616,7 @@ bool SetInvBroadcastDelay(const int64_t& nDelayMillisecs) {
     return true;
 }
 
-void Misbehaving(NodeId pnode, int howmuch, const std::string &reason) {
+static void ScorePeer(NodeId pnode, int howmuch, const std::string &reason, bool log) {
     if (howmuch == 0) {
         return;
     }
@@ -633,11 +635,15 @@ void Misbehaving(NodeId pnode, int howmuch, const std::string &reason) {
             __func__, state->name, pnode, state->nMisbehavior - howmuch,
             state->nMisbehavior, reason.c_str());
         state->fShouldBan = true;
-    } else {
+    } else if (log) {
         LogPrintf("%s: %s peer=%d (%d -> %d) reason: %s\n", __func__,
                   state->name, pnode, state->nMisbehavior - howmuch,
                   state->nMisbehavior, reason.c_str());
     }
+}
+
+void Misbehaving(NodeId pnode, int howmuch, const std::string &reason) {
+    ScorePeer(pnode, howmuch, reason, true);
 }
 
 // overloaded variant of above to operate on CNodePtrs
@@ -1671,6 +1677,59 @@ static bool ProcessStreamAckMessage(const CNodePtr& pfrom,
     return true;
 }
 
+// A version error closes the peer immediately. BSV's score belongs to a
+// connection, so retain only a short, bounded tally by IP across reconnects.
+static void RejectPQIdentity(const CNodePtr& peer, CConnman& connman,
+                             const Config& config, const uint256& local,
+                             const uint256* remote, size_t bytes)
+{
+    using Clock = std::chrono::steady_clock;
+    struct Failures {
+        Clock::time_point start;
+        unsigned score{0};
+        unsigned logged{0};
+    };
+    static std::mutex mutex;
+    static std::map<CNetAddr, Failures> recent;
+    const CNetAddr source = peer->GetAssociation().GetPeerAddr();
+    const unsigned threshold = std::max(1U, config.GetBanScoreThreshold());
+    const unsigned penalty = (threshold - 1) / 5 + 1;
+    const unsigned kind = remote ? 1 : 2;
+    bool log = false;
+    bool ban = false;
+    {
+        std::lock_guard lock{mutex};
+        const auto now = Clock::now();
+        std::erase_if(recent, [now](const auto& entry) {
+            return now - entry.second.start >= std::chrono::seconds{60};
+        });
+        // More than the whole permitted /24, with room for loopback tests.
+        if (recent.size() < 512 || recent.contains(source)) {
+            auto& state = recent.try_emplace(source, Failures{now}).first->second;
+            log = !(state.logged & kind);
+            state.logged |= kind;
+            ban = (state.score += penalty) >= threshold;
+            if (ban)
+                recent.erase(source);
+        }
+    }
+    if (log) {
+        if (remote)
+            LogPrintf("PQ 创世指纹不一致，断开连接 peer=%d 本机=%s 对端=%s\n",
+                      peer->id, local.GetHex(), remote->GetHex());
+        else
+            LogPrintf("PQ 创世指纹缺失或长度错误，断开连接 peer=%d 本机=%s 对端字节数=%u\n",
+                      peer->id, local.GetHex(), bytes);
+    }
+    // Do not hold the history mutex while accessing peer or ban state.
+    ScorePeer(peer->GetId(), static_cast<int>(penalty), "pq-identity", false);
+    peer->fDisconnect = true;
+    if (ban && !peer->fWhitelisted) {
+        LogPrintf("PQ identity cooldown: source=%s seconds=15\n", source.ToString());
+        connman.Ban(source, BanReasonNodeMisbehaving, 15);
+    }
+}
+
 /**
 * Process version messages.
 */
@@ -1817,16 +1876,12 @@ static bool ProcessVersionMessage(const CNodePtr& pfrom,
             const auto& local = chain.GetConsensus().hashGenesisBlock;
             uint256 remote;
             if (vRecv.size() != remote.size()) {
-                LogPrintf("PQ 创世指纹缺失或长度错误，断开连接 peer=%d 本机=%s 对端字节数=%u\n",
-                          pfrom->id, local.GetHex(), vRecv.size());
-                pfrom->fDisconnect = true;
+                RejectPQIdentity(pfrom, connman, config, local, nullptr, vRecv.size());
                 return false;
             }
             vRecv >> remote;
             if (remote != local) {
-                LogPrintf("PQ 创世指纹不一致，断开连接 peer=%d 本机=%s 对端=%s\n",
-                          pfrom->id, local.GetHex(), remote.GetHex());
-                pfrom->fDisconnect = true;
+                RejectPQIdentity(pfrom, connman, config, local, &remote, vRecv.size());
                 return false;
             }
         }

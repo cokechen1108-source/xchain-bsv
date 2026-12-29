@@ -8,6 +8,8 @@ const rpc=async msg=>{
 }
 let screen='create', signed
 const explain=e=>({
+  UNVERIFIED:'本机无法证明备份最新，保持只读。请核对独立留存的最新签字序号。',
+  OLD_BACKUP:'备份早于本机记录或签字历史不一致，停止恢复和签字。请保留原件核对。',
   SEED_ONLY:'第 1 版备份只含种子，缺少签字记录，已拒绝恢复和签字。请在空白配置中使用带签字记录的最新第 3 版完整备份。',
   ALREADY_SIGNED:'这笔来源已签署，请到下方取回原文，不要重新签署。', DENIED:'已取消签署。',
   CLOSED:'确认窗口已关闭。', LOCKED:'请先解锁钱包。', BUSY:'尚有其他操作，请稍后核对。',
@@ -17,7 +19,11 @@ const explain=e=>({
   STORAGE:'加密记录未写入，未返回签名。请核对本机存储。', MISSING:'找不到对应的原始签署记录。'
 })[e.message]||'请检查交易来源、金额、地址和另一方的签名。'
 const notice=(text='')=>{el('notice').textContent=text;el('notice').hidden=!text}
-function screenFor(mode,address='') {
+function screenFor(mode,address='',readonly=false) {
+  el('readonly').hidden=!readonly
+  el('payments').hidden=readonly
+  el('backup').disabled=readonly
+  el('confirmLatest').reset()
   screen=mode
   el('login').hidden=!!address
   el('dashboard').hidden=!address
@@ -45,7 +51,7 @@ function screenFor(mode,address='') {
 }
 async function refresh(){
   const s=await rpc({op:'state'})
-  if (s.address) screenFor('open',s.address)
+  if (s.address) screenFor('open',s.address,s.readonly)
   else if(s.saved) screenFor('unlock')
   else screenFor('create')
 }
@@ -70,17 +76,27 @@ el('login').onsubmit=async e=>{
       if (!file || file.size>maxArchiveBytes)throw Error()
       backup=await stage(chrome.storage.local,JSON.parse(await file.text()))
     }
-    const {address}=await rpc({op:screen,password,backup})
-    screenFor('open',address)
+    const {address,readonly}=await rpc({op:screen,password,backup})
+    screenFor('open',address,readonly)
     notice()
   } catch(error) {
     await discard(chrome.storage.local,backup).catch(()=>{})
-    notice(error.message==='SEED_ONLY'?explain(error):'请检查备份文件、可用空间和密码，钱包未更改。')
+    notice(['SEED_ONLY','OLD_BACKUP'].includes(error.message)?explain(error):'请检查备份文件、可用空间和密码，钱包未更改。')
   }
   finally {
     el('password').value=el('confirm').value=''
     el('enter').disabled=el('restore').disabled=false
   }
+}
+el('confirmLatest').onsubmit=async event=>{
+  event.preventDefault()
+  el('enable').disabled=true
+  try {
+    await rpc({op:'confirmLatest',serial:el('serial').value,acknowledged:el('acknowledged').checked})
+    await refresh()
+    notice('已记录本机人工确认，签字后请立即更新备份。')
+  } catch(error) {notice(explain(error))}
+  finally {el('enable').disabled=false}
 }
 el('copy').onclick=async()=>{await navigator.clipboard.writeText(el('address').textContent);notice('已复制收款地址。')}
 el('lock').onclick=async()=>{await rpc({op:'lock'});notice();await refresh()}
@@ -88,8 +104,11 @@ el('backup').onclick=async()=>{
   try {
     const {vault}=await rpc({op:'backup'})
     if (!vault) throw Error()
-    save(await readArchive(chrome.storage.local,vault),'xchain-pq-backup')
-    notice('请把加密备份和测试密码分开保管。')
+    const archive=await readArchive(chrome.storage.local,vault)
+    const latest=(await rpc({op:'backup'})).vault
+    if (latest.bank!==vault.bank || latest.proof!==vault.proof) throw Error('OLD_BACKUP')
+    save(archive,'xchain-pq-backup-'+vault.count)
+    notice('导出签字序号 '+vault.count+'。请确认下载成功，单独记录该序号，作废旧备份。备份与密码分开保管。')
   } catch(e) {await refresh();notice(explain(e))}
 }
 el('history').onclick=async()=>{
@@ -157,6 +176,7 @@ el('send').onsubmit=async e=>{
     el('outcome').textContent=signed.transaction?'已签署，尚未广播':'请将部分签名交给另一方'
     el('transaction').textContent=signed.transaction?.txid||'双方必须核对同一来源、金额、费率和去向。'
     el('result').hidden=false
+    notice('签字已保存，请立即导出最新完整备份，独立保存签字序号并作废旧备份。')
   } catch(e) {
     el('feedback').textContent=explain(e)
   } finally { el('review').disabled=false }

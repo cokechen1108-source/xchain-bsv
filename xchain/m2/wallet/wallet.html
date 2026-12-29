@@ -16,8 +16,18 @@
   <section class="account"><small>我的收款地址</small><output id="address"></output>
     <div class="actions"><button id="copy">复制地址</button><button class="muted" id="backup">下载加密备份</button><button class="muted" id="lock">锁定</button></div>
   </section>
-  <section>
+  <section id="readonly" hidden>
+    <h1>已恢复为只读</h1>
+    <p>本机没有匹配的最新签字历史。请独立核对原设备、最新导出回执和未广播的签署记录，停用其他副本。只看链上余额不能证明备份最新。不能核实就保持只读。</p>
+    <form id="confirmLatest">
+      <label>最新回执的签字序号<input id="serial" type="text" inputmode="numeric" autocomplete="off" required pattern="0|[1-9][0-9]{0,5}"></label>
+      <label><input id="acknowledged" type="checkbox" required>已核实这是最新完整备份，并已停用其他可签字副本。</label>
+      <button id="enable" type="submit">记录人工确认并启用签字</button>
+    </form>
+  </section>
+  <section id="payments">
     <h1>测试转账</h1>
+    <p>每次签字后立即下载最新完整备份，独立保存签字序号，作废旧备份。</p>
     <p>签字前由钱包独立核账。钱包不广播，签后须在本地节点另行提交。金额均为测试币最小单位。</p>
     <form id="send">
       <label>用途<select id="mode">

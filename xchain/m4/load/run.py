@@ -144,13 +144,13 @@ def main(args):
         stack.callback(dest.close)
         lock = bytes.fromhex(sdk.lock_hex(sender.address))
         coins = [source(i,lock,sender.address) for i in range(FIRST_REWARD,FIRST_REWARD+max(RATES))]
-        setup = max(RATES)+105
+        setup = max(RATES)+505
         with node(daemon,run/'a',p) as rpc, node(daemon,run/'b',q,p) as peer:
             wait(lambda: rpc('getconnectioncount') == peer('getconnectioncount') == 1, 'peering')
             for _ in range(setup):
                 best = mine(rpc,lock)
             wait_tip((peer,),best)
-            verify_coins([rpc,peer],coins,lock,confirmations=101)
+            verify_coins([rpc,peer],coins,lock,confirmations=501)
             (run/'ready').touch(exist_ok=False)
             try:
                 wait(lambda: (run/'rss.jsonl').exists() and (run/'rss.jsonl').stat().st_size>0,

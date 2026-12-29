@@ -1,11 +1,17 @@
 // Shared extension signer. Only its fixed loopback adapter can supply wallet inputs.
 import {
   backupWallet, combine, createWallet, destroyWallet, jointAddress, members, network,
-  payment, quote, release, restoreWallet, signMessage, signPlan, split,
+  payment, quote, readLegacyAddress, release, restoreWallet, signMessage, signPlan, split,
   verifyMessage, verifyShare
 } from '../../m2/sdk/sdk.mjs'
 import { createJournal, openJournal, verifyNode } from './journal.mjs'
 import { append, readArchive, stage } from './storage.mjs'
+import { activate } from './checkpoint.mjs'
+
+// Only for reading an authenticated historic journal entry. Never convert
+// a new signing request or modify the archived transaction or result.
+const historical = address=>/^xcpq[12]:/.test(address) ? readLegacyAddress(address) : address
+const originalSource = source=>({...source,address:historical(source.address)})
 
 export function install(xcai) {
   const app = chrome.runtime.getURL('wallet.html')
@@ -14,7 +20,7 @@ export function install(xcai) {
   const fail = code => ({ok:false,code})
   const ok = result => ({ok:true,result})
   const need = (v,code='INVALID') => { if (!v) throw new Error(code) }
-  let account, author, journal, bank, pending, deadline=0, busy=false
+  let account, author, journal, bank, checkpoint, pending, deadline=0, busy=false
   chrome.action.onClicked.addListener(() => chrome.tabs.create({url:app}))
 
   function finish(p, response) {
@@ -28,7 +34,7 @@ export function install(xcai) {
     if (pending) finish(pending,fail('LOCKED'))
     if (account) destroyWallet(account)
     if (author) xcai.destroyWallet(author)
-    account = author = journal = bank = undefined
+    account = author = journal = bank = checkpoint = undefined
   }
   function checkLock() {
     if (account && Date.now() >= deadline) lock()
@@ -62,8 +68,9 @@ export function install(xcai) {
       const matches=r.step==='pay' ? entry?.op==='pay'
         : entry?.op==='record' && entry.details.record.namespace==='xchain.credit' &&
           entry.details.record.type===r.step
-      need(matches && entry.origin===origin && entry.details.address===account.address &&
-        entry.source.address===account.address && entry.source.address===source.address &&
+      need(matches && entry.origin===origin && historical(entry.details.address)===account.address &&
+        historical(entry.source.address)===account.address &&
+        (entry.source.address===source.address || account.address===source.address) &&
         entry.source.value===source.value, 'MISSING')
       return {...entry.details, recovery:true}
     }
@@ -92,10 +99,13 @@ export function install(xcai) {
             locks:plan.outputs.filter(o=>members(o.address).length===2).map(o=>members(o.address))}
   }
   async function verify(d) {
-    if (!d.plan) return
-    const source=d.plan.source
-    if (!d.recovery) need(!journal.get(source), 'ALREADY_SIGNED')
-    d.confirmations=await verifyNode(source)
+    if (d.op==='connect') return
+    if (d.plan) {
+      const source=d.plan.source
+      if (!d.recovery) need(!journal.get(source), 'ALREADY_SIGNED')
+      d.confirmations=await verifyNode(d.recovery ? originalSource(source) : source)
+    }
+    if (!d.recovery) await checkpoint.writable()
   }
   function ensure(p) {
     need(pending===p && p.account===current() && p.ends>Date.now(), 'CLOSED')
@@ -151,7 +161,7 @@ export function install(xcai) {
       try {
         await journal.save(d,result,async (vault,item)=>{
           ensure(p)
-          try {await append(local,bank,vault,item)} catch {throw Error('STORAGE')}
+          try {await append(checkpoint,bank,vault,item)} catch {throw Error('STORAGE')}
         })
       } finally {busy=false}
     }
@@ -162,16 +172,27 @@ export function install(xcai) {
   function dashboard(r, sender, reply) {
     if (r.op==='state') {
       checkLock()
-      return local.get('vault').then(({vault})=>({saved:!!vault,address:account?.address}))
+      return local.get('vault').then(({vault})=>({saved:!!vault,address:account?.address,
+        readonly:checkpoint?.readonly()}))
+    }
+    if (r.op==='confirmLatest'){
+      current()
+      need(!busy && !pending,'BUSY')
+      busy=true
+      return checkpoint.confirm(r.serial,r.acknowledged).then(()=>({confirmed:true})).finally(()=>{busy=false})
     }
     if (r.op==='lock') { need(!busy,'BUSY'); lock(); return {} }
-    if (r.op==='backup') { current(); need(!busy && !pending,'BUSY'); return local.get('vault') }
+    if (r.op==='backup') {
+      current()
+      need(!busy && !pending,'BUSY')
+      return checkpoint.writable().then(()=>local.get('vault'))
+    }
     if (r.op==='list') {current();return {items:journal.list()}}
     if (r.op==='retrieve') {
       const a=current()
       const entry=journal.get(r.source)
       need(entry && !busy && !pending,'MISSING')
-      return verifyNode(entry.source).then(()=>{
+      return verifyNode(originalSource(entry.source)).then(()=>{
         need(a===current(),'LOCKED')
         return entry.result
       })
@@ -196,19 +217,20 @@ export function install(xcai) {
           const seed=await backupWallet(candidate,r.password)
           encrypted=await stage(local,await createJournal(seed,r.password))
         }
-        const log=await openJournal(await readArchive(local,encrypted),r.password)
+        const archive=await readArchive(local,encrypted)
+        const log=await openJournal(archive,r.password)
         if (!candidate) candidate=await restoreWallet(log.seedVault,r.password)
         if (xcai) {
           identity=await xcai.restoreWallet(log.seedVault,r.password)
           need(identity.publicKey===candidate.publicKey && identity.address===candidate.address)
         }
-        if (!vault) await local.set({vault:encrypted})
+        checkpoint=await activate(local,encrypted,archive,candidate,r.op==='create')
         account=candidate
         bank=encrypted.bank
         author=identity
         journal=log
         renew()
-        return {address:account.address}
+        return {address:account.address,readonly:checkpoint.readonly()}
       } finally {
         if (candidate && candidate!==account) destroyWallet(candidate)
         if (identity && identity!==author) xcai.destroyWallet(identity)
@@ -218,7 +240,7 @@ export function install(xcai) {
   }
   function errorCode(error) {
     return ['LOCKED','BUSY','ALREADY_SIGNED','CLOSED','SPENT','NODE','UNCONFIRMED',
-            'MISMATCH','MISSING','STORAGE','SEED_ONLY','INVALID_TARGET'].includes(error.message)?error.message:'INVALID'
+            'MISMATCH','MISSING','STORAGE','SEED_ONLY','INVALID_TARGET','OLD_BACKUP','UNVERIFIED'].includes(error.message)?error.message:'INVALID'
   }
   chrome.runtime.onMessageExternal.addListener((r,sender,reply)=>{
     try {

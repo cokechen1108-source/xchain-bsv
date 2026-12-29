@@ -4,6 +4,18 @@
 
 Python 在导入 [pq_network.py](../pq_network.py) 时选定网络，默认也是快测 A。`XCHAIN_BENCH8336=1` 只用于回环压测 B 网 `xchain-pq-load-v3`。封闭调难网 `xchain-pq-v3` 由现场人员按[联调手册](../../round3/field/README.md)设置已核实的 `XCHAIN_FIELD_GENESIS`。网络切换须另起进程，禁止混用测试目录、备份和签名。JS SDK 固定使用快测 A，不随 Python 环境变量切换。
 
+## 确认后再签后续交易
+
+新交易使用版本 1。抗量子签名使用随机数，共签一方在确认前重签会改变交易号，Chronicle 还会放宽版本大于 1 的普通脚本防篡改检查。先从可信本机节点确认父交易已上链并达到业务所需确认数，再签引用它的子交易或做不可逆交付。交易池回执不算上链。离线签名接口不会替调用人查确认状态。旧版本 2 的已签交易只能核验并取回原文，不改版本、不换地址、不重新签字。详见[第六轮核对说明](../../round6/sdk.md)。
+
+| 使用网络 | 单签开头 | 双签开头 |
+|---|---|---|
+| 封闭 | `xccl1:` | `xccl2:` |
+| 快测 | `xcft1:` | `xcft2:` |
+| 压测 | `xcld1:` | `xcld2:` |
+
+新付款、签字及矿池入口拒绝其他网络及旧的 `xcpq1:`、`xcpq2:` 地址。矿池只接受本网络的单签地址。应由收款人用对应钱包重新提供完整地址，禁止手改前缀。签名与交易可塑性、资金需独立专家审查。
+
 ## 复测
 
 Python 端用标准库通过 OpenSSL 3.5 以上的 libcrypto 调用 ML-DSA-44、AES-256-GCM。若系统库不满足要求，把 `XCHAIN_DEPS` 指到含 `lib/libcrypto.3.dylib` 或 `lib/libcrypto.so.3` 的安装前缀。JS 端依赖见本目录 `package.json`，在浏览器安全上下文或 Node 20.19 以上运行。esbuild 仅用于测试打包。
@@ -66,7 +78,7 @@ try {
 ## 接口和边界
 
 - JS 的 `backupWallet(wallet, password)`、`restoreWallet(backup, password)` 需 `await`，Python 的 `backup_wallet`、`restore_wallet` 为同步调用。口令至少 12 个字符，UTF-8 不超过 1024 字节。备份使用随机 16 字节盐、PBKDF2-HMAC-SHA256 600000 轮、随机 12 字节 IV、AES-256-GCM 和 16 字节标签。仅持久化加密备份，口令单独保管。销毁钱包会释放句柄、清理可写私钥缓冲，无法保证运行时的临时副本全部擦除。
-- `members(address)` 校验前缀、长度、排序和校验码，返回一个或两个单签地址。`publicAddress(publicKey)` 从 1312 字节公钥生成单签地址，Python 名为 `public_address`。地址主体为 `xcpq1:` 加一个摘要，或 `xcpq2:` 加两个互异升序摘要。摘要为 SHA-256(01 字节拼接公钥) 的小写十六进制，主体后追加其 ASCII 字节的 SHA-256 前 8 个十六进制字符。`lockHex` 和 `lock_hex` 返回对应锁定脚本。
+- `members(address)` 校验前缀、长度、排序和校验码，返回一个或两个单签地址。`publicAddress(publicKey)` 从 1312 字节公钥生成单签地址，Python 名为 `public_address`。地址主体为本网络的单签前缀加一个摘要，或双签前缀加两个互异升序摘要。摘要为 SHA-256(01 字节拼接公钥) 的小写十六进制，主体后追加其 ASCII 字节的 SHA-256 前 8 个十六进制字符。`lockHex` 和 `lock_hex` 返回对应锁定脚本。
 - `signMessage(wallet, origin, message)` 和 `verifyMessage(origin, message, proof)` 对应 Python 的 `sign_message`、`verify_message`。网页签名域与交易签名域分开。来源必须取自浏览器实际页面，使用规范小写 HTTPS 来源或本机 localhost、127.0.0.1 的 HTTP 来源，不带路径。消息为 1 至 16384 字节 UTF-8。调用方还要核对 `publicAddress(proof.publicKey)` 与预期地址相同，并自行生成和消费一次性挑战。
 - 交易只接收普通 JSON。来源为单个未花费输出，交易号为显示顺序的小写十六进制，序号从 0 开始，金额用最小单位整数。费率为每 1000 字节的最小单位数，SDK 接受 1 至 100000000 整数，手续费按完整签名后的字节数向上取整。该范围是输入校验，节点接收和矿工打包仍受实际策略影响。
 - `payment(source, to, amount, rate)` 支持支付至单签或双方地址，找零固定回付款地址。恰好付清金额和无找零交易费时省略找零。差额不够含找零交易费就拒绝。`release(source, to, rate)` 付给共签双方之一，`split(source, rate)` 扣费后对半分，余 1 单位时给排序靠后的地址。

@@ -102,7 +102,7 @@ def run(args):
         wait(lambda: (args.lab/'samples.jsonl').exists() and
              CHAIN in (args.lab/'samples.jsonl').read_text(), 'resource sampler', seconds=90)
         lock = keylock(a)
-        height = 6+args.blocks*len(KINDS)+100
+        height = 6+args.blocks*len(KINDS)+500
         for _ in range(height):
             tip = mine(rpc,lock)
         wait_tip([peer],tip)

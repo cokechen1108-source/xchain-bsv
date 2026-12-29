@@ -400,9 +400,9 @@ def main():
     parser.set_defaults(pqlan=None)
     parser.add_argument('--port', type=int, default=0)
     args = parser.parse_args()
-    password = os.environ.pop('XCHAIN_STRATUM_PASSWORD')
     payout = bytes.fromhex(lock_hex(args.address))
-    require(len(payout) == 37, 'use a single-key address')
+    require(len(payout) == 37, '奖励地址须为本网络单签地址')
+    password = os.environ.pop('XCHAIN_STRATUM_PASSWORD')
     args.data.mkdir(mode=0o700, parents=True, exist_ok=False)
     one, two, three = ports(3)
     with ExitStack() as stack:
