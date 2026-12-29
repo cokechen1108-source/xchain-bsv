@@ -1,0 +1,52 @@
+{
+  "document": "xchain/round5/BUILD-LINUX.md",
+  "sha256": "b71ba15d883e7d1dbd29e7b11f0e076760401ef319904f5d30c33563ff06791e",
+  "linux_run_this_round": false,
+  "shell_syntax_ok": true,
+  "checked_local_links": 8,
+  "cmake_argv_matching_appendix_A": [
+    [
+      "cmake",
+      "-S",
+      ".",
+      "-B",
+      "$BUILD",
+      "-G",
+      "Ninja",
+      "-DCMAKE_BUILD_TYPE=Release",
+      "-DCMAKE_PREFIX_PATH=$XCHAIN_DEPS",
+      "-DOPENSSL_ROOT_DIR=$XCHAIN_DEPS",
+      "-DCMAKE_C_FLAGS_RELEASE=-O2 -g0 -Wno-error=address",
+      "-DCMAKE_CXX_FLAGS_RELEASE=-O2 -g0 -Wno-error=address",
+      "-DBUILD_BITCOIN_WALLET=OFF",
+      "-DBUILD_BITCOIN_ZMQ=OFF",
+      "-DBUILD_BITCOIN_UPNP=OFF",
+      "-DBUILD_BITCOIN_BENCH=OFF",
+      "-DENABLE_TCMALLOC=OFF",
+      "-DUSE_HARDENING=ON",
+      "-Denable_debug=OFF"
+    ],
+    [
+      "cmake",
+      "--build",
+      "$BUILD",
+      "--target",
+      "bitcoind",
+      "--target",
+      "bitcoin-cli",
+      "--parallel",
+      "16"
+    ]
+  ],
+  "historic_arm64_commands_with_flags_in_order": {
+    "B-v4": 1,
+    "B-v3": 1,
+    "B-v2": 1
+  },
+  "unmodified_BSV_blobs": {
+    "src/leveldb/crc32c/src/crc32c_arm64_check.h": "62a07aba09c6b07fb134e5ef3f27830f3ec8e9cb",
+    "src/sync.h": "54297173879b1e556a8601c1565a9a095ca55610"
+  },
+  "changed_cmake_files": [],
+  "independent_review": "pending"
+}

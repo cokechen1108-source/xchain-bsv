@@ -1,0 +1,332 @@
+{
+  "daemon": "e49c5f91d05aa646325086c170f08ede6cf44deef09ef3afcd363589caef2267",
+  "rows": [
+    {
+      "network": "xchain-pq-fast-v3",
+      "kind": "single",
+      "blocks": 1,
+      "checks": 1024,
+      "txs": 1024,
+      "bytes_min": 3931351,
+      "bytes_max": 3931351,
+      "tps": 8.533333333333333,
+      "rejected": 0,
+      "submitted": 1024,
+      "samples": 5,
+      "rejected_pct": 0.0,
+      "sync_ms": {
+        "p50": 129.827333,
+        "p95": 129.827333
+      },
+      "submit_ms": {
+        "p50": 123.175833,
+        "p95": 123.175833
+      },
+      "end_to_end_ms": {
+        "p50": 253.003166,
+        "p95": 253.003166
+      },
+      "admission_ms": {
+        "p50": 335.69,
+        "p95": 335.69
+      },
+      "origin": {
+        "cpu_pct": 75.1,
+        "rss_mib": 214.59375,
+        "connect_ms": {
+          "p50": 29.2,
+          "p95": 29.2
+        },
+        "validate_ms": {
+          "p50": 21.92,
+          "p95": 21.92
+        }
+      },
+      "replica": {
+        "cpu_pct": 77.4,
+        "rss_mib": 163.296875,
+        "connect_ms": {
+          "p50": 23.14,
+          "p95": 23.14
+        },
+        "validate_ms": {
+          "p50": 16.34,
+          "p95": 16.34
+        }
+      }
+    },
+    {
+      "network": "xchain-pq-fast-v3",
+      "kind": "dual",
+      "blocks": 1,
+      "checks": 1024,
+      "txs": 512,
+      "bytes_min": 3880663,
+      "bytes_max": 3880663,
+      "tps": 4.266666666666667,
+      "rejected": 0,
+      "submitted": 512,
+      "samples": 5,
+      "rejected_pct": 0.0,
+      "sync_ms": {
+        "p50": 233.461292,
+        "p95": 233.461292
+      },
+      "submit_ms": {
+        "p50": 113.456333,
+        "p95": 113.456333
+      },
+      "end_to_end_ms": {
+        "p50": 346.917625,
+        "p95": 346.917625
+      },
+      "admission_ms": {
+        "p50": 287.579958,
+        "p95": 287.579958
+      },
+      "origin": {
+        "cpu_pct": 67.6,
+        "rss_mib": 225.21875,
+        "connect_ms": {
+          "p50": 27.25,
+          "p95": 27.25
+        },
+        "validate_ms": {
+          "p50": 16.8,
+          "p95": 16.8
+        }
+      },
+      "replica": {
+        "cpu_pct": 70.5,
+        "rss_mib": 175.609375,
+        "connect_ms": {
+          "p50": 24.41,
+          "p95": 24.41
+        },
+        "validate_ms": {
+          "p50": 18.47,
+          "p95": 18.47
+        }
+      }
+    },
+    {
+      "network": "xchain-pq-fast-v3",
+      "kind": "mix",
+      "blocks": 1,
+      "checks": 1024,
+      "txs": 768,
+      "bytes_min": 5873367,
+      "bytes_max": 5873367,
+      "tps": 6.4,
+      "rejected": 0,
+      "submitted": 768,
+      "samples": 7,
+      "rejected_pct": 0.0,
+      "sync_ms": {
+        "p50": 255.668916,
+        "p95": 255.668916
+      },
+      "submit_ms": {
+        "p50": 155.048709,
+        "p95": 155.048709
+      },
+      "end_to_end_ms": {
+        "p50": 410.717625,
+        "p95": 410.717625
+      },
+      "admission_ms": {
+        "p50": 345.675459,
+        "p95": 345.675459
+      },
+      "origin": {
+        "cpu_pct": 76.1,
+        "rss_mib": 275.4375,
+        "connect_ms": {
+          "p50": 22.66,
+          "p95": 22.66
+        },
+        "validate_ms": {
+          "p50": 17.31,
+          "p95": 17.31
+        }
+      },
+      "replica": {
+        "cpu_pct": 68.4,
+        "rss_mib": 186.90625,
+        "connect_ms": {
+          "p50": 23.49,
+          "p95": 23.49
+        },
+        "validate_ms": {
+          "p50": 18.23,
+          "p95": 18.23
+        }
+      }
+    },
+    {
+      "network": "xchain-pq-load-v3",
+      "kind": "single",
+      "blocks": 1,
+      "checks": 8336,
+      "txs": 8336,
+      "bytes_min": 32002119,
+      "bytes_max": 32002119,
+      "tps": 69.46666666666667,
+      "rejected": 0,
+      "submitted": 8336,
+      "samples": 38,
+      "rejected_pct": 0.0,
+      "sync_ms": {
+        "p50": 575.850792,
+        "p95": 575.850792
+      },
+      "submit_ms": {
+        "p50": 967.433958,
+        "p95": 967.433958
+      },
+      "end_to_end_ms": {
+        "p50": 1543.28475,
+        "p95": 1543.28475
+      },
+      "admission_ms": {
+        "p50": 2867.4565,
+        "p95": 2867.4565
+      },
+      "origin": {
+        "cpu_pct": 108.5,
+        "rss_mib": 604.09375,
+        "connect_ms": {
+          "p50": 139.2,
+          "p95": 139.2
+        },
+        "validate_ms": {
+          "p50": 122.77,
+          "p95": 122.77
+        }
+      },
+      "replica": {
+        "cpu_pct": 245.6,
+        "rss_mib": 307.03125,
+        "connect_ms": {
+          "p50": 142.19,
+          "p95": 142.19
+        },
+        "validate_ms": {
+          "p50": 125.1,
+          "p95": 125.1
+        }
+      }
+    },
+    {
+      "network": "xchain-pq-load-v3",
+      "kind": "dual",
+      "blocks": 1,
+      "checks": 8336,
+      "txs": 4168,
+      "bytes_min": 31589487,
+      "bytes_max": 31589487,
+      "tps": 34.733333333333334,
+      "rejected": 0,
+      "submitted": 4168,
+      "samples": 37,
+      "rejected_pct": 0.0,
+      "sync_ms": {
+        "p50": 715.188458,
+        "p95": 715.188458
+      },
+      "submit_ms": {
+        "p50": 978.049917,
+        "p95": 978.049917
+      },
+      "end_to_end_ms": {
+        "p50": 1693.238375,
+        "p95": 1693.238375
+      },
+      "admission_ms": {
+        "p50": 2715.424625,
+        "p95": 2715.424625
+      },
+      "origin": {
+        "cpu_pct": 113.5,
+        "rss_mib": 700.453125,
+        "connect_ms": {
+          "p50": 184.14,
+          "p95": 184.14
+        },
+        "validate_ms": {
+          "p50": 149.56,
+          "p95": 149.56
+        }
+      },
+      "replica": {
+        "cpu_pct": 250.0,
+        "rss_mib": 407.96875,
+        "connect_ms": {
+          "p50": 149.77,
+          "p95": 149.77
+        },
+        "validate_ms": {
+          "p50": 134.86,
+          "p95": 134.86
+        }
+      }
+    },
+    {
+      "network": "xchain-pq-load-v3",
+      "kind": "mix",
+      "blocks": 1,
+      "checks": 8336,
+      "txs": 6252,
+      "bytes_min": 47811343,
+      "bytes_max": 47811343,
+      "tps": 52.1,
+      "rejected": 0,
+      "submitted": 6252,
+      "samples": 46,
+      "rejected_pct": 0.0,
+      "sync_ms": {
+        "p50": 882.194708,
+        "p95": 882.194708
+      },
+      "submit_ms": {
+        "p50": 1263.950625,
+        "p95": 1263.950625
+      },
+      "end_to_end_ms": {
+        "p50": 2146.145333,
+        "p95": 2146.145333
+      },
+      "admission_ms": {
+        "p50": 3114.414584,
+        "p95": 3114.414584
+      },
+      "origin": {
+        "cpu_pct": 257.1,
+        "rss_mib": 1085.421875,
+        "connect_ms": {
+          "p50": 153.02,
+          "p95": 153.02
+        },
+        "validate_ms": {
+          "p50": 128.16,
+          "p95": 128.16
+        }
+      },
+      "replica": {
+        "cpu_pct": 220.5,
+        "rss_mib": 496.59375,
+        "connect_ms": {
+          "p50": 153.47,
+          "p95": 153.47
+        },
+        "validate_ms": {
+          "p50": 135.24,
+          "p95": 135.24
+        }
+      }
+    }
+  ],
+  "blocks": 6,
+  "submitted": 21060,
+  "samples": 138
+}

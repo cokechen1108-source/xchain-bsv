@@ -1,0 +1,1 @@
+{"accepted_tip": "0d171c1f39c898bf36030ac9679f8a28a091270af70f7f6071af7169c2eab900", "bytes": 3839, "case": "fee-policy", "fee": 1000, "mining_per_kB": [1, 10000], "nodes": 2, "pool_per_kB": [0, 0], "template_selected": [true, false], "transaction": "8681108c7279c70ab4575d25a1c36e50ce4b1cca0e22f0b9549fbd378d22f7c5"}

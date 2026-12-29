@@ -1,0 +1,94 @@
+{
+  "startup_sha256": "62fc16b45915eabc4ce89e14a556f40c73bb5ae663ac10c80e79b81e93b97b55",
+  "startup_byte_exact": true,
+  "source_sha256": {
+    "bitcoind.cpp": "fa6ad817764b673078f0b71169ea689c0a026652c93e94ece1138e6df9c2cd14",
+    "chainparams.cpp": "49ea4198f5aa2cdcdac130f6a2a8f588e70fa78c44a9809ff7ad940a727b8c21"
+  },
+  "private_target_change": [
+    "0x1a0290ef",
+    "0x207fffff"
+  ],
+  "daemon_sha256": "e49c5f91d05aa646325086c170f08ede6cf44deef09ef3afcd363589caef2267",
+  "stamp": 1798502400,
+  "fixtures": [
+    {
+      "hash": "3fe61806a1f6c86296d34668a28751b602e1a3b19e3d049bb7cf0eca1b5c8348",
+      "nonce": 0,
+      "meets_test_target": true
+    },
+    {
+      "hash": "f1c3f045a8e31e8d4361011ebd6e3310184f589ca1a9da08ede92612cabb3e19",
+      "nonce": 2,
+      "meets_test_target": false
+    }
+  ],
+  "test_process": [
+    {
+      "case": "future",
+      "genesis_minus_clock_s": 1,
+      "output": "创世时间在未来，请等本机时钟自然追上，不要改系统时间或证明"
+    },
+    {
+      "case": "equal",
+      "genesis_minus_clock_s": 0,
+      "output": "accepted"
+    },
+    {
+      "case": "past",
+      "genesis_minus_clock_s": -300,
+      "output": "accepted"
+    },
+    {
+      "case": "missing-proof",
+      "genesis_minus_clock_s": 1,
+      "output": "Closed PQ v3 requires a mined -pqgenesis seal"
+    },
+    {
+      "case": "malformed-proof",
+      "genesis_minus_clock_s": 1,
+      "output": "Invalid PQ genesis seal"
+    },
+    {
+      "case": "wrong-hash",
+      "genesis_minus_clock_s": 1,
+      "output": "Invalid PQ genesis hash or proof of work"
+    },
+    {
+      "case": "insufficient-work",
+      "genesis_minus_clock_s": 1,
+      "output": "Invalid PQ genesis hash or proof of work"
+    },
+    {
+      "case": "missing-pin",
+      "genesis_minus_clock_s": 1,
+      "output": "请用 -pqexpected 显式指定经独立核对的预期创世指纹（64 位小写十六进制）"
+    },
+    {
+      "case": "invalid-pin",
+      "genesis_minus_clock_s": 1,
+      "output": "请用 -pqexpected 显式指定经独立核对的预期创世指纹（64 位小写十六进制）"
+    },
+    {
+      "case": "different-pin",
+      "genesis_minus_clock_s": 1,
+      "output": "创世指纹不一致，拒绝启动。本机=3fe61806a1f6c86296d34668a28751b602e1a3b19e3d049bb7cf0eca1b5c8348 预期=f1c3f045a8e31e8d4361011ebd6e3310184f589ca1a9da08ede92612cabb3e19"
+    }
+  ],
+  "production_rejections": [
+    {
+      "case": "unknown-option",
+      "exit_code": 1,
+      "message": "PQ startup rejected: Unsupported -xchainpq argument",
+      "untouched": true
+    },
+    {
+      "case": "private-proof",
+      "exit_code": 1,
+      "message": "PQ startup rejected: Invalid PQ genesis hash or proof of work",
+      "untouched": true
+    }
+  ],
+  "production_genesis_solved": false,
+  "passed": true
+}
