@@ -5,10 +5,12 @@ import json
 from pathlib import Path
 import shlex
 import subprocess
+import sys
 import tarfile
 import tempfile
 
 from ..m2 import sdk
+from ..round7.probe_link import link_command
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -47,7 +49,7 @@ def build(directory, tmp, previous):
     link[link.index(old)] = str(obj)
     link[link.index('-o')+1] = str(exe)
     subprocess.run([*flags,'-c',HERE/'chronicle.cpp','-o',obj],cwd=directory,check=True)
-    subprocess.run(link,cwd=directory,check=True)
+    subprocess.run(link_command(link),cwd=directory,check=True)
     return exe
 
 
@@ -144,7 +146,14 @@ if __name__=='__main__':
     assert sdk.network=='xchain-pq-fast-v4'
     vectors=list(fixtures())
     current=run(args.build,False,vectors)
-    old=run(args.previous,True,vectors) if args.previous else None
+    old=None
+    if args.previous:
+        # The round-five libraries require v3 signatures. Use the original
+        # cases in their own process so the imported v4 SDK cannot leak in.
+        archived = subprocess.check_output(
+            [sys.executable, '-B', '-m', 'xchain.round7.regress', 'eras', 'before',
+             '--build', str(args.previous.resolve(strict=True))], cwd=ROOT, text=True)
+        old=json.loads(archived)['results']
     if old:
         assert current['pq']==old['pq']
     print(json.dumps(dict(previous=old,current=current,matching_pq_rows=len(current['pq']) if old else None,

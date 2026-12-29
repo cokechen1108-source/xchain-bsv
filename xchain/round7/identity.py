@@ -9,6 +9,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 
 from .derive import derive
+from .probe_link import link_command
 from ..round3.genesis import header
 from ..m2 import pq_network
 
@@ -66,7 +67,7 @@ def inspect(build, folder):
     link[link.index('-o')+1] = exe
     subprocess.run([*flags[:flags.index('-MD')],'-c',Path(__file__).with_suffix('.cpp').resolve(),
                     '-o',obj],cwd=build,check=True)
-    subprocess.run(link,cwd=build,check=True)
+    subprocess.run(link_command(link),cwd=build,check=True)
     return subprocess.check_output([exe],cwd=folder,text=True).splitlines()
 
 

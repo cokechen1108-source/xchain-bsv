@@ -6,6 +6,8 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
+import platform
+import re
 import socket
 import subprocess
 import sys
@@ -18,13 +20,20 @@ from accept import CHAIN, FIELD, GENESIS, HOST, LOAD, check, node, ports, report
 
 # Historical, immutable sources. Never substitute a v4 packet with edited magic.
 OLD = {
-    'm1': ('91d69a8', '361099d0d4fce99b4dd77547f7e5a76d703fc81e0024de09906be832ee920f8c'),
-    'm2': ('9345d1b', '24cebd6749eaf4c10f2705e1be336ccf14a925dc13e0e649a5e5cec877028b19'),
-    'v2': ('9301b8b', '762063c378992aa7727588a314bf9f3315f51f83a6bc7810589721c110b24d03'),
-    'third': ('e7afdba', 'f5ca3975522afb08f160010dfb7963f79efa437578e67722abc14baaaaad5847'),
-    'fourth': ('91e121b', 'e49c5f91d05aa646325086c170f08ede6cf44deef09ef3afcd363589caef2267'),
-    'fifth': ('ad31ba2', 'e49c5f91d05aa646325086c170f08ede6cf44deef09ef3afcd363589caef2267'),
-    'sixth': ('21a9d37', '6b122318793ba9c809636930c685d368e55551ff79e949210dfe8d99a32d898d'),
+    'm1': ('91d69a8eded55805dd82f173aeeb2d5f4bc71b68',
+           '361099d0d4fce99b4dd77547f7e5a76d703fc81e0024de09906be832ee920f8c'),
+    'm2': ('9345d1b5e98a0a22ce7d7b1a5a8bdbf9250c6043',
+           '24cebd6749eaf4c10f2705e1be336ccf14a925dc13e0e649a5e5cec877028b19'),
+    'v2': ('9301b8b2d6f5252bb212c96d5463fe62bf59b1fa',
+           '762063c378992aa7727588a314bf9f3315f51f83a6bc7810589721c110b24d03'),
+    'third': ('e7afdba7bcc4a82c9e4db4e7dba98ed071fa5c31',
+              'f5ca3975522afb08f160010dfb7963f79efa437578e67722abc14baaaaad5847'),
+    'fourth': ('91e121b0e06275af5bcf8bd5b3a6cd1af1e0a28f',
+               'e49c5f91d05aa646325086c170f08ede6cf44deef09ef3afcd363589caef2267'),
+    'fifth': ('ad31ba262ad5fb703cbe565367b77b1c152d2b50',
+              'e49c5f91d05aa646325086c170f08ede6cf44deef09ef3afcd363589caef2267'),
+    'sixth': ('21a9d37ce53ff3860c332a8b961c8dbb8f19582c',
+              '6b122318793ba9c809636930c685d368e55551ff79e949210dfe8d99a32d898d'),
 }
 V3 = {
     'fast': ('xchain-pq-fast-v3', '91b44d63', '4bfb8c37',
@@ -197,10 +206,49 @@ def positive(daemon, root, target):
     report('positive', network=CHAIN, genesis=GENESIS, peers_each=1, disk=target['disk'])
 
 
+def unique_fields(pairs):
+    fields = dict(pairs)
+    check(len(fields) == len(pairs), 'duplicate field in build manifest')
+    return fields
+
+
+def fingerprints(manifest, paths):
+    """Read trusted build records independently of the files under test."""
+    if manifest is None:
+        print('fingerprint_source=mac-archive', file=sys.stderr, flush=True)
+        return {key: digest for key, (_, digest) in OLD.items()}
+
+    raw = manifest.read_bytes()
+    print('fingerprint_source=platform-build manifest_sha256=' + sha256(raw).hexdigest(),
+          file=sys.stderr, flush=True)
+    data = json.loads(raw.decode('utf-8'), object_pairs_hook=unique_fields)
+    check(isinstance(data, dict) and data.keys() == {'platform', 'machine', 'binaries'},
+          'build manifest fields')
+    check(data['platform'] == sys.platform and data['machine'] == platform.machine(),
+          'build manifest platform or machine')
+    rows = data['binaries']
+    check(isinstance(rows, dict) and rows.keys() == OLD.keys(), 'build manifest revisions')
+    check(len({paths[key] for key in OLD}) == len(OLD), 'duplicate historical program path')
+    expected = {}
+    for key, (commit, _) in OLD.items():
+        row = rows[key]
+        check(isinstance(row, dict) and row.keys() == {'commit', 'path', 'sha256'},
+              'build manifest fields ' + key)
+        check(row['commit'] == commit, 'build manifest commit ' + key)
+        check(isinstance(row['path'], str) and Path(row['path']).is_absolute() and
+              Path(row['path']).resolve(strict=True) == paths[key], 'build manifest path ' + key)
+        check(isinstance(row['sha256'], str) and re.fullmatch('[0-9a-f]{64}', row['sha256']),
+              'build manifest sha256 ' + key)
+        expected[key] = row['sha256']
+    return expected
+
+
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     for key in (*OLD, 'daemon', 'scratch'):
         cli.add_argument('--' + key, type=Path, required=True)
+    cli.add_argument('--build-manifest', type=Path,
+                     help='trusted build records for this platform (default: Mac archive)')
     args = cli.parse_args()
     networks = derive()
     mode = 'load' if LOAD == '1' else 'fast'
@@ -208,11 +256,12 @@ def main():
     check(not FIELD and target['network'] == CHAIN and target['genesis'] == GENESIS,
           'only real v4 loopback fast and load targets')
     daemons = {'current': args.daemon.resolve(strict=True)}
-    for key, (commit, expected) in OLD.items():
-        path = getattr(args, key).resolve(strict=True)
-        check(sha256(path.read_bytes()).hexdigest() == expected, 'old binary ' + key)
-        daemons[key] = path
-        report('binary', revision=key, commit=commit, sha256=expected)
+    daemons.update({key: getattr(args, key).resolve(strict=True) for key in OLD})
+    expected = fingerprints(args.build_manifest, daemons)
+    for key, (commit, _) in OLD.items():
+        actual = sha256(daemons[key].read_bytes()).hexdigest()
+        check(actual == expected[key], 'old binary ' + key)
+        report('binary', revision=key, commit=commit[:7], sha256=actual)
     daemon = daemons['current']
     digest = sha256(daemon.read_bytes()).hexdigest()
     report('binary', revision='current', sha256=digest)

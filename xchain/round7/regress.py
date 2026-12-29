@@ -44,6 +44,21 @@ def direct(directory, lab, old):
     test.output('complete',side=side,passed=True)
 
 
+class _BeforeCommands:
+    """Local adapter for the frozen chronicle.py, which runs compile then link."""
+    def __getattr__(self, name):
+        return getattr(subprocess, name)
+
+    def run(self, argv, **options):
+        if '-c' not in argv:
+            if __package__:
+                from .probe_link import link_command
+            else:
+                from probe_link import link_command
+            argv = link_command(argv)
+        return subprocess.run(argv, **options)
+
+
 def exercise(args, folder):
     old = args.side=='before'
     if old:
@@ -53,6 +68,9 @@ def exercise(args, folder):
     elif args.case=='eras':
         from xchain.round6 import chronicle
         chronicle.ROOT = ROOT
+        if old:
+            # Change only this temporary module's binding, not subprocess.run.
+            chronicle.subprocess = _BeforeCommands()
         result = chronicle.run(args.build,old,list(chronicle.fixtures()))
         print(json.dumps(dict(network=chronicle.sdk.network, results=result),indent=2))
     else:

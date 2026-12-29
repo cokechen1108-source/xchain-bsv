@@ -39,3 +39,63 @@ for mode in 0 1; do
   tail -1 "$lab/target-$mode.jsonl"
 done
 ```
+
+## 第八轮补跑时使用本平台的构建记录
+
+默认不加参数，仍逐一核对上表七份旧程序的 Mac 归档指纹。仅当本次从已核实的源码独立重建旧程序时，才加 `--build-manifest FILE`。不能直接对待测程序现算指纹填入清单。这会让错误的程序也通过核对。清单应取自可信的构建记录，程序只能验证文件与记录一致，无法独立证明记录的来源。
+
+**第五轮要用 `ad31ba2`。** 第七轮 Linux 归档的 [fifth/commit.txt](../../doc/xchain/PR1-第七轮-Linux-20261229/evidence/build/fifth/commit.txt) 记录的是 `b7127c0`。即使两版节点源码相同，也必须按 `ad31ba2` 在新目录构建，保留新记录。不得改写原提交号、原报告或清单中的提交号来通过检查。第四、五轮即便指纹相同，也要分别使用各自构建路径。
+
+每次构建前确认源码目录干净，用 `git rev-parse HEAD` 记录完整提交号。构建成功后，在对应构建目录用 `sha256sum src/bitcoind src/bitcoin-cli` 记录指纹，Mac 可用 `shasum -a 256`。两份原始记录分别保存到同一轮构建证据的 `<版本>/commit.txt` 和 `<版本>/programs.sha256`。保留构建日志、平台和工具链信息。第七轮用过的[构建步骤](../../doc/xchain/PR1-第七轮-Linux-20261229/evidence/commands/build.txt)可参考，不能拿上次的指纹替代这次记录。
+
+清单采用 UTF-8 JSON。顶层仅含 `platform`、`machine` 和 `binaries`，前两项分别取当前 Python 的 `sys.platform` 和 `platform.machine()`。`binaries` 以七个版本名为键。每项仅含完整 40 位源码提交号 `commit`、可执行文件绝对路径 `path`、64 位小写十六进制指纹 `sha256`。缺项、多项、重复键、平台或架构不符、提交号不符、路径不符、重复真实路径、指纹不符均在启动节点前停止。不会回退到默认模式。
+
+从仓库根目录运行，先按上节设置所有程序路径和 `XCHAIN_DEPS`。另设 `BUILD_RECORDS` 指向本次七组独立构建记录所在目录。先核对构建日志中的平台、路径和来源，再用下列命令汇总。
+
+```bash
+set -eu
+umask 077
+unset XCHAIN_FIELD_GENESIS
+lab=$(mktemp -d)
+export MANIFEST="$lab/old-builds.json"
+export BUILD_RECORDS M1 M2 OLD_DAEMON PREV FOURTH BASELINE SIX
+python3 -B - <<'PY'
+import json, os, platform, re, sys
+from pathlib import Path
+from xchain.round7.peers import OLD
+
+records = Path(os.environ['BUILD_RECORDS'])
+binaries = {}
+variables = dict(m1='M1', m2='M2', v2='OLD_DAEMON', third='PREV',
+                 fourth='FOURTH', fifth='BASELINE', sixth='SIX')
+for key, variable in variables.items():
+    path = Path(os.environ[variable])
+    if key in ('fifth', 'sixth'):
+        path /= 'src/bitcoind'
+    source = records / key
+    commit = (source / 'commit.txt').read_text().strip()
+    if commit != OLD[key][0]:
+        raise SystemExit('unexpected build commit for ' + key)
+    lines = (source / 'programs.sha256').read_text().splitlines()
+    digest, = [line.split()[0] for line in lines if line.split()[1:] == ['src/bitcoind']]
+    if not re.fullmatch('[0-9a-f]{64}', digest):
+        raise SystemExit('invalid build digest for ' + key)
+    binaries[key] = dict(commit=commit, path=str(path.resolve(strict=True)), sha256=digest)
+data = dict(platform=sys.platform, machine=platform.machine(), binaries=binaries)
+with Path(os.environ['MANIFEST']).open('x', encoding='utf-8') as stream:
+    print(json.dumps(data, indent=2), file=stream)
+PY
+
+for mode in 0 1; do
+  XCHAIN_BENCH8336="$mode" python3 -B -m xchain.round7.peers \
+    --scratch "$lab" --daemon "$DAEMON" --m1 "$M1" --m2 "$M2" \
+    --v2 "$OLD_DAEMON" --third "$PREV" --fourth "$FOURTH" \
+    --fifth "$BASELINE/src/bitcoind" --sixth "$SIX/src/bitcoind" \
+    --build-manifest "$MANIFEST" \
+    > "$lab/target-$mode.jsonl" 2> "$lab/target-$mode.stderr"
+  cat "$lab/target-$mode.stderr"
+  tail -1 "$lab/target-$mode.jsonl"
+done
+```
+
+保留清单、两份标准错误输出和两份 JSONL。标准错误中的 `fingerprint_source=mac-archive` 表示使用 Mac 归档指纹，`fingerprint_source=platform-build` 表示使用本平台构建指纹，后者同时记录清单原始字节的 SHA-256。JSONL 格式不变，`binary` 行保留原短提交号和实际程序指纹。两组都要核对 `complete` 行的 `foreign_rejected` 为 13、`passed` 为真，并逐项核对同网正例和旧目录指纹前后一致。
