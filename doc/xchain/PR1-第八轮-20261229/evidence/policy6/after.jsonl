@@ -1,0 +1,15 @@
+{"case": "large-tx", "bytes": 1015841, "fee_units": 2000, "outputs": 22001, "pool": false, "reason": "64: pq-tx-size-policy", "local_rpc_ms": 25.773708}
+{"case": "large-tx-block", "accepted": true, "both_agree": true, "local_submit_ms": 45.127667}
+{"case": "zero-memo", "bytes": 69389, "fee_units": 100, "outputs": 2, "pool": false, "reason": "64: pq-nonstandard-output", "local_rpc_ms": 2.003}
+{"case": "zero-memo-block", "accepted": true, "both_agree": true, "local_submit_ms": 5.797458}
+{"case": "split-memo", "bytes": 69398, "fee_units": 100, "outputs": 3, "pool": false, "reason": "64: pq-nonstandard-output", "local_rpc_ms": 2.79725}
+{"case": "split-memo-block", "accepted": true, "both_agree": true, "local_submit_ms": 7.981791}
+{"case": "tiny-outputs", "bytes": 95841, "fee_units": 200, "outputs": 2001, "pool": false, "reason": "64: pq-nonstandard-output", "local_rpc_ms": 2.97375}
+{"case": "tiny-outputs-block", "accepted": true, "both_agree": true, "local_submit_ms": 9.849458}
+{"case": "threshold", "bytes": 69434, "fee_units": 100, "outputs": 3, "pool": true, "reason": null, "local_rpc_ms": 4.484459}
+{"case": "threshold-block", "accepted": true, "both_agree": true, "local_submit_ms": 11.391417}
+{"case": "single", "bytes": 3839, "fee_units": 100, "outputs": 1, "pool": true, "reason": null, "local_rpc_ms": 2.430959}
+{"case": "single-block", "accepted": true, "both_agree": true, "local_submit_ms": 7.750125}
+{"case": "excess-count", "bytes": 98049, "fee_units": 200, "outputs": 2049, "pool": false, "reason": "64: pq-nonstandard-output", "local_rpc_ms": 5.570834}
+{"case": "excess-count-block", "accepted": true, "both_agree": true, "local_submit_ms": 15.815458}
+{"case": "block", "tx_bytes": 8950500, "tx_count": 130, "total_fee_units": 26000, "selected_count": 116, "selected_bytes": 7986600, "admission_rpc_ms": 241.997292, "local_submit_ms": 223.082208, "external_block_accepted": true, "peer_agrees": true, "baseline": false, "daemon": "2cd254f8bf681171d3590d788db1535995220fcac6f0849b38552a833e97ffd2"}

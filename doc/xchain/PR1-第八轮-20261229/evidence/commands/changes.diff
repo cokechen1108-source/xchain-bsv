@@ -1,0 +1,225 @@
+diff --git a/xchain/round6/chronicle.py b/xchain/round6/chronicle.py
+index 860d0c8..39f7ac4 100644
+--- a/xchain/round6/chronicle.py
++++ b/xchain/round6/chronicle.py
+@@ -7,0 +8 @@ import subprocess
++import sys
+@@ -11,0 +13 @@ from ..m2 import sdk
++from ..round7.probe_link import link_command
+@@ -50 +52 @@ def build(directory, tmp, previous):
+-    subprocess.run(link,cwd=directory,check=True)
++    subprocess.run(link_command(link),cwd=directory,check=True)
+@@ -147 +149,8 @@ if __name__=='__main__':
+-    old=run(args.previous,True,vectors) if args.previous else None
++    old=None
++    if args.previous:
++        # The round-five libraries require v3 signatures. Use the original
++        # cases in their own process so the imported v4 SDK cannot leak in.
++        archived = subprocess.check_output(
++            [sys.executable, '-B', '-m', 'xchain.round7.regress', 'eras', 'before',
++             '--build', str(args.previous.resolve(strict=True))], cwd=ROOT, text=True)
++        old=json.loads(archived)['results']
+diff --git a/xchain/round7/identity.py b/xchain/round7/identity.py
+index 6162112..6df35dc 100644
+--- a/xchain/round7/identity.py
++++ b/xchain/round7/identity.py
+@@ -11,0 +12 @@ from .derive import derive
++from .probe_link import link_command
+@@ -69 +70 @@ def inspect(build, folder):
+-    subprocess.run(link,cwd=build,check=True)
++    subprocess.run(link_command(link),cwd=build,check=True)
+diff --git a/xchain/round7/peers.md b/xchain/round7/peers.md
+index 006c288..9a2aea7 100644
+--- a/xchain/round7/peers.md
++++ b/xchain/round7/peers.md
+@@ -41,0 +42,60 @@ done
++
++## 第八轮补跑时使用本平台的构建记录
++
++默认不加参数，仍逐一核对上表七份旧程序的 Mac 归档指纹。仅当本次从已核实的源码独立重建旧程序时，才加 `--build-manifest FILE`。不能直接对待测程序现算指纹填入清单。这会让错误的程序也通过核对。清单应取自可信的构建记录，程序只能验证文件与记录一致，无法独立证明记录的来源。
++
++**第五轮要用 `ad31ba2`。** 第七轮 Linux 归档的 [fifth/commit.txt](../../doc/xchain/PR1-第七轮-Linux-20261229/evidence/build/fifth/commit.txt) 记录的是 `b7127c0`。即使两版节点源码相同，也必须按 `ad31ba2` 在新目录构建，保留新记录。不得改写原提交号、原报告或清单中的提交号来通过检查。第四、五轮即便指纹相同，也要分别使用各自构建路径。
++
++每次构建前确认源码目录干净，用 `git rev-parse HEAD` 记录完整提交号。构建成功后，在对应构建目录用 `sha256sum src/bitcoind src/bitcoin-cli` 记录指纹，Mac 可用 `shasum -a 256`。两份原始记录分别保存到同一轮构建证据的 `<版本>/commit.txt` 和 `<版本>/programs.sha256`。保留构建日志、平台和工具链信息。第七轮用过的[构建步骤](../../doc/xchain/PR1-第七轮-Linux-20261229/evidence/commands/build.txt)可参考，不能拿上次的指纹替代这次记录。
++
++清单采用 UTF-8 JSON。顶层仅含 `platform`、`machine` 和 `binaries`，前两项分别取当前 Python 的 `sys.platform` 和 `platform.machine()`。`binaries` 以七个版本名为键。每项仅含完整 40 位源码提交号 `commit`、可执行文件绝对路径 `path`、64 位小写十六进制指纹 `sha256`。缺项、多项、重复键、平台或架构不符、提交号不符、路径不符、重复真实路径、指纹不符均在启动节点前停止。不会回退到默认模式。
++
++从仓库根目录运行，先按上节设置所有程序路径和 `XCHAIN_DEPS`。另设 `BUILD_RECORDS` 指向本次七组独立构建记录所在目录。先核对构建日志中的平台、路径和来源，再用下列命令汇总。
++
++```bash
++set -eu
++umask 077
++unset XCHAIN_FIELD_GENESIS
++lab=$(mktemp -d)
++export MANIFEST="$lab/old-builds.json"
++export BUILD_RECORDS M1 M2 OLD_DAEMON PREV FOURTH BASELINE SIX
++python3 -B - <<'PY'
++import json, os, platform, re, sys
++from pathlib import Path
++from xchain.round7.peers import OLD
++
++records = Path(os.environ['BUILD_RECORDS'])
++binaries = {}
++variables = dict(m1='M1', m2='M2', v2='OLD_DAEMON', third='PREV',
++                 fourth='FOURTH', fifth='BASELINE', sixth='SIX')
++for key, variable in variables.items():
++    path = Path(os.environ[variable])
++    if key in ('fifth', 'sixth'):
++        path /= 'src/bitcoind'
++    source = records / key
++    commit = (source / 'commit.txt').read_text().strip()
++    if commit != OLD[key][0]:
++        raise SystemExit('unexpected build commit for ' + key)
++    lines = (source / 'programs.sha256').read_text().splitlines()
++    digest, = [line.split()[0] for line in lines if line.split()[1:] == ['src/bitcoind']]
++    if not re.fullmatch('[0-9a-f]{64}', digest):
++        raise SystemExit('invalid build digest for ' + key)
++    binaries[key] = dict(commit=commit, path=str(path.resolve(strict=True)), sha256=digest)
++data = dict(platform=sys.platform, machine=platform.machine(), binaries=binaries)
++with Path(os.environ['MANIFEST']).open('x', encoding='utf-8') as stream:
++    print(json.dumps(data, indent=2), file=stream)
++PY
++
++for mode in 0 1; do
++  XCHAIN_BENCH8336="$mode" python3 -B -m xchain.round7.peers \
++    --scratch "$lab" --daemon "$DAEMON" --m1 "$M1" --m2 "$M2" \
++    --v2 "$OLD_DAEMON" --third "$PREV" --fourth "$FOURTH" \
++    --fifth "$BASELINE/src/bitcoind" --sixth "$SIX/src/bitcoind" \
++    --build-manifest "$MANIFEST" \
++    > "$lab/target-$mode.jsonl" 2> "$lab/target-$mode.stderr"
++  cat "$lab/target-$mode.stderr"
++  tail -1 "$lab/target-$mode.jsonl"
++done
++```
++
++保留清单、两份标准错误输出和两份 JSONL。标准错误中的 `fingerprint_source=mac-archive` 表示使用 Mac 归档指纹，`fingerprint_source=platform-build` 表示使用本平台构建指纹，后者同时记录清单原始字节的 SHA-256。JSONL 格式不变，`binary` 行保留原短提交号和实际程序指纹。两组都要核对 `complete` 行的 `foreign_rejected` 为 13、`passed` 为真，并逐项核对同网正例和旧目录指纹前后一致。
+diff --git a/xchain/round7/peers.py b/xchain/round7/peers.py
+index 3a5f76b..b88743b 100644
+--- a/xchain/round7/peers.py
++++ b/xchain/round7/peers.py
+@@ -8,0 +9,2 @@ from pathlib import Path
++import platform
++import re
+@@ -21,7 +23,14 @@ OLD = {
+-    'm1': ('91d69a8', '361099d0d4fce99b4dd77547f7e5a76d703fc81e0024de09906be832ee920f8c'),
+-    'm2': ('9345d1b', '24cebd6749eaf4c10f2705e1be336ccf14a925dc13e0e649a5e5cec877028b19'),
+-    'v2': ('9301b8b', '762063c378992aa7727588a314bf9f3315f51f83a6bc7810589721c110b24d03'),
+-    'third': ('e7afdba', 'f5ca3975522afb08f160010dfb7963f79efa437578e67722abc14baaaaad5847'),
+-    'fourth': ('91e121b', 'e49c5f91d05aa646325086c170f08ede6cf44deef09ef3afcd363589caef2267'),
+-    'fifth': ('ad31ba2', 'e49c5f91d05aa646325086c170f08ede6cf44deef09ef3afcd363589caef2267'),
+-    'sixth': ('21a9d37', '6b122318793ba9c809636930c685d368e55551ff79e949210dfe8d99a32d898d'),
++    'm1': ('91d69a8eded55805dd82f173aeeb2d5f4bc71b68',
++           '361099d0d4fce99b4dd77547f7e5a76d703fc81e0024de09906be832ee920f8c'),
++    'm2': ('9345d1b5e98a0a22ce7d7b1a5a8bdbf9250c6043',
++           '24cebd6749eaf4c10f2705e1be336ccf14a925dc13e0e649a5e5cec877028b19'),
++    'v2': ('9301b8b2d6f5252bb212c96d5463fe62bf59b1fa',
++           '762063c378992aa7727588a314bf9f3315f51f83a6bc7810589721c110b24d03'),
++    'third': ('e7afdba7bcc4a82c9e4db4e7dba98ed071fa5c31',
++              'f5ca3975522afb08f160010dfb7963f79efa437578e67722abc14baaaaad5847'),
++    'fourth': ('91e121b0e06275af5bcf8bd5b3a6cd1af1e0a28f',
++               'e49c5f91d05aa646325086c170f08ede6cf44deef09ef3afcd363589caef2267'),
++    'fifth': ('ad31ba262ad5fb703cbe565367b77b1c152d2b50',
++              'e49c5f91d05aa646325086c170f08ede6cf44deef09ef3afcd363589caef2267'),
++    'sixth': ('21a9d37ce53ff3860c332a8b961c8dbb8f19582c',
++              '6b122318793ba9c809636930c685d368e55551ff79e949210dfe8d99a32d898d'),
+@@ -199,0 +209,37 @@ def positive(daemon, root, target):
++def unique_fields(pairs):
++    fields = dict(pairs)
++    check(len(fields) == len(pairs), 'duplicate field in build manifest')
++    return fields
++
++
++def fingerprints(manifest, paths):
++    """Read trusted build records independently of the files under test."""
++    if manifest is None:
++        print('fingerprint_source=mac-archive', file=sys.stderr, flush=True)
++        return {key: digest for key, (_, digest) in OLD.items()}
++
++    raw = manifest.read_bytes()
++    print('fingerprint_source=platform-build manifest_sha256=' + sha256(raw).hexdigest(),
++          file=sys.stderr, flush=True)
++    data = json.loads(raw.decode('utf-8'), object_pairs_hook=unique_fields)
++    check(isinstance(data, dict) and data.keys() == {'platform', 'machine', 'binaries'},
++          'build manifest fields')
++    check(data['platform'] == sys.platform and data['machine'] == platform.machine(),
++          'build manifest platform or machine')
++    rows = data['binaries']
++    check(isinstance(rows, dict) and rows.keys() == OLD.keys(), 'build manifest revisions')
++    check(len({paths[key] for key in OLD}) == len(OLD), 'duplicate historical program path')
++    expected = {}
++    for key, (commit, _) in OLD.items():
++        row = rows[key]
++        check(isinstance(row, dict) and row.keys() == {'commit', 'path', 'sha256'},
++              'build manifest fields ' + key)
++        check(row['commit'] == commit, 'build manifest commit ' + key)
++        check(isinstance(row['path'], str) and Path(row['path']).is_absolute() and
++              Path(row['path']).resolve(strict=True) == paths[key], 'build manifest path ' + key)
++        check(isinstance(row['sha256'], str) and re.fullmatch('[0-9a-f]{64}', row['sha256']),
++              'build manifest sha256 ' + key)
++        expected[key] = row['sha256']
++    return expected
++
++
+@@ -203,0 +250,2 @@ def main():
++    cli.add_argument('--build-manifest', type=Path,
++                     help='trusted build records for this platform (default: Mac archive)')
+@@ -211,5 +259,6 @@ def main():
+-    for key, (commit, expected) in OLD.items():
+-        path = getattr(args, key).resolve(strict=True)
+-        check(sha256(path.read_bytes()).hexdigest() == expected, 'old binary ' + key)
+-        daemons[key] = path
+-        report('binary', revision=key, commit=commit, sha256=expected)
++    daemons.update({key: getattr(args, key).resolve(strict=True) for key in OLD})
++    expected = fingerprints(args.build_manifest, daemons)
++    for key, (commit, _) in OLD.items():
++        actual = sha256(daemons[key].read_bytes()).hexdigest()
++        check(actual == expected[key], 'old binary ' + key)
++        report('binary', revision=key, commit=commit[:7], sha256=actual)
+diff --git a/xchain/round7/probe_link.py b/xchain/round7/probe_link.py
+new file mode 100644
+index 0000000..ead7f36
+--- /dev/null
++++ b/xchain/round7/probe_link.py
+@@ -0,0 +1,18 @@
++"""Adjust only the test executables' final link, never the node build."""
++from pathlib import Path
++import sys
++
++
++def link_command(argv):
++    # Keep every library in Ninja order, including intervening dynamic libraries.
++    archives = [i for i, arg in enumerate(argv) if str(arg).endswith('.a')]
++    names = {Path(argv[i]).name for i in archives}
++    if not {'libbitcoinconsensus.a', 'libcommon.a'} <= names:
++        raise ValueError('expected bitcoind static libraries in the probe link')
++    if any('--start-group' in str(arg) or '--end-group' in str(arg) for arg in argv):
++        raise ValueError('unexpected existing linker group in the probe link')
++    if not sys.platform.startswith('linux'):
++        return argv
++    # GNU ld must rescan earlier archives for references introduced by libcommon.
++    first, end = archives[0], archives[-1] + 1
++    return [*argv[:first], '-Wl,--start-group', *argv[first:end], '-Wl,--end-group', *argv[end:]]
+diff --git a/xchain/round7/regress.py b/xchain/round7/regress.py
+index 6ec2d9a..6175587 100644
+--- a/xchain/round7/regress.py
++++ b/xchain/round7/regress.py
+@@ -46,0 +47,15 @@ def direct(directory, lab, old):
++class _BeforeCommands:
++    """Local adapter for the frozen chronicle.py, which runs compile then link."""
++    def __getattr__(self, name):
++        return getattr(subprocess, name)
++
++    def run(self, argv, **options):
++        if '-c' not in argv:
++            if __package__:
++                from .probe_link import link_command
++            else:
++                from probe_link import link_command
++            argv = link_command(argv)
++        return subprocess.run(argv, **options)
++
++
+@@ -55,0 +71,3 @@ def exercise(args, folder):
++        if old:
++            # Change only this temporary module's binding, not subprocess.run.
++            chronicle.subprocess = _BeforeCommands()

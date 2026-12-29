@@ -1,0 +1,109 @@
+"""Run with python3 -B - from the repository root. Read-only except temp statistics."""
+from pathlib import Path
+import os, re, json, hashlib, collections, subprocess
+from xchain.round7 import verify as v
+ref=v.E
+root=Path(os.environ.get('CHECK_R8',str(v.DOC.parent/'PR1-第八轮-20261229'/'evidence')))
+if not __debug__:raise SystemExit("assertions required")
+def digest(f):return hashlib.sha256(f.read_bytes()).hexdigest()
+def read(f):
+ if f.suffix=='.jsonl':return [json.loads(s) for s in f.read_text().splitlines()]
+ if f.suffix=='.json':return json.loads(f.read_bytes())
+ return f.read_text()
+def delta(a,b,p=''):
+ if type(a)!=type(b):yield 'TYPE:'+p
+ elif isinstance(a,dict):
+  for k in sorted(a.keys()|b.keys()):
+   if k not in a or k not in b:yield 'KEY:'+p+'.'+k
+   else:yield from delta(a[k],b[k],p+'.'+k)
+ elif isinstance(a,list):
+  if len(a)!=len(b):yield 'LENGTH:'+p
+  for x,y in zip(a,b):yield from delta(x,y,p+'[]')
+ elif a!=b: yield p
+
+def check_text(p):
+ s=p.read_text()
+ if p.name=='series.txt':return s
+ assert s.strip().endswith('OK')
+ s=re.sub(r'(Ran \d+ tests? in )[\d.]+s',r'\1<elapsed>',s)
+ s=re.sub(r'("(?:a_start_ns|a_end_ns|b_ns|elapsed_ns|tick_ns|b_minus_a_ns|bound_ns|measured_wait_ns|a_mid_utc|b_utc|error_ns)"\s*:\s*)(?:-?\d+|"[^"]+")',r'\1<timing>',s)
+ return s
+def compare(name):
+ prior=ref/name
+ now=root/name
+ a,b=read(prior),read(now)
+ if name.startswith('tests/') and name.endswith('.txt'):
+  assert check_text(prior)==check_text(now),name
+  fields=['elapsed time and clock observations'] if a!=b else []
+ elif name=='build.json':
+  fields=['release metadata format and reuse flags']
+  for key in ('config','sha256','arch','macos','compile_flags_checked','stack_protector_symbols'):
+   assert a[key]==b[key]
+  assert a['mach_o'].split()==b['mach_o'].split()
+ elif name=='bench/samples.jsonl':
+  assert b and len(b)==read(root/'bench/summary.json')['samples']
+  fields=['sample count, wall clock, cpu, memory']
+ else:
+  if name=='credit/acceptance.jsonl':
+   for items in (a,b):
+    for row in items:
+     if 'filtered' in row:row['filtered']=sorted(row['filtered'].values())
+   assert len(a)==len(b)==17 and b[-1]['passed']
+  fields=sorted(set(delta(a,b)))
+  assert not any(x.startswith(('KEY:', 'TYPE:', 'LENGTH:')) for x in fields),(name,fields)
+  if name.startswith('peers7/'):
+   assert set(fields)<={'[].frame_sha256','[].before.sha256','[].after.sha256'}
+   for mode in ('peers7','platform'):
+    test=read(root/mode/now.name)
+    assert set(delta(a,test))<={'[].frame_sha256','[].before.sha256','[].after.sha256'}
+    assert test[-1]['foreign_rejected']==13 and test[-1]['passed']
+    assert all(r['before']==r['after'] for r in test if 'before' in r)
+  if name.startswith('verify6/'):
+   assert set(fields)<={'[].block','[].connect_total_ms','[].submit_rpc_ms','[].threads','[].counted'}
+  if name.startswith('policy6/'):
+   assert all(f.endswith('_ms') for f in fields)
+  if name in ('identity.json','chronicle/before.json','chronicle/after.json','sim/summary.json','sim/series.txt','sim/rewards.json','sim/compare.json','sdk6/networks.json','legacy7/workers.json'):
+   assert not fields and digest(prior)==digest(now)
+  if name.startswith('chain/'):
+   assert [r['case'] for r in a]==[r['case'] for r in b]
+  if name.startswith('pool7/') and name!='pool7/summary.json':
+   assert [r['event'] for r in a]==[r['event'] for r in b]
+   assert sum(r['event']=='sample' for r in b)==5
+  if name=='bench/summary.json':
+   for x,y in zip(a['rows'],b['rows']):
+    for k in ('network','kind','blocks','checks','txs','submitted','rejected','bytes_min','bytes_max'):
+     assert x[k]==y[k],k
+ return dict(output=name,previous_sha256=digest(prior),current_sha256=digest(now),
+             byte_exact=digest(prior)==digest(now),different_fields=fields)
+skip={'upstream-src.tsv','round7-src.tsv','legacy-audit.json','changes.json'}
+files=[p.relative_to(ref).as_posix() for p in sorted(ref.rglob('*')) if p.is_file() and
+       p.name not in skip and p.relative_to(ref).parts[0]!='attempts']
+assert len(files)==65
+rows=[compare(name) for name in files]
+both=read(root/'chronicle/both.json')
+assert both['passed'] and both['matching_pq_rows']==64
+for key,kind in [('previous','before'),('current','after')]:
+ assert both[key]==read(root/('chronicle/'+kind+'.json'))['results']
+assert len(read(root/'platform/refusals.jsonl'))==10
+for test in read(root/'platform/refusals.jsonl'):
+ assert test['exit_code'] and test['checked_before_handshake']
+native=read(root/'links/mac.json')
+assert native['original']==native['patched']
+for name in ('before','after','identity'):
+ test=read(root/('links/linux-mock-'+name+'.json'))
+ parts=test['argv']
+ assert test['simulation_only'] and test['linux_run'] is None
+ assert parts.count('-Wl,--start-group')==parts.count('-Wl,--end-group')==1
+ archives=[i for i,w in enumerate(parts) if w.endswith('.a')]
+ assert len(archives)==10 and min(archives)>parts.index('-Wl,--start-group') and max(archives)<parts.index('-Wl,--end-group')
+ if name=='before':assert test['historical_py_sha256']==hashlib.sha256(subprocess.check_output(['git','show','f0a33d0613256e688f3005f8f5ed41aafcba2e51:xchain/round6/chronicle.py'])).hexdigest()
+# Reuse the unchanged round-seven decision functions on this evidence directory.
+# data() captures the original default directory when imported. Redirect only that path.
+v.E=root
+v.data.__defaults__=(root,)
+daemon=read(root/'build.json')['sha256']['bitcoind']
+v.identities(daemon)
+v.regression(daemon)
+v.performance(daemon)
+print(json.dumps(dict(outputs_compared=len(files),exact=sum(x['byte_exact'] for x in rows),
+                      matched_decisions=True,linux_retest=None,files=rows),ensure_ascii=False,indent=2))

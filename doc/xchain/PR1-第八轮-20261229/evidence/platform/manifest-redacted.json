@@ -1,0 +1,41 @@
+{
+  "platform": "darwin",
+  "machine": "arm64",
+  "binaries": {
+    "m1": {
+      "commit": "91d69a8eded55805dd82f173aeeb2d5f4bc71b68",
+      "path": "$BUILDS/m1/src/bitcoind",
+      "sha256": "361099d0d4fce99b4dd77547f7e5a76d703fc81e0024de09906be832ee920f8c"
+    },
+    "m2": {
+      "commit": "9345d1b5e98a0a22ce7d7b1a5a8bdbf9250c6043",
+      "path": "$BUILDS/m2/src/bitcoind",
+      "sha256": "24cebd6749eaf4c10f2705e1be336ccf14a925dc13e0e649a5e5cec877028b19"
+    },
+    "v2": {
+      "commit": "9301b8b2d6f5252bb212c96d5463fe62bf59b1fa",
+      "path": "$BUILDS/v2/src/bitcoind",
+      "sha256": "762063c378992aa7727588a314bf9f3315f51f83a6bc7810589721c110b24d03"
+    },
+    "third": {
+      "commit": "e7afdba7bcc4a82c9e4db4e7dba98ed071fa5c31",
+      "path": "$BUILDS/third/src/bitcoind",
+      "sha256": "f5ca3975522afb08f160010dfb7963f79efa437578e67722abc14baaaaad5847"
+    },
+    "fourth": {
+      "commit": "91e121b0e06275af5bcf8bd5b3a6cd1af1e0a28f",
+      "path": "$BUILDS/fourth/src/bitcoind",
+      "sha256": "e49c5f91d05aa646325086c170f08ede6cf44deef09ef3afcd363589caef2267"
+    },
+    "fifth": {
+      "commit": "ad31ba262ad5fb703cbe565367b77b1c152d2b50",
+      "path": "$BUILDS/fifth/src/bitcoind",
+      "sha256": "e49c5f91d05aa646325086c170f08ede6cf44deef09ef3afcd363589caef2267"
+    },
+    "sixth": {
+      "commit": "21a9d37ce53ff3860c332a8b961c8dbb8f19582c",
+      "path": "$BUILDS/sixth/src/bitcoind",
+      "sha256": "6b122318793ba9c809636930c685d368e55551ff79e949210dfe8d99a32d898d"
+    }
+  }
+}

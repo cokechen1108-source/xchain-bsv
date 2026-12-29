@@ -1,0 +1,30 @@
+[
+  {
+    "output": "peers7/target-0.jsonl",
+    "stderr": "fingerprint_source=mac-archive",
+    "exact_with_volatile_fields_excluded": true,
+    "foreign_rejected": 13,
+    "directory_integrity": true
+  },
+  {
+    "output": "platform/target-0.jsonl",
+    "stderr": "fingerprint_source=platform-build manifest_sha256=7f6f98043bb6e47afa5064d1e8b1c276c0180e2eb639a85d1df4bcc6dc5831e3",
+    "exact_with_volatile_fields_excluded": true,
+    "foreign_rejected": 13,
+    "directory_integrity": true
+  },
+  {
+    "output": "peers7/target-1.jsonl",
+    "stderr": "fingerprint_source=mac-archive",
+    "exact_with_volatile_fields_excluded": true,
+    "foreign_rejected": 13,
+    "directory_integrity": true
+  },
+  {
+    "output": "platform/target-1.jsonl",
+    "stderr": "fingerprint_source=platform-build manifest_sha256=7f6f98043bb6e47afa5064d1e8b1c276c0180e2eb639a85d1df4bcc6dc5831e3",
+    "exact_with_volatile_fields_excluded": true,
+    "foreign_rejected": 13,
+    "directory_integrity": true
+  }
+]

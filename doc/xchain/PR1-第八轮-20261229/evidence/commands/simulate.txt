@@ -1,0 +1,81 @@
+"""Mac offline argument inspection. No historical command or target binary is run."""
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
+from hashlib import sha256
+import gzip,json,os,subprocess,shlex,sys,tarfile
+from unittest import mock
+from xchain.round7 import probe_link, regress
+if sys.argv[1]=="identity":from xchain.round7.identity import inspect
+
+case=sys.argv[1]
+assert case in ['identity','before','after'] and sys.platform=='darwin'
+build=Path(os.environ['BASELINE' if case=='before' else 'BUILD'])
+linux=Path(os.environ['LIN'])/'raw/linux-outputs.tar.gz'
+label='fifth' if case=='before' else 'r7'
+with tarfile.open(linux,'r:gz') as t:
+    data=gzip.decompress(t.extractfile('build/'+label+'/ninja-commands.txt.gz').read()).decode()
+cc,=[l for l in data.splitlines() if ' -c ' in l and 'src/bitcoind.cpp' in l]
+ld,=[l for l in data.splitlines() if ' -o src/bitcoind ' in l]
+ninja=cc+'\n'+ld+'\n'
+record={}
+real=subprocess.check_output
+realrun=subprocess.run
+class Complete(Exception):
+    pass
+def output(argv,**kw):
+    if list(argv)==['ninja','-t','commands','bitcoind']:
+        assert Path(kw['cwd'])==build
+        return ninja
+    assert argv[0]=='git',argv[0]
+    return real(argv,**kw)
+def capture(argv,**kw):
+    args=list(map(str,argv))
+    if args[0]=='git':return realrun(argv,**kw)
+    assert args[0].endswith('g++') and kw['check'] and Path(kw['cwd'])==build
+    if '-c' in args:
+        src=Path(args[args.index('-c')+1])
+        assert src.name==('identity.cpp' if case=='identity' else 'chronicle.cpp')
+        record['cpp_sha256']=sha256(src.read_bytes()).hexdigest()
+        if case=='before':
+            origin=real(['git','show',regress.PREVIOUS+':xchain/round6/chronicle.py'])
+            assert src.is_relative_to(tmp) and src.with_suffix('.py').read_bytes()==origin
+            record['historical_py_sha256']=sha256(origin).hexdigest()
+        return
+    start,end='-Wl,--start-group','-Wl,--end-group'
+    assert args.count(start)==args.count(end)==1
+    archives=[i for i,arg in enumerate(args) if arg.endswith('.a')]
+    assert args.index(start)==min(archives)-1 and args.index(end)==max(archives)+1
+    orig=shlex.split(ld)[2:-2]
+    obj=orig.index('src/CMakeFiles/bitcoind.dir/bitcoind.cpp.o')
+    exe=orig.index('-o')+1
+    ungrouped=[arg for arg in args if arg not in (start,end)]
+    stem='identity' if case=='identity' else 'chronicle'
+    assert Path(ungrouped[obj]).name==stem+'.o' and Path(ungrouped[exe]).name==stem
+    orig[obj],orig[exe]=ungrouped[obj],ungrouped[exe]
+    assert ungrouped==orig and 'cpp_sha256' in record
+    for val in ('src/libcommon.a','src/libbitcoinconsensus.a'):
+        try:probe_link.link_command([v for v in orig if v!=val])
+        except ValueError:pass
+        else:raise AssertionError('accepted missing '+val)
+    try:probe_link.link_command(args)
+    except ValueError:pass
+    else:raise AssertionError('double grouping accepted')
+    d=str(Path(ungrouped[exe]).parent)
+    redact=lambda arg:arg.replace(d,'$TMP').replace('/home/tester/','$GUEST_HOME/')
+    record.update(simulation_only=True,linux_run=None,case=case,build=label,
+                  archived_ninja_link_sha256=sha256(ld.encode()).hexdigest(),
+                  archive_count=len(archives),all_archives_grouped=True,argument_order_preserved=True,
+                  missing_required_archive_rejected=True,double_group_rejected=True,
+                  argv=list(map(redact,args)))
+    raise Complete
+with TemporaryDirectory() as work:
+    tmp=Path(work).resolve()
+    with mock.patch.object(probe_link,'sys',SimpleNamespace(platform='linux')), \
+         mock.patch.object(subprocess,'run',capture),mock.patch.object(subprocess,'check_output',output):
+        try:
+            if case=='identity': inspect(build,tmp)
+            else: regress.exercise(SimpleNamespace(case='eras',side=case,build=build),tmp)
+        except Complete:
+            print(json.dumps(record,indent=2))
+        else: raise AssertionError('link not reached')

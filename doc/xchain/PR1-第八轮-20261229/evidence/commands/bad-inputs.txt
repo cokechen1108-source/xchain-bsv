@@ -1,0 +1,27 @@
+import sys,os,json,subprocess,hashlib,copy,tempfile
+from pathlib import Path
+source=Path(os.environ['MANIFEST'])
+base=json.loads(source.read_bytes())
+with tempfile.TemporaryDirectory(dir=os.environ['LAB']) as tmp:
+ for case in ('wrong-sha','wrong-commit','missing','wrong-arch','bad-hex','wrong-path','duplicate-key','malformed','linux-prior-fifth','extra-revision'):
+    manifest=copy.deepcopy(base)
+    d=manifest['binaries']
+    if case=='wrong-sha':d['m1']['sha256']='0'*64
+    if case=='wrong-commit':d['m1']['commit']='1'*40
+    if case=='missing':del d['third']
+    if case=='wrong-arch':manifest['machine']='wrong'
+    if case=='bad-hex':d['v2']['sha256']='G'*64
+    if case=='wrong-path':d['fourth']['path']=d['fifth']['path']
+    if case=='linux-prior-fifth':d['fifth']['commit']='b7127c0c26a95a27e66507fe192cf816dad37983'
+    if case=='extra-revision':d['other']=d['third']
+    text=json.dumps(manifest)
+    if case=='duplicate-key':text='{"machine":"wrong",'+text[1:]
+    if case=='malformed':text=text[:-1]
+    f=Path(tmp)/'invalid.json'
+    f.write_text(text)
+    run=subprocess.run([*sys.argv[1:],'--build-manifest',str(f)],capture_output=True,text=True,timeout=15)
+    msg=run.stderr.splitlines()[-1]
+    assert run.returncode!=0 and ('AssertionError' in msg or 'JSONDecodeError' in msg), (case,msg)
+    assert all(json.loads(s)['case']=='binary' for s in run.stdout.splitlines())
+    assert all(k not in run.stdout for k in ('positive','foreign_rejected','complete'))
+    print(json.dumps(dict(rejected=case,exit_code=run.returncode,last_error=msg,checked_before_handshake=True)))

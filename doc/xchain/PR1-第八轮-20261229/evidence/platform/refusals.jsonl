@@ -1,0 +1,10 @@
+{"rejected": "wrong-sha", "exit_code": 1, "last_error": "AssertionError: old binary m1", "checked_before_handshake": true}
+{"rejected": "wrong-commit", "exit_code": 1, "last_error": "AssertionError: build manifest commit m1", "checked_before_handshake": true}
+{"rejected": "missing", "exit_code": 1, "last_error": "AssertionError: build manifest revisions", "checked_before_handshake": true}
+{"rejected": "wrong-arch", "exit_code": 1, "last_error": "AssertionError: build manifest platform or machine", "checked_before_handshake": true}
+{"rejected": "bad-hex", "exit_code": 1, "last_error": "AssertionError: build manifest sha256 v2", "checked_before_handshake": true}
+{"rejected": "wrong-path", "exit_code": 1, "last_error": "AssertionError: build manifest path fourth", "checked_before_handshake": true}
+{"rejected": "duplicate-key", "exit_code": 1, "last_error": "AssertionError: duplicate field in build manifest", "checked_before_handshake": true}
+{"rejected": "malformed", "exit_code": 1, "last_error": "json.decoder.JSONDecodeError: Expecting ',' delimiter: line 1 column 2239 (char 2238)", "checked_before_handshake": true}
+{"rejected": "linux-prior-fifth", "exit_code": 1, "last_error": "AssertionError: build manifest commit fifth", "checked_before_handshake": true}
+{"rejected": "extra-revision", "exit_code": 1, "last_error": "AssertionError: build manifest revisions", "checked_before_handshake": true}

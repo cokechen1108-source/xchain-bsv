@@ -1,0 +1,13 @@
+{
+  "previous": "f0a33d0613256e688f3005f8f5ed41aafcba2e51",
+  "source": "xchain-pq-v3",
+  "target": "xchain-pq-v4",
+  "synthetic_genesis": true,
+  "oldAddressAccepted": true,
+  "oldBackupRestoresInOldWallet": true,
+  "refused": "口令错误、网络不符或完整备份已损坏，请停止操作。",
+  "oldArchiveUnchanged": true,
+  "newWalletCreated": false,
+  "node": false,
+  "passed": true
+}

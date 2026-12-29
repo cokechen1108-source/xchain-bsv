@@ -1,0 +1,15 @@
+{
+  "prior_commit": "133622b8a817135d475059b0c5ada4e029de8453",
+  "original_status_sha256": "530f3d1342c4fb4e630ad7e46315bf184b7e85e1eca4ad96422653e42dab66ac",
+  "total": 76,
+  "succeeded": 71,
+  "failed": [
+    "identity.json",
+    "peers7/target-0.jsonl",
+    "peers7/target-1.jsonl",
+    "chronicle/before.json",
+    "chronicle/after.json"
+  ],
+  "linux_retaken": false,
+  "linux_result": null
+}

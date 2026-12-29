@@ -1,0 +1,15 @@
+{"case": "large-tx", "bytes": 1015841, "fee_units": 2000, "outputs": 22001, "pool": true, "reason": null, "local_rpc_ms": 30.920666}
+{"case": "large-tx-block", "accepted": true, "both_agree": true, "local_submit_ms": 46.255}
+{"case": "zero-memo", "bytes": 69389, "fee_units": 100, "outputs": 2, "pool": true, "reason": null, "local_rpc_ms": 3.474291}
+{"case": "zero-memo-block", "accepted": true, "both_agree": true, "local_submit_ms": 8.463167}
+{"case": "split-memo", "bytes": 69398, "fee_units": 100, "outputs": 3, "pool": true, "reason": null, "local_rpc_ms": 4.413625}
+{"case": "split-memo-block", "accepted": true, "both_agree": true, "local_submit_ms": 9.313333}
+{"case": "tiny-outputs", "bytes": 95841, "fee_units": 200, "outputs": 2001, "pool": true, "reason": null, "local_rpc_ms": 6.2175}
+{"case": "tiny-outputs-block", "accepted": true, "both_agree": true, "local_submit_ms": 13.610959}
+{"case": "threshold", "bytes": 69434, "fee_units": 100, "outputs": 3, "pool": true, "reason": null, "local_rpc_ms": 4.45075}
+{"case": "threshold-block", "accepted": true, "both_agree": true, "local_submit_ms": 10.175208}
+{"case": "single", "bytes": 3839, "fee_units": 100, "outputs": 1, "pool": true, "reason": null, "local_rpc_ms": 1.30375}
+{"case": "single-block", "accepted": true, "both_agree": true, "local_submit_ms": 7.427583}
+{"case": "excess-count", "bytes": 98049, "fee_units": 200, "outputs": 2049, "pool": true, "reason": null, "local_rpc_ms": 6.5445}
+{"case": "excess-count-block", "accepted": true, "both_agree": true, "local_submit_ms": 15.509333}
+{"case": "block", "tx_bytes": 8950500, "tx_count": 130, "total_fee_units": 26000, "selected_count": 130, "selected_bytes": 8950500, "admission_rpc_ms": 247.239125, "local_submit_ms": 220.574625, "external_block_accepted": true, "peer_agrees": true, "baseline": true, "daemon": "e49c5f91d05aa646325086c170f08ede6cf44deef09ef3afcd363589caef2267"}

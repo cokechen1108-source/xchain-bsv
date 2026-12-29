@@ -1,0 +1,35 @@
+{
+  "oldNetwork": "xchain-pq-fast-v3",
+  "oldGenesis": "12c005dcf35279c1142671e6d71ea8401604b4891f470848478647ed33d47f58",
+  "currentNetwork": "xchain-pq-fast-v4",
+  "currentGenesis": "071a2aca7be97cc7ac37533d3640a72d4acd9362d34a45cf5ce9a362d04b0908",
+  "oldAddressPaymentPlanAccepted": true,
+  "sameLocks": true,
+  "sameNetworkControlsPassed": true,
+  "oldTxShareRejected": true,
+  "oldWebProofRejected": true,
+  "oldXcaiRejected": true,
+  "backupVersion": 3,
+  "signedRows": 1,
+  "stagingSucceeded": true,
+  "journalOpenRejected": "INVALID",
+  "installed": false,
+  "stagingCleared": true,
+  "rejection": {
+    "block": "pq-signature",
+    "candidate": "1801b86189a40d25c54202b0a6f75ec88dc3316a83aee1d5cc403dc2b182c52f",
+    "case": "signed-by-v3-sdk",
+    "height": 505,
+    "pool": {
+      "code": -26,
+      "message": "16: pq-signature"
+    },
+    "txid": "f2fe7ebd3c969e6b1f3cc397372b9fb3877ca615124960566ca7804aa939fe6a"
+  },
+  "unspent": true,
+  "confirmations": 500,
+  "daemon": "2cd254f8bf681171d3590d788db1535995220fcac6f0849b38552a833e97ffd2",
+  "previous_sdk": "f0a33d0613256e688f3005f8f5ed41aafcba2e51",
+  "oldAddressAcceptedInPython": true,
+  "passed": true
+}

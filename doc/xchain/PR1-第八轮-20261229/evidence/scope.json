@@ -1,0 +1,58 @@
+{
+  "baseline": "133622b8a817135d475059b0c5ada4e029de8453",
+  "code": "ecfbe2b2773bfbbdd1512d3e5e40ba9dfc0719e7",
+  "source_tags": {
+    "m1": "91d69a8eded55805dd82f173aeeb2d5f4bc71b68",
+    "m2": "9345d1b5e98a0a22ce7d7b1a5a8bdbf9250c6043",
+    "v2": "9301b8b2d6f5252bb212c96d5463fe62bf59b1fa",
+    "third": "e7afdba7bcc4a82c9e4db4e7dba98ed071fa5c31",
+    "fourth": "91e121b0e06275af5bcf8bd5b3a6cd1af1e0a28f",
+    "fifth": "ad31ba262ad5fb703cbe565367b77b1c152d2b50",
+    "sixth": "21a9d37ce53ff3860c332a8b961c8dbb8f19582c"
+  },
+  "files": [
+    {
+      "path": "xchain/round6/chronicle.py",
+      "before": "860d0c8ba4eb926a98a02d37c7d5a7f30aa37333",
+      "after": "39f7ac49b52cf62de727ffde8bb8fbd0a7750535"
+    },
+    {
+      "path": "xchain/round7/identity.py",
+      "before": "6162112dcc899b6d62b12493253b4bebbed9646d",
+      "after": "6df35dc7cd98e36977c82ab7405ebd4dc9eecf07"
+    },
+    {
+      "path": "xchain/round7/peers.md",
+      "before": "006c288b180ab5cfd33d174291075bcaff1e6ea4",
+      "after": "9a2aea71e848bbe141536f48c2b0eee4f45f19d8"
+    },
+    {
+      "path": "xchain/round7/peers.py",
+      "before": "3a5f76bdda6d65d10f4bfffd3fe016003a1d5cea",
+      "after": "b88743be88f3cb6b817ac0c21f59e05b0c525a1d"
+    },
+    {
+      "path": "xchain/round7/probe_link.py",
+      "before": null,
+      "after": "ead7f368f8f9e450ac6fa10ef43d0f5101e70f1e"
+    },
+    {
+      "path": "xchain/round7/regress.py",
+      "before": "6ec2d9a72f60ec9a96422e2761526033f26eb1c1",
+      "after": "61755874080c3cebe307cf77c1fc4893d1cef457"
+    }
+  ],
+  "src_changed": false,
+  "wallet_changed": false,
+  "sdk_changed": false,
+  "prior_reports_changed": false,
+  "linux_previous_counts": {
+    "total": 76,
+    "success": 71,
+    "failed": 5
+  },
+  "fifth_previous_record": "b7127c0c26a95a27e66507fe192cf816dad37983",
+  "fifth_source_build_diff": "",
+  "linux_guide_shell_syntax_passed": true,
+  "linux_execution": null
+}
