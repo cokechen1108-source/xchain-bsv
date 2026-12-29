@@ -94,7 +94,7 @@ def run(directory, tmp):
     require(label=='fixture','missing fixture')
     fixtures = [validate_fixture(valid,stamp,True),validate_fixture(invalid,stamp,False)]
     errors = {'future':FUTURE, 'equal':'accepted','past':'accepted',
-              'missing-proof':'Closed PQ v3 requires a mined -pqgenesis seal',
+              'missing-proof':'Closed PQ v4 requires a mined -pqgenesis seal',
               'malformed-proof':'Invalid PQ genesis seal','wrong-hash':WORK,
               'insufficient-work':WORK,'missing-pin':PIN,'invalid-pin':PIN,
               'different-pin':f'创世指纹不一致，拒绝启动。本机={valid[32:]} 预期={invalid[32:]}'}

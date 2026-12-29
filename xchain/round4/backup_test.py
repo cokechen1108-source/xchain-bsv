@@ -17,7 +17,7 @@ from ..m2 import sdk
 class RewardBackup(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        if light.GENESIS != '1'.zfill(64) or light.CHAIN != 'xchain-pq-v3':
+        if light.GENESIS != '1'.zfill(64) or light.CHAIN != 'xchain-pq-v4':
             raise unittest.SkipTest('requires the isolated offline fixture')
         temp = tempfile.TemporaryDirectory()
         cls.addClassCleanup(temp.cleanup)

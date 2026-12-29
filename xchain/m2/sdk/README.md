@@ -1,8 +1,10 @@
 # xChain M2 本地签名 SDK
 
-示例与 JS SDK 使用本机快测 A 网 `xchain-pq-fast-v3`。只用全新测试密钥和测试币。资金、密钥、签名、脚本与防堵预算均**需独立专家审查**。
+**第七轮 v4。** 只用同版节点和全新目录。地址前缀区分三种用途，不能区分新旧链。付款前另行核对网络名、创世指纹和收款人。旧链备份、已签交易和数据目录原样留存，禁止导入新链或重新广播。
 
-Python 在导入 [pq_network.py](../pq_network.py) 时选定网络，默认也是快测 A。`XCHAIN_BENCH8336=1` 只用于回环压测 B 网 `xchain-pq-load-v3`。封闭调难网 `xchain-pq-v3` 由现场人员按[联调手册](../../round3/field/README.md)设置已核实的 `XCHAIN_FIELD_GENESIS`。网络切换须另起进程，禁止混用测试目录、备份和签名。JS SDK 固定使用快测 A，不随 Python 环境变量切换。
+示例与 JS SDK 使用本机快测 A 网 `xchain-pq-fast-v4`。只用全新测试密钥和测试币。资金、密钥、签名、脚本与防堵预算均**需独立专家审查**。
+
+Python 在导入 [pq_network.py](../pq_network.py) 时选定网络，默认也是快测 A。`XCHAIN_BENCH8336=1` 只用于回环压测 B 网 `xchain-pq-load-v4`。封闭调难网 `xchain-pq-v4` 由现场人员按[联调手册](../../round3/field/README.md)设置已核实的 `XCHAIN_FIELD_GENESIS`。网络切换须另起进程，禁止混用测试目录、备份和签名。JS SDK 固定使用快测 A，不随 Python 环境变量切换。
 
 ## 确认后再签后续交易
 

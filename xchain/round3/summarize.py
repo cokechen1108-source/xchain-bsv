@@ -27,12 +27,12 @@ def write(dest, rows):
             print(json.dumps(r), file=f)
 
 
-def summarize(lab, out):
+def summarize(lab, out, *, network_version='v4'):
     samples = read(lab/'samples.jsonl')
     data, kept, hashes = [], [], set()
     out.mkdir(exist_ok=True, parents=True)
     for name, cap in [('fast',1024), ('load',8336)]:
-        chain = f'xchain-pq-{name}-v3'
+        chain = f'xchain-pq-{name}-{network_version}'
         path = lab/(chain+'.jsonl')
         log = read(path)
         head, limit, *blocks, last = log

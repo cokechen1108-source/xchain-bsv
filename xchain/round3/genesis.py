@@ -22,7 +22,7 @@ from ..round4.field import check_time
 BITS = 0x1a0290ef
 DIFFICULTY = 262144
 SHARE = target(0x1d00ffff)//DIFFICULTY
-LABEL = b'xChain PQ V3 | closed | 2026-12-29'
+LABEL = b'xChain PQ V4 | closed | 2026-12-29'
 
 
 def coinbase_parts():

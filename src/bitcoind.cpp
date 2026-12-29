@@ -160,7 +160,7 @@ static void ConfigureIsolatedPQ(int argc, const char* const argv[]) {
     }
 
     if (!fast && gArgs.GetArg("-pqgenesis", "").empty())
-        throw std::runtime_error("Closed PQ v3 requires a mined -pqgenesis seal");
+        throw std::runtime_error("Closed PQ v4 requires a mined -pqgenesis seal");
     // Pin an independently supplied identity before opening the data directory.
     // The loopback chains have fixed genesis blocks and may opt in for testing.
     if (!fast || gArgs.IsArgSet("-pqexpected")) {

@@ -125,7 +125,7 @@ def run(directory,previous,vectors):
             raise AssertionError(kind)
         result[kind].append(data)
     assert sorted(p['network'] for p in result['params'])==sorted(
-        ['xchain-pq-v3','xchain-pq-fast-v3','xchain-pq-load-v3'])
+        ['xchain-pq-v4','xchain-pq-fast-v4','xchain-pq-load-v4'])
     assert len(result['ordinary'])==9 and len(result['window'])==15 and len(result['number'])==2
     assert len(result['pq'])==8*len(vectors)==64
     if not previous:
@@ -141,7 +141,7 @@ if __name__=='__main__':
     parser.add_argument('--build',type=Path,required=True)
     parser.add_argument('--previous',type=Path)
     args=parser.parse_args()
-    assert sdk.network=='xchain-pq-fast-v3'
+    assert sdk.network=='xchain-pq-fast-v4'
     vectors=list(fixtures())
     current=run(args.build,False,vectors)
     old=run(args.previous,True,vectors) if args.previous else None

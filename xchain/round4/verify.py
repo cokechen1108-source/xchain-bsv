@@ -56,7 +56,7 @@ def main():
             any('128-inputs' in r.get('cases',{}) for r in read(E/'chain/accept.jsonl')),'per-tx cap')
     bench = data('bench/summary')
     with tempfile.TemporaryDirectory() as tmp:
-        require(summarize(E/'bench',Path(tmp))==bench,'block limits')
+        require(summarize(E/'bench',Path(tmp),network_version='v3')==bench,'block limits')
     require(bench['blocks']==6 and bench['submitted']==21060 and
             all(g['rejected']==0 for g in bench['rows']),'admissions')
     subprocess.run([sys.executable,'-B','-m','xchain.round3.check_series',E/'sim'],cwd=ROOT,check=True)

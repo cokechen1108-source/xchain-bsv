@@ -14,7 +14,7 @@ with (root/'samples.jsonl').open('x') as dest:
     while time.monotonic()<end:
         if (root/'stop').exists():
             break
-        for chain in ('xchain-pq-fast-v3','xchain-pq-load-v3'):
+        for chain in ('xchain-pq-fast-v4','xchain-pq-load-v4'):
             dirs = [root/chain/side/chain for side in ('a','b')]
             try:
                 pids = [int((p/'bitcoind.pid').read_text().strip()) for p in dirs]

@@ -23,7 +23,7 @@
 
 ## 附录 A　准备环境和命令
 
-使用 macOS、Python 3.9 或更新版本、支持 ML-DSA-44 的 OpenSSL 3.5 以上版本，以及本分支构建的节点。演示和浏览器钱包使用本机快测 A 网 `xchain-pq-fast-v3`。源码构建另需要 Node 22、esbuild 0.28.2、@noble/post-quantum 0.8.1 和 @noble/hashes 2.5.1。浏览器自动验收另依赖 Playwright Python 与 Chrome for Testing。路径用绝对路径。临时目录须为新建私有目录。生产节点、原来的 RC2 和历史数据目录均不得使用。
+使用 macOS、Python 3.9 或更新版本、支持 ML-DSA-44 的 OpenSSL 3.5 以上版本，以及本分支构建的节点。演示和浏览器钱包使用本机快测 A 网 `xchain-pq-fast-v4`。源码构建另需要 Node 22、esbuild 0.28.2、@noble/post-quantum 0.8.1 和 @noble/hashes 2.5.1。浏览器自动验收另依赖 Playwright Python 与 Chrome for Testing。路径用绝对路径。临时目录须为新建私有目录。生产节点、原来的 RC2 和历史数据目录均不得使用。
 
 **手工演示**在本分支仓库根目录使用下列命令。将环境变量 DAEMON 和 XCHAIN_DEPS 分别指向本分支节点可执行文件和含 libcrypto 的本机安装前缀。WEB 指向下方源码构建所得的 web 目录，EXTENSION_ID 填两端相同的测试扩展 ID。不要混用旧版体验包。
 

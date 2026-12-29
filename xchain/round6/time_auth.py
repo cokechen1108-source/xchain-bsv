@@ -9,7 +9,7 @@ import warnings
 
 from ..round3.field.common import check
 
-METHOD = 'xchain-pq-v3/clock/hmac-sha256/v1'
+METHOD = 'xchain-pq-v4/clock/hmac-sha256/v1'
 TAG_SIZE = 32
 DENIED = '对时报文认证失败，停止启动。双方请使用新的临时密钥重新测量。'
 

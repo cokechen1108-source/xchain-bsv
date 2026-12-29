@@ -41,7 +41,7 @@ def fixture(daemon, root, target, rpc, kind):
                 peer.settimeout(10)
                 head = file.read(24)
                 count = int.from_bytes(head[16:20],'little')
-                check(addr[0]==HOST and head[:4].hex()=='91b44d63' and 32<count<4096 and
+                check(addr[0]==HOST and head[:4].hex()=='87b28d6c' and 32<count<4096 and
                       head[4:16]==b'version'+bytes(5),'version frame')
                 payload = file.read(count)
                 check(len(payload)==count and double(payload)[:4]==head[20:] and
@@ -77,7 +77,7 @@ def main():
     cli.add_argument('--previous',type=Path,help='optional previous v3 loopback binary')
     args=cli.parse_args()
     daemon=args.daemon.resolve(strict=True)
-    check(GENESIS==FAST_HASH,'use fast-v3 without other test environment flags')
+    check(GENESIS==FAST_HASH,'use fast-v4 without other test environment flags')
     with tempfile.TemporaryDirectory() as temp:
         root=Path(temp).resolve()
         failed_start(daemon,root,'missing-expected',['-pqgenesis='+'0'*96],['-pqexpected','预期创世指纹'])
@@ -88,8 +88,12 @@ def main():
             for kind in ('different','absent'):
                 fixture(daemon,root,a,rpc,kind)
             if args.previous:
-                foreign_peer(args.previous,root/'v3-before',a,rpc,'91b44d63',['-pqfast=1'])
-                report('previous-v3',disconnected=True,reason='missing identity')
+                # A v3 frame now has foreign magic. Its native IP ban must
+                # stay on a separate fixture from the same-IP v4 positive test.
+                other, = ports(1)
+                with node(daemon,root/'v4-target',other,expected_genesis=FAST_HASH) as isolated:
+                    foreign_peer(args.previous,root/'v3-before',other,isolated,'91b44d63',['-pqfast=1'])
+                report('previous-v3',disconnected=True,reason='v3 wire magic is not v4')
             with node(daemon,root/'b',b,a,expected_genesis=FAST_HASH) as peer:
                 wait(lambda: all(len(f('getpeerinfo'))==1 and
                                  f('getpeerinfo')[0]['version']>0 for f in (rpc,peer)),

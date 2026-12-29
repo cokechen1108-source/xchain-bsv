@@ -54,9 +54,9 @@ def _number(value, maximum=MAX_MONEY, minimum=1):
 
 # The prefix is presentation only. All network tags have a fixed six-byte width.
 _PREFIX = {
-    'xchain-pq-v3': 'xccl',
-    'xchain-pq-fast-v3': 'xcft',
-    'xchain-pq-load-v3': 'xcld',
+    'xchain-pq-v4': 'xccl',
+    'xchain-pq-fast-v4': 'xcft',
+    'xchain-pq-load-v4': 'xcld',
 }[network]
 
 

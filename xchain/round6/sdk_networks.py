@@ -7,7 +7,7 @@ import subprocess
 import sys
 from unittest.mock import patch
 
-NAMES = {'xchain-pq-v3':'xccl', 'xchain-pq-fast-v3':'xcft', 'xchain-pq-load-v3':'xcld'}
+NAMES = {'xchain-pq-v4':'xccl', 'xchain-pq-fast-v4':'xcft', 'xchain-pq-load-v4':'xcld'}
 
 
 def tagged(tag, payload):
@@ -44,7 +44,7 @@ def pool_parse(account, field):
 
 def test_context():
     from ..m2 import sdk
-    field = sdk.network == 'xchain-pq-v3'
+    field = sdk.network == 'xchain-pq-v4'
     # Public, synthetic byte patterns only. The same key identifiers across all
     # contexts make accidental lock-script changes visible.
     first,second = [sdk.public_address(k*1312) for k in ('00','01')]
@@ -92,9 +92,9 @@ def main():
         env = os.environ.copy()
         env.pop('XCHAIN_FIELD_GENESIS',None)
         env.pop('XCHAIN_BENCH8336',None)
-        if network=='xchain-pq-v3':
+        if network=='xchain-pq-v4':
             env['XCHAIN_FIELD_GENESIS']='1'.zfill(64)
-        if network=='xchain-pq-load-v3':
+        if network=='xchain-pq-load-v4':
             env['XCHAIN_BENCH8336']='1'
         item = json.loads(subprocess.check_output(
             [sys.executable,'-B','-m','xchain.round6.sdk_networks','one'],env=env,text=True))

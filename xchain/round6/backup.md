@@ -27,7 +27,7 @@ python3 -B -m xchain.round3.field.wallet confirm-latest --vault "$RUN/restored"
 
 ## 本地复验
 
-仅用临时生成的测试钱包、离线模拟 RPC 和浏览器接口。两种钱包分别在第 100 笔导出后继续签第 101 笔，未广播，检查旧备份、最新备份、空白环境及重复签署。扩展从第五轮提交取出历史 SDK 和签字日志实现，以原版地址和原版交易签名生成样本。在仓库根目录执行，需备齐本机依赖 `XCHAIN_DEPS` 和 `NODE_MODULES`。
+仅用临时生成的测试钱包、离线模拟 RPC 和浏览器接口。两种钱包分别在第 100 笔导出后继续签第 101 笔，未广播，检查旧备份、最新备份、空白环境及重复签署。扩展从第五轮提交取出历史 SDK 和签字日志实现，仅在生成同网样本前替换网络名及创世标识，另按[隔离测试](../round7/legacy.md)验证未替换的旧链备份。在仓库根目录执行，需备齐本机依赖 `XCHAIN_DEPS` 和 `NODE_MODULES`。
 
 ```bash
 set -eu
@@ -35,11 +35,5 @@ umask 077
 XCHAIN_FIELD_GENESIS="$(printf '%064d' 1)" python3 -B -m unittest -v xchain.round6.backup_test
 export NODE_PATH="$NODE_MODULES"
 lab=$(mktemp -d)
-node xchain/m4/wallet/build.mjs "$NODE_MODULES" "$lab/extension"
-"$NODE_MODULES/esbuild/bin/esbuild" xchain/m4/wallet/test_worker.mjs --platform=node --bundle --format=esm --log-level=error --outfile="$lab/worker.mjs"
-mkdir -p "$lab/fifth/xchain/m2/sdk" "$lab/fifth/xchain/pr1/wallet"
-for p in xchain/m2/sdk/sdk.mjs xchain/pr1/wallet/{journal,storage}.mjs; do git show "b7127c0:$p" > "$lab/fifth/$p"; done
-printf "export * from './xchain/m2/sdk/sdk.mjs'\nexport * from './xchain/pr1/wallet/journal.mjs'\n" > "$lab/fifth/export.mjs"
-"$NODE_MODULES/esbuild/bin/esbuild" "$lab/fifth/export.mjs" --platform=node --bundle --format=esm --log-level=error --outfile="$lab/fifth.mjs"
-node "$lab/worker.mjs" "$lab/extension" "$lab/fifth.mjs"
+python3 -B -m xchain.round7.legacy workers --scratch "$lab"
 ```

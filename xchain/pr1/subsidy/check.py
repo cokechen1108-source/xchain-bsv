@@ -85,7 +85,7 @@ def read_output(data):
 
 
 def audit(results):
-    require(set(results) == {'main', 'xchain-pq-v3', 'xchain-pq-fast-v3', 'xchain-pq-load-v3'}, 'Unexpected networks')
+    require(set(results) == {'main', 'xchain-pq-v4', 'xchain-pq-fast-v4', 'xchain-pq-load-v4'}, 'Unexpected networks')
     for name, info in results.items():
         frequency = 1 if name == 'main' else 5
         period = OLD_PERIOD * frequency
@@ -114,9 +114,9 @@ def audit(results):
         info['nominal_total'] = sum(e['total'] for e in info['epochs'])
         # ConnectBlock deliberately skips genesis transactions on both chains.
         info['from_height_1_ceiling'] = info['nominal_total'] - info['height_0_formula']
-    old, new = results['main'], results['xchain-pq-v3']
-    fast = results['xchain-pq-fast-v3']
-    load = results['xchain-pq-load-v3']
+    old, new = results['main'], results['xchain-pq-v4']
+    fast = results['xchain-pq-fast-v4']
+    load = results['xchain-pq-load-v4']
     require(len({new['genesis'], fast['genesis'], load['genesis']}) == 3 and
             new['epochs'] == fast['epochs'] == load['epochs'],
             'Unexpected fast-chain schedule')

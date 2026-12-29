@@ -33,11 +33,12 @@
 
 ## 复现与证据
 
-在仓库根目录使用两版已构建完成的可信 Ninja 目录和快速网 SDK 环境。`BUILD` 指当前目录，`BASELINE` 指第五轮构建，`SCRATCH` 指专用临时目录。去掉 `--previous` 仅检查当前版。
+在仓库根目录使用两版已构建完成的可信 Ninja 目录和快速网 SDK 环境。`BUILD` 指当前目录，`BASELINE` 指第五轮构建，`SCRATCH` 指专用临时目录。第七轮起两边使用各自网络的合成签名，按原检查条件比较结果。
 
 ```sh
-python3 -B -m xchain.round6.chronicle --build "$BUILD" --previous "$BASELINE"
+python3 -B -m xchain.round7.regress eras before --build "$BASELINE"
+python3 -B -m xchain.round7.regress eras after --build "$BUILD"
 python3 -B -m xchain.round6.chronicle_node --daemon "$BUILD/src/bitcoind" --scratch "$SCRATCH"
 ```
 
-首条命令使用[对照驱动](chronicle.py)构建独立测试程序，不替换节点。第二条命令仅在本机回环快速网运行。对应验收记录为 `chronicle/eras.json` 与 `chronicle/node.json`。命令行拒绝测试及抗量子交易实际入块回归另见第六轮总报告。
+前两条命令使用[对照驱动](chronicle.py)构建独立测试程序，不替换节点。第三条命令仅在本机回环快速网运行。对应验收记录为 `chronicle/eras.json` 与 `chronicle/node.json`。命令行拒绝测试及抗量子交易实际入块回归另见第六轮总报告。

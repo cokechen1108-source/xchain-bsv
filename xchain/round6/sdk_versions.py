@@ -95,6 +95,6 @@ if __name__=='__main__':
     parser.add_argument('--daemon',type=Path,required=True)
     parser.add_argument('--scratch',type=Path,required=True)
     args = parser.parse_args()
-    assert sdk.network=='xchain-pq-fast-v3'
+    assert sdk.network=='xchain-pq-fast-v4'
     with tempfile.TemporaryDirectory(dir=args.scratch) as tmp:
         print(json.dumps(check_versions(Path(tmp),args.daemon.resolve()),indent=2))

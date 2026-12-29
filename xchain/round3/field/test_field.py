@@ -20,7 +20,7 @@ def fake_hash(n):
 
 
 def setUpModule():
-    if light.GENESIS != fake_hash(0) or light.CHAIN != 'xchain-pq-v3':
+    if light.GENESIS != fake_hash(0) or light.CHAIN != 'xchain-pq-v4':
         raise unittest.SkipTest('use only an isolated fixture process with synthetic genesis 1')
 
 

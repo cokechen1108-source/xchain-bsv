@@ -109,7 +109,7 @@ def main():
             report('restricted-rpc', method=name, code=error['code'])
     with (data / CHAIN / 'blocks' / 'blk00000.dat').open('rb') as stream:
         disk = stream.read(4)
-    check(disk.hex() == '4bfb8c37', 'disk magic')
+    check(disk.hex() == '03906aac', 'disk magic')
     # Capture only the message prefix from the daemon's explicit local outbound peer.
     with socket.socket() as listener:
         listener.bind((HOST, 0))
@@ -122,7 +122,7 @@ def main():
                 conn.settimeout(10)
                 with conn.makefile('rb') as stream:
                     magic = stream.read(4)
-            check(addr[0] == HOST and magic.hex() == '91b44d63' and magic != disk, 'network magic')
+            check(addr[0] == HOST and magic.hex() == '87b28d6c' and magic != disk, 'network magic')
             report('local-restart', disk_magic=disk.hex(), net_magic=magic.hex(), peer=addr[0])
     report('isolation-complete', passed=True)
 

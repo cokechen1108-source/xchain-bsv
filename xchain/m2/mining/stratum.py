@@ -24,7 +24,7 @@ else:
     from light import BITS, CHAIN, GENESIS, hash256, proof, require, target, txid
 
 # V1 share difficulty is relative to Bitcoin's difficulty-one target.
-FIELD = CHAIN == 'xchain-pq-v3'
+FIELD = CHAIN == 'xchain-pq-v4'
 # One share in ~4.8 seconds at the planned 234 TH/s, still easier than
 # a valid block at the field network's easiest allowed target.
 SHARE_DIFFICULTY = 262144 if FIELD else 3 / (1 << 33)
@@ -314,7 +314,7 @@ class PoolServer(socketserver.ThreadingTCPServer):
     def __init__(self, rpc, payout, worker, password, port=0, ttl=JOB_TTL, *,
                  accounts=None, pqlan=None, journal=None):
         require(FIELD or (interface(pqlan).ip.is_loopback and
-                          (CHAIN != 'xchain-pq-load-v3' or pqlan is None)),
+                          (CHAIN != 'xchain-pq-load-v4' or pqlan is None)),
                 '快测矿池只允许回环，8,336 压测网禁止设置 --pqlan')
         require(not FIELD or (journal and pqlan and SHARE_LIMIT >= light.POW_LIMIT),
                 'use the dedicated field entry with share logging')

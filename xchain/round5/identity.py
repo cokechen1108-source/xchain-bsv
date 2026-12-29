@@ -11,7 +11,7 @@ from ..round3.field.common import check
 
 FIELDS = ('role','network','genesis','stamp','height','seal_sha256','observed')
 MAX_BYTES = 2048
-PREFIX = 'xchain-pq-v3/identity-pair/v1'
+PREFIX = 'xchain-pq-v4/identity-pair/v1'
 
 
 def fingerprint(value, name):

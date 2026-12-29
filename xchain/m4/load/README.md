@@ -13,7 +13,7 @@
 
 ## 附录 A　运行命令
 
-在源码根目录设置 `DAEMON` 为本分支构建的 `xchain-pq-fast-v3` 节点可执行文件，`XCHAIN_DEPS` 为 OpenSSL 安装前缀。使用 macOS 自带 Python 3.9 及 `/bin/ps`，允许读取本次临时节点的驻留内存。仅运行在空白私有目录。每批检查可用空间和本次运行目录的已分配空间，低于 20 GB 或达到 280 MiB 时中止。
+在源码根目录设置 `DAEMON` 为本分支构建的 `xchain-pq-fast-v4` 节点可执行文件，`XCHAIN_DEPS` 为 OpenSSL 安装前缀。使用 macOS 自带 Python 3.9 及 `/bin/ps`，允许读取本次临时节点的驻留内存。仅运行在空白私有目录。每批检查可用空间和本次运行目录的已分配空间，低于 20 GB 或达到 280 MiB 时中止。
 
 ```sh
 set -eu

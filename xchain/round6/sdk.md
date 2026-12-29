@@ -25,22 +25,22 @@
 
 | 网络 | 单签 | 共同签字 |
 |---|---|---|
-| xchain-pq-v3 | `xccl1:` | `xccl2:` |
-| xchain-pq-fast-v3 | `xcft1:` | `xcft2:` |
-| xchain-pq-load-v3 | `xcld1:` | `xcld2:` |
+| xchain-pq-v4 | `xccl1:` | `xccl2:` |
+| xchain-pq-fast-v4 | `xcft1:` | `xcft2:` |
+| xchain-pq-load-v4 | `xcld1:` | `xcld2:` |
 
 Python 按进程选定网络，JS 扩展仍固定快测网，不能由页面切换。矿池只允许本网络单签地址。旧的 `xcpq1:`、`xcpq2:` 不再用于付款。不要自行换开头，应向收款人重新核对。旧曲线前缀未改，xChain 抗量子付款、钱包和矿池不使用旧曲线地址。前缀参与地址校验码计算，不进入锁定脚本。前缀不能替代网络名、创世指纹和签名域校验。
 
 ## 本地复验
 
-只用已备好的离线依赖、临时钱包与同机回环节点。在仓库根目录设置 NODE_MODULES、XCHAIN_DEPS、DAEMON 和独立临时目录 LAB 后执行。历史版本测试只从本地 Git 对象读取第五轮两个 SDK，受控子进程模拟此前已签交易。地址测试在矿池检查完地址时截停，没有开放服务或启动真实封闭链。
+只用已备好的离线依赖、临时钱包与同机回环节点。在仓库根目录设置 NODE_MODULES、XCHAIN_DEPS、DAEMON 和独立临时目录 LAB 后执行。[同网历史格式复验](../round7/legacy.md)先将临时旧生成器指向 v4，再签合成样本。真实旧网签名另做拒绝测试，不能拿到新网使用。地址测试在矿池检查完地址时截停，没有开放服务或启动真实封闭链。
 
 ```bash
 set -eu
 unset XCHAIN_FIELD_GENESIS XCHAIN_BENCH8336
 export NODE_PATH="$NODE_MODULES"
 python3 -B -m xchain.round6.sdk_networks
-python3 -B -m xchain.round6.sdk_versions --daemon "$DAEMON" --scratch "$LAB"
+python3 -B -m xchain.round7.legacy versions --daemon "$DAEMON" --scratch "$LAB"
 python3 -B xchain/m2/tests/sdk_node.py --daemon "$DAEMON" --scratch "$LAB"
 python3 -B xchain/m2/sdk/check_interop.py --scratch "$LAB"
 "$NODE_MODULES/esbuild/bin/esbuild" xchain/m3/tests/test_js.mjs --bundle --platform=node --format=esm --outfile="$LAB/m3.mjs"

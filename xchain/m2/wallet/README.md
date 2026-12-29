@@ -1,6 +1,8 @@
 # xChain 本机双签测试钱包
 
-本副本只用于快测 A 网 `xchain-pq-fast-v3`。从归档分支的 `xchain/clients/build.mjs`、`wallet_qa.py` 和钱包签名确认流程选择性移植构建、独立浏览器配置和逐次确认方式。界面和请求校验已按本轮 SDK 改写。节点负责验签和记账，**不保管钱包私钥**。资金、密钥、签名、脚本和防堵预算均**需独立专家审查**。
+**第七轮 v4。** 只用同版节点和全新目录。地址前缀区分三种用途，不能区分新旧链。付款前另行核对网络名、创世指纹和收款人。旧链备份、已签交易和数据目录原样留存，禁止导入新链或重新广播。
+
+本副本只用于快测 A 网 `xchain-pq-fast-v4`。从归档分支的 `xchain/clients/build.mjs`、`wallet_qa.py` 和钱包签名确认流程选择性移植构建、独立浏览器配置和逐次确认方式。界面和请求校验已按本轮 SDK 改写。节点负责验签和记账，**不保管钱包私钥**。资金、密钥、签名、脚本和防堵预算均**需独立专家审查**。
 
 ## 确认与地址
 
@@ -26,7 +28,7 @@
 const extensionId = '替换成本机扩展ID'
 async function ask(op, fields = {}) {
   const reply = await chrome.runtime.sendMessage(extensionId, {
-    ...fields, op, network: 'xchain-pq-fast-v3', id: crypto.randomUUID()
+    ...fields, op, network: 'xchain-pq-fast-v4', id: crypto.randomUUID()
   })
   if (!reply?.ok) throw Error(reply?.code || '未获得钱包授权')
   return reply.result

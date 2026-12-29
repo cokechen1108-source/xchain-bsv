@@ -23,7 +23,7 @@ def double_sha(data):
 
 def fixed_header():
     # Match the serialized C++ CreateGenesisBlock and ClosedGenesis transaction.
-    label = b'xChain PQ V3 | closed | 2026-12-29'
+    label = b'xChain PQ V4 | closed | 2026-12-29'
     script = bytes.fromhex('04ffff001d0104') + bytes([len(label)]) + label + b'\x08' + EXTRA
     tx = (bytes.fromhex('0100000001') + bytes(32) + b'\xff'*4 + bytes([len(script)]) +
           script + bytes.fromhex('ffffffff010000000000000000016a00000000'))

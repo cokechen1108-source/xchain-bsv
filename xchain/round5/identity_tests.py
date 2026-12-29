@@ -43,14 +43,14 @@ class IdentityChecks(unittest.TestCase):
         # Independent encoding, fixed order and LF rules from the field manual.
         hashes = []
         for role,path in [('A',self.a),('B',self.b)]:
-            row = (f'{{"role":"{role}","network":"xchain-pq-v3","genesis":"{fixture.IDENTITY}",'
+            row = (f'{{"role":"{role}","network":"xchain-pq-v4","genesis":"{fixture.IDENTITY}",'
                    f'"stamp":{fixture.NOW-30},"height":0,"seal_sha256":"{"a"*64}",'
                    f'"observed":{fixture.NOW}}}')
             digest = sha256(row.encode('ascii')).hexdigest()
             hashes.append(digest)
             self.assertEqual(path.read_text(),row[:-1]+',"record_sha256":"'+digest+'"}\n')
         inputs = [*hashes,'a'*64,fixture.IDENTITY]
-        final = sha256(('xchain-pq-v3/identity-pair/v1\n'+'\n'.join(inputs)+'\n').encode('ascii')).hexdigest()
+        final = sha256(('xchain-pq-v4/identity-pair/v1\n'+'\n'.join(inputs)+'\n').encode('ascii')).hexdigest()
         self.assertEqual(self.final,final)
         self.assertNotEqual(final,identity.final_digest(*reversed(hashes),*inputs[2:]))
         self.assertNotEqual(final,identity.final_digest(*hashes,inputs[2],fixture.OTHER))

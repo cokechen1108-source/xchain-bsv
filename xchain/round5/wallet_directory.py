@@ -26,7 +26,7 @@ def fingerprint(folder):
 
 class LegacyFolder(unittest.TestCase):
     def test_round_three_layout(self):
-        if light.GENESIS != '1'.zfill(64) or light.CHAIN != 'xchain-pq-v3':
+        if light.GENESIS != '1'.zfill(64) or light.CHAIN != 'xchain-pq-v4':
             self.skipTest('requires the isolated offline fixture')
         password = secrets.token_hex(24)
         with tempfile.TemporaryDirectory() as temp, patch.object(wallet, 'getpass', return_value=password):

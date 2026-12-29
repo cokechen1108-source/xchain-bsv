@@ -19,7 +19,7 @@ OTHER = '2'.zfill(64)
 class FieldChecks(unittest.TestCase):
     def setUp(self):
         self.assertEqual(field.light.GENESIS, IDENTITY, '仅限测试进程的合成身份')
-        self.assertEqual(field.light.CHAIN, 'xchain-pq-v3')
+        self.assertEqual(field.light.CHAIN, 'xchain-pq-v4')
         clock = patch.object(field.time,'time',return_value=NOW)
         clock.start()
         self.addCleanup(clock.stop)

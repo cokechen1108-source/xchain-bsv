@@ -13,7 +13,7 @@ from accept import (CHAIN,FIRST_REWARD,REWARD,Key,block,coinbase,double,keylock,
 
 
 def exercise(directory,daemon):
-    assert CHAIN=='xchain-pq-fast-v3'
+    assert CHAIN=='xchain-pq-fast-v4'
     p,q=ports(2)
     with closing(Key()) as owner,node(daemon,directory/'a',p) as a,node(daemon,directory/'b',q,p) as b:
         lock=keylock(owner)

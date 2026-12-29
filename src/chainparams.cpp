@@ -1571,7 +1571,7 @@ static CBlock ClosedGenesis() {
     const auto input = seal.empty() ? std::string(96, '0') : seal;
     const auto stamp = static_cast<uint32_t>(std::stoul(input.substr(0, 8), nullptr, 16));
     const auto nonce = static_cast<uint32_t>(std::stoul(input.substr(8, 8), nullptr, 16));
-    CBlock result = CreateGenesisBlock("xChain PQ V3 | closed | 2026-12-29",
+    CBlock result = CreateGenesisBlock("xChain PQ V4 | closed | 2026-12-29",
         CScript() << OP_RETURN, stamp, nonce, 0x1a0290ef, 1, Amount{0});
     CMutableTransaction coinbase{*result.vtx.front()};
     coinbase.vin.front().scriptSig << ParseHex(input.substr(16, 16));
@@ -1590,10 +1590,10 @@ public:
         const bool fast = load || id == CBaseChainParams::XCHAIN_FAST;
         strNetworkID = id;
         using Magic = CMessageHeader::MessageMagic;
-        netMagic = load ? Magic{0x83, 0x5c, 0xb1, 0xf3} :
-                   fast ? Magic{0x91, 0xb4, 0x4d, 0x63} : Magic{0xd7, 0x51, 0x3a, 0xe6};
-        diskMagic = load ? Magic{0x8f, 0xc3, 0x02, 0x74} :
-                    fast ? Magic{0x4b, 0xfb, 0x8c, 0x37} : Magic{0xb7, 0x6d, 0x19, 0xf1};
+        netMagic = load ? Magic{0xf2, 0xf9, 0x3b, 0x1d} :
+                   fast ? Magic{0x87, 0xb2, 0x8d, 0x6c} : Magic{0x2d, 0x99, 0xc4, 0xad};
+        diskMagic = load ? Magic{0x1d, 0x23, 0x5c, 0xde} :
+                    fast ? Magic{0x03, 0x90, 0x6a, 0xac} : Magic{0x37, 0xfc, 0x15, 0x2b};
         nDefaultPort = load ? 39683 : fast ? 39673 : 39663;
         nPruneAfterHeight = 1000;
         base58Prefixes[PUBKEY_ADDRESS] = {0x37};
@@ -1622,13 +1622,13 @@ public:
         consensus.fPowNoRetargeting = fast;
         consensus.nMinimumChainWork = consensus.defaultAssumeValid = uint256();
         genesis = fast ? CreateGenesisBlock(
-            load ? "xChain PQ V3 | load | 2026-12-29" : "xChain PQ V3 | fast | 2026-12-29",
-            CScript() << OP_RETURN, 1780272000, load ? 12 : 11, 0x201fffff, 1, Amount{0})
+            load ? "xChain PQ V4 | load | 2026-12-29" : "xChain PQ V4 | fast | 2026-12-29",
+            CScript() << OP_RETURN, 1780272000, load ? 2 : 11, 0x201fffff, 1, Amount{0})
             : ClosedGenesis();
         consensus.hashGenesisBlock = genesis.GetHash();
         if (fast && consensus.hashGenesisBlock != uint256S(load
-            ? "1845a3b9de88546f9de0b5a4c91d906cba9782be2eaf68f81e34c37dbc9f828f"
-            : "12c005dcf35279c1142671e6d71ea8401604b4891f470848478647ed33d47f58"))
+            ? "069d1ee389cd4a120b49c675a45eec7d5f6bd250aa3ebc01392cca8cf11441bd"
+            : "071a2aca7be97cc7ac37533d3640a72d4acd9362d34a45cf5ce9a362d04b0908"))
             throw std::runtime_error("Unexpected PQ regression genesis");
         checkpointData.mapCheckpoints = {{0, consensus.hashGenesisBlock}};
         chainTxData = ChainTxData{0, 0, 0};
@@ -1702,9 +1702,9 @@ std::unique_ptr<CChainParams> CreateChainParams(const std::string &chain) {
 
 void SelectParams(const std::string &network, const std::optional<std::string>& magicBytes) {
     if (CBaseChainParams::IsPQ(network) && magicBytes)
-        throw std::runtime_error("PQ v3 network magic is fixed");
+        throw std::runtime_error("PQ v4 network magic is fixed");
     if (network == CBaseChainParams::XCHAIN_PQ && gArgs.GetArg("-pqgenesis", "").empty())
-        throw std::runtime_error("Closed PQ v3 requires a mined -pqgenesis seal");
+        throw std::runtime_error("Closed PQ v4 requires a mined -pqgenesis seal");
     SelectBaseParams(network);
     globalChainParams = CreateChainParams(network);
 

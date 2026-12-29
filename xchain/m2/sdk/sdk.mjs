@@ -4,8 +4,8 @@ import { ml_dsa44 as ml } from '@noble/post-quantum/ml-dsa.js'
 import { sha256 as hash } from '@noble/hashes/sha2.js'
 import { bytesToHex as hex, hexToBytes, concatBytes as join } from '@noble/hashes/utils.js'
 
-export const network = 'xchain-pq-fast-v3'
-export const genesis = '12c005dcf35279c1142671e6d71ea8401604b4891f470848478647ed33d47f58'
+export const network = 'xchain-pq-fast-v4'
+export const genesis = '071a2aca7be97cc7ac37533d3640a72d4acd9362d34a45cf5ce9a362d04b0908'
 const b = (...args) => Uint8Array.of(...args)
 const utf = text => new TextEncoder().encode(text)
 const twice = data => hash(hash(data))
@@ -43,9 +43,9 @@ const variable = s => join(s.length < 253 ? b(s.length) : join(b(253), le(s.leng
 // Addresses contain one or two tagged public-key digests, never a script digest.
 // Selected once by the bundle's fixed network. A caller cannot switch signing domains.
 const prefix = {
-  'xchain-pq-v3': 'xccl',
-  'xchain-pq-fast-v3': 'xcft',
-  'xchain-pq-load-v3': 'xcld'
+  'xchain-pq-v4': 'xccl',
+  'xchain-pq-fast-v4': 'xcft',
+  'xchain-pq-load-v4': 'xcld'
 }[network]
 check(prefix, '未识别的钱包网络')
 function address(payload) {

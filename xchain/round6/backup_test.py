@@ -16,7 +16,7 @@ from . import backup
 
 class Restore(unittest.TestCase):
     def test_rollback_and_blank_host(self):
-        self.assertEqual((light.GENESIS,light.CHAIN),('1'.zfill(64),'xchain-pq-v3'))
+        self.assertEqual((light.GENESIS,light.CHAIN),('1'.zfill(64),'xchain-pq-v4'))
         attempts = []
         def offline(method,raw):
             self.assertEqual(method,'sendrawtransaction')

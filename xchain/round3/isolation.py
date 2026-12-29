@@ -1,4 +1,4 @@
-"""Replay the real v2/other loopback version packets into an isolated v3 node."""
+"""Replay the real v2/other loopback version packets into an isolated v4 node."""
 import argparse
 from contextlib import closing
 from hashlib import sha256
@@ -58,7 +58,7 @@ def main():
     parser.add_argument('--daemon', type=Path, required=True)
     parser.add_argument('--v2', type=Path, required=True)
     args = parser.parse_args()
-    check(LOAD == '0', 'target must be fast-v3')
+    check(LOAD == '0', 'target must be fast-v4')
     for spec in ('10.0.0.0/24','10.0.0.255/24','192.168.50.8/30','192.168.50.11/30'):
         try:
             stratum.interface(spec)
@@ -89,7 +89,7 @@ def main():
         with node(args.daemon,root/'target',port) as rpc:
             foreign_peer(args.v2,root/'v2',port,rpc,'c3b8da62',[])
             foreign_peer(args.v2,root/'v2fast',port,rpc,'b6c2a375',['-pqfast=1'])
-            foreign_peer(args.daemon,root/'v3load',port,rpc,'835cb1f3',
+            foreign_peer(args.daemon,root/'v4load',port,rpc,'f2f93b1d',
                          ['-pqfast=1','-pqbench8336=1'])
             with closing(Key()) as k1, closing(Key()) as k2:
                 a,b = sorted((k1,k2), key=keylock)

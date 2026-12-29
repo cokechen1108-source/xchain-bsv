@@ -19,7 +19,7 @@ def check(condition, message):
 
 
 def guard():
-    check(light.CHAIN == 'xchain-pq-v3' and re.fullmatch('[0-9a-f]{64}', light.GENESIS)
+    check(light.CHAIN == 'xchain-pq-v4' and re.fullmatch('[0-9a-f]{64}', light.GENESIS)
           and light.GENESIS == os.environ.get('XCHAIN_FIELD_GENESIS'),
           '请先按创世准备手册绑定本次封闭网创世哈希，禁止连接快测网')
 

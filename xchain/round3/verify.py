@@ -26,7 +26,7 @@ def main():
     require(entries == real and len(entries)==len(manifest), 'evidence manifest')
     bench = get('bench/summary')
     with tempfile.TemporaryDirectory() as tmp:
-        require(summarize(BASE/'bench',Path(tmp))==bench,'benchmark summary')
+        require(summarize(BASE/'bench',Path(tmp),network_version='v3')==bench,'benchmark summary')
     require(bench['blocks']==30 and bench['submitted']==105300 and
             all(g['rejected']==0 for g in bench['rows']),'sample size or pool rejection')
     subprocess.run([sys.executable,'-B','-m','xchain.round3.check_series',BASE/'sim'],

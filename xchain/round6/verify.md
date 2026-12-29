@@ -18,12 +18,12 @@ set -eu
 umask 077
 unset XCHAIN_FIELD_GENESIS
 for mode in 0 1; do
-  XCHAIN_BENCH8336="$mode" python3 -B -m xchain.round6.verify_bench \
-    --before "$BASELINE" --after "$BUILD" --scratch "$LAB" > "$LAB/check-$mode.jsonl"
+  XCHAIN_BENCH8336="$mode" python3 -B -m xchain.round7.regress direct before --build "$BASELINE" > "$LAB/check-$mode-before.jsonl"
+  XCHAIN_BENCH8336="$mode" python3 -B -m xchain.round7.regress direct after --build "$BUILD" > "$LAB/check-$mode-after.jsonl"
 done
 ```
 
-[测试入口](verify_bench.py)对两版使用相同交易和块体。每档产生一条满额依赖链和相同笔数的互不依赖交易，全部使用单签。满额块直接提交，无事先入池，另有单笔交易实际经过交易池与入块。依赖样本仅用于测试节点验证顺序，不是钱包业务流程。末笔签名被改动的块必须被拒绝，原链尖不变。
+[测试入口](verify_bench.py)在第六轮对两版使用相同交易和块体。第七轮改用[分网入口](../round7/regress.py)，两版在各自的签名域构造相同结构的交易，不跨网复用已签字节。每档产生一条满额依赖链和相同笔数的互不依赖交易，全部使用单签。满额块直接提交，无事先入池，另有单笔交易实际经过交易池与入块。依赖样本仅用于测试节点验证顺序，不是钱包业务流程。末笔签名被改动的块必须被拒绝，原链尖不变。
 
 - 正式节点记录 `connect_total_ms`，读取节点的 `Connect total`，覆盖连接区块及等待脚本队列完成。`submit_rpc_ms` 额外包含本机序列化、请求及其他开销。每种场景每版仅一块，受机器负载影响，不能据此预测现场吞吐量。
 - [计数程序](verify_probe.py)只在临时目录对两版各自的验签源文件插入计数，然后重用对应构建的命令与其余对象另行链接。仅记录调用次数、有效标志与运行验签的线程数。`evp` 是实际进入 OpenSSL 验签的次数，`threads` 是执行过这些调用的不同线程标识哈希数，不代表同时活跃线程数。仅使用不带计数的正式程序测量耗时。原程序指纹在测试前后核对。
