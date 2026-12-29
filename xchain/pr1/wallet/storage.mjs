@@ -1,0 +1,67 @@
+// Only encrypted records cross between the dashboard and extension storage.
+// Avoid sending the complete history through a single runtime message.
+const check = ok=>{if(!ok)throw Error('STORAGE')}
+const slot = (bank,index)=>'signed:'+bank+':'+index
+const pageSize=32
+export const maxArchiveBytes=384*1024*1024
+function validate(header) {
+  check(header?.version===3 && typeof header.bank==='string' && /^[a-f0-9-]{36}$/.test(header.bank))
+  check(Number.isSafeInteger(header.count) && header.count>0 && header.count<=100000)
+}
+function* pages(bank,count) {
+  for(let start=0;start<count;start+=pageSize)
+    yield Array.from({length:Math.min(count-start,pageSize)},(_,i)=>slot(bank,start+i))
+}
+export async function readArchive(local,header) {
+  if(header.version===1)return header
+  validate(header)
+  const {bank,...fields}=header
+  const records=[]
+  for(const names of pages(bank,header.count)) {
+    const part=await local.get(names)
+    for(const name of names) {
+      check(typeof part[name]==='string' && part[name].length<=256*1024)
+      records.push(part[name])
+    }
+  }
+  return {...fields,records}
+}
+
+export async function append(local,bank,header,item) {
+  validate({...header,bank})
+  // One storage mutation commits the encrypted entry and the updated proof.
+  await local.set({vault:{...header,bank},[slot(bank,header.count-1)]:item})
+}
+
+// Stage under a unique bank. Only a fully verified import can become active.
+export async function stage(local,archive) {
+  if(archive.version===1)return archive
+  const {records,network,version,salt,seed,count,proof}=archive
+  check(Object.keys(archive).sort().join() === 'count,network,proof,records,salt,seed,version')
+  check(Array.isArray(records) && records.length===count && !(await local.get('vault')).vault)
+  const header={network,version,salt,seed,count,proof,bank:crypto.randomUUID()}
+  validate(header)
+  let offset=0
+  try {
+    for(const names of pages(header.bank,count)) {
+      const batch={}
+      for(const name of names) {
+        const item=records[offset++]
+        check(typeof item==='string' && item.length<=256*1024)
+        batch[name]=item
+      }
+      await local.set(batch)
+    }
+    return header
+  } catch(error) {
+    await discard(local,header)
+    throw error
+  }
+}
+export async function discard(local,header) {
+  if(header?.version!==3)return
+  validate(header)
+  const {vault}=await local.get('vault')
+  if(vault?.bank===header.bank)return
+  for(const names of pages(header.bank,header.count))await local.remove(names)
+}

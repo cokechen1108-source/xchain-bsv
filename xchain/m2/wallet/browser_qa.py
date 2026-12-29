@@ -42,11 +42,11 @@ class Profile:
 
     def origin(self, url):
         self.site.goto(url+'/')
-        self.site.evaluate("""ext => {
+        self.site.evaluate("""([ext,network]) => {
             window.request = q => chrome.runtime.sendMessage(ext, {
-                id:crypto.randomUUID(), network:'xchain-pq-v2', ...q
+                id:crypto.randomUUID(), network, ...q
             });
-        }""", self.ext)
+        }""", [self.ext, sdk.network])
 
     def setup(self, password, backup=None, unlock=False, wrong=False):
         p = self.page
@@ -211,7 +211,7 @@ def payments(a, b, c, rpc, opened, password, early_backup):
     original_digest = sha256(json.dumps(part, sort_keys=True).encode()).digest()
     del part
     archive = a.download('#backup')
-    check(json.loads(archive)['version']==2 and src['txid'].encode() not in archive,
+    check(json.loads(archive)['version']==3 and src['txid'].encode() not in archive,
           'encrypted signed log')
     with opened('after-fault') as restored:
         check(restored.setup(password, backup=archive)==a.address, 'restore with signing history')

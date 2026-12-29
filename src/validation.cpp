@@ -2903,7 +2903,7 @@ std::optional<bool> CheckInputs(
             const auto checked = pq::VerifyInput(
                 token, make_verify_script_params(policy, verifyFlags, consensus), verifyFlags,
                 tx, i, coin->GetTxOut().scriptPubKey, coin->GetAmount(), txdata,
-                chain.GetConsensus().hashGenesisBlock);
+                chain.GetConsensus().hashGenesisBlock, chain.NetworkIDString());
             if (!checked)
                 return std::nullopt;
             if (*checked)
@@ -6123,7 +6123,8 @@ static bool ContextualCheckBlock(const Config &config, const CBlock &block,
     // of fees, pooling, assumed-valid data or parallel validation grouping.
     if (CBaseChainParams::IsPQ(config.GetChainParams().NetworkIDString()))
     {
-        size_t remaining = pq::maxBlockChecks;
+        size_t remaining = pq::maxBlockChecks(
+            config.GetChainParams().NetworkIDString() == CBaseChainParams::XCHAIN_LOAD);
         for (const auto& tx : block.vtx)
         {
             if (tx->IsCoinBase())

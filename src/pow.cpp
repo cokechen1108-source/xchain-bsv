@@ -6,6 +6,7 @@
 
 #include "pow.h"
 #include "arith_uint256.h"
+#include "chainparams.h"
 #include "config.h"
 #include "consensus/params.h"
 #include "primitives/block.h"
@@ -112,6 +113,12 @@ uint32_t GetNextWorkRequired(const CBlockIndex* pindexPrev,
     {
         return GetNextCashWorkRequired(pindexPrev, pblock, config);
     }
+
+    // PQ starts at its pinned genesis difficulty until the first complete
+    // Cash DAA sample. Legacy EDA assumes six ancestors even at startup
+    // when genesis is harder than powLimit. Do not run it on this new chain.
+    if (config.GetChainParams().NetworkIDString() == CBaseChainParams::XCHAIN_PQ)
+        return config.GetChainParams().GenesisBlock().nBits;
 
     return GetNextEDAWorkRequired(pindexPrev, pblock, config);
 }

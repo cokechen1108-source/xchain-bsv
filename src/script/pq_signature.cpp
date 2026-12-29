@@ -25,7 +25,7 @@ constexpr size_t pushPrefix = 3;
 constexpr size_t second = pushPrefix + sigItem;
 constexpr size_t singleUnlock = second + pushPrefix + keyItem;
 constexpr size_t keyLockBytes = 37;
-constexpr char domain[] = "xchain-pq-v2/v1"; // terminating NUL is part of the message
+constexpr char suffix[] = "/v1"; // terminating NUL is part of the message
 
 using View = std::span<const uint8_t>;
 
@@ -66,12 +66,13 @@ class Checker final : public BaseSignatureChecker
     unsigned index;
     const Amount& amount;
     const PrecomputedTransactionData& cache;
+    std::string_view network;
     const uint256& genesis;
 
 public:
     Checker(const CTransaction& t, unsigned i, const Amount& a,
-            const PrecomputedTransactionData& c, const uint256& g)
-        : tx{t}, index{i}, amount{a}, cache{c}, genesis{g} {}
+            const PrecomputedTransactionData& c, const uint256& g, std::string_view net)
+        : tx{t}, index{i}, amount{a}, cache{c}, network{net}, genesis{g} {}
 
     int32_t Version() const override { return tx.nVersion; }
 
@@ -94,8 +95,9 @@ public:
         // sequence, all outputs and transaction lock time via upstream BIP143.
         const auto hash = SignatureHashBIP143(script, tx, index, SigHashType{hashType},
                                               amount, &cache);
-        std::array<uint8_t, sizeof(domain) + 64> msg{};
-        auto it = std::copy_n(domain, sizeof(domain), msg.begin());
+        Bytes msg(network.size() + sizeof(suffix) + 64);
+        auto it = std::copy(network.begin(), network.end(), msg.begin());
+        it = std::copy_n(suffix, sizeof(suffix), it);
         it = std::copy(genesis.begin(), genesis.end(), it);
         std::copy(hash.begin(), hash.end(), it);
 
@@ -148,7 +150,7 @@ size_t SignatureCost(const CTransaction& tx)
 std::optional<const char*> VerifyInput(
     const task::CCancellationToken& token, const verify_script_params& params, uint32_t flags,
     const CTransaction& tx, unsigned index, const CScript& lock, const Amount& amount,
-    const PrecomputedTransactionData& cache, const uint256& genesis)
+    const PrecomputedTransactionData& cache, const uint256& genesis, std::string_view network)
 {
     const auto keys = RequiredKeys({lock.data(), lock.size()});
     if (!keys)
@@ -160,7 +162,7 @@ std::optional<const char*> VerifyInput(
         (keys == 2 && !IsUnlock(data.last(singleUnlock))))
         return "pq-encoding";
     const auto result = VerifyScript(params, token, unlock, lock, flags,
-                                     Checker{tx, index, amount, cache, genesis});
+                                     Checker{tx, index, amount, cache, genesis, network});
     if (!result)
         return std::nullopt;
     return *result == SCRIPT_ERR_OK ? nullptr : "pq-signature";

@@ -1,3 +1,5 @@
+import { network } from '../sdk/sdk.mjs'
+import { readArchive, stage, discard, maxArchiveBytes } from '../../pr1/wallet/storage.mjs'
 const el=id=>document.getElementById(id)
 const rpc=async msg=>{
   const answer=await chrome.runtime.sendMessage(msg)
@@ -60,17 +62,20 @@ el('login').onsubmit=async e=>{
   if (screen==='create' && password!==el('confirm').value) return notice('两次密码不一致。')
   if (el('enter').disabled) return
   el('enter').disabled=el('restore').disabled=true
+  let backup
   try {
-    let backup
     if (screen==='restore') {
       const file=el('file').files[0]
-      if (!file || file.size>9*1024*1024)throw Error()
-      backup=JSON.parse(await file.text())
+      if (!file || file.size>maxArchiveBytes)throw Error()
+      backup=await stage(chrome.storage.local,JSON.parse(await file.text()))
     }
     const {address}=await rpc({op:screen,password,backup})
     screenFor('open',address)
     notice()
-  } catch { notice('请检查备份文件和密码，钱包未更改。') }
+  } catch {
+    await discard(chrome.storage.local,backup).catch(()=>{})
+    notice('请检查备份文件、可用空间和密码，钱包未更改。')
+  }
   finally {
     el('password').value=el('confirm').value=''
     el('enter').disabled=el('restore').disabled=false
@@ -82,7 +87,7 @@ el('backup').onclick=async()=>{
   try {
     const {vault}=await rpc({op:'backup'})
     if (!vault) throw Error()
-    save(vault,'xchain-pq-backup')
+    save(await readArchive(chrome.storage.local,vault),'xchain-pq-backup')
     notice('请把加密备份和测试密码分开保管。')
   } catch(e) {await refresh();notice(explain(e))}
 }
@@ -139,7 +144,7 @@ el('send').onsubmit=async e=>{
     const op=mode()==='joint'?'pay':mode()
     const source={txid:val('txid'),vout:Number(val('vout')),value:Number(val('value')),
                   address:op==='pay'?one:both}
-    const r={network:'xchain-pq-v2',op,id:crypto.randomUUID(),source,rate:Number(val('rate'))}
+    const r={network,op,id:crypto.randomUUID(),source,rate:Number(val('rate'))}
     if (op!=='split') r.to=mode()==='joint'?both:val('to')
     if (op==='pay') r.amount=Number(val('amount'))
     else if (val('share')) {

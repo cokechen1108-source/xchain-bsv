@@ -1,7 +1,9 @@
 // R8 minimal local flow. No platform key, arbitration or automatic payment retries.
 import { identity, hex, hash, fingerprint, encrypt, preflight, wrap, decrypt } from './transfer.js'
 import { fileProgress } from './file-progress.js'
-import { persist, restore, confirmed, erase } from './vault.js'
+import { persist, restore, confirmed, erase, remember, markSigned, readPending, forgetPending } from './vault.js'
+import { checkPending, recoverable, verifyOriginal } from './recovery.js'
+import { network, genesis } from '../../../m2/sdk/sdk.mjs'
 const $ = id => document.getElementById(id)
 const show = (id,on=true) => { $(id).hidden=!on }
 const text = (id,value) => { $(id).textContent=value }
@@ -12,7 +14,7 @@ const labels = {identity:'身份声明',catalog:'目录存证',promise:'交付�
 const fmt = n=>n.toLocaleString('en-US')
 const short = t=> t.slice(0,11)+'…'+t.slice(-8)
 let state, account, secret, ciphertext, verified, url, paidOnce=false, stopped=false
-let downloaded=false, saved=false
+let downloaded=false, saved=false, pending
 let busy=false, refreshing=false, generation=0
 const log=window.r8Log=[]
 function marker(step,stage) {log.push({step,stage,ms:Math.round(performance.now())})}
@@ -50,7 +52,7 @@ function forget() {
 }
 function clean() {
   forget()
-  account=undefined; paidOnce=false; saved=false
+  account=undefined; paidOnce=false; saved=false; pending=undefined
   for(const field of ['file','title','evidence'])$(field).value=''
   for(const id of ['work','error'])show(id,false)
   text('status','');text('timing','')
@@ -108,19 +110,25 @@ function render() {
     :panel(1,'等待卖方上架','卖方正在准备加密文件。上架后可查看数据摘要与价格。')
   if(!t.promise)return seller?panel(1,'签署交付承诺','请核对待交付文件的原件指纹、买方和直付金额。','promise')
     :panel(1,'等待交付承诺','目录已确认，卖方还需要签署针对本笔付款的承诺。')
+  if(pending){
+    if(pending.txid)detail('待核对交易号',pending.txid,true)
+    return panel(({pay:2,paid:2,deliver:3,honest:4,fraud:4})[pending.step],
+      labels[pending.step]+' · 等待核对',
+      '先核对钱包与节点。确认已签但未提交后，取回原文并在钱包确认。不会重新签字。若无对应记录或结果不明，请停止并人工核账。','recover')
+  }
   if(!t.pay){
     if(seller)return panel(2,'等待买方核验付款','买方需要先核对密文，买方签字后测试币将直接转入你的钱包。')
     if(verified!==t.catalog)return panel(2,'付款前核验','先取回密文，检查大小与上架时的指纹是否一致。此操作不请求付款。','verify')
     return panel(2,'密文指纹一致','将直接支付 '+fmt(m.price)+' 个最小单位。验包不证明原件内容或卖方一定交付，付款没有平台退款保障。','pay')
   }
   if(!t.paid)return seller?panel(2,'已收到直付','等待买方将付款交易与本次承诺关联。')
-    :panel(2,'直付已确认','公开付款凭证会收取记录费。若此凭证已签但传输中断，请取回已签记录，不要重新签字。','paid','recover')
+    :panel(2,'直付已确认','公开付款凭证会收取记录费。请核对付款交易号。','paid')
   if(t.honest||t.fraud) {
     const actions=seller?['next']:url?['download']:[]
     return panel(5,t.honest?'交付完成 · 好评已确认':'买方指控已公开',t.honest?'原件与上架摘要一致，付款、履约和买方好评均已收录。':'这是带付款依据的买方陈述，未经裁决。平台不判定真伪，不执行退款。',...actions)
   }
   if(seller)return t.deliver?panel(4,'等待买方核验原件','已加密交付文件密钥，买方会在本机完成解密与指纹核验。')
-    :panel(3,'向买方交付','付款及凭证已经确认。请核对收件人，签署履约。若履约记录已签但传输中断，请取回已签记录。','deliver','recover')
+    :panel(3,'向买方交付','付款及凭证已经确认。请核对收件人，签署履约。','deliver')
   if(!t.deliver)return panel(3,'等待卖方交付','付款凭证已确认。若确有争议，可填写事实和依据并署名曝光。','evidenceBox','fraud')
   if(saved)return panel(4,'本单临时密钥已清除','请自行保管已保存的文件，按实际履约情况签署评价。','honest','evidenceBox','fraud')
   if(!url)return panel(3,'文件密钥已交付','在本机解密，逐块核验认证标签，再比对原件指纹。','decrypt','evidenceBox','fraud')
@@ -151,12 +159,14 @@ async function live() {
 }
 async function advance(next) {
   if(next.halted){ pause(next); return }
+  assert(next.genesis===genesis,'节点和钱包的测试网络不一致，请人工核账')
   if(state && next.order!==state.order){
     if(!state.ids.honest && !state.ids.fraud &&
         !next.history.some(x=>x.round===state.round&&['honest','fraud'].includes(x.step))) {
       pause(next,'原订单未结束，请人工核账');return
     }
     await erase(state.order)
+    await forgetPending(state.order)
     clean()
   }
   if(state && state.height!==next.height)text('status','')
@@ -165,6 +175,8 @@ async function advance(next) {
   if(me) {
     account=me.address
     if(me.identity)assert(me.profile_hash===await hash(publicBytes(me)),'收件公钥与签名身份不一致')
+    pending=await readPending(next)
+    if(pending)checkPending(next,pending)
     if(ids.honest || ids.fraud || (role==='seller' && ids.deliver)) {
       // Once delivery is confirmed the seller needs no further cleartext key.
       await erase(order)
@@ -188,12 +200,16 @@ async function wallet(step,request) {
   marker(step,'approval')
   text('status','文件处理已结束，等待钱包确认。只批准你看过的内容。')
   assert(typeof globalThis.chrome?.runtime?.sendMessage==='function','请加载本机测试钱包并重新开始')
-  const res=await chrome.runtime.sendMessage(state.extension,{...request,id:crypto.randomUUID(),network:'xchain-pq-v2'})
+  const res=await chrome.runtime.sendMessage(state.extension,{...request,id:crypto.randomUUID(),network})
+  // Explicit refusals before signing leave no signature to retrieve. Preserve
+  // ambiguous interruptions, and never discard a prior signature on recovery.
+  if(recoverable(step) && !res?.ok && ['DENIED','LOCKED','BUSY'].includes(res?.code))
+    await forgetPending(state.order)
   const messages={INVALID_TARGET:'收款目标须为本链抗量子单签或有序不同公钥双签地址',
     MISMATCH:'来源金额或锁定脚本不一致',SPENT:'来源已被花费',NODE:'无法核实可信节点',
     UNCONFIRMED:'来源尚未确认',ALREADY_SIGNED:'该来源已有签字，切勿重签',
     MISSING:'没有匹配的签署记录',STORAGE:'本地安全存储不可用'}
-  assert(res?.ok,'钱包未签署 · '+(messages[res?.code]||res?.code||'请检查钱包窗口'))
+  assert(res?.ok,'钱包未完成操作 · '+(messages[res?.code]||res?.code||'请检查钱包窗口'))
   assert(!stopped)
   marker(step,'approved')
   phase('confirming')
@@ -202,7 +218,8 @@ async function wallet(step,request) {
 }
 
 async function sign(step,extra={},wrapped,recover=false) {
-  const intent=await api('intent',{step,...extra})
+  assert(recover ? recoverable(step)&&pending?.step===step : !pending)
+  const intent=recover ? pending.intent : await api('intent',{step,...extra})
   assert(same(intent.source,state.source) && intent.source.address===account && intent.rate===137)
   if(step==='pay') {
     assert(!paidOnce && verified===state.ids.catalog && intent.op==='pay' &&
@@ -223,16 +240,27 @@ async function sign(step,extra={},wrapped,recover=false) {
     if(step==='honest'||step==='fraud')assert(content.evidence_hash===extra.evidence &&
       ref===state.ids[step==='honest'?'deliver':'paid'])
   }
-  assert(!recover||['paid','deliver'].includes(step))
-  const result=await wallet(recover?'recover':step,recover?{op:'recover',source:intent.source}:intent)
-  if(recover) {
-    const env=result.transaction.envelope
-    assert(env.namespace===intent.record.namespace&&env.type===step&&env.ref===intent.record.ref &&
-      Object.keys(env.content).length===Object.keys(intent.record.content).length &&
-      Object.entries(env.content).every(([k,v])=>intent.record.content[k]===v),'取回的原文不属于本单')
+  const request=recover ? pending : {step,intent,wrap:wrapped}
+  if(recoverable(step)){
+    checkPending(state,request)
+    if(!recover)await remember(state,request)
+  }
+  const result=await wallet(recover?'recover':step,recover?{op:'recover',step,source:intent.source}:intent)
+  if(recoverable(step)){
+    verifyOriginal(state,request,result)
+    await markSigned(state,result.transaction.txid)
+    await live()
   }
   const receipt=await api('submit',{step,result,wrap:wrapped,evidence:extra.evidence})
   assert(receipt.txid===result.transaction.txid)
+  if(recoverable(step))await forgetPending(state.order)
+}
+async function verifyPacket() {
+  verified=undefined; ciphertext=undefined
+  const blob=await downloadPacket()
+  assert(state.listing.buyer===account && state.listing.recipient===state.people.buyer.identity)
+  await preflight(state.listing,blob,meter)
+  ciphertext=blob; verified=state.ids.catalog
 }
 async function act(step) {
   if(step==='connect') {
@@ -256,18 +284,18 @@ async function act(step) {
     await persist({...state,listing},secret)
     await sign(step,{listing})
   } else if(step==='verify'){
-    verified=undefined; ciphertext=undefined
-    const blob=await downloadPacket()
-    assert(state.listing.buyer===account && state.listing.recipient===state.people.buyer.identity)
-    await preflight(state.listing,blob,meter)
-    ciphertext=blob; verified=state.ids.catalog
-  } else if(step==='recover' && state.role==='buyer'){
-    await sign('paid',{},undefined,true)
-  } else if(step==='deliver'||step==='recover'){
+    await verifyPacket()
+  } else if(step==='recover'){
+    await live()
+    checkPending(state,pending)
+    if(pending.step==='pay')await verifyPacket()
+    if(pending.step==='honest')assert(saved,'需要已保存文件的本机回执')
+    await sign(pending.step,{evidence:pending.intent.record?.content.evidence_hash},pending.wrap,true)
+  } else if(step==='deliver'){
     const buyer=state.people.buyer
     assert(buyer.profile_hash===await hash(publicBytes(buyer)))
     const wrapped=await wrap(state,secret)
-    await sign('deliver',{},wrapped,step==='recover')
+    await sign('deliver',{},wrapped)
   } else if(step==='decrypt'){
     if(!ciphertext){
       const blob=await downloadPacket()
@@ -317,7 +345,9 @@ async function run(step) {
     if (['approval','confirming'].includes(document.body.dataset.phase)||paidOnce&&step==='pay') pause(state)
     phase('error')
     marker(step,'error')
-    text('status','');text('error',e.message || '处理失败，本次操作已停止')
+    const guide=stopped&&(recoverable(step)||step==='recover')&&!state.halted?
+      '请先核账。若已签但未提交，请在原配置刷新并选择「取回已签原文并提交」，切勿重新签字。':''
+    text('status','');text('error',(e.message || '处理失败，本次操作已停止')+' '+guide)
     show('error');render()
   } finally {
     busy=false;document.body.dataset.busy='0'

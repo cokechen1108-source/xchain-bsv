@@ -39,5 +39,7 @@ with Client(None, database) as reader:
 在仓库根目录设置 `XCHAIN_DEPS` 为已有 OpenSSL 依赖前缀，`TMPDIR` 为本轮专用临时目录，使用 Python 3.9 或以上运行。测试创建独立样例数据库，模拟断连、切换分支、数据缺失和只读重开。实际节点组网验收另行执行。
 
 ```sh
-python3 -B -m unittest -v xchain.m3.tests.test_index xchain.m3.tests.test_incremental
+python3 -B -m unittest -v xchain.m3.tests.test_index xchain.m3.tests.test_incremental xchain.m3.tests.test_compactsize
 ```
+
+输入、输出数量及脚本长度均按标准 CompactSize 解析。253、254、300 个同地址输入等离线用例仅检查原始交易字节与归属判断。它们不改变节点的验签上限，也不表明这些测试交易可以入池或入块。

@@ -432,7 +432,9 @@ JournalingBlockAssembler::AddTransactionResult JournalingBlockAssembler::addTran
     if (CBaseChainParams::IsPQ(mConfig.GetChainParams().NetworkIDString()))
     {
         const auto cost = pq::SignatureCost(*txn);
-        if (cost > pq::maxBlockChecks - mState.mPQChecks)
+        const auto limit = pq::maxBlockChecks(
+            mConfig.GetChainParams().NetworkIDString() == CBaseChainParams::XCHAIN_LOAD);
+        if (cost > limit - mState.mPQChecks)
             return { AddTransactionResult::Result::BLOCKFULL };
         mState.mPQChecks += cost;
     }

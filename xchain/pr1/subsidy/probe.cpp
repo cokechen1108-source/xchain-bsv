@@ -65,5 +65,6 @@ int main()
 {
     probe(CBaseChainParams::MAIN);
     probe(CBaseChainParams::XCHAIN_PQ);
+    probe(CBaseChainParams::XCHAIN_LOAD);
     probe(CBaseChainParams::XCHAIN_FAST);
 }

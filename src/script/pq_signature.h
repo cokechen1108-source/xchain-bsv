@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <string_view>
 #include <optional>
 
 struct Amount;
@@ -16,7 +17,10 @@ namespace pq {
 // Experimental consensus ceilings, subject to independent review. Count
 // signatures, not inputs. The one- and two-key forms have fixed wire sizes.
 inline constexpr size_t maxTxChecks = 128;
-inline constexpr size_t maxBlockChecks = 1024;
+inline constexpr size_t maxBlockChecks(bool loopbackLoadNetwork)
+{
+    return loopbackLoadNetwork ? 8336 : 1024;
+}
 // Default pool policy only. Consensus still checks authorization at spend time.
 bool StandardOutputs(const CTransaction&);
 size_t SignatureCost(const CTransaction& tx);
@@ -25,5 +29,5 @@ size_t SignatureCost(const CTransaction& tx);
 std::optional<const char*> VerifyInput(
     const task::CCancellationToken&, const verify_script_params&, uint32_t flags,
     const CTransaction&, unsigned index, const CScript& lock, const Amount&,
-    const PrecomputedTransactionData&, const uint256& genesis);
+    const PrecomputedTransactionData&, const uint256& genesis, std::string_view network);
 } // namespace pq

@@ -116,13 +116,19 @@ if(CMAKE_CXX_COMPILER_ID MATCHES GNU|Clang)
             -fstack-protector-all
             -fwrapv
         )
-        add_link_options(
-            "LINKER:-z,relro"
-            "LINKER:-z,now"
-            "LINKER:-z,noexecstack"
-            "LINKER:-z,nodlopen"
-            "LINKER:-pie"
-        )
+        if(APPLE)
+            # ld64 uses Mach-O protections, not the ELF -z switches.
+            add_compile_definitions(_FORTIFY_SOURCE=2)
+            add_link_options("LINKER:-pie")
+        else()
+            add_link_options(
+                "LINKER:-z,relro"
+                "LINKER:-z,now"
+                "LINKER:-z,noexecstack"
+                "LINKER:-z,nodlopen"
+                "LINKER:-pie"
+            )
+        endif()
     endif()
 endif()
 

@@ -1,6 +1,6 @@
 """Read the local node's confirmed blocks. This adapter relies on full-node validation."""
 from ..m2 import sdk
-from ..m2.mining.light import hash256, outputs
+from ..m2.mining.light import hash256
 from ..m2.sdk.sdk import _address
 
 
@@ -39,20 +39,49 @@ def _signer(unlock):
     return sdk.public_address(unlock[2428:].hex())
 
 
-def _payer(raw, outs):
-    # outputs() checked canonical sizes and bounds first. Native validity, including
-    # signatures over all outputs, comes from the trusted full node. The 128-signature
-    # budget implies one-byte input counts. A payment is never attributed by input #0 alone.
-    count, offset, owner = raw[4], 5, None
-    if not 1 <= count <= 128:
-        return None
-    for _ in range(count):
-        start = offset + 36
-        if raw[start] != 253:
-            return None
-        size = int.from_bytes(raw[start+1:start+3], "little")
-        script = raw[start+3:start+3+size]
-        if size == 7480 and count == 1 and len(outs) == 1:
+def _transaction(raw):
+    """Parse canonical BSV framing once, independent of signature budgets."""
+    offset = 0
+
+    def take(size):
+        nonlocal offset
+        if size > len(raw) - offset:
+            raise ValueError('truncated transaction')
+        start = offset
+        offset += size
+        return raw[start:offset]
+
+    def number(width):
+        return int.from_bytes(take(width), 'little')
+
+    def compact():
+        marker = number(1)
+        if marker < 253:
+            return marker
+        width, minimum = {253:(2, 253), 254:(4, 1 << 16), 255:(8, 1 << 32)}[marker]
+        value = number(width)
+        if value < minimum:
+            raise ValueError('noncanonical size')
+        return value
+
+    take(4)  # version
+    inputs = []
+    for _ in range(compact()):
+        inputs.append((take(32), number(4), take(compact())))
+        take(4)  # sequence
+    outs = [(number(8), take(compact())) for _ in range(compact())]
+    take(4)  # lock time
+    if offset != len(raw):
+        raise ValueError('trailing bytes')
+    return inputs, outs
+
+
+def _payer(inputs, outs):
+    # Native validity (including the signature budget) comes from the trusted
+    # full node. A payment is never attributed by input #0 alone.
+    owner = None
+    for _, _, script in inputs:
+        if len(script) == 7480 and len(inputs) == 1 and len(outs) == 1:
             # The stack carries the larger digest first. Keep the JOINT payer:
             # only credit.State can match the buyer and seller in the signed offer.
             high, low = _signer(script[:3740]), _signer(script[3740:])
@@ -67,15 +96,14 @@ def _payer(raw, outs):
         if not signer or (owner is not None and owner != signer):
             return None
         owner = signer
-        offset = start + 3 + size + 4
     return owner
 
 
 def classify(raw):
     """Extract signed payments and candidate scripts from raw bytes, never RPC floats."""
     payments, candidates = [], []
-    outs = outputs(raw)
-    payer = _payer(raw, outs)
+    inputs, outs = _transaction(raw)
+    payer = _payer(inputs, outs)
     for n, (amount, script) in enumerate(outs):
         if (payer and amount and len(script) == 37 and
                 script[:3] == b"\x76\xa8\x20" and script[-2:] == b"\x88\xac"):
@@ -85,9 +113,9 @@ def classify(raw):
     if not candidates:
         return payments, None
     # One change output returning to the signer, then precisely one zero-valued record.
-    if (not payer or raw[4] != 1 or len(outs) != 2 or len(candidates) != 1 or
+    if (not payer or len(inputs) != 1 or len(outs) != 2 or len(candidates) != 1 or
             candidates[0][:2] != (1, 0) or not payments or
             payments[0][0] != 0 or payments[0][2] != payer):
         return payments, "shape"
-    return payments, (payer, raw[5:37][::-1].hex(), int.from_bytes(raw[37:41], "little"),
-                      candidates[0][2])
+    prev, index, _ = inputs[0]
+    return payments, (payer, prev[::-1].hex(), index, candidates[0][2])

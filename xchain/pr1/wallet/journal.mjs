@@ -1,11 +1,13 @@
-// One authenticated ciphertext covers both the seed backup and the immutable
-// signed results. Do not expose plaintext history to web origins or storage.
+// One seed, an authenticated count and one AES-GCM ciphertext per signature.
+// The header authenticates the last record, each record binds its predecessor.
+import { sha256 } from '@noble/hashes/sha2.js'
 import { bytesToHex as hex, hexToBytes } from '@noble/hashes/utils.js'
 import { network, genesis, lockHex, vaultKey } from '../../m2/sdk/sdk.mjs'
+import { maxArchiveBytes } from './storage.mjs'
 
 const random = length => crypto.getRandomValues(new Uint8Array(length))
-const domain = new TextEncoder().encode(network + '/signed/v2\0' + genesis)
-const cap = 8 * 1024 * 1024
+const utf = text=>new TextEncoder().encode(text)
+const domain = kind=>utf(network + '/signed/v3\0' + genesis + '/' + kind)
 const require = (ok,code='INVALID') => { if (!ok) throw Error(code) }
 const nameOf = s => {
   require(typeof s.txid==='string' && /^[a-f0-9]{64}$/.test(s.txid) &&
@@ -40,48 +42,90 @@ export async function verifyNode(source) {
   return data.source.confirmations
 }
 
+function encode(bytes) {
+  let text=''
+  for(let i=0;i<bytes.length;i+=16384)text+=String.fromCharCode(...bytes.subarray(i,i+16384))
+  return btoa(text)
+}
+async function seal(key,kind,value) {
+  const iv=random(12),bytes=utf(JSON.stringify(value))
+  try {
+    const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:domain(kind)},key,bytes)
+    const output=new Uint8Array(12+cipher.byteLength)
+    output.set(iv); output.set(new Uint8Array(cipher),12)
+    return encode(output)
+  } finally {bytes.fill(0)}
+}
+async function open(key,kind,item) {
+  require(typeof item==='string' && item.length<=256*1024)
+  const packed=atob(item)
+  require(btoa(packed)===item)
+  const data=new Uint8Array(packed.length)
+  for(let i=0;i<data.length;i++)data[i]=packed.charCodeAt(i)
+  const bytes=new Uint8Array(await crypto.subtle.decrypt(
+    {name:'AES-GCM',iv:data.subarray(0,12),additionalData:domain(kind)},key,data.subarray(12)))
+  try { return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes)) }
+  finally { bytes.fill(0) }
+}
+const link = row=>hex(sha256(utf(row)))
+const rowDomain = (index,prior)=>'entry/'+index+'/'+prior
+
 export async function openJournal(vault,password) {
-  const restoring=vault?.version===2
-  if (restoring) {
-    require(Object.keys(vault).sort().join(',')==='ciphertext,iv,network,salt,version' &&
-      vault.network===network && typeof vault.salt==='string' && vault.salt.length===32 &&
-      typeof vault.iv==='string' && vault.iv.length===24 &&
-      typeof vault.ciphertext==='string' && vault.ciphertext.length<=cap)
-  } else require(vault?.network===network && vault.version===1)
-  const salt=restoring?hexToBytes(vault.salt):random(16)
+  require(vault?.network===network && [1,3].includes(vault.version))
+  const imported=vault.version===3
+  if(imported)require(typeof vault.salt==='string' && /^[0-9a-f]{32}$/.test(vault.salt) &&
+    Array.isArray(vault.records) && vault.records.length===vault.count && vault.count>0)
+  const salt=imported?hexToBytes(vault.salt):random(16)
   const key=await vaultKey(password,salt)
-  let seedVault=vault, entries={}
-  if(restoring) {
-    const plain=new Uint8Array(await crypto.subtle.decrypt(
-      {name:'AES-GCM',iv:hexToBytes(vault.iv),additionalData:domain},key,hexToBytes(vault.ciphertext)))
-    try {
-      const decoded=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(plain))
-      seedVault=decoded.seedVault
-      entries=decoded.entries
-      require(seedVault.version===1 && entries && !Array.isArray(entries) && typeof entries==='object')
-      for (const [k,e] of Object.entries(entries)) {
-        require(k===nameOf(e.source) && e.result && e.origin && ['pay','record','split','release'].includes(e.op))
-      }
-    } finally {plain.fill(0)}
+  const seed=imported?vault.seed:await seal(key,'seed',vault)
+  const seedVault=imported?await open(key,'seed',seed):vault
+  require(seedVault.network===network && seedVault.version===1)
+  const entries=new Map()
+  let head=link(seed)
+  // Reserve space for the encrypted seed and proof. Never grow an archive
+  // beyond what the extension can import as a single JSON file.
+  let archiveBytes=4096
+  if(imported) {
+    const proof=await open(key,'header',vault.proof)
+    require(proof.count===vault.count && proof.head===link(vault.records.at(-1)))
+    for(const item of vault.records) {
+      archiveBytes+=item.length+3
+      require(archiveBytes<=maxArchiveBytes,'STORAGE')
+      const entry=await open(key,rowDomain(entries.size,head),item)
+      const id=nameOf(entry.source)
+      require(!entries.has(id) && entry.result && entry.origin &&
+        ['pay','record','split','release'].includes(entry.op) &&
+        entry.op===entry.details.op && entry.origin===entry.details.origin &&
+        nameOf(entry.details.plan.source)===id)
+      entries.set(id,entry)
+      head=link(item)
+    }
+    require(head===proof.head)
   }
+  let writing=false
   return {
     seedVault,
-    count:()=>Object.keys(entries).length,
-    get:source=>entries[nameOf(source)],
-    list:()=>Object.values(entries).map(({op,source,origin})=>({op,origin,txid:source.txid,vout:source.vout})),
+    count:()=>entries.size,
+    get:source=>entries.get(nameOf(source)),
+    list:()=>Array.from(entries.values(),({op,source,origin})=>({op,origin,txid:source.txid,vout:source.vout})),
     async save(details,result,persist){
       const {op,origin,plan:{source}}=details
       const id=nameOf(source)
-      require(!entries[id],'ALREADY_SIGNED')
-      const next={...entries,[id]:{op,origin,source,result,details}}
-      const iv=random(12)
-      const bytes=new TextEncoder().encode(JSON.stringify({seedVault,entries:next}))
+      require(!writing,'BUSY')
+      require(!entries.has(id),'ALREADY_SIGNED')
+      writing=true
       try {
-        require((bytes.length+16)*2<=cap,'STORAGE')
-        const encrypted=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:domain},key,bytes)
-        await persist({network,version:2,iv:hex(iv),salt:hex(salt),ciphertext:hex(new Uint8Array(encrypted))})
-        entries=next
-      } finally {bytes.fill(0)}
+        const entry=structuredClone({op,origin,source,result,details})
+        const item=await seal(key,rowDomain(entries.size,head),entry)
+        const nextBytes=archiveBytes+item.length+3
+        require(item.length<=256*1024 && nextBytes<=maxArchiveBytes,'STORAGE')
+        const count=entries.size+1, next=link(item)
+        const proof=await seal(key,'header',{head:next,count})
+        await persist({network,version:3,salt:hex(salt),seed,count,proof},item)
+        entries.set(id,entry)
+        archiveBytes=nextBytes
+        head=next
+      } finally {writing=false}
     }
   }
 }

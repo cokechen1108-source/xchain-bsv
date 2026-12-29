@@ -1,16 +1,17 @@
 # M2 本地挖矿与轻验证
 
-仅供封闭测试。矿池从节点读取候选交易，核对顺序、字节、奖励与手续费。软件矿工只连接本机矿池。矿池先让节点检查候选块，再提交并核实它已成为最新块。奖励付给一个抗量子测试地址。
+默认仅在本机运行快测 A 网 `xchain-pq-fast-v3`。矿池从节点读取候选交易，核对顺序、字节、奖励与手续费。软件矿工只连接本机矿池。矿池先让节点检查候选块，再提交并核实它已成为最新块。奖励付给一个抗量子测试地址。
 
-轻验证从固定创世块开始，核对区块头链接、上游动态难度、工作量和时间，再验证交易收录、指定输出的金额与收款脚本。只有累计工作量严格增加才切换分支。每次切换后必须在新分支上核对旧收款证明。证明只说明交易被所选链收录，不能说明该笔钱现在仍可花，也无法保证交易永不回滚。
+轻验证从当前网络绑定的创世块开始，核对区块头链接、当前网络的难度规则、工作量和时间，再验证交易收录、指定输出的金额与收款脚本。只有累计工作量严格增加才切换分支。每次切换后必须在新分支上核对旧收款证明。证明只说明交易被所选链收录，不能说明该笔钱现在仍可花，也无法保证交易永不回滚。
 
-**资金、密钥、签名、脚本和防堵预算需独立专家审查。** 真实矿机、跨机器与跨公网联调没有数据。当前服务仅支持本地测试所需的基础协议、固定任务时间和固定份额难度，区块难度跟随节点模板，不提供生产矿池的账户结算。
+**共识、资金、密钥、签名、脚本和防堵预算需独立专家审查。** 跨机器、真实矿机和 24 小时自然出块没有数据。未提供生产矿池的账户结算。
 
 ## 附录 A　复测入口
 
-在仓库根目录执行。设置 `XCHAIN_DEPS` 指向装有 OpenSSL 3.5 或更高版本的本地依赖前缀，`DAEMON` 指向编译后的 M2 节点，`SCRATCH` 指向本轮临时目录。下列命令新建隔离节点目录，生成一次性测试密钥，结束后停止节点，保留链数据和日志。
+在仓库根目录执行。设置 `XCHAIN_DEPS` 指向装有 OpenSSL 3.5 或更高版本的本地依赖前缀，`DAEMON` 指向本分支正式构建的节点，`SCRATCH` 指向本轮临时目录。下列命令新建隔离节点目录，生成一次性测试密钥，结束后停止节点，保留链数据和日志。
 
 ```sh
+unset XCHAIN_FIELD_GENESIS XCHAIN_BENCH8336
 python3 -B xchain/m2/mining/check_pool.py --daemon "$DAEMON" --scratch "$SCRATCH"
 ```
 
@@ -26,18 +27,22 @@ python3 -B xchain/m2/mining/check_pool.py --daemon "$DAEMON" --scratch "$SCRATCH
 在两个终端通过环境变量设置相同的临时测试口令 `XCHAIN_STRATUM_PASSWORD`，仅限 16 至 128 个 ASCII 字符。使用新测试钱包的单签收款地址设置 `TEST_ADDRESS`。矿池会创建三台本地节点，`--data` 指定的目录必须尚不存在。矿池启动成功后，读取标准输出中的 `port` 用于矿工。
 
 ```sh
+unset XCHAIN_FIELD_GENESIS XCHAIN_BENCH8336
 python3 -B xchain/m2/mining/stratum.py --daemon "$DAEMON" \
   --data "$SCRATCH/cli" --address "$TEST_ADDRESS"
 ```
 
 ```sh
+unset XCHAIN_FIELD_GENESIS XCHAIN_BENCH8336
 python3 -B xchain/m2/mining/stratum_miner.py --port "$PORT" --blocks 5
 ```
 
 命令行示例预挖 1 块，再挖 5 块到高度 6。第 1–4 块不发补贴，避免把原链不可动用的创世补贴发给矿工。第 5 块起首期每块补贴 10 测试币。
 
-在矿池所在终端按 Ctrl+C 停止矿池及节点。默认只绑定 IPv4 回环地址。在隔离内网中，可显式传入矿池参数 `--pqlan 192.168.5.8/28` 和固定的 `--port`，仅接受同一网段。节点另用 `-xchainpq=1 -port=39663 -pqlan=192.168.5.8/28`，可另指定同网段 `-connect=192.168.5.9:39663`。示例地址须替换为本机真实私网接口，两者均禁止通配与公网，前缀只允许 /24 至 /30。RPC 仅本机。Stratum V1 明文传输，只能使用隔离网和一次性测试凭据。矿池与矿工均使用临时测试口令，矿工进程无需节点 RPC 访问权。
+在矿池所在终端按 Ctrl+C 停止矿池及节点。本机演示只用回环地址和一次性测试凭据。软件矿工无需节点 RPC 访问权。
+
+封闭网 `xchain-pq-v3` 另按[双机联调手册](../../round3/field/README.md)准备同一份已求解的创世证明。现场人员先启动两台带 `-pqgenesis` 和 `-pqlan` 的节点，核对链尖和对等连接，再以 `--field` 启动独立矿池。该模式不预挖，份额难度固定为 262144，区块难度跟随节点模板。Stratum V1 是明文协议，仅限不接公网的封闭网。
 
 ## 附录 C　来源与接口
 
-从 `archive/old-16-item-lab` 选择性移植 `stratum.py`、`stratum_miner.py` 和 `light.py`，以 `xchain/m1/accept.py` 负责节点生命周期，使用 `xchain/m2/sdk` 生成单签测试奖励地址并签署花费。独立轻验证入口为 `light.Headers.prefer` 和 `light.Headers.receipt`。轻验证固定网络 `xchain-pq-v2`、初始难度位 `0x201fffff`，从第 148 块起复算上游滚动难度，无节点 RPC 依赖。
+从 `archive/old-16-item-lab` 选择性移植 `stratum.py`、`stratum_miner.py` 和 `light.py`，以 `xchain/m1/accept.py` 负责节点生命周期，使用 `xchain/m2/sdk` 生成单签测试奖励地址并签署花费。独立轻验证入口为 `light.Headers.prefer` 和 `light.Headers.receipt`。轻验证按[网络配置](../pq_network.py)选择创世块和工作量规则，无节点 RPC 依赖。快测 A 和回环压测 B 使用各自的创世块，难度位固定为 `0x201fffff`。只有封闭调难网从 `0x1a0290ef` 起步，第 148 块起复算上游滚动难度。

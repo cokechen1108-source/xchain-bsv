@@ -6,6 +6,7 @@ import { pathToFileURL } from 'node:url'
 import { join } from 'node:path'
 import * as pq from '../../m2/sdk/sdk.mjs'
 import * as xcai from '../../m3/sdk.mjs'
+import { readArchive, stage, discard } from '../../pr1/wallet/storage.mjs'
 
 const id='abcdefghijklmnopabcdefghijklmnop'
 const getURL=name=>'chrome-extension://'+id+'/'+name
@@ -20,8 +21,9 @@ const windows={
   remove:async id=>{if(opened?.id===id)opened=undefined}
 }
 const local={
-  get:async k=>({[k]:structuredClone(state[k])}),
-  set:async data=>Object.assign(state,structuredClone(data))
+  get:async k=>Object.fromEntries([k].flat().map(i=>[i,structuredClone(state[i])])),
+  set:async data=>{Object.assign(state,structuredClone(data))},
+  remove:async keys=>{for(const k of keys)delete state[k]}
 }
 globalThis.chrome={runtime,storage:{local},tabs,windows,action:{onClicked:event()}}
 const timers=new Map()
@@ -188,35 +190,67 @@ const payment=(await g.pending).result
 assert(pq.verifyShare(payment.plan,payment.share))
 assert.deepEqual(pq.combine(payment.plan,[payment.share]),payment.transaction)
 await refused(request({...entry,source:other.source}),'ALREADY_SIGNED')
+const signed=new Map([['pay',{source:other.source,result:payment}]])
+for(const step of ['paid','deliver','honest','fraud']) {
+  const src={...source,vout:signed.size+2}
+  const content=step==='paid'?{payment_txid:payment.transaction.txid,vout:0}:
+      step==='deliver'?{data_hash:'cd'.repeat(32)}:{evidence_hash:'ef'.repeat(32)}
+  const record={namespace:'xchain.credit',type:step,ref:tx.txid,content}
+  const test=await prompt({...entry,source:src,record})
+  await modal('approve')
+  const result=(await test.pending).result
+  assert(xcai.verifyTransaction(src,result.transaction.hex,result.transaction.envelope,entry.rate))
+  signed.set(step,{source:src,result})
+}
 advance(300001)
 await refused(request(connect),'LOCKED')
 assert.equal((await internal({op:'unlock',password})).result.address,address)
 await refused(request(other),'ALREADY_SIGNED')
 await internal({op:'lock'})
-const backup=state.vault
-assert.equal(backup.version,2)
+const backup=await readArchive(local,state.vault)
+assert.equal(backup.version,3)
+assert.equal(backup.records.length,6)
 assert(!JSON.stringify(backup).includes(source.txid))
 assert(!JSON.stringify(backup).includes(payment.share.signature))
 for(const k of Object.keys(state)) delete state[k]
-const damaged=structuredClone(backup)
-damaged.ciphertext=(damaged.ciphertext[0]==='a'?'b':'a')+damaged.ciphertext.slice(1)
-await refused(internal({op:'restore',password,backup:damaged}))
-assert.equal((await internal({op:'restore',password,backup})).result.address,address)
+const flip=s=>(s[0]==='a'?'b':'a')+s.slice(1)
+for(const change of [v=>{v.records[0]=flip(v.records[0])}, v=>{v.records.reverse()},
+  v=>{v.records.pop();v.count--}, v=>{v.seed=flip(v.seed)}, v=>{v.proof=flip(v.proof)}]) {
+  const wrong=structuredClone(backup)
+  change(wrong)
+  const staged=await stage(local,wrong)
+  await refused(internal({op:'restore',password,backup:staged}))
+  await discard(local,staged)
+  assert.deepEqual(state,{})
+}
+const staged=await stage(local,backup)
+assert.equal((await internal({op:'restore',password,backup:staged})).result.address,address)
 await refused(request(entry),'ALREADY_SIGNED')
 await refused(request(other),'ALREADY_SIGNED')
-await refused(request({op:'recover',source},{url:origin2+'/',origin:origin2}),'MISSING')
-await refused(request({op:'recover',source:other.source}),'MISSING')
-const again=await prompt({op:'recover',source})
-assert(again.details.recovery)
-await modal('approve')
-assert.deepEqual((await again.pending).result.transaction,tx)
+await refused(request({op:'recover',source}))
+await refused(request({op:'recover',source,step:'identity'}))
+await refused(request({op:'recover',source,step:'paid'}),'MISSING')
+for(const [step,original] of signed) {
+  const msg={op:'recover',step,source:original.source}
+  await refused(request(msg,{url:origin2+'/',origin:origin2}),'MISSING')
+  await refused(request({...msg,step:step==='pay'?'paid':'pay'}),'MISSING')
+  await refused(request({...msg,source:{...msg.source,value:msg.source.value+1}}),'MISSING')
+  for(const extra of [{rate:200},{to:address},{amount:1},{evidence:'01'.repeat(32)}])
+    await refused(request({...msg,...extra}))
+  const again=await prompt(msg)
+  assert(again.details.recovery)
+  assert.equal(again.details.plan.rate,entry.rate)
+  await modal('approve')
+  assert.deepEqual((await again.pending).result,original.result)
+}
 assert.deepEqual((await internal({op:'retrieve',source:other.source})).result,payment)
 spent=true
 await refused(internal({op:'retrieve',source:other.source}),'SPENT')
-await refused(request({op:'recover',source}),'SPENT')
-assert.deepEqual(state.vault,backup)
+await refused(request({op:'recover',source:other.source,step:'pay'}),'SPENT')
+assert.deepEqual(await readArchive(local,state.vault),backup)
 await internal({op:'lock'})
 console.log(JSON.stringify({passed:true,chrome:'simulated',refusals,windowsCreated,
   directPayment:true,record:true,timeout:true,autoLock:true,restore:true,
-  blockedTargetsPerLayer:targets.length,noSignatureOnStorageFailure:true,
+  blockedTargetsPerLayer:targets.length,noSignatureOnStorageFailure:true,recovered:[...signed.keys()],
+  alteredOrIncompleteBackupsRejected:5,
   chainCheckedBeforeAndAfterPrompt:true,exactRecovery:true,rejectedSpentAndTamperedBackup:true}))

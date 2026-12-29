@@ -85,7 +85,7 @@ def read_output(data):
 
 
 def audit(results):
-    require(set(results) == {'main', 'xchain-pq-v2', 'xchain-pq-fast-v2'}, 'Unexpected networks')
+    require(set(results) == {'main', 'xchain-pq-v3', 'xchain-pq-fast-v3', 'xchain-pq-load-v3'}, 'Unexpected networks')
     for name, info in results.items():
         frequency = 1 if name == 'main' else 5
         period = OLD_PERIOD * frequency
@@ -114,10 +114,15 @@ def audit(results):
         info['nominal_total'] = sum(e['total'] for e in info['epochs'])
         # ConnectBlock deliberately skips genesis transactions on both chains.
         info['from_height_1_ceiling'] = info['nominal_total'] - info['height_0_formula']
-    old, new = results['main'], results['xchain-pq-v2']
-    fast = results['xchain-pq-fast-v2']
-    require(new['genesis'] != fast['genesis'] and new['epochs'] == fast['epochs'],
+    old, new = results['main'], results['xchain-pq-v3']
+    fast = results['xchain-pq-fast-v3']
+    load = results['xchain-pq-load-v3']
+    require(len({new['genesis'], fast['genesis'], load['genesis']}) == 3 and
+            new['epochs'] == fast['epochs'] == load['epochs'],
             'Unexpected fast-chain schedule')
+    # Arithmetic only. Never publish a template digest as an active genesis.
+    new['genesis'] = None
+    new['unsealed_template'] = True
     delta = new['from_height_1_ceiling'] - old['from_height_1_ceiling']
     require(delta == 0 and new['nominal_total'] == old['nominal_total'], 'Supply mismatch')
     return dict(nominal_equal=new['nominal_total'] == old['nominal_total'],

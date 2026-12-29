@@ -12,15 +12,16 @@
 6. 卖方核对收件人后签署履约，向买方加密交付文件密钥。买方在本机解密，分块验真并复核完整指纹。下载后先检查本地文件，再点「已确认保存，清除本单密钥」。**确认后无法再次解密。** 随后可签署好评，或按实际争议输入依据并签署指控。一次付款只支持一次评价。证据摘要不自动证明指控内容，原始说明与凭证须另行保存。
 7. 同一会话每次只处理一对买卖双方。评价完成后可开始下一笔测试，双方须重新确认连接和身份，新订单使用新的临时收件公钥。全部结束后在服务终端按 Ctrl+C。
 
-### 付款后恢复与停机
+### 已签未提交时取回原文
 
 - 保持本机服务和两个节点运行。每个角色只开一个交易页，刷新或关闭后在原浏览器配置中重开原地址。同源浏览器锁会挡住重复页，避免另一个标签保留密钥。页面核对本地订单和链上状态后，显示该角色的下一步。买方在确认保存前重开，需要重新解密验真。恢复不会自动弹窗、重新签字或付款。
-- 如付款凭证或履约记录已签，先核对节点和钱包。确认记录尚未提交且输入仍可用时，选择「取回已签记录并提交」，在钱包确认原记录。此入口只适用于这两类记录。直接付款结果不明时务必停止，禁止重付。
+- 直付、付款凭证、履约、好评和指控均按同一方式处理。签字后传输中断，先核对节点与钱包。确认原交易尚未提交、输入仍可用时，刷新原页，核对待处理步骤及交易号（如已收到钱包回复）。选择「取回已签原文并提交」，在钱包核对完整原文后明确同意。直付会重新验包。不要重新签字或重复付款。
+- 取回时网页只传原输入和步骤，不能改费率、金额、收款人或评价内容。钱包仅放行同一账户在原页面来源已签的匹配交易。网页复核原文、签名及当前订单后再提交。尚未收到钱包签署结果时，网页可能只有待核对步骤。若没有对应的签名记录、来源已花费、原文不一致或是否上链无法确定，请停止并人工核账。签名流程需独立专家审查。
 - 双节点链头不一致、原分支被替换或出现演示外新区块时，服务暂停。页面每 600 毫秒发起状态检查，发现回滚后隐藏操作入口并提示人工核账，刷新也不会解除。保留原现场，核查双方记录与节点有效链，禁止自动继续。
 
 ## 附录 A　准备环境和命令
 
-使用 macOS、Python 3.9 或更新版本、支持 ML-DSA-44 的 OpenSSL 3.5 以上版本，以及本分支构建的 `xchain-pq-v2` 节点。源码构建另需要 Node 22、esbuild 0.28.2、@noble/post-quantum 0.8.1 和 @noble/hashes 2.5.1。浏览器自动验收另依赖 Playwright Python 与 Chrome for Testing。路径用绝对路径。临时目录须为新建私有目录。生产节点、原来的 RC2 和历史数据目录均不得使用。
+使用 macOS、Python 3.9 或更新版本、支持 ML-DSA-44 的 OpenSSL 3.5 以上版本，以及本分支构建的节点。演示和浏览器钱包使用本机快测 A 网 `xchain-pq-fast-v3`。源码构建另需要 Node 22、esbuild 0.28.2、@noble/post-quantum 0.8.1 和 @noble/hashes 2.5.1。浏览器自动验收另依赖 Playwright Python 与 Chrome for Testing。路径用绝对路径。临时目录须为新建私有目录。生产节点、原来的 RC2 和历史数据目录均不得使用。
 
 **手工演示**在本分支仓库根目录使用下列命令。将环境变量 DAEMON 和 XCHAIN_DEPS 分别指向本分支节点可执行文件和含 libcrypto 的本机安装前缀。WEB 指向下方源码构建所得的 web 目录，EXTENSION_ID 填两端相同的测试扩展 ID。不要混用旧版体验包。
 
@@ -46,6 +47,8 @@ node xchain/m4/r8/build.mjs "$NODE_MODULES" "$LAB/web"
 node xchain/m4/wallet/build.mjs "$NODE_MODULES" "$LAB/extension"
 "$NODE_MODULES/esbuild/bin/esbuild" xchain/m4/r8/test_transfer.mjs --bundle --format=esm --platform=node --outfile="$LAB/test_transfer.mjs"
 node "$LAB/test_transfer.mjs"
+"$NODE_MODULES/esbuild/bin/esbuild" xchain/round3/r8/test_recovery.mjs --bundle --format=esm --platform=node --outfile="$LAB/test_recovery.mjs"
+node "$LAB/test_recovery.mjs"
 "$NODE_MODULES/esbuild/bin/esbuild" xchain/m4/wallet/test_worker.mjs --bundle --format=esm --platform=node --outfile="$LAB/test_worker.mjs"
 node "$LAB/test_worker.mjs" "$LAB/extension"
 python3 -B -m xchain.m4.r8.browser_qa --daemon "$DAEMON" --web "$LAB/web" --extension "$LAB/extension" --chrome "$CHROME" --scratch "$LAB" --out "$LAB/evidence"
@@ -58,7 +61,9 @@ python3 -B -m xchain.m4.r8.browser_qa --daemon "$DAEMON" --web "$LAB/web" --exte
 | 检查点 | `browser.json` 中的证据 |
 | --- | --- |
 | 上架与付款前验包 | 首单合成文件 36 MiB 加 137 字节。`approval` 分列处理和弹窗等待时间。`negative-package` 确认篡改密文未触发付款。 |
-| 重开、重复开页与中断 | `refreshed`、`reopened` 中自动付款和自动弹窗均为零。`duplicate-tab` 显示重复页被拦截。故意在本机提交前截断一次已签付款凭证和一次已签履约记录。测试脚本在钱包弹窗中逐次确认取回，`record-restored` 应显示两次交易号均与原文一致。 |
+| 重开和重复开页 | `refreshed`、`reopened` 中自动付款和自动弹窗均为零。`duplicate-tab` 显示重复页被拦截。 |
+| 签后中断和取回 | 直付、付款凭证、履约、好评、指控各在请求发出前模拟一次中断。每条 `deliberate-interruption` 的提交次数均应为零。`pending-vault` 检查待处理信息已加密且提交后已清除。测试在真实钱包弹窗逐次确认，五条 `record-restored` 应显示原交易号与字节均一致，每步只有一次签署请求、一次实际提交。 |
+| 拒绝篡改 | 每步检验更改费率、金额、收款人、操作类型或输入金额的取回请求。`rejected-recovery` 中均应拒绝且不产生弹窗或提交。 |
 | 验真与清除 | `download` 中下载件与原件指纹相同。`vault` 显示卖方已无本单记录、买方确认后仅剩回执、评价结束后双方记录均已删除。`fresh-order-key` 检查第二单重新生成收件公钥。 |
 | 回滚停机 | `final` 检查两单恰好两笔付款。随后新分支替换含第二单付款的原分支，`halted` 与 `rollback` 记录两端停机、刷新后仍暂停且无重复付款。 |
 
@@ -67,5 +72,6 @@ python3 -B -m xchain.m4.r8.browser_qa --daemon "$DAEMON" --web "$LAB/web" --exte
 - `r8/src/sha256.js`、`r8/src/file-progress.js` 及文件切片逻辑来自归档 R8 测试副本。按本次需求只保留单文件处理，重新接入 M2 直付和 M3 的声明、索引。没有移植旧链业务模板。测试时按文件读写、验包、弹窗出现和链上确认分别计时。
 - `r8/src/transfer.js` 复用分块和随机初值与块号组合的做法。每份文件用新随机 256 位密钥，以 4 MiB 为单位独立做 AES-GCM 认证加密。附加数据包含文件指纹、长度和块号。买方身份声明绑定临时 ML-KEM-768 收件公钥的摘要。经付款确认后，以封装所得共享密钥经 HKDF-SHA256 派生包裹密钥，绑定目录、承诺、直付、付款声明、双方地址和密钥摘要。
 - `r8/src/vault.js` 用不可导出的 Web Crypto AES-256-GCM 密钥封装买方收件私钥或卖方文件密钥，密文和封装密钥同存本机 IndexedDB。认证数据绑定角色、浏览器来源、扩展、创世块、订单、账户、收件公钥、文件摘要与已确认交易。恢复时已知交易不得替换或消失。卖方交付完成后清除文件密钥，买方确认保存后只留无密钥回执，评价结束时清除本单记录。此处的清除是应用层逻辑删除，不保证物理擦除，也无法抵御失陷的浏览器或恶意同源脚本。
+- 申请签署前，网页另行加密记录待处理步骤、原交易要求和履约密文包（如有），收到签署结果时再记下交易号。指控只记录证据摘要。原签名与交易全文由钱包保管。链上确认后清除待处理记录。恢复时 `r8/src/recovery.js` 依据原输入和原要求核对直付的全部输出，或核验信用记录的类型、引用、正文与签名。
 - `r8/session.py` 是受信任的本机演示协调器。固定回环端口，校验来源和请求类型，检查输入及签名交易，在两个节点确认后向另一端提供密钥包。同一会话内，专用线程复用一个索引客户端，保留增量状态和 SQLite 的线程检查。页面仍依赖本机服务正确展示链状态。仅支持同一配置下的页面恢复。清除网站数据、更换配置、服务或节点重启、跨设备迁移均不在本次恢复范围内。
 - 使用本地测试链的一次区块收录推进步骤。链头与原记录不一致会停止提交。原生交易一经确认，公开评价和加密交接都无法撤销付款。一般索引重放能力见 M3，本示范不具备分叉后自动恢复文件会话的能力。

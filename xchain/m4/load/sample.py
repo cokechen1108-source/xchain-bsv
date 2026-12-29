@@ -9,7 +9,7 @@ import time
 def resident(folder):
     sides = {}
     for side in ('a', 'b'):
-        pid = int((folder / side / 'xchain-pq-v2' / 'bitcoind.pid').read_text().strip())
+        pid = int((folder / side / 'xchain-pq-fast-v3' / 'bitcoind.pid').read_text().strip())
         if pid < 2:
             raise ValueError('node pid')
         data = subprocess.check_output(['/bin/ps', '-o', 'rss=,comm=', '-p', str(pid)], text=True)

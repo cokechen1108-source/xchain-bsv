@@ -4,8 +4,8 @@ import { ml_dsa44 as ml } from '@noble/post-quantum/ml-dsa.js'
 import { sha256 as hash } from '@noble/hashes/sha2.js'
 import { bytesToHex as hex, hexToBytes, concatBytes as join } from '@noble/hashes/utils.js'
 
-export const network = 'xchain-pq-v2'
-export const genesis = '1b19d18b39fc6a848dbfb6ce9a031b3c6f4cc58c990c961d720e9f8236b02f40'
+export const network = 'xchain-pq-fast-v3'
+export const genesis = '12c005dcf35279c1142671e6d71ea8401604b4891f470848478647ed33d47f58'
 const b = (...args) => Uint8Array.of(...args)
 const utf = text => new TextEncoder().encode(text)
 const twice = data => hash(hash(data))

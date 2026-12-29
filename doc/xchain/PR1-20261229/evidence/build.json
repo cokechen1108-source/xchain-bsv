@@ -1,0 +1,43 @@
+{
+  "cpu": "Apple M1 Max",
+  "logical_cores": 10,
+  "memory_bytes": 34359738368,
+  "macos": "26.5",
+  "build": "25F71",
+  "arch": "arm64",
+  "clang": "Apple clang version 21.0.0 (clang-2100.1.1.101)",
+  "cmake": "cmake version 3.31.10",
+  "ninja": "1.13.2.git.kitware.jobserver-pipe-1",
+  "openssl": "OpenSSL 3.6.5 29 Sep 2026 (Library: OpenSSL 3.6.5 29 Sep 2026)",
+  "python": "Python 3.9.6",
+  "node": "v22.23.2",
+  "config": {
+    "BUILD_BITCOIN_BENCH": "OFF",
+    "BUILD_BITCOIN_WALLET": "OFF",
+    "BUILD_BITCOIN_ZMQ": "OFF",
+    "CMAKE_BUILD_TYPE": "Release",
+    "CMAKE_CXX_FLAGS_RELEASE": "-O2 -g0",
+    "CMAKE_C_FLAGS_RELEASE": "-O2 -g0",
+    "ENABLE_TCMALLOC": "OFF",
+    "HAVE_ARM64_CRC32C": "OFF",
+    "USE_HARDENING": "ON"
+  },
+  "translation_unit": "src/bitcoind.cpp",
+  "compile_flags_checked": [
+    "-D_FORTIFY_SOURCE=2",
+    "-O2",
+    "-g0",
+    "-UNDEBUG",
+    "-fstack-protector-all",
+    "-fwrapv"
+  ],
+  "mach_o": "MH_MAGIC_64    ARM64        ALL  0x00     EXECUTE    28       2504   NOUNDEFS DYLDLINK TWOLEVEL WEAK_DEFINES BINDS_TO_WEAK PIE MH_HAS_TLV_DESCRIPTORS",
+  "stack_protector_symbols": [
+    "___stack_chk_fail",
+    "___stack_chk_guard"
+  ],
+  "sha256": {
+    "bitcoind": "f5ca3975522afb08f160010dfb7963f79efa437578e67722abc14baaaaad5847",
+    "bitcoin-cli": "c2debe14724552c4ed441bf7c21422e262999c7cf59a0d9ca48a2bcdfe264913"
+  }
+}

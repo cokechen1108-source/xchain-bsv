@@ -59,13 +59,23 @@ static void ConfigureIsolatedPQ(int argc, const char* const argv[]) {
     for (int i = 1; i < argc; ++i) {
         const std::string_view arg{argv[i]};
         const auto key = arg.substr(0, arg.find('='));
-        if (arg != "-xchainpq=1" && arg != "-pqfast=1" && key != "-datadir" && key != "-rpcport" &&
+        if (arg != "-xchainpq=1" && arg != "-pqfast=1" && arg != "-pqbench8336=1" &&
+            arg != "-debug=bench" &&
+            key != "-pqgenesis" && key != "-datadir" && key != "-rpcport" &&
             key != "-pqlan" && key != "-port" && key != "-connect" && key != "-minminingtxfee")
             throw std::runtime_error("Unsupported -xchainpq argument");
         if (key != "-connect" && !seen.insert(key).second)
             throw std::runtime_error("Duplicate -xchainpq argument");
     }
 
+    const bool fast = gArgs.GetBoolArg("-pqfast", false);
+    const bool load = gArgs.GetBoolArg("-pqbench8336", false);
+    if (load && (!fast || gArgs.IsArgSet("-pqlan")))
+        throw std::runtime_error("-pqbench8336 requires loopback -pqfast=1 without -pqlan");
+    if (gArgs.IsArgSet("-debug") && !fast)
+        throw std::runtime_error("Benchmark logging requires -pqfast=1");
+    if (fast && gArgs.IsArgSet("-pqgenesis"))
+        throw std::runtime_error("Regression genesis is fixed");
     const files::path dir{gArgs.GetArg("-datadir", "")};
     const auto shared = files::perms::group_all | files::perms::others_all;
     if (!dir.is_absolute() || dir == dir.root_path() || !files::is_directory(dir) ||
@@ -87,13 +97,18 @@ static void ConfigureIsolatedPQ(int argc, const char* const argv[]) {
             port > 65535 || !ports.insert(port).second)
             throw std::runtime_error("Use distinct unprivileged ports for local PQ testing");
     };
-    checkPort(gArgs.GetArg("-rpcport", gArgs.GetBoolArg("-pqfast", false) ? "39672" : "39662"));
+    checkPort(gArgs.GetArg("-rpcport", load ? "39682" : fast ? "39672" : "39662"));
     const bool p2p = gArgs.IsArgSet("-port");
     // -pqlan requires a single literal interface and an explicit narrow
     // subnet. RPC stays on loopback. No DNS, wildcard or public interface.
     const bool lan = gArgs.IsArgSet("-pqlan");
     std::string host{"127.0.0.1"};
     CSubNet subnet;
+    unsigned hostMask{};
+    const auto reserved = [&hostMask](const CNetAddr& addr) {
+        const auto part = addr.GetByte(0) & hostMask;
+        return part == 0 || part == hostMask;
+    };
     if (lan) {
         const std::string spec = gArgs.GetArg("-pqlan", "");
         const auto slash = spec.find('/');
@@ -106,7 +121,11 @@ static void ConfigureIsolatedPQ(int argc, const char* const argv[]) {
             !address.IsIPv4() || address.ToStringIP() != host ||
             !(address.IsRFC1918() || host == "127.0.0.1") ||
             !LookupSubNet(spec.c_str(), subnet) || !subnet.Match(address))
-            throw std::runtime_error("Use -pqlan=private-IPv4/prefix (24..30) with -port");
+            throw std::runtime_error("Use -pqlan=private-IPv4/prefix (24..30) with -port，仅限封闭网有效接口");
+        const auto prefix = std::stoul(spec.substr(slash + 1));
+        hostMask = (1U << (32 - prefix)) - 1;
+        if (reserved(address))
+            throw std::runtime_error("-pqlan 不能绑定网段首地址或广播地址，请使用主机地址");
     }
     if (p2p) {
         const auto port = gArgs.GetArg("-port", "");
@@ -122,6 +141,8 @@ static void ConfigureIsolatedPQ(int argc, const char* const argv[]) {
                 dest.ToStringIP() != ip ||
                 (lan ? !subnet.Match(dest) : ip != "127.0.0.1"))
                 throw std::runtime_error("PQ peer outside permitted subnet");
+            if (lan && reserved(dest))
+                throw std::runtime_error("-connect 不能使用网段首地址或广播地址");
             const auto value = std::string_view{peer}.substr(split + 1);
             // Separate machines may legitimately use the same P2P port.
             if (ip == host)
@@ -135,6 +156,13 @@ static void ConfigureIsolatedPQ(int argc, const char* const argv[]) {
         }
     } else {
         gArgs.ForceSetArg("-connect", "0");
+    }
+
+    if (!fast) {
+        if (gArgs.GetArg("-pqgenesis", "").empty())
+            throw std::runtime_error("Closed PQ v3 requires a mined -pqgenesis seal");
+        // Validate the complete genesis proof before opening any data directory.
+        (void)CreateChainParams(CBaseChainParams::XCHAIN_PQ);
     }
 
     for (const auto* arg : {"-discover", "-dns", "-dnsseed", "-upnp", "-listenonion",
@@ -229,7 +257,8 @@ bool AppInit(int argc, char *argv[]) {
     try
     {
         const bool pq = gArgs.IsArgSet("-xchainpq");
-        if (!pq && (gArgs.IsArgSet("-pqfast") || gArgs.IsArgSet("-pqlan"))) {
+        if (!pq && (gArgs.IsArgSet("-pqfast") || gArgs.IsArgSet("-pqlan") ||
+                    gArgs.IsArgSet("-pqbench8336") || gArgs.IsArgSet("-pqgenesis"))) {
             std::cerr << "PQ startup rejected: -xchainpq=1 is required\n";
             return false;
         }
@@ -254,7 +283,8 @@ bool AppInit(int argc, char *argv[]) {
         {
             if (!pq) {
                 gArgs.ReadConfigFile(gArgs.GetArg("-conf", BITCOIN_CONF_FILENAME));
-                if (gArgs.IsArgSet("-xchainpq") || gArgs.IsArgSet("-pqfast") || gArgs.IsArgSet("-pqlan"))
+                if (gArgs.IsArgSet("-xchainpq") || gArgs.IsArgSet("-pqfast") || gArgs.IsArgSet("-pqlan") ||
+                    gArgs.IsArgSet("-pqbench8336") || gArgs.IsArgSet("-pqgenesis"))
                     throw std::runtime_error("-xchainpq must be specified on the command line");
             }
         }

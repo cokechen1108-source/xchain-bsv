@@ -29,6 +29,18 @@ def guards(daemon, work):
               'missing PQ flag')
         report('missing-chain', option=option, rejected=True)
     cases = (
+        ('no-seal', data, [], 'requires a mined'),
+        ('bad-seal', data, ['-pqgenesis='+'0'*96], 'Invalid PQ genesis'),
+        ('no-closed-logging', data, ['-debug=bench'], 'requires -pqfast=1'),
+        ('bench-closed', data, ['-pqbench8336=1'], 'requires loopback'),
+        ('bench-lan', data, ['-pqbench8336=1','-pqfast=1',f'-port={p2p}','-pqlan=127.0.0.1/24'], 'requires loopback'),
+        ('no-seal-override', data, ['-pqfast=1','-pqgenesis='+'0'*96], 'Regression genesis'),
+        ('subnet-first', data, [f'-port={p2p}', '-pqlan=10.2.4.0/24'], '网段首地址'),
+        ('subnet-last', data, [f'-port={p2p}', '-pqlan=10.2.4.255/24'], '广播地址'),
+        ('narrow-first', data, [f'-port={p2p}', '-pqlan=192.168.0.12/30'], '网段首地址'),
+        ('narrow-last', data, [f'-port={p2p}', '-pqlan=192.168.0.15/30'], '广播地址'),
+        ('peer-reserved', data, [f'-port={p2p}', '-pqlan=192.168.0.13/30',
+                                 f'-connect=192.168.0.15:{peer}'], '广播地址'),
         ('missing-dir', None, [], 'dedicated absolute'),
         ('occupied-dir', other, [], 'non-PQ data'),
         ('linked-dir', link, [], 'dedicated absolute'),
@@ -94,7 +106,7 @@ def main():
             report('restricted-rpc', method=name, code=error['code'])
     with (data / CHAIN / 'blocks' / 'blk00000.dat').open('rb') as stream:
         disk = stream.read(4)
-    check(disk.hex() == 'ca62ad29', 'disk magic')
+    check(disk.hex() == '4bfb8c37', 'disk magic')
     # Capture only the message prefix from the daemon's explicit local outbound peer.
     with socket.socket() as listener:
         listener.bind((HOST, 0))
@@ -107,7 +119,7 @@ def main():
                 conn.settimeout(10)
                 with conn.makefile('rb') as stream:
                     magic = stream.read(4)
-            check(addr[0] == HOST and magic.hex() == 'c3b8da62' and magic != disk, 'network magic')
+            check(addr[0] == HOST and magic.hex() == '91b44d63' and magic != disk, 'network magic')
             report('local-restart', disk_magic=disk.hex(), net_magic=magic.hex(), peer=addr[0])
     report('isolation-complete', passed=True)
 

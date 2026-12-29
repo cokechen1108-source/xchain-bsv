@@ -1,6 +1,8 @@
 # xChain M2 本地签名 SDK
 
-只用于 `xchain-pq-v2` 隔离网络、临时密钥和测试币。资金、密钥、签名、脚本与防堵预算均**需独立专家审查**。
+示例与 JS SDK 使用本机快测 A 网 `xchain-pq-fast-v3`。只用全新测试密钥和测试币。资金、密钥、签名、脚本与防堵预算均**需独立专家审查**。
+
+Python 在导入 [pq_network.py](../pq_network.py) 时选定网络，默认也是快测 A。`XCHAIN_BENCH8336=1` 只用于回环压测 B 网 `xchain-pq-load-v3`。封闭调难网 `xchain-pq-v3` 由现场人员按[联调手册](../../round3/field/README.md)设置已核实的 `XCHAIN_FIELD_GENESIS`。网络切换须另起进程，禁止混用测试目录、备份和签名。JS SDK 固定使用快测 A，不随 Python 环境变量切换。
 
 ## 复测
 
@@ -9,6 +11,7 @@ Python 端用标准库通过 OpenSSL 3.5 以上的 libcrypto 调用 ML-DSA-44、
 在本目录执行以下命令。已有依赖可将 `NODE_MODULES` 指向现有 `node_modules` 绝对路径，未设置时使用本目录的 `node_modules`。将 `SDK_SCRATCH` 指向本轮测试临时目录。
 
 ```sh
+unset XCHAIN_FIELD_GENESIS XCHAIN_BENCH8336
 python3 -B check_interop.py --scratch "${SDK_SCRATCH:?请指定本轮测试临时目录}"
 ```
 
@@ -37,7 +40,7 @@ finally:
 
 ## JS 共签示例
 
-本 SDK 只接受本链单签与规范双签目标。两位公钥摘要必须互异、按升序编码。付款和最终组装均复核地址。SDK 是离线构造库，直接调用时仍需应用独立核对输入。浏览器扩展使用[钱包签署与恢复模块](../../pr1/wallet/README.md)完成查链与防重签。下方 SDK 备份接口处理第 1 版种子备份。带签署原文的第 2 版备份请用本轮 M2 或 M4 扩展恢复。
+本 SDK 只接受本链单签与规范双签目标。两位公钥摘要必须互异、按升序编码。付款和最终组装均复核地址。SDK 是离线构造库，直接调用时仍需应用独立核对输入。浏览器扩展使用[钱包签署与恢复模块](../../pr1/wallet/README.md)完成查链与防重签。下方 SDK 备份接口处理第 1 版种子备份。带签署原文的第 3 版备份须由同网络的 M2 或 M4 扩展恢复，详见[第三轮钱包说明](../../round3/wallet/README.md)。
 
 从同目录导入 `sdk.mjs`。演示合并时两把临时钥匙在同一进程，实际应由双方分别确认同一计划并各自签名。仅交换计划和签名。
 

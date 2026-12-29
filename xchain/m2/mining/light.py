@@ -2,9 +2,13 @@
 from hashlib import sha256
 import time
 
-GENESIS = '1b19d18b39fc6a848dbfb6ce9a031b3c6f4cc58c990c961d720e9f8236b02f40'
-CHAIN = 'xchain-pq-v2'
-BITS = 0x201fffff
+if __package__ and '.' in __package__:
+    from ..pq_network import BITS, CHAIN, FIELD, GENESIS, POW_LIMIT
+else:
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from pq_network import BITS, CHAIN, FIELD, GENESIS, POW_LIMIT
 
 
 def require(flag, why):
@@ -32,7 +36,7 @@ def field(header, start):
 
 def expected_bits(chain):
     # Mirror GetNextCashWorkRequired including its exact swap order for ties.
-    if len(chain) <= 147:
+    if not FIELD or len(chain) <= 147:
         return BITS
 
     def median(last):
@@ -52,7 +56,7 @@ def expected_bits(chain):
     start = median(len(chain) - 145)
     work = sum((1 << 256) // (target(field(h, 72)) + 1) for h in chain[start+1:end+1])
     work = work * 120 // min(288 * 120, max(72 * 120, stamp(end) - stamp(start)))
-    value = min((1 << 253) - 1, ((1 << 256) - work) // work)
+    value = min(POW_LIMIT, ((1 << 256) - work) // work)
     size = (value.bit_length() + 8) // 8
     return (size << 24) | (value >> (8 * (size - 3)))
 

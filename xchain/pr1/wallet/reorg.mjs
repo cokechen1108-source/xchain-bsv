@@ -38,7 +38,9 @@ async function request(r) {
     result={plan,share,transaction:sdk.combine(plan,[share])}
   } else if(op==='record') result={transaction:xcai.buildRecord(author,source,record,rate)}
   else throw Error('INVALID')
-  await journal.save({op,origin:'reorg-test',plan:{source}},result,async v=>{vault=v})
+  await journal.save({op,origin:'reorg-test',plan:{source}},result,async (v,item)=>{
+    vault={...v,records:[...(vault.records??[]),item]}
+  })
   return result
 }
 

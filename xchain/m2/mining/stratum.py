@@ -1,4 +1,4 @@
-"""Stratum V1 work service for xchain-pq-v2. Loopback unless a specific closed LAN is supplied."""
+"""Stratum V1. Local software demo by default, separate operator-run field mode."""
 import argparse
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -17,14 +17,19 @@ import threading
 import time
 
 if __package__:
+    from . import light
     from .light import BITS, CHAIN, GENESIS, hash256, proof, require, target, txid
 else:
+    import light
     from light import BITS, CHAIN, GENESIS, hash256, proof, require, target, txid
 
-# V1 difficulty is relative to Bitcoin's difficulty-one target, NOT this
-# chain's much easier initial block target. This ratio is exactly binary.
-SHARE_DIFFICULTY = 3 / (1 << 33)
-SHARE_LIMIT = (target(0x1D00FFFF) << 33) // 3
+# V1 share difficulty is relative to Bitcoin's difficulty-one target.
+FIELD = CHAIN == 'xchain-pq-v3'
+# One share in ~4.8 seconds at the planned 234 TH/s, still easier than
+# a valid block at the field network's easiest allowed target.
+SHARE_DIFFICULTY = 262144 if FIELD else 3 / (1 << 33)
+SHARE_LIMIT = (target(0x1D00FFFF) // SHARE_DIFFICULTY if FIELD
+               else (target(0x1D00FFFF) << 33) // 3)
 LINE_LIMIT = 4096
 MAX_SHARES = 4096
 MAX_CLIENTS = 4
@@ -91,7 +96,9 @@ class Work:
         require(target(bits) == int(data['target'], 16) <= SHARE_LIMIT, 'invalid target')
         if rpc('getbestblockhash') != block_hash:
             return None
-        require(target(bits) <= target(BITS), 'unexpected nBits')
+        require(target(bits) <= light.POW_LIMIT, 'unexpected nBits')
+        if height <= 147:
+            require(bits == BITS, 'unexpected bootstrap nBits')
         stamp = data['curtime']
         require(stamp >= data['mintime'], 'invalid template time')
 
@@ -129,13 +136,13 @@ class Work:
                 [item.hex() for item in self.branch], f'{self.version:08x}',
                 f'{self.bits:08x}', f'{self.stamp:08x}', True]
 
-    def assemble(self, extra, nonce):
+    def assemble(self, extra, nonce, stamp=None):
         coinbase = self.prefix + extra + self.suffix
         root = hash256(coinbase)
         for sibling in self.branch:
             root = hash256(root + sibling)
         header = (u32(self.version) + bytes.fromhex(self.state[0])[::-1] + root +
-                  u32(self.stamp) + u32(self.bits) + u32(nonce))
+                  u32(self.stamp if stamp is None else stamp) + u32(self.bits) + u32(nonce))
         return header, coinbase
 
 
@@ -178,13 +185,16 @@ class Session(socketserver.BaseRequestHandler):
         rpc = self.server.rpc
         validate(job and job_id == job.job_id and time.monotonic() < job.expires and
                  rpc('getbestblockhash') == job.state[0], 21, 'stale job')
-        validate(int(stamp, 16) == job.stamp, 20, 'fixed ntime required')
+        stamp = int(stamp, 16)
+        validate(job.stamp <= stamp <= job.stamp + (JOB_TTL if FIELD else 0),
+                 20, 'ntime outside job window')
         extra, number = self.extra1 + bytes.fromhex(extra2), int(nonce, 16)
-        validate((extra, number) not in self.seen, 22, 'duplicate share')
-        header, coinbase = job.assemble(extra, number)
+        share_key = (extra, stamp, number)
+        validate(share_key not in self.seen, 22, 'duplicate share')
+        header, coinbase = job.assemble(extra, number, stamp)
         value = int.from_bytes(hash256(header), 'little')
         validate(value <= SHARE_LIMIT, 23, 'low difficulty share')
-        self.seen.add((extra, number))
+        self.seen.add(share_key)
         found = value <= target(job.bits)
         if found:
             # Invalidate before RPC. Never re-send on an ambiguous RPC response.
@@ -196,6 +206,9 @@ class Session(socketserver.BaseRequestHandler):
                      21, 'block not active')
         elif len(self.seen) >= MAX_SHARES:
             self.job = None
+        if self.server.journal:
+            self.server.journal('share', status='accepted', worker=user, job=job_id,
+                                block=txid(header) if found else None)
         self.reply(True)
         if self.job is None:
             self.update()
@@ -207,6 +220,13 @@ class Session(socketserver.BaseRequestHandler):
         validate(type(ident) in (str, int) and len(str(ident)) <= 64, 20, 'invalid id')
         self.msg_id = ident
         method, params = msg.get('method'), msg.get('params')
+        if FIELD and method == 'mining.configure':
+            validate(isinstance(params, list) and len(params) == 2 and
+                     isinstance(params[0], list) and all(type(v) is str for v in params[0]),
+                     20, 'invalid extensions')
+            # Do not advertise version rolling. Keep the node template version.
+            self.reply({feature:False for feature in params[0]})
+            return
         validate(isinstance(params, list) and all(isinstance(s, str) and s.isascii()
                                                  for s in params), 20, 'invalid params')
         if method == 'mining.subscribe':
@@ -227,7 +247,16 @@ class Session(socketserver.BaseRequestHandler):
             self.update()
         elif method == 'mining.submit':
             with self.server.submit_lock:
-                self.submit(params)
+                try:
+                    self.submit(params)
+                except Reject as failure:
+                    if self.server.journal and self.authorized:
+                        code = failure.error[0]
+                        self.server.journal('share', worker=self.user, code=code,
+                                            status='stale' if code == 21 else 'rejected')
+                    raise
+        elif FIELD and method == 'mining.extranonce.subscribe':
+            self.reply(True)
         else:
             raise Reject(20, 'unsupported method')
 
@@ -253,6 +282,7 @@ class Session(socketserver.BaseRequestHandler):
                         return
                     try:
                         self.dispatch(json.loads(line.decode('utf-8')))
+                        errors = 0
                         deadline = time.monotonic() + (120 if self.authorized else 10)
                     except Reject as rejected:
                         self.reply(False, rejected.error)
@@ -281,7 +311,14 @@ def interface(spec):
 class PoolServer(socketserver.ThreadingTCPServer):
     daemon_threads = False
 
-    def __init__(self, rpc, payout, worker, password, port=0, ttl=JOB_TTL, *, accounts=None, pqlan=None):
+    def __init__(self, rpc, payout, worker, password, port=0, ttl=JOB_TTL, *,
+                 accounts=None, pqlan=None, journal=None):
+        require(FIELD or (interface(pqlan).ip.is_loopback and
+                          (CHAIN != 'xchain-pq-load-v3' or pqlan is None)),
+                '快测矿池只允许回环，8,336 压测网禁止设置 --pqlan')
+        require(not FIELD or (journal and pqlan and SHARE_LIMIT >= light.POW_LIMIT),
+                'use the dedicated field entry with share logging')
+        self.journal = journal
         require(rpc('getblockchaininfo')['chain'] == CHAIN and
                 rpc('getblockhash', 0) == GENESIS, 'expected local PQ chain')
         require(len(payout) == 37 and payout[:3] == b'\x76\xa8\x20' and payout[-2:] == b'\x88\xac',
@@ -328,8 +365,9 @@ class PoolServer(socketserver.ThreadingTCPServer):
 
 
 @contextmanager
-def serve(rpc, payout, worker, password, port=0, *, ttl=JOB_TTL, accounts=None, pqlan=None):
-    with PoolServer(rpc, payout, worker, password, port, ttl, accounts=accounts, pqlan=pqlan) as pool:
+def serve(rpc, payout, worker, password, port=0, *, ttl=JOB_TTL, accounts=None, pqlan=None, journal=None):
+    with PoolServer(rpc, payout, worker, password, port, ttl, accounts=accounts,
+                    pqlan=pqlan, journal=journal) as pool:
         thread = threading.Thread(target=pool.serve_forever, args=(0.1,))
         thread.start()
         try:
@@ -340,6 +378,14 @@ def serve(rpc, payout, worker, password, port=0, *, ttl=JOB_TTL, accounts=None, 
 
 
 def main():
+    if '--field' in sys.argv:
+        if not __package__:
+            sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+        from xchain.round3.field.pool import launch
+        return launch(serve, interface, SHARE_DIFFICULTY)
+    require('--pqlan' not in sys.argv and not any(arg.startswith('--pqlan=') for arg in sys.argv),
+            '仅封闭联调模式允许指定 --pqlan')
+    require(not FIELD, 'field chain needs --field and an existing local node')
     from contextlib import ExitStack
     sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'm1'))
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'sdk'))
@@ -351,7 +397,7 @@ def main():
     parser.add_argument('--data', type=Path, required=True, help='new private test directory')
     parser.add_argument('--address', required=True, help='single-key local reward address')
     parser.add_argument('--worker', default='lab.worker')
-    parser.add_argument('--pqlan', help='closed LAN interface, e.g. 192.168.5.8/28')
+    parser.set_defaults(pqlan=None)
     parser.add_argument('--port', type=int, default=0)
     args = parser.parse_args()
     password = os.environ.pop('XCHAIN_STRATUM_PASSWORD')

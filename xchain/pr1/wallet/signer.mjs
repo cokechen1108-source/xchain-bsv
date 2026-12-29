@@ -5,6 +5,7 @@ import {
   verifyMessage, verifyShare
 } from '../../m2/sdk/sdk.mjs'
 import { openJournal, verifyNode } from './journal.mjs'
+import { append, readArchive } from './storage.mjs'
 
 export function install(xcai) {
   const app = chrome.runtime.getURL('wallet.html')
@@ -13,7 +14,7 @@ export function install(xcai) {
   const fail = code => ({ok:false,code})
   const ok = result => ({ok:true,result})
   const need = (v,code='INVALID') => { if (!v) throw new Error(code) }
-  let account, author, journal, pending, deadline=0, busy=false
+  let account, author, journal, bank, pending, deadline=0, busy=false
   chrome.action.onClicked.addListener(() => chrome.tabs.create({url:app}))
 
   function finish(p, response) {
@@ -27,7 +28,7 @@ export function install(xcai) {
     if (pending) finish(pending,fail('LOCKED'))
     if (account) destroyWallet(account)
     if (author) xcai.destroyWallet(author)
-    account = author = journal = undefined
+    account = author = journal = bank = undefined
   }
   function checkLock() {
     if (account && Date.now() >= deadline) lock()
@@ -43,7 +44,7 @@ export function install(xcai) {
   }
   function present(origin, r, account) {
     const {op, source, to, amount, rate} = r
-    const keys={connect:[],recover:['source'],signMessage:['message'],record:['source','record','rate'],pay:['source','to','amount','rate'],
+    const keys={connect:[],recover:['source','step'],signMessage:['message'],record:['source','record','rate'],pay:['source','to','amount','rate'],
                 release:['source','to','rate','share'],split:['source','rate','share']}
     need(Object.hasOwn(keys,op) && Object.keys(r).every(k=>['id','network','op',...keys[op]].includes(k)))
     const details = {origin, op, address:account.address}
@@ -56,8 +57,12 @@ export function install(xcai) {
     }
     if (op==='recover') {
       need(source && Object.keys(source).sort().join() === 'address,txid,value,vout')
+      need(['pay','paid','deliver','honest','fraud'].includes(r.step))
       const entry=journal.get(source)
-      need(entry && entry.origin===origin && entry.op==='record' &&
+      const matches=r.step==='pay' ? entry?.op==='pay'
+        : entry?.op==='record' && entry.details.record.namespace==='xchain.credit' &&
+          entry.details.record.type===r.step
+      need(matches && entry.origin===origin && entry.details.address===account.address &&
         entry.source.address===account.address && entry.source.address===source.address &&
         entry.source.value===source.value, 'MISSING')
       return {...entry.details, recovery:true}
@@ -144,9 +149,9 @@ export function install(xcai) {
       // Persist first. Closing the caller before the reply must not lose a half-signature.
       busy=true
       try {
-        await journal.save(d,result,async vault=>{
+        await journal.save(d,result,async (vault,item)=>{
           ensure(p)
-          try {await local.set({vault})} catch {throw Error('STORAGE')}
+          try {await append(local,bank,vault,item)} catch {throw Error('STORAGE')}
         })
       } finally {busy=false}
     }
@@ -188,7 +193,7 @@ export function install(xcai) {
         if (r.op==='create') candidate=createWallet()
         const encrypted=candidate ? await backupWallet(candidate,r.password) :
           (r.op==='restore' ? r.backup : vault)
-        const log=await openJournal(encrypted,r.password)
+        const log=await openJournal(await readArchive(local,encrypted),r.password)
         if (!candidate) candidate=await restoreWallet(log.seedVault,r.password)
         if (xcai) {
           identity=await xcai.restoreWallet(log.seedVault,r.password)
@@ -196,6 +201,7 @@ export function install(xcai) {
         }
         if (!vault) await local.set({vault:encrypted})
         account=candidate
+        bank=encrypted.version===3 ? encrypted.bank : crypto.randomUUID()
         author=identity
         journal=log
         renew()

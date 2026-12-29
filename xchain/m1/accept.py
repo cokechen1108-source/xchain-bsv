@@ -16,15 +16,14 @@ import time
 from testkey import Key
 
 HOST = '127.0.0.1'
-CHAIN = 'xchain-pq-v2'
-GENESIS = '1b19d18b39fc6a848dbfb6ce9a031b3c6f4cc58c990c961d720e9f8236b02f40'
-DOMAIN = b'xchain-pq-v2/v1\x00' + bytes.fromhex(GENESIS)[::-1]
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'m2'))
+from pq_network import (BITS, CHAIN, FIELD, GENESIS, LOAD, FAST_NAME as FAST_CHAIN,
+                        FAST_HASH as FAST_GENESIS)
+DOMAIN = (CHAIN + '/v1\x00').encode() + bytes.fromhex(GENESIS)[::-1]
 FIRST_REWARD = 5
 REWARD = 1_000_000_000
-BITS = 0x201fffff
 EPOCH = int(time.time()) - 120 * 400
-FAST_CHAIN = 'xchain-pq-fast-v2'
-FAST_GENESIS = '08a3a3f1827b4964682be6fa46267bb84e5e1d1669ffb0ca0745bb646acc74fa'
 
 
 def check(value, label):
@@ -109,7 +108,7 @@ def block(height, prevhex, lock, txs=(), tag=b'', *, bits=BITS, stamp=None):
 
 def mine(rpc, lock, txs=(), tag=b''):
     h = rpc('getblockcount') + 1
-    bits = BITS if h < 147 else int(rpc('getblocktemplate')['bits'], 16)
+    bits = BITS
     tip = rpc('getbestblockhash')
     stamp = max(EPOCH + 120 * h, rpc('getblockheader', tip)['mediantime'] + 1)
     blockid, raw = block(h, tip, lock, txs, tag, bits=bits, stamp=stamp)
@@ -135,7 +134,7 @@ def wait(test, label, seconds=45):
 
 
 @contextmanager
-def node(daemon, data, p2p=None, peer=None, *, minfee='0.00000001', lan=None, fast=False, profile=None):
+def node(daemon, data, p2p=None, peer=None, *, minfee='0.00000001', lan=None, fast=True, profile=None, benchlog=False):
     data = Path(data).absolute()
     data.mkdir(mode=0o700, parents=True, exist_ok=True)
     port = ports(1)[0]
@@ -143,9 +142,13 @@ def node(daemon, data, p2p=None, peer=None, *, minfee='0.00000001', lan=None, fa
            f'-rpcport={port}', f'-minminingtxfee={minfee}']
     if lan:
         cmd.append('-pqlan=' + lan)
-    if fast:
-        cmd.append('-pqfast=1')
-    chain, genesis = (FAST_CHAIN, FAST_GENESIS) if fast else (CHAIN, GENESIS)
+    check(not FIELD and fast and not lan, 'test harness only runs on loopback regression chains')
+    cmd.append('-pqfast=1')
+    if benchlog:
+        cmd.append('-debug=bench')
+    if LOAD == '1':
+        cmd.append('-pqbench8336=1')
+    chain, genesis = CHAIN, GENESIS
     if p2p:
         cmd.append(f'-port={p2p}')
     if peer:
@@ -153,8 +156,6 @@ def node(daemon, data, p2p=None, peer=None, *, minfee='0.00000001', lan=None, fa
     env = {k: os.environ[k] for k in ('PATH', 'LANG', 'TMPDIR', 'LD_LIBRARY_PATH')
            if k in os.environ}
     env['HOME'] = str(data)
-    if profile is not None:
-        env['XCHAIN_PROFILE_PQ'] = '1'
     proc = subprocess.Popen(cmd, cwd=data, env=env, stdin=subprocess.DEVNULL,
                             stdout=subprocess.DEVNULL, stderr=profile)
 
@@ -162,12 +163,21 @@ def node(daemon, data, p2p=None, peer=None, *, minfee='0.00000001', lan=None, fa
         check(proc.poll() is None, (data.name, 'daemon exited', proc.returncode))
         auth = base64.b64encode((data / chain / '.cookie').read_bytes().strip()).decode()
         headers = {'Authorization': 'Basic ' + auth, 'Content-Type': 'application/json'}
-        conn = http.client.HTTPConnection(HOST, port, timeout=60)
+        batch = isinstance(method, list)
+        if batch:
+            check(0 < len(method) <= 128 and not params, 'batch size')
+            body = [dict(method='sendrawtransaction', params=[wire], id=i) for i,wire in enumerate(method)]
+        else:
+            body = dict(method=method, params=params, id=1)
+        conn = http.client.HTTPConnection(HOST, port, timeout=120)
         try:
-            conn.request('POST', '/', json.dumps(dict(method=method, params=params, id=1)), headers)
+            conn.request('POST', '/', json.dumps(body), headers)
             reply = json.loads(conn.getresponse().read())
         finally:
             conn.close()
+        if batch:
+            check(sorted(r['id'] for r in reply) == list(range(len(body))), 'batch identifiers')
+            return sorted(reply, key=lambda r:r['id'])
         error = reply.get('error')
         if error and error.get('code') == -28:
             raise BlockingIOError('node warming up')
@@ -206,7 +216,7 @@ def reject(rpc, lock, raw, case, reason, *, check_pool=True):
     height = rpc('getblockcount') + 1
     error = rpc('sendrawtransaction', raw.hex(), reject=True) if check_pool else {}
     stamp = max(EPOCH + 120 * height, rpc('getblockheader', before)['mediantime'] + 1)
-    bits = BITS if height <= 147 else int(rpc('getblocktemplate')['bits'], 16)
+    bits = BITS
     candidate, body = block(height, before, lock, [raw], tag=case.encode(), bits=bits, stamp=stamp)
     verdict = rpc('submitblock', body.hex())
     report(case, txid=txid(raw), candidate=candidate, height=height,

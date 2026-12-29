@@ -90,6 +90,8 @@ class Profile:
               and not wallet.input_value('#confirm'), 'wallet creation')
         self.windows = []
         self.pay_requests = []
+        self.intents = []
+        self.submitted = []
         self.ctx.on('page', lambda page: self.windows.append(page))
         self.page.on('request', self.count_pay)
 
@@ -98,6 +100,11 @@ class Profile:
             body = req.post_data_json
             if body.get('step')=='pay':
                 self.pay_requests.append(body['action'])
+            if body.get('action')=='intent':
+                self.intents.append(body['step'])
+            if body.get('action')=='submit':
+                tx=body['result']['transaction']
+                self.submitted.append((body['step'],tx['txid'],sha256(bytes.fromhex(tx['hex'])).hexdigest()))
 
     def ready(self, selector):
         suffix = '[href]' if selector=='download' else ':enabled'
@@ -138,10 +145,10 @@ class Profile:
         check(before==(len(self.windows),self.pay_requests),'unexpected prompt from duplicate')
         self.audit.add('duplicate-tab',role=self.role,blocked=True)
 
-    def vault(self, market, expected):
+    def vault(self, market, expected, pending=None):
         """Observe only necessary metadata, never return keys, IVs or ciphertext."""
         with market.lock:
-            order=market.order
+            order=('pending:' if pending else '')+market.order
             ids=market.ids.copy()
         summary=self.page.evaluate("""({order,ids}) => new Promise((resolve,reject)=>{
             const request=indexedDB.open('r8-order-keys-v1',1)
@@ -167,11 +174,15 @@ class Profile:
         })""",{'order':order,'ids':ids})
         check(summary['status']==expected and summary.get('linked',True),'vault state mismatch')
         if expected=='sealed':
-            check(summary['non_extractable'] and
-                  summary['bytes']==(2416 if self.role=='buyer' else 48),'encryption metadata')
+            check(summary['non_extractable'] and summary['bytes']>16,'encryption metadata')
+            if not pending:
+                check(summary['bytes']==(2416 if self.role=='buyer' else 48),'key length')
         if expected=='receipt':
             check(summary['secrets_removed'],'key removal')
-        self.audit.add('vault',role=self.role,**summary)
+        if pending:
+            self.audit.add('pending-vault',step=pending,role=self.role,**summary)
+        else:
+            self.audit.add('vault',role=self.role,**summary)
 
     def begin(self, step, number):
         self.audit.step = '%d-%s-%s' % (number,self.role,step)
@@ -205,6 +216,8 @@ class Profile:
         before = len(market.history)
         button=button or step
         self.begin(button,number)
+        if button=='recover':
+            self.audit.step+='-'+step
         # The file can take considerably longer than a new Chrome popup. Measure separately.
         self.page.wait_for_function("""([start,step])=>window.r8Log.slice(start)
           .some(e=>e.step===step && ['approval','error'].includes(e.stage))""",
@@ -296,31 +309,75 @@ def broken_package(market,buyer):
         buyer.page.unroute(endpoint,inject)
 
 
-def interrupted_record(market,actor,step):
-    """Drop only signed statements before submit, never the direct payment."""
-    check(step in ('paid','deliver'),'only statements can be interrupted')
-    dropped=[]
-    endpoint=actor.origin+'/api'
-    def drop(route):
-        body=route.request.post_data_json
-        if body.get('action')=='submit' and body.get('step')==step:
-            dropped.append(body['result']['transaction']['txid'])
-            route.abort()
-        else:
-            route.continue_()
-    actor.page.route(endpoint,drop)
-    try:
-        actor.sign(market,step,1,drop=True)
-        check(len(dropped)==1 and step not in market.ids,'expected transport interruption')
-        actor.photo('1-'+step+'-interrupted')
-        actor.audit.add('deliberate-interruption',step=step,automatic_retry=False,
-                        original_txid=dropped[0])
-    finally:
-        actor.page.unroute(endpoint,drop)
-    actor.reload(step+'-recovery','recover')
-    actor.sign(market,step,1,button='recover')
-    check(market.ids[step]==dropped[0],'new signature instead of retrieved statement')
-    actor.audit.add('record-restored',step=step,original_txid=dropped[0],same_txid=True,
+def reject_mutations(market,actor,step):
+    """The real extension must reject changes before a popup or network submit."""
+    before=(len(actor.windows),len(actor.intents),len(actor.submitted))
+    source=market.sources[actor.role].copy()
+    rejected=actor.page.evaluate("""async ({extension,network,source,step})=>{
+        const result=[]
+        const changes=[{rate:138},{amount:1},{to:source.address},
+                       {step:step==='pay'?'paid':'pay'},{source:{...source,value:source.value+1}}]
+        for(const change of changes){
+            const msg={id:crypto.randomUUID(),op:'recover',network,step,source,...change}
+            const answer=await Promise.race([chrome.runtime.sendMessage(extension,msg),
+                new Promise(resolve=>setTimeout(()=>resolve(null),5000))])
+            if(!answer || answer.ok!==false || answer.result) throw Error('unexpected recovery')
+            result.push(answer.code)
+        }
+        return result
+    }""",dict(extension=actor.ext,network=pq.network,source=source,step=step))
+    check(rejected==['INVALID']*3+['MISSING']*2 and
+          before==(len(actor.windows),len(actor.intents),len(actor.submitted)),
+          'changed recovery was not rejected safely')
+    actor.audit.add('rejected-recovery',step=step,prompts=0,submissions=0,
+                    fields=['rate','amount','to','step','source.value'],codes=rejected)
+
+
+def interrupted_record(market,actor,step,n):
+    """Simulate loss after approval, before any submit request leaves the page."""
+    check(step in ('pay','paid','deliver','honest','fraud'),'unexpected interruption')
+    start_intents=len(actor.intents)
+    start_submitted=len(actor.submitted)
+    actor.page.evaluate("""step=>{
+        const original=window.fetch.bind(window)
+        window.interrupted=[]
+        window.fetch=async (path,options)=>{
+            if (path==='/api' && options?.method==='POST') {
+                const body=JSON.parse(options.body)
+                if(body.action==='submit' && body.step===step){
+                    const tx=body.result.transaction
+                    const bytes=Uint8Array.from(tx.hex.match(/../g),b=>parseInt(b,16))
+                    const hash=await crypto.subtle.digest('SHA-256',bytes)
+                    window.interrupted.push({txid:tx.txid,sha256:Array.from(new Uint8Array(hash),
+                        v=>v.toString(16).padStart(2,'0')).join('')})
+                    throw Error('模拟签署完成后、请求发出前断线')
+                }
+            }
+            return original(path,options)
+        }
+    }""",step)
+    actor.sign(market,step,n,drop=True)
+    dropped=actor.page.evaluate('window.interrupted')
+    check(len(dropped)==1 and step not in market.ids and len(actor.submitted)==start_submitted,
+          'unexpected submit before recovery')
+    original=dropped[0]
+    check('取回已签原文并提交' in actor.page.inner_text('#error'),'missing recovery instructions')
+    actor.photo(str(n)+'-'+step+'-interrupted')
+    actor.audit.add('deliberate-interruption',step=step,order=n,automatic_retry=False,
+                    original_txid=original['txid'],wire_sha256=original['sha256'],submissions=0)
+    actor.reload(step+'-recovery','recover',reopen=step in ('pay','fraud'))
+    check(actor.page.locator('button:visible').count()==1 and actor.page.is_hidden('#'+step)
+          and original['txid'] in actor.page.inner_text('#details'),'resign visible or wrong transaction')
+    actor.photo(str(n)+'-'+step+'-pending')
+    actor.vault(market,'sealed',pending=step)
+    reject_mutations(market,actor,step)
+    actor.sign(market,step,n,button='recover')
+    actor.vault(market,'absent',pending=step)
+    check(market.ids[step]==original['txid'] and actor.intents[start_intents:]==[step] and
+          actor.submitted[start_submitted:]==[(step,original['txid'],original['sha256'])],
+          'unexpected new intent, submit count or wire bytes')
+    actor.audit.add('record-restored',step=step,order=n,original_txid=original['txid'],
+                    same_txid=True,same_bytes=True,signing_intents=1,submissions=1,
                     explicit_wallet_confirmation=True)
 
 
@@ -387,16 +444,19 @@ def order(root,market,seller,buyer,n):
     buyer.ready('pay')
     buyer.photo(str(n)+'-verified-before-payment')
     check(len(buyer.pay_requests)==2*(n-1), 'payment before buyer authorization')
-    buyer.sign(market,'pay',n)
+    if n==1:
+        interrupted_record(market,buyer,'pay',n)
+    else:
+        buyer.sign(market,'pay',n)
     check(buyer.pay_requests==['intent','submit']*n, 'duplicate or missing payment request')
     if n==1:
         buyer.reload('after-payment','paid')
         buyer.vault(market,'sealed')
         buyer.duplicate_tab()
-        interrupted_record(market,buyer,'paid')
+        interrupted_record(market,buyer,'paid',n)
         seller.reload('before-delivery','deliver',reopen=True)
         seller.vault(market,'sealed')
-        interrupted_record(market,seller,'deliver')
+        interrupted_record(market,seller,'deliver',n)
         seller.vault(market,'absent')
         buyer.reload('after-delivery','decrypt',reopen=True)
         buyer.vault(market,'sealed')
@@ -420,13 +480,13 @@ def order(root,market,seller,buyer,n):
         check(buyer.page.is_hidden('#decrypt') and not buyer.page.get_attribute('#download','href'),
               'secret unexpectedly available after clearing')
         buyer.photo('1-after-erasure')
-        buyer.sign(market,'honest',n)
+        interrupted_record(market,buyer,'honest',n)
     else:
         buyer.sign(market,'paid',n)
         check(market.wrapped is None and 'deliver' not in market.ids,'unexpected delivery')
         buyer.ready('evidence')
         buyer.page.fill('#evidence','合成测试订单已付款，测试卖方未交付文件。仅用于本机演示。')
-        buyer.sign(market,'fraud',n)
+        interrupted_record(market,buyer,'fraud',n)
     buyer.photo(str(n)+'-buyer-complete')
     seller.ready('next')
     seller.photo(str(n)+'-seller-complete')
@@ -468,7 +528,7 @@ def exercise(run,market,seller,buyer):
               'unexpected history')
         check(not seller.pay_requests and buyer.pay_requests==['intent','submit']*2,
               'duplicate payments')
-        check(len(seller.windows)+len(buyer.windows)==len(steps)+6,'unexpected approval count')
+        check(len(seller.windows)+len(buyer.windows)==len(steps)+9,'unexpected approval count')
         check(synced['records']==len(steps)-2,'unexpected record count')
         reviews = market.idx.reviews(seller.address)
         check([v['type'] for v in reviews]==['honest','fraud'], 'credit records')
@@ -480,7 +540,7 @@ def exercise(run,market,seller,buyer):
                   and v['details']['data_hash']==market.idx.get(r['catalog'])['content']['hash'],
                   'review links')
         buyer.audit.add('final',tip=market.tip,height=market.height,
-                        payment_requests=len(buyer.pay_requests)//2,windows=len(steps)+6,
+                        payment_requests=len(buyer.pay_requests)//2,windows=len(steps)+9,
                         reviews=['honest','fraud'],transactions=market.history,
                         records=synced['records'],two_nodes_agree=True)
     rollback(market,seller,buyer)

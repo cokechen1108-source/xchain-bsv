@@ -11,8 +11,13 @@ if __package__:
 else:
     import _openssl
 
-network = 'xchain-pq-v2'
-genesis = '1b19d18b39fc6a848dbfb6ce9a031b3c6f4cc58c990c961d720e9f8236b02f40'
+if __package__ and '.' in __package__:
+    from ..pq_network import CHAIN as network, GENESIS as genesis
+else:
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from pq_network import CHAIN as network, GENESIS as genesis
 TX_DOMAIN = (network + '/v1\0').encode() + bytes.fromhex(genesis)[::-1]
 WEB_DOMAIN = (network + '/web/v1\0').encode() + bytes.fromhex(genesis)[::-1]
 VAULT_DOMAIN = (network + '/wallet/v1\0' + genesis).encode()
