@@ -1,24 +1,47 @@
 """Local test reward. Signing requires a private terminal and one explicit approval."""
 import argparse
-from contextlib import closing
+from contextlib import closing, contextmanager
+import fcntl
 from decimal import Decimal
 from getpass import getpass
 import json
 import os
 from pathlib import Path
+import secrets
 import sys
 
 from .common import check, guard, light, local_args, local_node, private_folder, save
 from ...m2 import sdk
 from ...m3.chain import _transaction
+from ...round4 import backup
+
+
+@contextmanager
+def locked(folder):
+    private_folder(folder)
+    fd = os.open(folder, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        yield fd
+    finally:
+        os.close(fd)
+
+
+def load(folder, password):
+    state = backup.read(folder/'encrypted.json', password, 'local')
+    # A reservation without a durable signature may mean a crash. Do not
+    # silently lose it by exporting an older, incomplete state.
+    names = {path.name for path in folder.glob('*.reserved')}
+    check(names == {txid+'.reserved' for txid in state['records']},
+          '签字记录和本机来源登记不一致，停止签字与导出，请人工核账，勿删除登记。')
+    return state
 
 
 def open_vault(folder):
-    private_folder(folder)
-    path = folder/'encrypted.json'
-    check(path.is_file() and not path.is_symlink() and not path.stat().st_mode & 0o077,
-          '请核对本机加密备份权限')
-    return sdk.restore_wallet(json.loads(path.read_text()), getpass('本机测试钱包口令 '))
+    with locked(folder):
+        password = getpass('本机测试钱包口令 ')
+        state = load(folder, password)
+        return sdk.restore_wallet(state['seed'], password)
 
 
 def create(folder):
@@ -26,10 +49,37 @@ def create(folder):
     password = getpass('全新隔离测试钱包口令（至少 12 位） ')
     check(password == getpass('再输入一次 '), '两次口令不同')
     with closing(sdk.create_wallet()) as wallet:
-        save(folder/'encrypted.json', sdk.backup_wallet(wallet, password))
+        state = dict(seed=sdk.backup_wallet(wallet, password), records={})
+        save(folder/'encrypted.json', backup.seal(state, password, 'local'))
         with closing(open_vault(folder)) as restored:
             check(wallet.address == restored.address, '本机加密备份复验失败')
         print(wallet.address)
+
+
+def export_full(folder, path):
+    with locked(folder):
+        password = getpass('本机测试钱包口令 ')
+        state = load(folder, password)
+        save(path, backup.seal(state, password, 'export'))
+        check(backup.read(path, password, 'export') == state, '完整备份复验失败')
+        print('完整备份已复验，签字记录数', len(state['records']))
+
+
+def restore_full(folder, path):
+    password = getpass('完整备份口令 ')
+    state = backup.read(path, password, 'export')
+    with closing(sdk.restore_wallet(state['seed'], password)) as owner:
+        check(all(row['quote']['source']['address'] == owner.address
+                  for row in state['records'].values()), '记录不属于该钱包')
+        folder.mkdir(mode=0o700)
+        with locked(folder) as fd:
+            for txid in state['records']:
+                save(folder/(txid+'.reserved'), dict(reserved=True))
+            os.fsync(fd)
+            save(folder/'encrypted.json', backup.seal(state, password, 'local'))
+            os.fsync(fd)
+            check(load(folder, password) == state, '恢复记录复验失败')
+        print(owner.address)
 
 
 def units(coin):
@@ -53,26 +103,43 @@ def funding(rpc, height, owner):
 def pay(rpc, folder, height, to, amount, rate, receipt):
     check(not receipt.exists(), '请为凭据选择新文件')
     private_folder(receipt.parent)
-    with closing(open_vault(folder)) as wallet:
-        check(to != wallet.address and len(sdk.members(to)) == 1, '请用另一测试钱包的单签地址')
-        source = funding(rpc, height, wallet.address)
-        plan = sdk.payment(source, to, amount, rate)
-        price = sdk.quote(plan)
-        quote = dict(source=source, height=height, outputs=plan['outputs'], **price)
-        print('单位为最小单位，费率按每 1000 字节计。请逐项确认来源、收款、找零和费用。')
-        print(json.dumps(quote, indent=2))
-        check(input('输入 PAY 确认本次测试支出 ') == 'PAY', '已取消')
-        check(funding(rpc, height, wallet.address) == source, '签字前来源发生变化')
-        # Exclusive durable reservation survives a lost RPC response. Never retry
-        # by signing again. Keep this directory private, including signed bytes.
-        reservation = folder/(source['txid']+'.reserved')
-        save(reservation, quote)
-        tx = sdk.combine(plan, [sdk.sign_plan(wallet, plan)])
-        save(folder/(source['txid']+'.signed'), tx)
+    with locked(folder) as fd:
+        password = getpass('本机测试钱包口令 ')
+        state = load(folder, password)
+        with closing(sdk.restore_wallet(state['seed'], password)) as wallet:
+            quote, tx = sign_reward(rpc, folder, height, to, amount, rate, fd, state, wallet)
+        temp = folder/('pending-' + secrets.token_hex(16))
+        save(temp, backup.seal(state, password, 'local'))
+        os.replace(temp, folder/'encrypted.json')
+        os.fsync(fd)
+        check(load(folder, password) == state, '签字记录未准确保存，停止广播')
+    source = quote['source']
     save(receipt, dict(genesis=light.GENESIS, txid=tx['txid'], **quote))
     check(funding(rpc, height, source['address']) == source, '广播前来源发生变化')
     check(rpc('sendrawtransaction', tx['hex']) == tx['txid'], '提交结果异常，停机人工核账')
     print('本机节点已接收，尚需自然出块确认', tx['txid'])
+
+
+def sign_reward(rpc, folder, height, to, amount, rate, fd, state, wallet):
+    check(to != wallet.address and len(sdk.members(to)) == 1, '请用另一测试钱包的单签地址')
+    source = funding(rpc, height, wallet.address)
+    if source['txid'] in state['records']:
+        raise FileExistsError('该来源已有签字记录，拒绝重复签字，请核对原交易。')
+    plan = sdk.payment(source, to, amount, rate)
+    price = sdk.quote(plan)
+    quote = dict(source=source, height=height, outputs=plan['outputs'], **price)
+    print('单位为最小单位，费率按每 1000 字节计。请逐项确认来源、收款、找零和费用。')
+    print(json.dumps(quote, indent=2))
+    check(input('输入 PAY 确认本次测试支出 ') == 'PAY', '已取消')
+    check(funding(rpc, height, wallet.address) == source, '签字前来源发生变化')
+    # Exclusive durable reservation survives a lost RPC response. Never retry
+    # by signing again. Keep this directory private, including signed bytes.
+    reservation = folder/(source['txid']+'.reserved')
+    save(reservation, dict(reserved=True))
+    os.fsync(fd)
+    tx = sdk.combine(plan, [sdk.sign_plan(wallet, plan)])
+    state['records'][source['txid']] = dict(quote=quote, signed=tx)
+    return quote, tx
 
 
 def verify(rpc, receipt, role, local_address):
@@ -120,6 +187,10 @@ def main():
     commands = parser.add_subparsers(dest='action', required=True)
     new = commands.add_parser('new')
     new.add_argument('--vault', type=Path, required=True)
+    for action in ('export', 'restore'):
+        cmd = commands.add_parser(action)
+        cmd.add_argument('--vault', type=Path, required=True)
+        cmd.add_argument('--backup', type=Path, required=True)
     send = commands.add_parser('pay')
     local_args(send)
     send.add_argument('--vault', type=Path, required=True)
@@ -148,6 +219,10 @@ def main():
     check(sys.stdin.isatty(), '请在本机交互终端操作')
     if args.action == 'new':
         create(args.vault)
+    elif args.action == 'export':
+        export_full(args.vault, args.backup)
+    elif args.action == 'restore':
+        restore_full(args.vault, args.backup)
     else:
         pay(local_node(args), args.vault, args.height, args.to, args.amount, args.rate, args.receipt)
 

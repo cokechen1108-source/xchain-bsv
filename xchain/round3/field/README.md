@@ -1,6 +1,6 @@
 # 双机与 S21 Pro 封闭联调手册
 
-**私链未验收，禁止合并。** 本轮只交准备材料。两台物理机联调、真实矿机、24 小时自然出块、传播延迟、孤块率、真实份额、实机性能和实机奖励花费均没有数据。起链难度、共识、资金、密钥、签名、脚本和防堵设计需独立专家审查。
+**私链未验收，禁止合并。** 本轮只交准备材料。两台物理机联调、真实矿机、24 小时自然出块、传播延迟、孤块率、真实份额、实机性能和实机奖励花费均没有数据。现场文件确定创世身份、启动时固定预期指纹的机制，以及起链难度、共识、资金、密钥、签名、脚本和防堵设计需独立专家审查。
 
 以下为负责人另行组织的现场步骤。仅限不接公网的物理隔离网、全新测试身份和测试币。没有厂商固件兼容性结论。先由现场人员确认设备、供电、散热、物理隔离、时钟和停机方式。真实矿机首次验证前禁止以此流程对外提供服务。
 
@@ -41,7 +41,9 @@ shasum -a 256 "$BUILD/src/bitcoind" "$RUN/bin/bitcoind"
 
 ## 2　先核对同一份创世结果
 
-按[创世准备手册](../GENESIS.md)处理。只把同一个已求解的 96 位小写十六进制串放在两机的 `$RUN/seal.txt`。创世不是正式高度 1。创世时间戳起算 24 小时内应完成双机启动、互联与首次出块。时间过旧、哈希不符或创世未解出时停止，不得预挖快测块或修改时间绕开同步检查。
+按[创世准备手册](../GENESIS.md)处理。仅 A 用单台矿机解出一份证明并验证，使用离线介质将原件 `seal.txt` 交给 B，B 不重算。两人逐字核对创世指纹和证明文件 SHA-256，并将固定身份单独留存。双方都按手册从独立记录录入 `expected.txt`。这个值不能从各自的证明临时推导。
+
+未来容差 0 秒，等于本机当前时间可通过。首次起链要求创世时间起算未满 86,400 秒就完成双机互联和第 1 块。旧目录重启若已满 24 小时，预检会提示仅可先启动原节点核实高度。未出第 1 块时禁止开矿池。已有第 1 块的链可正常重启，不再受 24 小时限制。此规则只用于现场启动与矿池操作，未改变区块有效性。
 
 每个新终端都从仓库根目录执行这一段。A 的 `ROLE=A`，B 改为 `ROLE=B`。
 
@@ -52,14 +54,17 @@ export ROLE=A RUN="$HOME/xc-field-01" XCHAIN_DEPS="$HOME/xc-offline/deps"
 export DATA="$RUN/data" LOG="$RUN/log"
 unset XCHAIN_BENCH8336
 unset XCHAIN_FIELD_GENESIS
-python3 -B -m xchain.round3.genesis verify "$RUN/seal.txt"
+[[ -f "$RUN/expected.txt" && ! -L "$RUN/expected.txt" ]] || exit 1
+EXPECTED="$(cat "$RUN/expected.txt")"
+[[ "$EXPECTED" =~ ^[0-9a-f]{64}$ ]] || exit 1
+export XCHAIN_FIELD_GENESIS="$EXPECTED"
+python3 -B -m xchain.round4.field preflight --seal "$RUN/seal.txt" --data "$DATA"
 SEAL="$(cat "$RUN/seal.txt")"
 [[ "$SEAL" =~ ^[0-9a-f]{96}$ ]] || exit 1
-export XCHAIN_FIELD_GENESIS="${SEAL:32:64}"
 printf '本机 %s，创世 %s\n' "$ROLE" "$XCHAIN_FIELD_GENESIS"
 ```
 
-两机人工核对完整创世哈希。各自执行一次钱包创建，按提示输入本机独立强口令并重开备份。只会显示公开单签地址。妥善保管本机钱包和口令，口令不出现在命令行。A 是奖励地址，B 是测试收款人。两人通过可信离线渠道核对公开地址。
+两机人工核对完整创世哈希。首次各自创建一次钱包，按提示输入本机独立强口令并复验。重启禁止再次执行新建命令。只会显示公开单签地址。妥善保管本机钱包和口令，口令不出现在命令行。A 是奖励地址，B 是测试收款人。两人通过可信离线渠道核对公开地址。
 
 ```bash
 python3 -B -m xchain.round3.field.wallet new --vault "$RUN/vault" > "$RUN/address"
@@ -76,21 +81,40 @@ case "$ROLE" in
   B) LAN=192.168.50.11/28; set -- -connect=192.168.50.10:39663 ;;
   *) exit 1 ;;
 esac
-"$RUN/bin/bitcoind" -xchainpq=1 -pqgenesis="$SEAL" -datadir="$DATA" \
+"$RUN/bin/bitcoind" -xchainpq=1 -pqgenesis="$SEAL" -pqexpected="$EXPECTED" -datadir="$DATA" \
   -port=39663 -rpcport=39662 -pqlan="$LAN" "$@" \
   > "$RUN/node.out" 2>&1 &
 echo "$!" > "$RUN/node.pid"
 ```
 
-两机正常启动后各执行以下命令。要求 `peers` 至少为 1，`genesis` 一致，高度 0，`bits` 为 `1a0290ef`。没有对等节点或 RPC 尚未就绪时先看本机 `node.out` 和节点日志。
+A、B 必须同时换用第四轮的程序。第三轮的同名 v3 节点没有在握手中提供创世指纹，新程序也会断开这类连接。网络名、魔数和签名域不变。
+
+两机使用同一个 `-pqexpected`。缺项或本机证明与预期不同，节点拒绝启动。握手身份不一致时会断开连接并记录双方指纹。查看 `node.out` 和节点日志，按第 6 节停机核查，禁止用本机计算值覆盖固定身份。
+
+两机正常启动后各执行以下命令。首次要求 `peers` 至少为 1，`genesis` 一致，高度 0，`bits` 为 `1a0290ef`。若节点重启则按实际链尖检查。没有对等节点或 RPC 尚未就绪时先检查连通、身份和日志。
 
 ```bash
 python3 -B -m xchain.round3.field.collect status --data "$DATA"
+python3 -B -m xchain.round4.field snapshot --role "$ROLE" --data "$DATA" \
+  --seal "$RUN/seal.txt" --out "$LOG/identity-$ROLE.json"
+```
+
+只将 B 刚导出的 `identity-B.json` 用可信离线介质带给 A，禁止复制钱包、节点凭据和数据。A 将介质路径替换为实际路径后执行。脚本自动核对 A、B 的角色、原件指纹、节点创世指纹、创世时间、本机运行节点和独立预期。两端身份记录必须来自当次启动，文件本身未签字，依靠现场人员保管和可信交接。超前或已满 30 分钟即拒绝。任何不一致都停止，不开矿池，按第 6 节停机核查。需重新采集时保留旧记录，改用新日志目录并在各终端更新 `LOG`，不得复用旧快照。
+
+```bash
+SOURCE="/Volumes/XC-OFFLINE/identity-B.json"
+[[ -f "$SOURCE" && ! -L "$SOURCE" && ! -e "$LOG/identity-B.json" && ! -L "$LOG/identity-B.json" ]] || exit 1
+( set -C; cat "$SOURCE" > "$LOG/identity-B.json" )
+python3 -B -m xchain.round4.field compare --data "$DATA" \
+  --identity-a "$LOG/identity-A.json" --identity-b "$LOG/identity-B.json"
+```
+
+核对通过后，两端各自启动前台采集。两端均已运行再开矿池。每台机器独立查本机链尖、完整有效分支和进程 CPU、常驻内存。不跨机读取节点 RPC 或进程。
+
+```bash
 python3 -B -m xchain.round3.field.collect record --role "$ROLE" --data "$DATA" \
   --pid "$(cat "$RUN/node.pid")" --out "$LOG/$ROLE.jsonl"
 ```
-
-第二条为前台持续采集。两端均已运行再开矿池。每台机器独立查本机链尖、完整有效分支和进程 CPU、常驻内存。不跨机读取节点 RPC 或进程。
 
 ## 4　A 启动正式联调矿池，现场人员接入矿机
 
@@ -98,9 +122,12 @@ python3 -B -m xchain.round3.field.collect record --role "$ROLE" --data "$DATA" \
 
 ```bash
 python3 -B -m xchain.m2.mining.stratum --field --data "$DATA" \
+  --identity-a "$LOG/identity-A.json" --identity-b "$LOG/identity-B.json" \
   --address "$(cat "$RUN/address")" --worker lab.s21pro01 \
   --pqlan 192.168.50.10/28 --port 3333 --log "$LOG/pool.jsonl"
 ```
+
+矿池启动时和输入口令后分别核对两份记录、创世时间、节点高度和模板。运行期间每 5 秒复核当前高度与时间。若报「模板未就绪」，先看创世时间是否尚未到，等本机时钟自然追上，**不要改系统时间，也不要改证明内容**。时间正常再查链尖、节点连接和本机日志。首块超时则停止起链并人工核查。
 
 矿机管理端将矿池设为 `stratum+tcp://192.168.50.10:3333`，矿工名 `lab.s21pro01`，填同一个本次矿机口令，清空所有外部备用矿池。V1 是明文协议，严禁复用系统或钱包口令。使用基础协议、4 字节第二额外随机数和节点模板版本，不协商版本滚动。同一任务中额外随机数、时间戳和随机数三者均相同才算重复提交。若固件强制要求未支持的扩展，停止并记录，不降低验证标准。份额难度固定 262144，按 234 TH/s 理论约 4.81 秒一份。区块难度由节点模板决定。两者不能混作一个指标。
 
@@ -124,6 +151,18 @@ python3 -B -m xchain.round3.field.wallet pay --vault "$RUN/vault" --data "$DATA"
 ```
 
 A 持钥人核对来源、目标、金额、费率和找零后输入 `PAY`。脚本仅向本机节点提交一次，签名前在本机钱包目录独占登记来源。提交结果不明、出现重组或已有登记时停止人工核账，不重复签字，不移除登记。仅把公开凭据 `receipt.json` 离线带到 B 的 `$LOG` 下。请勿复制 `vault`、签字原文、口令、RPC 凭据或数据目录。
+
+每次签字后立即将最新完整记录导出到本人私有的新路径。下例文件名仅使用一次。尚无签字记录时不能导出签字备份。只导出完整的带签字历史的加密备份，不拷贝 `encrypted.json` 代替。旧版仅含种子的文件不允许恢复。密钥和防重签存储需独立专家审查。
+
+```bash
+python3 -B -m xchain.round3.field.wallet export --vault "$RUN/vault" --backup "$RUN/full-01.json"
+```
+
+**仅需恢复时执行**。先停止原钱包，核实最新备份文件归本人所有，权限 0600，目录 0700。恢复到全新目录。后续使用恢复目录替换命令中的 `"$RUN/vault"`。不得同时启用两份钱包或回滚到旧备份。
+
+```bash
+python3 -B -m xchain.round3.field.wallet restore --vault "$RUN/restored" --backup "$RUN/full-01.json"
+```
 
 下一次自然出块后，A、B 各运行一次。未入块时仅重试以下只读核对。保留测试输出未花费，直至结束核账。核对交易号、金额、手续费及所在区块一致。两机必须分别使用第 2 节本机钱包生成的公开地址文件。A 核对奖励来源，B 独立核对收款地址，不能将 A 的凭据作为 B 的地址来源。
 

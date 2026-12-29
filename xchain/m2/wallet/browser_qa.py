@@ -48,7 +48,7 @@ class Profile:
             });
         }""", [self.ext, sdk.network])
 
-    def setup(self, password, backup=None, unlock=False, wrong=False):
+    def setup(self, password, backup=None, unlock=False, wrong=False, legacy=False):
         p = self.page
         if backup:
             p.click('#restore')
@@ -57,6 +57,15 @@ class Profile:
             p.fill('#confirm', password)
         p.fill('#password', password)
         p.click('#enter')
+        if legacy:
+            p.wait_for_selector('#notice')
+            text = p.inner_text('#notice')
+            check('只含种子' in text and '带签字记录' in text and '完整备份' in text and
+                  p.is_hidden('#dashboard') and not p.input_value('#password'), 'legacy backup warning')
+            self.immediate(dict(op='connect'), 'LOCKED')
+            passed('legacy-seed-only-import-rejected', warning=text, locked=True)
+            p.click('#restore')  # Return from the unsuccessful restore to the creation screen.
+            return
         if wrong:
             p.wait_for_selector('#notice')
             check('未更改' in p.inner_text('#notice') and p.is_hidden('#dashboard'), 'wrong password')
@@ -190,11 +199,12 @@ def payments(a, b, c, rpc, opened, password, early_backup):
     a.immediate(direct, 'ALREADY_SIGNED')
     passed('duplicate-outpoint-refused')
 
-    # An older, seed-only backup knows nothing of the original payment.
+    # An earlier authenticated V3 snapshot cannot know about later payments.
+    # Never rely on the backup alone to prove an outpoint is unspent.
     with opened('prior') as prior:
         check(prior.setup(password, backup=early_backup)==a.address, 'early backup restored')
         prior.immediate(direct, 'SPENT')
-    passed('old-backup-spent-input-independently-refused')
+    passed('earlier-v3-snapshot-spent-input-independently-refused')
 
     # A different single-signature destination can spend the confirmed output again.
     change = dict(txid=tx['transaction']['txid'],vout=0,**tx['plan']['outputs'][0])
@@ -271,23 +281,28 @@ def run(args):
     with sync_playwright() as browser:
         with opened('new') as original:
             chrome_version = original.ctx.browser.version if original.ctx.browser else 'unknown'
+            legacy = sdk.create_wallet()
+            try:
+                seed_only = json.dumps(sdk.backup_wallet(legacy, password)).encode()
+                original.setup(password, backup=seed_only, legacy=True)
+            finally:
+                sdk.destroy_wallet(legacy)
             address = original.setup(password)
             backup = original.download('#backup')
-            check(set(json.loads(backup)) == {'network','version','salt','iv','ciphertext'}, 'backup fields')
-            imported = sdk.restore_wallet(json.loads(backup), password)
-            check(imported.address == address, 'OpenSSL recovered Chrome backup')
-            sdk.destroy_wallet(imported)
+            empty = json.loads(backup)
+            check(empty['version'] == 3 and empty['count'] == 0 and empty['records'] == [] and
+                  empty['proof'] and empty['seed'], 'authenticated new wallet')
             original.page.click('#lock')
             original.page.wait_for_selector('#login')
             original.immediate(dict(op='connect'), 'LOCKED')
             original.setup(secrets.token_hex(20), unlock=True, wrong=True)
             check(original.setup(password, unlock=True) == address, 'unlock')
-            passed('create-backup-openssl-restore-lock-wrong-password-unlock')
+            passed('new-wallet-v3-authenticated-empty-history-lock-wrong-password-unlock')
         with opened('restored') as a, opened('second') as b:
             check(a.setup(password, backup=backup) == address, 'Chrome restore into new profile')
             check(b.setup(secrets.token_hex(20)) != address, 'independent second profile')
             a.page.screenshot(path=args.out/'wallet.png', full_page=True)
-            passed('chrome-restore-and-independent-profiles')
+            passed('chrome-authenticated-zero-history-restore-and-independent-profiles')
             a.origin('http://127.0.0.1:39568')
             a.immediate(dict(op='connect'), 'INVALID')
             a.origin(ORIGIN)

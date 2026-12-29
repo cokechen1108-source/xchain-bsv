@@ -134,7 +134,7 @@ def wait(test, label, seconds=45):
 
 
 @contextmanager
-def node(daemon, data, p2p=None, peer=None, *, minfee='0.00000001', lan=None, fast=True, profile=None, benchlog=False):
+def node(daemon, data, p2p=None, peer=None, *, minfee='0.00000001', lan=None, fast=True, profile=None, benchlog=False, expected_genesis=None):
     data = Path(data).absolute()
     data.mkdir(mode=0o700, parents=True, exist_ok=True)
     port = ports(1)[0]
@@ -144,6 +144,8 @@ def node(daemon, data, p2p=None, peer=None, *, minfee='0.00000001', lan=None, fa
         cmd.append('-pqlan=' + lan)
     check(not FIELD and fast and not lan, 'test harness only runs on loopback regression chains')
     cmd.append('-pqfast=1')
+    if expected_genesis is not None:
+        cmd.append('-pqexpected=' + expected_genesis)
     if benchlog:
         cmd.append('-debug=bench')
     if LOAD == '1':

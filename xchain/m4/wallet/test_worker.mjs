@@ -7,6 +7,7 @@ import { join } from 'node:path'
 import * as pq from '../../m2/sdk/sdk.mjs'
 import * as xcai from '../../m3/sdk.mjs'
 import { readArchive, stage, discard } from '../../pr1/wallet/storage.mjs'
+import { openJournal } from '../../pr1/wallet/journal.mjs'
 
 const id='abcdefghijklmnopabcdefghijklmnop'
 const getURL=name=>'chrome-extension://'+id+'/'+name
@@ -69,7 +70,28 @@ async function prompt(msg,override){
 }
 
 const password=crypto.randomUUID()
+// Reject the authentic legacy SDK format both at the file boundary and in
+// the worker. Existing ambiguous V1 state must never turn into a new account.
+const stale=pq.createWallet()
+const seedOnly=await pq.backupWallet(stale,password)
+pq.destroyWallet(stale)
+assert.equal(seedOnly.version,1)
+await assert.rejects(stage(local,seedOnly),/SEED_ONLY/)
+await assert.rejects(readArchive(local,seedOnly),/SEED_ONLY/)
+await assert.rejects(openJournal(seedOnly,password),/SEED_ONLY/)
+await refused(internal({op:'restore',password,backup:seedOnly}),'SEED_ONLY')
+assert.deepEqual(state,{})
+state.vault=structuredClone(seedOnly)
+await refused(internal({op:'unlock',password}),'SEED_ONLY')
+await refused(request({op:'connect'}),'LOCKED')
+assert.deepEqual(state,{vault:seedOnly})
+delete state.vault
 const {result:{address}}=await internal({op:'create',password})
+const fresh=await readArchive(local,state.vault)
+assert.equal(fresh.version,3)
+assert.equal(fresh.count,0)
+assert.deepEqual(fresh.records,[])
+assert.equal((await openJournal(fresh,password)).count(),0)
 const temp=pq.createWallet()
 const recipient=temp.address
 pq.destroyWallet(temp)
@@ -215,7 +237,7 @@ assert(!JSON.stringify(backup).includes(payment.share.signature))
 for(const k of Object.keys(state)) delete state[k]
 const flip=s=>(s[0]==='a'?'b':'a')+s.slice(1)
 for(const change of [v=>{v.records[0]=flip(v.records[0])}, v=>{v.records.reverse()},
-  v=>{v.records.pop();v.count--}, v=>{v.seed=flip(v.seed)}, v=>{v.proof=flip(v.proof)}]) {
+  v=>{v.records.pop();v.count--}, v=>{v.records=[];v.count=0}, v=>{v.seed=flip(v.seed)}, v=>{v.proof=flip(v.proof)}]) {
   const wrong=structuredClone(backup)
   change(wrong)
   const staged=await stage(local,wrong)
@@ -252,5 +274,7 @@ await internal({op:'lock'})
 console.log(JSON.stringify({passed:true,chrome:'simulated',refusals,windowsCreated,
   directPayment:true,record:true,timeout:true,autoLock:true,restore:true,
   blockedTargetsPerLayer:targets.length,noSignatureOnStorageFailure:true,recovered:[...signed.keys()],
-  alteredOrIncompleteBackupsRejected:5,
+  alteredOrIncompleteBackupsRejected:6,seedOnlyImportRejected:true,seedOnlyUnlockRejected:true,
+  seedOnlyCode:'SEED_ONLY',freshAuthenticatedEmptyJournal:true,newWalletSigns:true,
+  restoredSignatures:backup.records.length,duplicateBlockedAfterRestore:true,
   chainCheckedBeforeAndAfterPrompt:true,exactRecovery:true,rejectedSpentAndTamperedBackup:true}))

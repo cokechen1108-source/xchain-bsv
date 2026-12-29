@@ -18,6 +18,7 @@
 #include "rpc/server.h"
 #include "scheduler.h"
 #include "util.h"
+#include "utiltime.h"
 #include "utilstrencodings.h"
 #include <boost/algorithm/string/predicate.hpp>
 #include <boost/thread.hpp>
@@ -61,7 +62,7 @@ static void ConfigureIsolatedPQ(int argc, const char* const argv[]) {
         const auto key = arg.substr(0, arg.find('='));
         if (arg != "-xchainpq=1" && arg != "-pqfast=1" && arg != "-pqbench8336=1" &&
             arg != "-debug=bench" &&
-            key != "-pqgenesis" && key != "-datadir" && key != "-rpcport" &&
+            key != "-pqgenesis" && key != "-pqexpected" && key != "-datadir" && key != "-rpcport" &&
             key != "-pqlan" && key != "-port" && key != "-connect" && key != "-minminingtxfee")
             throw std::runtime_error("Unsupported -xchainpq argument");
         if (key != "-connect" && !seen.insert(key).second)
@@ -158,11 +159,24 @@ static void ConfigureIsolatedPQ(int argc, const char* const argv[]) {
         gArgs.ForceSetArg("-connect", "0");
     }
 
-    if (!fast) {
-        if (gArgs.GetArg("-pqgenesis", "").empty())
-            throw std::runtime_error("Closed PQ v3 requires a mined -pqgenesis seal");
-        // Validate the complete genesis proof before opening any data directory.
-        (void)CreateChainParams(CBaseChainParams::XCHAIN_PQ);
+    if (!fast && gArgs.GetArg("-pqgenesis", "").empty())
+        throw std::runtime_error("Closed PQ v3 requires a mined -pqgenesis seal");
+    // Pin an independently supplied identity before opening the data directory.
+    // The loopback chains have fixed genesis blocks and may opt in for testing.
+    if (!fast || gArgs.IsArgSet("-pqexpected")) {
+        const auto expected = gArgs.GetArg("-pqexpected", "");
+        if (expected.size() != 64 ||
+            expected.find_first_not_of("0123456789abcdef") != std::string::npos)
+            throw std::runtime_error("请用 -pqexpected 显式指定经独立核对的预期创世指纹（64 位小写十六进制）");
+        const auto chain = CreateChainParams(ChainNameFromCommandLine());
+        const auto& genesis = chain->GenesisBlock();
+        const auto actual = genesis.GetHash().GetHex();
+        if (actual != expected)
+            throw std::runtime_error("创世指纹不一致，拒绝启动。本机=" + actual + " 预期=" + expected);
+        // The pool checks the 24-hour deadline against actual chain height.
+        // A restart must not assume that an existing chain is still at height 0.
+        if (!fast && genesis.GetBlockTime() > GetTime())
+            throw std::runtime_error("创世时间在未来，请等本机时钟自然追上，不要改系统时间或证明");
     }
 
     for (const auto* arg : {"-discover", "-dns", "-dnsseed", "-upnp", "-listenonion",
@@ -258,7 +272,7 @@ bool AppInit(int argc, char *argv[]) {
     {
         const bool pq = gArgs.IsArgSet("-xchainpq");
         if (!pq && (gArgs.IsArgSet("-pqfast") || gArgs.IsArgSet("-pqlan") ||
-                    gArgs.IsArgSet("-pqbench8336") || gArgs.IsArgSet("-pqgenesis"))) {
+                    gArgs.IsArgSet("-pqbench8336") || gArgs.IsArgSet("-pqexpected") || gArgs.IsArgSet("-pqgenesis"))) {
             std::cerr << "PQ startup rejected: -xchainpq=1 is required\n";
             return false;
         }
@@ -284,7 +298,7 @@ bool AppInit(int argc, char *argv[]) {
             if (!pq) {
                 gArgs.ReadConfigFile(gArgs.GetArg("-conf", BITCOIN_CONF_FILENAME));
                 if (gArgs.IsArgSet("-xchainpq") || gArgs.IsArgSet("-pqfast") || gArgs.IsArgSet("-pqlan") ||
-                    gArgs.IsArgSet("-pqbench8336") || gArgs.IsArgSet("-pqgenesis"))
+                    gArgs.IsArgSet("-pqbench8336") || gArgs.IsArgSet("-pqexpected") || gArgs.IsArgSet("-pqgenesis"))
                     throw std::runtime_error("-xchainpq must be specified on the command line");
             }
         }

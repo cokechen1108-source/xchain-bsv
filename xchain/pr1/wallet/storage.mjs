@@ -4,16 +4,20 @@ const check = ok=>{if(!ok)throw Error('STORAGE')}
 const slot = (bank,index)=>'signed:'+bank+':'+index
 const pageSize=32
 export const maxArchiveBytes=384*1024*1024
+export function requireHistory(vault) {
+  if(vault?.version===1)throw Error('SEED_ONLY')
+  check(vault?.version===3)
+}
 function validate(header) {
-  check(header?.version===3 && typeof header.bank==='string' && /^[a-f0-9-]{36}$/.test(header.bank))
-  check(Number.isSafeInteger(header.count) && header.count>0 && header.count<=100000)
+  requireHistory(header)
+  check(typeof header.bank==='string' && /^[a-f0-9-]{36}$/.test(header.bank))
+  check(Number.isSafeInteger(header.count) && header.count>=0 && header.count<=100000)
 }
 function* pages(bank,count) {
   for(let start=0;start<count;start+=pageSize)
     yield Array.from({length:Math.min(count-start,pageSize)},(_,i)=>slot(bank,start+i))
 }
 export async function readArchive(local,header) {
-  if(header.version===1)return header
   validate(header)
   const {bank,...fields}=header
   const records=[]
@@ -35,7 +39,7 @@ export async function append(local,bank,header,item) {
 
 // Stage under a unique bank. Only a fully verified import can become active.
 export async function stage(local,archive) {
-  if(archive.version===1)return archive
+  requireHistory(archive)
   const {records,network,version,salt,seed,count,proof}=archive
   check(Object.keys(archive).sort().join() === 'count,network,proof,records,salt,seed,version')
   check(Array.isArray(records) && records.length===count && !(await local.get('vault')).vault)

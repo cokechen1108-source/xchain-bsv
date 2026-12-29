@@ -1,6 +1,6 @@
 // Built for a disposable extension origin only. No web messages, node RPC or broadcast.
 import * as sdk from '../../m2/sdk/sdk.mjs'
-import { openJournal } from '../../pr1/wallet/journal.mjs'
+import { createJournal, openJournal } from '../../pr1/wallet/journal.mjs'
 import { append, stage, readArchive } from '../../pr1/wallet/storage.mjs'
 
 function check(ok) { if(!ok)throw Error('Capacity test failed') }
@@ -13,13 +13,14 @@ const details=(address,plan)=>({origin:'http://127.0.0.1:39566',op:'pay',address
 
 async function signAll(local,password) {
   check(await local.getBytesInUse(null)===0)
-  const bank=crypto.randomUUID()
   const sender=sdk.createWallet(),receiver=sdk.createWallet()
   const expected=[]
   let maxRow=0,totalRowBytes=0
   try {
-    const vault=await sdk.backupWallet(sender,password)
-    const log=await openJournal(vault,password)
+    const fresh=await createJournal(await sdk.backupWallet(sender,password),password)
+    const vault=await stage(local,fresh)
+    const {bank}=vault
+    const log=await openJournal(fresh,password)
     await local.set({vault})
     const start=performance.now()
     for(let i=1;i<=total;i++) {

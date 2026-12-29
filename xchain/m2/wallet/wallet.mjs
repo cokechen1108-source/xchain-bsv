@@ -8,6 +8,7 @@ const rpc=async msg=>{
 }
 let screen='create', signed
 const explain=e=>({
+  SEED_ONLY:'第 1 版备份只含种子，缺少签字记录，已拒绝恢复和签字。请在空白配置中使用带签字记录的最新第 3 版完整备份。',
   ALREADY_SIGNED:'这笔来源已签署，请到下方取回原文，不要重新签署。', DENIED:'已取消签署。',
   CLOSED:'确认窗口已关闭。', LOCKED:'请先解锁钱包。', BUSY:'尚有其他操作，请稍后核对。',
   INVALID_TARGET:'收款目标必须是本链抗量子单签或公钥摘要不同且按升序排列的双签地址。',
@@ -72,9 +73,9 @@ el('login').onsubmit=async e=>{
     const {address}=await rpc({op:screen,password,backup})
     screenFor('open',address)
     notice()
-  } catch {
+  } catch(error) {
     await discard(chrome.storage.local,backup).catch(()=>{})
-    notice('请检查备份文件、可用空间和密码，钱包未更改。')
+    notice(error.message==='SEED_ONLY'?explain(error):'请检查备份文件、可用空间和密码，钱包未更改。')
   }
   finally {
     el('password').value=el('confirm').value=''

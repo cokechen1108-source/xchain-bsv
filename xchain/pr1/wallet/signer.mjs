@@ -4,8 +4,8 @@ import {
   payment, quote, release, restoreWallet, signMessage, signPlan, split,
   verifyMessage, verifyShare
 } from '../../m2/sdk/sdk.mjs'
-import { openJournal, verifyNode } from './journal.mjs'
-import { append, readArchive } from './storage.mjs'
+import { createJournal, openJournal, verifyNode } from './journal.mjs'
+import { append, readArchive, stage } from './storage.mjs'
 
 export function install(xcai) {
   const app = chrome.runtime.getURL('wallet.html')
@@ -190,9 +190,12 @@ export function install(xcai) {
       try {
         const {vault}=await local.get('vault')
         need(!!vault===(r.op==='unlock'))
-        if (r.op==='create') candidate=createWallet()
-        const encrypted=candidate ? await backupWallet(candidate,r.password) :
-          (r.op==='restore' ? r.backup : vault)
+        let encrypted=r.op==='restore' ? r.backup : vault
+        if (r.op==='create') {
+          candidate=createWallet()
+          const seed=await backupWallet(candidate,r.password)
+          encrypted=await stage(local,await createJournal(seed,r.password))
+        }
         const log=await openJournal(await readArchive(local,encrypted),r.password)
         if (!candidate) candidate=await restoreWallet(log.seedVault,r.password)
         if (xcai) {
@@ -201,7 +204,7 @@ export function install(xcai) {
         }
         if (!vault) await local.set({vault:encrypted})
         account=candidate
-        bank=encrypted.version===3 ? encrypted.bank : crypto.randomUUID()
+        bank=encrypted.bank
         author=identity
         journal=log
         renew()
@@ -215,7 +218,7 @@ export function install(xcai) {
   }
   function errorCode(error) {
     return ['LOCKED','BUSY','ALREADY_SIGNED','CLOSED','SPENT','NODE','UNCONFIRMED',
-            'MISMATCH','MISSING','STORAGE','INVALID_TARGET'].includes(error.message)?error.message:'INVALID'
+            'MISMATCH','MISSING','STORAGE','SEED_ONLY','INVALID_TARGET'].includes(error.message)?error.message:'INVALID'
   }
   chrome.runtime.onMessageExternal.addListener((r,sender,reply)=>{
     try {

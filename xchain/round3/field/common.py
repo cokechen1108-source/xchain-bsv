@@ -74,8 +74,9 @@ def local_node(args):
         finally:
             client.close()
 
-    check(call('getblockchaininfo')['chain'] == light.CHAIN and
-          call('getblockhash', 0) == light.GENESIS, '节点与指定封闭网不一致')
+    check(call('getblockchaininfo')['chain'] == light.CHAIN, '节点与指定封闭网不一致')
+    actual = call('getblockhash', 0)
+    check(actual == light.GENESIS, f'本机创世指纹 {actual} 与独立预期 {light.GENESIS} 不一致，停止')
     return call
 
 

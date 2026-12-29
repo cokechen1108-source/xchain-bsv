@@ -30,7 +30,9 @@ def guards(daemon, work):
         report('missing-chain', option=option, rejected=True)
     cases = (
         ('no-seal', data, [], 'requires a mined'),
-        ('bad-seal', data, ['-pqgenesis='+'0'*96], 'Invalid PQ genesis'),
+        ('missing-expected', data, ['-pqgenesis='+'0'*96], '预期创世指纹'),
+        ('bad-expected', data, ['-pqgenesis='+'0'*96, '-pqexpected='+'A'*64], '预期创世指纹'),
+        ('bad-seal', data, ['-pqgenesis='+'0'*96, '-pqexpected='+'0'*64], 'Invalid PQ genesis'),
         ('no-closed-logging', data, ['-debug=bench'], 'requires -pqfast=1'),
         ('bench-closed', data, ['-pqbench8336=1'], 'requires loopback'),
         ('bench-lan', data, ['-pqbench8336=1','-pqfast=1',f'-port={p2p}','-pqlan=127.0.0.1/24'], 'requires loopback'),

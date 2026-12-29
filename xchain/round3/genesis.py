@@ -17,6 +17,7 @@ import time
 
 from ..m2.mining.light import hash256, require, target
 from ..m2.mining.stratum import interface
+from ..round4.field import check_time
 
 BITS = 0x1a0290ef
 DIFFICULTY = 262144
@@ -99,15 +100,23 @@ def session(conn, worker, password, start, timeout, output):
                 extra=extra1+bytes.fromhex(e2)
                 digest=hash256(header(t,n,extra))
                 value=int.from_bytes(digest,'little')
-                if wid!=task[0] or not stamp<=t<=int(time.time())+60:
+                try:
+                    check_time(t, 0)
+                except ValueError as exc:
+                    error=[21,str(exc),None]
+                if wid!=task[0] or t<stamp:
                     error=[21,'stale',None]
-                elif digest in seen:
+                if error is not None:
+                    send(conn,dict(id=rid,result=False,error=error))
+                    continue
+                if digest in seen:
                     error=[22,'duplicate',None]
                 elif value>SHARE:
                     error=[23,'low share',None]
                 elif value<=target(BITS):
                     seal=f'{t:08x}{n:08x}'+extra.hex()+digest[::-1].hex()
                     verify(seal)
+                    check_time(t, 0)  # Recheck immediately before creating the file.
                     with output.open('x') as f:
                         f.write(seal+'\n')
                         f.flush()
@@ -176,6 +185,7 @@ if __name__=='__main__':
     commands=cli.add_subparsers(dest='action',required=True)
     check=commands.add_parser('verify')
     check.add_argument('seal',type=Path)
+    check.add_argument('--fresh', action='store_true', help='首次起链时检查创世时间窗口')
     start=commands.add_parser('serve')
     for arg in ('pqlan','miner','worker'):
         start.add_argument('--'+arg,required=True)
@@ -184,6 +194,10 @@ if __name__=='__main__':
     start.add_argument('--out',type=Path,required=True)
     options=cli.parse_args()
     if options.action=='verify':
-        print(verify(options.seal.read_text().strip()))
+        seal=options.seal.read_text().strip()
+        digest=verify(seal)
+        if options.fresh:
+            check_time(int(seal[:8],16), 0)
+        print(digest)
     else:
         serve(options)

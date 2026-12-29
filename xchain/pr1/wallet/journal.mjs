@@ -3,7 +3,7 @@
 import { sha256 } from '@noble/hashes/sha2.js'
 import { bytesToHex as hex, hexToBytes } from '@noble/hashes/utils.js'
 import { network, genesis, lockHex, vaultKey } from '../../m2/sdk/sdk.mjs'
-import { maxArchiveBytes } from './storage.mjs'
+import { maxArchiveBytes, requireHistory } from './storage.mjs'
 
 const random = length => crypto.getRandomValues(new Uint8Array(length))
 const utf = text=>new TextEncoder().encode(text)
@@ -70,38 +70,45 @@ async function open(key,kind,item) {
 const link = row=>hex(sha256(utf(row)))
 const rowDomain = (index,prior)=>'entry/'+index+'/'+prior
 
+// Only the create path supplies a freshly generated SDK seed. Imports must
+// already carry their own authenticated history, including the empty head.
+export async function createJournal(seedVault,password) {
+  require(seedVault?.network===network && seedVault.version===1)
+  const salt=random(16), key=await vaultKey(password,salt)
+  const seed=await seal(key,'seed',seedVault)
+  const proof=await seal(key,'header',{head:link(seed),count:0})
+  return {network,version:3,salt:hex(salt),seed,count:0,proof,records:[]}
+}
+
 export async function openJournal(vault,password) {
-  require(vault?.network===network && [1,3].includes(vault.version))
-  const imported=vault.version===3
-  if(imported)require(typeof vault.salt==='string' && /^[0-9a-f]{32}$/.test(vault.salt) &&
-    Array.isArray(vault.records) && vault.records.length===vault.count && vault.count>0)
-  const salt=imported?hexToBytes(vault.salt):random(16)
+  requireHistory(vault)
+  require(vault.network===network && typeof vault.salt==='string' && /^[0-9a-f]{32}$/.test(vault.salt) &&
+    Array.isArray(vault.records) && vault.records.length===vault.count && vault.count<=100000)
+  const salt=hexToBytes(vault.salt)
   const key=await vaultKey(password,salt)
-  const seed=imported?vault.seed:await seal(key,'seed',vault)
-  const seedVault=imported?await open(key,'seed',seed):vault
+  const seed=vault.seed
+  const seedVault=await open(key,'seed',seed)
   require(seedVault.network===network && seedVault.version===1)
   const entries=new Map()
   let head=link(seed)
   // Reserve space for the encrypted seed and proof. Never grow an archive
   // beyond what the extension can import as a single JSON file.
   let archiveBytes=4096
-  if(imported) {
-    const proof=await open(key,'header',vault.proof)
-    require(proof.count===vault.count && proof.head===link(vault.records.at(-1)))
-    for(const item of vault.records) {
-      archiveBytes+=item.length+3
-      require(archiveBytes<=maxArchiveBytes,'STORAGE')
-      const entry=await open(key,rowDomain(entries.size,head),item)
-      const id=nameOf(entry.source)
-      require(!entries.has(id) && entry.result && entry.origin &&
-        ['pay','record','split','release'].includes(entry.op) &&
-        entry.op===entry.details.op && entry.origin===entry.details.origin &&
-        nameOf(entry.details.plan.source)===id)
-      entries.set(id,entry)
-      head=link(item)
-    }
-    require(head===proof.head)
+  const proof=await open(key,'header',vault.proof)
+  require(proof.count===vault.count && proof.head===(vault.count ? link(vault.records.at(-1)) : head))
+  for(const item of vault.records) {
+    archiveBytes+=item.length+3
+    require(archiveBytes<=maxArchiveBytes,'STORAGE')
+    const entry=await open(key,rowDomain(entries.size,head),item)
+    const id=nameOf(entry.source)
+    require(!entries.has(id) && entry.result && entry.origin &&
+      ['pay','record','split','release'].includes(entry.op) &&
+      entry.op===entry.details.op && entry.origin===entry.details.origin &&
+      nameOf(entry.details.plan.source)===id)
+    entries.set(id,entry)
+    head=link(item)
   }
+  require(head===proof.head)
   let writing=false
   return {
     seedVault,

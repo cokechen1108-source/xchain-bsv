@@ -79,7 +79,7 @@ def main():
         data = root/'unsealed'
         data.mkdir()
         result = subprocess.run([str(args.daemon.resolve()), '-xchainpq=1',
-                                 '-datadir='+str(data), '-pqgenesis='+wrong],
+                                 '-datadir='+str(data), '-pqgenesis='+wrong, '-pqexpected='+wrong[32:]],
                                 env={'HOME':str(root),'PATH':os.environ['PATH']},
                                 cwd=root, timeout=6, capture_output=True, text=True)
         check(result.returncode == 1 and 'Invalid PQ genesis hash or proof' in result.stderr

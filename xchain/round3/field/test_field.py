@@ -61,10 +61,11 @@ class OfflineTests(unittest.TestCase):
     def test_manual_authorization_and_no_blind_retry(self):
         root = Path(tempfile.mkdtemp())
         backup = root/'vault'
-        backup.mkdir(mode=0o700)
         password = secrets.token_hex(24)
-        with closing(sdk.create_wallet()) as a, closing(sdk.create_wallet()) as b:
-            common.save(backup/'encrypted.json', sdk.backup_wallet(a, password))
+        with patch.object(wallet, 'getpass', return_value=password), redirect_stdout(io.StringIO()):
+            wallet.create(backup)
+        with patch.object(wallet, 'getpass', return_value=password), \
+             closing(wallet.open_vault(backup)) as a, closing(sdk.create_wallet()) as b:
             address, to = a.address, b.address
         source = dict(txid=fake_hash(70), vout=0, value=1000000000, address=address)
         sent = []

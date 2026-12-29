@@ -134,6 +134,11 @@ class GenesisOffline(unittest.TestCase):
                         self.submission(STAMP+61)):
             self.assertEqual(self.exchange(self.handshake+[command])[-1]['error'][0], 21)
 
+    def test_one_second_in_future_never_writes_a_seal(self):
+        reply = self.exchange(self.handshake+[self.submission(STAMP+1)])[-1]
+        self.assertFalse(reply['result'])
+        self.assertIn('超前 1 秒', reply['error'][1])
+
     def test_malformed_requests_rejected(self):
         for partial in (b'[]\n', b'{}\n', b'not-json\n', b'x'*4097, b'{}'):
             with self.assertRaises(ValueError):

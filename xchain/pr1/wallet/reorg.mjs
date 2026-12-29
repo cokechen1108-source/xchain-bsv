@@ -3,7 +3,7 @@
 import { createInterface } from 'node:readline'
 import * as sdk from '../../m2/sdk/sdk.mjs'
 import * as xcai from '../../m3/sdk.mjs'
-import { openJournal, verifyInput } from './journal.mjs'
+import { createJournal, openJournal, verifyInput } from './journal.mjs'
 
 let account,author,password,vault,journal
 async function restore() {
@@ -17,8 +17,10 @@ async function restore() {
 async function request(r) {
   const {op,source,utxo,record,rate}=r
   if(op==='init') {
-    vault=r.backup
+    // Test fixture only. The caller creates a fresh synthetic SDK account.
+    if(vault) throw Error('ALREADY_INITIALIZED')
     password=r.password
+    vault=await createJournal(r.backup,password)
     return {address:(await restore()).address}
   }
   if(op==='restore')return restore()

@@ -146,12 +146,19 @@ void PushNodeVersion(const CNodePtr& pnode, CConnman &connman,
         assocIDStr = assocID->ToString();
     }
 
-    connman.PushMessage(pnode,
-                        CNetMsgMaker(INIT_PROTO_VERSION)
-                            .Make(NetMsgType::VERSION, PROTOCOL_VERSION,
-                                  (uint64_t)nLocalNodeServices, nTime, addrYou,
-                                  addrMe, nonce, userAgent(),
-                                  nNodeStartingHeight, ::fRelayTxes, assocIDBytes));
+    // The isolated PQ networks append their actual genesis digest after
+    // the upstream stream association. Other networks keep the original wire format.
+    const auto sendVersion = [&](const auto&... identity) {
+        connman.PushMessage(pnode, CNetMsgMaker(INIT_PROTO_VERSION).Make(
+            NetMsgType::VERSION, PROTOCOL_VERSION, (uint64_t)nLocalNodeServices,
+            nTime, addrYou, addrMe, nonce, userAgent(), nNodeStartingHeight,
+            ::fRelayTxes, assocIDBytes, identity...));
+    };
+    const auto& chain = GlobalConfig::GetConfig().GetChainParams();
+    if (CBaseChainParams::IsPQ(chain.NetworkIDString()))
+        sendVersion(chain.GetConsensus().hashGenesisBlock);
+    else
+        sendVersion();
 
     if (fLogIPs) {
         LogPrint(BCLog::NETMSG, "send version message: version %d, blocks=%d, "
@@ -1801,6 +1808,27 @@ static bool ProcessVersionMessage(const CNodePtr& pfrom,
         else if(!pfrom->fInbound) {
             // Remote didn't echo back the association ID, so they don't support streams
             pfrom->GetAssociation().ClearAssociationID();
+        }
+
+        // Refuse an unpinned or mismatched connection before VERACK, peer
+        // promotion or data exchange. This is a transport check, not consensus.
+        const auto& chain = config.GetChainParams();
+        if (CBaseChainParams::IsPQ(chain.NetworkIDString())) {
+            const auto& local = chain.GetConsensus().hashGenesisBlock;
+            uint256 remote;
+            if (vRecv.size() != remote.size()) {
+                LogPrintf("PQ 创世指纹缺失或长度错误，断开连接 peer=%d 本机=%s 对端字节数=%u\n",
+                          pfrom->id, local.GetHex(), vRecv.size());
+                pfrom->fDisconnect = true;
+                return false;
+            }
+            vRecv >> remote;
+            if (remote != local) {
+                LogPrintf("PQ 创世指纹不一致，断开连接 peer=%d 本机=%s 对端=%s\n",
+                          pfrom->id, local.GetHex(), remote.GetHex());
+                pfrom->fDisconnect = true;
+                return false;
+            }
         }
     }
     catch(std::exception& e) {

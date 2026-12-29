@@ -11,7 +11,13 @@ HERE = Path(__file__).resolve().parent
 
 
 def run(args):
-    root = Path(tempfile.mkdtemp(dir=args.scratch.resolve(), prefix='capacity-'))
+    # Disposable extension and synthetic Chrome profile only. Release this
+    # run's own large temporary data even when a test fails.
+    with tempfile.TemporaryDirectory(dir=args.scratch.resolve(), prefix='capacity-') as tmp:
+        measure(args, Path(tmp))
+
+
+def measure(args, root):
     extension = root/'test-only'
     packages = Path(os.environ['NODE_MODULES']).resolve(strict=True)
     subprocess.run(['node', HERE.parents[1]/'m2/wallet/build.mjs', packages, extension], check=True)
