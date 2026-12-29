@@ -1,0 +1,38 @@
+noble-server-cloudimg-arm64.img: OK
+16
+               total        used        free      shared  buff/cache   available
+Mem:     50410749952   932167680 49551069184     1081344   380411904 49478582272
+Swap:              0           0           0
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/vda1        52G  1.8G   50G   4% /
+lo               UNKNOWN        127.0.0.1/8 ::1/128
+eth0             UP             192.168.5.15/24 metric 200 fe80::5055:55ff:fe81:dd6c/64
+uid=501(tester) gid=1000(tester) groups=1000(tester)
+192.168.5.2 58400 192.168.5.15 22
+openssl-3.6.5.tar.gz: OK
+ systemctl restart packagekit.service
+
+Service restarts being deferred:
+ systemctl restart unattended-upgrades.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+  Downloading cmake-3.31.10-py3-none-manylinux_2_17_aarch64.manylinux2014_aarch64.whl.metadata (6.3 kB)
+Downloading cmake-3.31.10-py3-none-manylinux_2_17_aarch64.manylinux2014_aarch64.whl (27.2 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 27.2/27.2 MB 785.2 kB/s eta 0:00:00
+Installing collected packages: cmake
+Successfully installed cmake-3.31.10
++ python3 -m pip freeze
+cmake==3.31.10
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
+Copyright (C) 2023 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+/usr/sbin/nft
+py
+uid=501(tester) gid=1000(tester) groups=1000(tester)
+Tue Dec 29 17:50:13 UTC 2026

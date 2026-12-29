@@ -1,0 +1,24 @@
+133622b8a817135d475059b0c5ada4e029de8453 f21204d9ad874a394ab69a3426192ab6ace32ad6 PR #1 第七轮 Linux 正式构建与回归报告，保留五条失败记录及全部证据
+ecfbe2b2773bfbbdd1512d3e5e40ba9dfc0719e7 133622b8a817135d475059b0c5ada4e029de8453 PR #1 第八轮修复测试程序静态库链接、分网复验与跨平台构建指纹核对
+7d89635b1707eccb0d2deb3e456a158988813c11 ecfbe2b2773bfbbdd1512d3e5e40ba9dfc0719e7 PR #1 第八轮记录五条 Mac 命令复验、93 份证据和离线 Linux 补跑操作单
+ xchain/round6/chronicle.py  | 13 ++++++--
+ xchain/round7/identity.py   |  3 +-
+ xchain/round7/peers.md      | 60 +++++++++++++++++++++++++++++++++++++
+ xchain/round7/peers.py      | 73 +++++++++++++++++++++++++++++++++++++--------
+ xchain/round7/probe_link.py | 18 +++++++++++
+ xchain/round7/regress.py    | 18 +++++++++++
+ 6 files changed, 170 insertions(+), 15 deletions(-)
+No changes to node code, build files, or doc tree in ecfbe2b
+f21204d and 7d89635 have the same src, CMakeLists and cmake
+6249d3a and f21204d have the same src, CMakeLists and cmake
+ad31ba2 and b7127c0 have the same src, CMakeLists, cmake and xchain
+91d69a8eded55805dd82f173aeeb2d5f4bc71b68
+9345d1b5e98a0a22ce7d7b1a5a8bdbf9250c6043
+9301b8b2d6f5252bb212c96d5463fe62bf59b1fa
+e7afdba7bcc4a82c9e4db4e7dba98ed071fa5c31
+91e121b0e06275af5bcf8bd5b3a6cd1af1e0a28f
+ad31ba262ad5fb703cbe565367b77b1c152d2b50
+21a9d37ce53ff3860c332a8b961c8dbb8f19582c
+f21204d9ad874a394ab69a3426192ab6ace32ad6
+f0a33d0613256e688f3005f8f5ed41aafcba2e51
+b7127c0c26a95a27e66507fe192cf816dad37983

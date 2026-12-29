@@ -1,0 +1,158 @@
+"""Read the exported evidence. Do not start any node or test."""
+from pathlib import Path
+exec(Path('common.py').read_text())
+from collections import Counter
+b=js(Path('build.json'))
+head=Path('host/head.txt').read_text().strip()
+fix='ecfbe2b2773bfbbdd1512d3e5e40ba9dfc0719e7'
+assert head==(raw/'scripts-commit.txt').read_text().strip()
+assert not git('diff',fix,head,'--','src','xchain')
+assert not git('diff','f21204d',head,'--','src','CMakeLists.txt','cmake')
+refset=dict(r7='f21204d',m1='91d69a8',m2='9345d1b',v2='9301b8b',third='e7afdba',fourth='91e121b',fifth='ad31ba2',sixth='21a9d37')
+def node(k):return b[k]['programs']['bitcoind']['sha256']
+assert set(b)==refset.keys()
+for k,r in refset.items():
+ assert b[k]['commit']==git('rev-parse',r).decode().strip()
+ for fn in ['commit.txt','programs.sha256']:
+  p=raw/'build'/k/fn
+  assert sha(p.read_bytes())+'  evidence/build/'+k+'/'+fn in (raw/'build-records.sha256').read_text().splitlines()
+for filename in ['08b-pretest-programs.log','12-final-source.log']:
+ t=Path('host',filename).read_text().splitlines()
+ for name in ('bitcoind','bitcoin-cli'):assert t.count('src/'+name+': OK')==8
+for row in (raw/'test-sources.sha256').read_text().splitlines():
+ digest,path=row.split()
+ assert sha(git('show',head+':'+path))==digest
+assert sha(git('show','f0a33d0:xchain/round6/chronicle.py'))==(raw/'historical-chronicle.sha256').read_text().split()[0]
+manifest=results/'build-manifest.json'
+m=js(manifest)
+assert m['platform']=='linux' and m['machine']=='aarch64'
+assert m['binaries'].keys()==refset.keys()-{'r7'}
+for key,row in m['binaries'].items():
+ assert row['commit']==b[key]['commit'] and row['sha256']==node(key)
+ assert row['path']=='/home/tester/xc-linux-release-r8-'+key+'/src/bitcoind'
+msum=sha(manifest.read_bytes())
+assert msum==(results/'manifest.sha256').read_text().split()[0]
+rc={p:int(v) for p,v in csv.reader((results/'status.tsv').read_text().splitlines(),delimiter='\t')}
+ordered=['identity.json','peers7/target-0.jsonl','peers7/target-1.jsonl','chronicle/before.json','chronicle/after.json']
+assert list(rc)==ordered==[r.split('\t')[2] for r in (last/'logs/status.tsv').read_text().splitlines() if r.endswith('\t1')]
+assert list(rc)==[r.split('\t')[0] for r in (results/'commands.tsv').read_text().splitlines()]
+audit=dict(tested=head,fix=fix,manifest_sha256=msum,command_exit_codes=rc,comparison={},links={})
+D=audit['comparison']
+def diff(a,b,path=''):
+ if type(a)!=type(b):return [path]
+ if isinstance(a,dict):return [v for k in sorted(set(a)|set(b)) for v in (diff(a[k],b[k],path+'/'+k) if k in a and k in b else [path+'/'+k])]
+ if isinstance(a,list):
+  if len(a)!=len(b):return [path+'/length']
+  return [v for i,(x,y) in enumerate(zip(a,b)) for v in diff(x,y,path+'/'+str(i))]
+ return [] if a==b else [path]
+def one(name):
+ linux=js(results/name)
+ ident=name=='identity.json'
+ current='r7' if ident or 'after' in name else 'fifth'
+ out=D[name]
+ if ident:
+  assert linux['daemon']==node('r7')
+  allowed=['/daemon']
+  nets=linux['networks']
+  old={n[k] for n in linux['history'] for k in ['net','disk']}
+  codes={n[k] for n in nets.values() for k in ['net','disk']}
+  assert len(nets)==3 and len(linux['history'])==12 and len(codes)==6 and old.isdisjoint(codes)
+  assert all(n['matched'] and n['default_directory']==n['network'] and n['genesis']==n['node_hash'] and n['node_header']==n.get('header',n.get('unsealed_header')) for n in nets.values())
+  out.update(new_codes=sorted(codes),historical_networks=len(linux['history']),match_count=len(nets),real_closed_genesis=linux['real_closed_genesis'])
+ else:
+  res=linux['results']
+  assert res['daemon_sha256']==node(current)
+  allowed=['/results/daemon_sha256']
+  heights=[n['chronicle_height'] for n in res['params']]
+  assert heights==([15000]*3 if current=='fifth' else [1]*3)
+  assert linux['network']==('xchain-pq-fast-v3' if current=='fifth' else 'xchain-pq-fast-v4')
+  assert len(res['pq'])==64
+  if current=='r7':
+   assert sorted(i['coinbase_maturity'] for i in res['maturity'])==[100]*4+[500]*3
+  out.update(network=linux['network'],heights=heights,pq_rows=len(res['pq']),maturity=res['maturity'])
+ mismatches={}
+ for label,base in [('mac7',mac7),('mac8',mac)]:
+  expected=js(base/name)
+  changes=diff(linux,expected)
+  out[label]={'different_paths':changes,'matches_except_program_digest':not set(changes)-set(allowed)}
+  mismatches[label]=sorted(set(changes)-set(allowed))
+ out['unexpected']=mismatches
+ out['matches']=not any(mismatches.values())
+def peers(name,mode):
+ r=lines(results/name)
+ out=D[name]
+ def select(case):return [v for v in r if v['case']==case]
+ origin=(results/(name+'.stderr')).read_text()
+ assert 'fingerprint_source=platform-build manifest_sha256='+msum in origin,origin[:240]
+ out['platform_manifest_verified']=True
+ bins=select('binary')
+ assert len(bins)==8 and {v['revision'] for v in bins}=={'current',*m['binaries']}
+ for v in bins:
+  k='r7' if v['revision']=='current' else v['revision']
+  assert v['sha256']==node(k)
+  if k!='r7':assert v['commit']==b[k]['commit'][:7]
+ out['binary_count']=len(bins)
+ pos,=select('positive')
+ assert pos['peers_each']==1 and pos['network']=='xchain-pq-'+mode+'-v4'
+ frames=select('foreign')
+ assert len(frames)==len({(v['revision'],v['source']) for v in frames})==13
+ assert all(v['disconnected'] and v['peers']==0 and v['banned_after'] and not v['previously_banned'] and v['source_net']!=v['target_net'] and len(v['frame_sha256'])==64 for v in frames)
+ assert all(v['before']==v['after'] and v['unchanged'] and v['exit']==1 for v in select('directory')+select('closed-unsealed'))
+ dirs={v['mode']:v['before']['entries'] for v in select('directory')}
+ assert dirs.keys()==({mode,'closed'} if mode=='fast' else {mode})
+ assert len(select('closed-unsealed'))==(5 if mode=='fast' else 0)
+ assert r[-1]['passed'] and r[-1]['foreign_rejected']==13 and r[-1]['daemon']==node('r7')
+ out.update(positive_peers=pos['peers_each'],disconnected_and_banned=len(frames),unchanged_directory_entries=dirs,unsealed_refused=len(select('closed-unsealed')))
+ def decisions(rows):
+  # Preserve all outcomes, target identities, source versions, sizes, reasons and entry counts.
+  rows=json.loads(json.dumps(rows))
+  for x in rows:
+   c=x['case']
+   if c=='foreign':del x['frame_sha256']
+   if c=='binary':del x['sha256']
+   if c=='complete':del x['daemon']
+   if c in ('directory','closed-unsealed'):
+    assert x['before']==x['after'] and x['unchanged']
+    for phase in ('before','after'):del x[phase]['sha256']
+  return rows
+ mismatches={}
+ for label,p in [('mac7',mac7/name),('mac8',mac/name),('mac8_manifest',mac/'platform'/Path(name).name)]:
+  other=lines(p)
+  changes=diff(decisions(r),decisions(other))
+  refs={(x['revision'],x['source']):x['frame_sha256'] for x in other if x['case']=='foreign'}
+  snapshots={x['mode']:x['before']['sha256'] for x in other if x['case']=='directory'}
+  changed=sum(x['frame_sha256']!=refs.get((x['revision'],x['source'])) for x in frames)
+  changed_dirs=[x['mode'] for x in select('directory') if x['before']['sha256']!=snapshots.get(x['mode'])]
+  out[label]=dict(matches_all_decisions=not changes,changed_frame_digests=changed,changed_snapshot_digests=changed_dirs,observed_decision_differences=changes)
+  mismatches[label]=changes
+ out['matches']=not any(mismatches.values())
+for i,n in enumerate(ordered):
+ out=D[n]={'exit':rc[n],'matches':False}
+ if rc[n]!=0:continue
+ try:
+  if i in (1,2):peers(n,'fast' if i==1 else 'load')
+  else:one(n)
+ except Exception as e:
+  import traceback
+  traceback.print_exc()
+  out.update(error=repr(e))
+for n in ['identity','before','after']:
+ p=raw/'links'/f'{n}.json.commands.jsonl'
+ if not p.exists():continue
+ cmds=lines(p)
+ link=[v['argv'] for v in cmds if v['kind']=='link']
+ if len(link)==1:
+  args=link[0]
+  pos=[i for i,s in enumerate(args) if s.endswith('.a')]
+  audit['links'][n]=dict(archives=len(pos),begin=args.index('-Wl,--start-group'),first=min(pos),last=max(pos),end=args.index('-Wl,--end-group'),grouped=args.index('-Wl,--start-group')<min(pos)<=max(pos)<args.index('-Wl,--end-group'))
+if rc[ordered[3]]==rc[ordered[4]]==0:
+ old,new=(js(results/p)['results']['pq'] for p in ordered[-2:])
+ audit['same_pq_rows']=sum(a==b for a,b in zip(old,new))
+ audit['pq_size']=[len(old),len(new)]
+ values=[['row','case','utxo_after_chronicle','global_chronicle','consensus','before','after','same']]
+ for i,(x,y) in enumerate(zip(old,new)):
+  values.append([i+1,*[x[k] for k in ('case','utxo_after_chronicle','global_chronicle','consensus','result')],y['result'],x==y])
+ with Path('pq-rows.tsv').open('w') as f:csv.writer(f,delimiter='\t',lineterminator='\n').writerows(values)
+Path('analysis.json').write_text(json.dumps(audit,indent=2,ensure_ascii=False)+'\n')
+print('verified comparisons',[(n,v['matches']) for n,v in D.items()])
+print('link observation', audit['links'])

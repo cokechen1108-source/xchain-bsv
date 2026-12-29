@@ -1,0 +1,33 @@
+set -euo pipefail
+umask 077
+. ./env.sh
+test "$LIMA_HOME" = /private/tmp/xc-r8.OuUAZNJA
+test "$VM" = xchain-r8-linux-rerun-20261229
+test "$PWD" = <RUN>
+test ! -L "$LIMA_HOME"
+test ! -L noble-server-cloudimg-arm64.img
+d=../xchain-r8-linux-rerun/doc/xchain/PR1-第八轮-Linux补跑-20261229
+test "$(grep -c ': OK$' pre-clean-check.txt)" -eq "$(wc -l < "$d/SHA256SUMS")"
+test "$(wc -l < "$d/SHA256SUMS")" -gt 100
+(cd "$d" && shasum -a 256 -c SHA256SUMS) | cmp - pre-clean-check.txt
+shasum -a 256 -c host/image.sha256
+{
+ set -x
+ date -u
+ wc -l pre-clean-check.txt
+ limactl list
+ limactl stop "$VM"
+ limactl delete -y "$VM"
+ limactl list
+ test ! -e "$LIMA_HOME/$VM"
+ echo "VM absent"
+ rm noble-server-cloudimg-arm64.img
+ test ! -e noble-server-cloudimg-arm64.img
+ echo "image absent"
+ rm "$LIMA_HOME/_config/user" "$LIMA_HOME/_config/user.pub" "$LIMA_HOME/_config/networks.yaml"
+ rmdir "$LIMA_HOME/_config" "$LIMA_HOME"
+ limactl --version
+ echo 'Lima retained'
+ date -u
+} >host/cleanup.txt 2>&1
+tail -18 host/cleanup.txt

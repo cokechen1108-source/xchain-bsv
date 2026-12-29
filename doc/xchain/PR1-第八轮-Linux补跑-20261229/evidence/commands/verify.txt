@@ -1,0 +1,40 @@
+# --- after.sh ---
+set -euox pipefail
+umask 077
+cd "$HOME"
+date -u
+git -C runner rev-parse HEAD
+git -C runner diff --exit-code HEAD
+sha256sum -c evidence/build-records.sha256
+ip -br address
+ip route show table all
+for tree in r7 sixth fifth third v2 m1 m2 fourth; do
+ (
+  cd "$HOME/$tree"
+  git rev-parse HEAD
+  git diff --stat HEAD
+  git diff --exit-code HEAD
+  git status --porcelain
+  test "$(git rev-parse HEAD)" = "$(cat "$HOME/evidence/build/$tree/commit.txt")"
+  build="$HOME/xc-linux-release-r8-$tree"
+  if [[ $tree == r7 ]]; then build="$HOME/xc-linux-release-r8"; fi
+  if [[ ! -s "$HOME/evidence/build/$tree/programs.sha256" ]]; then echo "missing $tree"; exit 0; fi
+  cd "$build"
+  sha256sum -c "$HOME/evidence/build/$tree/programs.sha256"
+ )
+done
+date -u
+
+# --- export.sh ---
+set -euo pipefail
+umask 077
+. ./env.sh
+offline bash scripts/after.sh >host/12-final-source.log 2>&1
+guest bash -s <scripts/verify-offline.sh >host/13-final-net.log 2>&1
+guest 'set -e; cd evidence; find . -type f -print0 | sort -z | xargs -0 sha256sum' > guest.sha256
+mkdir -p export
+guest 'cd evidence; tar cf - .' | tar xf - -C export
+(cd export; shasum -a 256 -c ../guest.sha256) > host/14-export-check.txt
+wc -l guest.sha256 host/14-export-check.txt
+tail -10 host/12-final-source.log
+tail -6 host/14-export-check.txt

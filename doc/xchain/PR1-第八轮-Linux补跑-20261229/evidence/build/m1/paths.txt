@@ -1,0 +1,2 @@
+source=/home/tester/m1
+build=/home/tester/xc-linux-release-r8-m1

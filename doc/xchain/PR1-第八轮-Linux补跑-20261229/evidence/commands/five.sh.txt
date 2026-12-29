@@ -1,0 +1,102 @@
+set -euo pipefail
+umask 077
+cd "$HOME/runner"
+test "$(ip -o link show | wc -l)" = 1
+test -z "$(ip route)"
+test "$(git rev-parse HEAD)" = "$(cat ../host/head.txt)"
+E="$HOME/evidence"
+mkdir -m 700 "$E/results" "$E/links"
+cd "$HOME"
+sha256sum -c evidence/build-records.sha256
+cd "$HOME/runner"
+git rev-parse HEAD > "$E/scripts-commit.txt"
+git diff --exit-code HEAD
+git show f0a33d0:xchain/round6/chronicle.py | sha256sum >"$E/historical-chronicle.sha256"
+sha256sum xchain/round7/{identity,peers,regress,probe_link}.py xchain/round6/chronicle.py > "$E/test-sources.sha256"
+set -euo pipefail
+umask 077
+unset XCHAIN_BENCH8336 XCHAIN_FIELD_GENESIS
+export PYTHONDONTWRITEBYTECODE=1
+export XCHAIN_DEPS="$HOME/xc-deps" CPATH="$HOME/xc-deps/include"
+export PATH="$XCHAIN_DEPS/bin:$HOME/py/bin:$PATH"
+export BUILD="$HOME/xc-linux-release-r8" BUILD_RECORDS="$HOME/evidence/build"
+export DAEMON="$BUILD/src/bitcoind"
+export BASELINE="$BUILD-fifth" SIX="$BUILD-sixth"
+export M1="$BUILD-m1/src/bitcoind" M2="$BUILD-m2/src/bitcoind"
+export OLD_DAEMON="$BUILD-v2/src/bitcoind" PREV="$BUILD-third/src/bitcoind"
+export FOURTH="$BUILD-fourth/src/bitcoind"
+git diff --exit-code ecfbe2b2773bfbbdd1512d3e5e40ba9dfc0719e7 -- src xchain
+git cat-file -e f0a33d0613256e688f3005f8f5ed41aafcba2e51:xchain/round6/chronicle.py
+LAB="$(mktemp -d "$HOME/r8checks.XXXXXXXX")"
+export TMPDIR="$LAB" MANIFEST="$LAB/build-manifest.json"
+echo "$LAB"
+test "$(cat "$BUILD_RECORDS/r7/commit.txt")" = f21204d9ad874a394ab69a3426192ab6ace32ad6
+(cd "$BUILD" && sha256sum -c "$BUILD_RECORDS/r7/programs.sha256")
+python3 -B - <<'PY'
+import json, os, platform, re, sys
+from pathlib import Path
+from xchain.round7.peers import OLD
+
+records = Path(os.environ['BUILD_RECORDS'])
+binaries = {}
+variables = dict(m1='M1', m2='M2', v2='OLD_DAEMON', third='PREV',
+                 fourth='FOURTH', fifth='BASELINE', sixth='SIX')
+for key, variable in variables.items():
+    path = Path(os.environ[variable])
+    if key in ('fifth', 'sixth'):
+        path /= 'src/bitcoind'
+    source = records / key
+    commit = (source / 'commit.txt').read_text().strip()
+    if commit != OLD[key][0]:
+        raise SystemExit('unexpected build commit for ' + key)
+    lines = (source / 'programs.sha256').read_text().splitlines()
+    digest, = [line.split()[0] for line in lines if line.split()[1:] == ['src/bitcoind']]
+    if not re.fullmatch('[0-9a-f]{64}', digest):
+        raise SystemExit('invalid build digest for ' + key)
+    binaries[key] = dict(commit=commit, path=str(path.resolve(strict=True)), sha256=digest)
+data = dict(platform=sys.platform, machine=platform.machine(), binaries=binaries)
+with Path(os.environ['MANIFEST']).open('x', encoding='utf-8') as stream:
+    print(json.dumps(data, indent=2), file=stream)
+PY
+cp "$MANIFEST" "$E/results/build-manifest.json"
+(cd "$LAB" && sha256sum build-manifest.json) > "$E/results/manifest.sha256"
+mkdir "$LAB/peers7" "$LAB/chronicle"
+record() {
+  local file="$1" rc=0 start pid obs
+  shift
+  start=$(date -u +%FT%TZ)
+  echo "Starting $file at $start"
+  { printf '%s\t' "$file"; printf '%q ' "$@"; printf '\n'; } >> "$E/results/commands.tsv"
+  if [[ "$file" == peers7/* ]]; then
+    "$@" > "$LAB/$file" 2> "$LAB/$file.stderr" || rc=$?
+  else
+    "$@" > "$LAB/$file" 2> "$LAB/$file.stderr" &
+    pid=$!
+    python3 -B "$HOME/run/observe.py" "$pid" > "$E/links/${file##*/}.commands.jsonl" &
+    obs=$!
+    wait "$pid" || rc=$?
+    wait "$obs" || echo "compiler observer status $?"
+  fi
+  printf '%s\t%s\n' "$file" "$rc" | tee -a "$LAB/status.tsv"
+  printf '%s\t%s\t%s\t%s\n' "$start" "$(date -u +%FT%TZ)" "$file" "$rc" >> "$E/results/timing.tsv"
+  (cd "$LAB" && cp --parents "$file" "$file.stderr" "$E/results/")
+  cp "$LAB/status.tsv" "$E/results/"
+  if ((rc)); then tail -8 "$LAB/$file.stderr"; fi
+  return 0
+}
+set +e
+record identity.json python3 -B -m xchain.round7.identity --build "$BUILD"
+for mode in 0 1; do
+  record "peers7/target-$mode.jsonl" env XCHAIN_BENCH8336="$mode" \
+    python3 -B -m xchain.round7.peers --scratch "$LAB" --daemon "$DAEMON" \
+    --m1 "$M1" --m2 "$M2" --v2 "$OLD_DAEMON" --third "$PREV" \
+    --fourth "$FOURTH" --fifth "$BASELINE/src/bitcoind" --sixth "$SIX/src/bitcoind" \
+    --build-manifest "$MANIFEST"
+done
+record chronicle/before.json python3 -B -m xchain.round7.regress eras before --build "$BASELINE"
+record chronicle/after.json python3 -B -m xchain.round7.regress eras after --build "$BUILD"
+cat "$LAB/status.tsv"
+awk 'NF != 2 || $2 != 0 {bad=1} END {exit (bad || NR != 5)}' "$LAB/status.tsv"
+summary=$?
+echo "five commands aggregate status=$summary"
+exit "$summary"

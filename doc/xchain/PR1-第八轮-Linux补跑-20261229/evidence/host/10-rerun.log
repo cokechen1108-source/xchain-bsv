@@ -1,0 +1,35 @@
+evidence/build/fifth/commit.txt: OK
+evidence/build/fifth/programs.sha256: OK
+evidence/build/fourth/commit.txt: OK
+evidence/build/fourth/programs.sha256: OK
+evidence/build/m1/commit.txt: OK
+evidence/build/m1/programs.sha256: OK
+evidence/build/m2/commit.txt: OK
+evidence/build/m2/programs.sha256: OK
+evidence/build/r7/commit.txt: OK
+evidence/build/r7/programs.sha256: OK
+evidence/build/sixth/commit.txt: OK
+evidence/build/sixth/programs.sha256: OK
+evidence/build/third/commit.txt: OK
+evidence/build/third/programs.sha256: OK
+evidence/build/v2/commit.txt: OK
+evidence/build/v2/programs.sha256: OK
+/home/tester/r8checks.LFd16Oxq
+src/bitcoind: OK
+src/bitcoin-cli: OK
+Starting identity.json at 2026-12-29T17:56:47Z
+identity.json	0
+Starting peers7/target-0.jsonl at 2026-12-29T17:56:48Z
+peers7/target-0.jsonl	0
+Starting peers7/target-1.jsonl at 2026-12-29T17:56:59Z
+peers7/target-1.jsonl	0
+Starting chronicle/before.json at 2026-12-29T17:57:10Z
+chronicle/before.json	0
+Starting chronicle/after.json at 2026-12-29T17:57:12Z
+chronicle/after.json	0
+identity.json	0
+peers7/target-0.jsonl	0
+peers7/target-1.jsonl	0
+chronicle/before.json	0
+chronicle/after.json	0
+five commands aggregate status=0

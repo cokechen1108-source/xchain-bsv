@@ -1,0 +1,34 @@
++ python3 -m venv /home/tester/py
++ . /home/tester/py/bin/activate
+++ deactivate nondestructive
+++ '[' -n '' ']'
+++ '[' -n '' ']'
+++ hash -r
+++ '[' -n '' ']'
+++ unset VIRTUAL_ENV
+++ unset VIRTUAL_ENV_PROMPT
+++ '[' '!' nondestructive = nondestructive ']'
+++ '[' linux-gnu = cygwin ']'
+++ '[' linux-gnu = msys ']'
+++ export VIRTUAL_ENV=/home/tester/py
+++ VIRTUAL_ENV=/home/tester/py
+++ _OLD_VIRTUAL_PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin
+++ PATH=/home/tester/py/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin
+++ export PATH
+++ '[' -n '' ']'
+++ '[' -z '' ']'
+++ _OLD_VIRTUAL_PS1=
+++ PS1='(py) '
+++ export PS1
+++ VIRTUAL_ENV_PROMPT='(py) '
+++ export VIRTUAL_ENV_PROMPT
+++ hash -r
++ python3 -m pip install --disable-pip-version-check --retries 2 --timeout 60 cmake==3.31.10
+Collecting cmake==3.31.10
+  Downloading cmake-3.31.10-py3-none-manylinux_2_17_aarch64.manylinux2014_aarch64.whl.metadata (6.3 kB)
+Downloading cmake-3.31.10-py3-none-manylinux_2_17_aarch64.manylinux2014_aarch64.whl (27.2 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 27.2/27.2 MB 785.2 kB/s eta 0:00:00
+Installing collected packages: cmake
+Successfully installed cmake-3.31.10
++ python3 -m pip freeze
+cmake==3.31.10

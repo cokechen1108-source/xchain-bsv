@@ -1,0 +1,202 @@
+# --- env.sh ---
+export LIMA_HOME=/private/tmp/xc-r8.OuUAZNJA
+export VM=xchain-r8-linux-rerun-20261229
+guest() { ssh -T -o ControlMaster=no -o ControlPath=none -o ConnectTimeout=10 -F "$LIMA_HOME/$VM/ssh.config" "lima-$VM" "$@"; }
+offline() { guest sudo ip netns exec xconly /usr/bin/setpriv --reuid=tester --regid=tester --init-groups --no-new-privs /usr/bin/env -i HOME=/home/tester USER=tester LANG=C.UTF-8 PATH=/usr/local/bin:/usr/sbin:/usr/bin:/bin "$@"; }
+
+# --- download.sh ---
+set -euo pipefail
+umask 077
+getfile() { curl -fsSL --retry 3 --connect-timeout 25 "$1" -o "$2"; }
+download_os() {
+ url=https://cloud-images.ubuntu.com/noble/current
+ getfile "$url/SHA256SUMS" noble-sums
+ grep 'noble-server-cloudimg-arm64.img$' noble-sums > host/image.sha256
+ getfile "$url/noble-server-cloudimg-arm64.img" noble-server-cloudimg-arm64.img
+ shasum -a 256 -c host/image.sha256
+}
+download_deps() {
+ cd deps
+ url=https://github.com/openssl/openssl/releases/download/openssl-3.6.5
+ p=openssl-3.6.5.tar.gz
+ getfile "$url/$p.sha256" "$p.sha256"
+ getfile "$url/$p" "$p"
+ shasum -a 256 -c "$p.sha256"
+}
+download_deps &
+deps_pid=$!
+download_os
+wait "$deps_pid"
+
+# --- start-prep.sh ---
+set -euo pipefail
+umask 077
+. ./env.sh
+until grep -q 'noble-server-cloudimg-arm64.img: OK' host/02-download.txt; do sleep 3; done
+shasum -a 256 -c host/image.sha256
+{
+  date -u
+  limactl start -y --name="$VM" host/ubuntu.yaml
+  limactl list
+  guest 'cloud-init status --wait; uname -a; cat /etc/os-release; nproc; free -b; df -h /; ip -br address; id; echo "$SSH_CONNECTION"'
+} >host/03-vm.log 2>&1 || { tail -15 host/03-vm.log; exit 1; }
+tail -10 host/03-vm.log
+guest bash -s < scripts/apt.sh >host/04-apt.log 2>&1 &
+apt_id=$!
+guest bash -s < scripts/py-prep.sh >host/05-python.log 2>&1 &
+py_id=$!
+tar --no-xattrs -cf - deps | guest tar xf -
+guest 'cd deps && sha256sum -c *.sha256'
+wait "$apt_id"
+wait "$py_id"
+tail -10 host/04-apt.log
+tail -7 host/05-python.log
+guest 'gcc --version; which nft; ls -d py; id; date -u'
+
+# --- apt.sh ---
+set -euxo pipefail
+sudo sed -i 's|http://ports.ubuntu.com|https://ports.ubuntu.com|g' /etc/apt/sources.list.d/ubuntu.sources
+sudo apt-get -o Acquire::Retries=2 -o Acquire::Languages=none -o Acquire::https::Timeout=20 update
+sudo env DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Retries=2 -y --no-install-recommends install build-essential libtool autotools-dev automake pkg-config libevent-dev bsdmainutils libboost-system-dev libboost-filesystem-dev libboost-chrono-dev libboost-program-options-dev libboost-test-dev libboost-thread-dev libgmp-dev ninja-build cmake git python3-venv libatomic1 curl ca-certificates nftables procps iproute2 xz-utils unzip
+
+# --- py-prep.sh ---
+set -euo pipefail
+for i in {1..150}; do
+ if dpkg -s python3-venv 2>/dev/null | grep -q 'Status: install ok installed'; then break; fi
+ sleep 2
+done
+set -x
+python3 -m venv "$HOME/py"
+. "$HOME/py/bin/activate"
+python3 -m pip install --disable-pip-version-check --retries 2 --timeout 60 cmake==3.31.10 || cmake --version
+python3 -m pip freeze
+
+# --- launch.sh ---
+set -euo pipefail
+umask 077
+. ./env.sh
+bash scripts/offline-setup.sh >host/07-isolation-and-source.log 2>&1 || { tail -25 host/07-isolation-and-source.log; exit 1; }
+tail -10 host/07-isolation-and-source.log
+offline bash scripts/drive-build.sh 2>&1 | tee host/08-build.log
+offline bash scripts/after.sh >host/08b-pretest-programs.log 2>&1
+guest bash -s <scripts/verify-offline.sh >host/09-before-tests.log 2>&1
+
+# --- offline-setup.sh ---
+set -euo pipefail
+umask 077
+. ./env.sh
+guest 'set -e; g++ --version; test -x py/bin/cmake; id; sudo nft list ruleset; sudo nft -f -' <<'RULES'
+table inet xchain_track {
+ chain input {
+  type filter hook input priority -80; policy accept;
+  ct state established counter
+ }
+}
+RULES
+guest bash -s < scripts/isolate.sh
+guest 'sudo nft delete table inet xchain_track; sudo nft list table inet xchain_isolated'
+guest bash -s < scripts/verify-offline.sh
+offline id
+offline ip -br address
+tar --no-xattrs -cf - xchain-r8.bundle host/bundle.sha256 host/head.txt scripts | offline tar xf -
+offline bash scripts/source-check.sh
+offline bash scripts/openssl.sh
+
+# --- isolate.sh ---
+set -euox pipefail
+date -u
+ip -br address
+echo "Lima SSH peer and local address"
+echo "$SSH_CONNECTION"
+peer=${SSH_CONNECTION%% *}
+[[ "$peer" == 192.168.5.* ]]
+sudo nft -f - <<RULES
+table inet xchain_isolated {
+ chain output {
+  type filter hook output priority -50; policy drop;
+  oifname "lo" accept
+  ip daddr $peer tcp sport 22 ct state established accept
+  counter reject with icmpx type admin-prohibited
+ }
+ chain input {
+  type filter hook input priority -50; policy drop;
+  iifname "lo" accept
+  ip saddr $peer tcp dport 22 accept
+ }
+ chain forward {
+  type filter hook forward priority -50; policy drop;
+ }
+}
+RULES
+sudo ip netns add xconly
+sudo ip netns exec xconly ip link set lo up
+sudo nft list table inet xchain_isolated
+sudo ip netns exec xconly ip -br address
+sudo ip netns exec xconly ip route show table all
+if curl --noproxy '*' --connect-timeout 3 --max-time 5 -IsS https://1.1.1.1/; then exit 3; else echo "guest blocked curl status=$?"; fi
+if sudo ip netns exec xconly curl --noproxy '*' --connect-timeout 3 --max-time 5 -IsS https://1.1.1.1/; then exit 4; else echo "xconly blocked curl status=$?"; fi
+sudo nft list table inet xchain_isolated
+date -u
+
+# --- verify-offline.sh ---
+set -euxo pipefail
+date -u
+sudo nft list table inet xchain_isolated
+sudo ip netns exec xconly ip -br address
+sudo ip netns exec xconly ip route show table all
+if curl --noproxy '*' --connect-timeout 3 --max-time 5 -IsS https://1.1.1.1/; then exit 3; else echo "guest blocked curl status=$?"; fi
+if sudo ip netns exec xconly curl --noproxy '*' --connect-timeout 3 --max-time 5 -IsS https://1.1.1.1/; then exit 4; else echo "xconly blocked curl status=$?"; fi
+sudo nft list table inet xchain_isolated
+date -u
+
+# --- source-check.sh ---
+set -euxo pipefail
+umask 077
+cd "$HOME"
+test "$(ip -o link show | wc -l)" = 1
+test -z "$(ip route)"
+sha256sum -c host/bundle.sha256
+git clone -b dev/minimal-pq-bsv "$HOME/xchain-r8.bundle" runner
+cd runner
+git checkout --detach "$(cat ../host/head.txt)"
+git bundle verify ../xchain-r8.bundle
+git fsck --full --no-dangling
+git log --oneline -8
+for rev in 133622b ecfbe2b ad31ba2 6249d3a f21204d 21a9d37 b7127c0 f0a33d0 e7afdba 9301b8b 91e121b 91d69a8 9345d1b 0b0bc2e; do git rev-parse "$rev^{commit}"; done
+git diff --exit-code ecfbe2b HEAD -- src xchain
+git diff --exit-code f21204d HEAD -- src cmake CMakeLists.txt
+git worktree add --detach ../r7 f21204d
+git worktree add --detach ../sixth 21a9d37
+git worktree add --detach ../fifth ad31ba2
+git worktree add --detach ../third e7afdba
+git worktree add --detach ../v2 9301b8b
+git worktree add --detach ../m1 91d69a8
+git worktree add --detach ../m2 9345d1b
+git worktree add --detach ../fourth 91e121b
+git worktree list
+for tree in r7 sixth fifth third v2 m1 m2 fourth; do
+ git -C "$HOME/$tree" diff --exit-code HEAD
+ git -C "$HOME/$tree" rev-parse HEAD
+done
+git diff --stat 133622b ecfbe2b
+git diff --stat 6249d3a HEAD -- src xchain
+git diff --exit-code 0b0bc2e HEAD -- src/leveldb/crc32c/src/crc32c_arm64_check.h src/leveldb/crc32c/CMakeLists.txt
+date -u
+
+# --- openssl.sh ---
+set -euxo pipefail
+umask 077
+cd "$HOME"
+mkdir -p evidence/build
+ip -br address
+test "$(ls /sys/class/net | wc -l)" -ge 1
+test "$(ip -o link show | wc -l)" = 1
+test -z "$(ip route)"
+tar xzf deps/openssl-3.6.5.tar.gz
+cd openssl-3.6.5
+./Configure linux-aarch64 --prefix="$HOME/xc-deps" --openssldir="$HOME/xc-deps/ssl" --libdir=lib shared no-tests -Wl,-rpath,"$HOME/xc-deps/lib" > "$HOME/openssl-config.log"
+make -j16 > "$HOME/openssl-make.log" 2>&1 || { tail -60 "$HOME/openssl-make.log"; exit 1; }
+make install_sw > "$HOME/openssl-install.log" 2>&1 || { tail -60 "$HOME/openssl-install.log"; exit 1; }
+"$HOME/xc-deps/bin/openssl" version -a
+"$HOME/xc-deps/bin/openssl" list -signature-algorithms | grep ML-DSA-44
+sha256sum "$HOME/xc-deps/lib/libcrypto.so.3"

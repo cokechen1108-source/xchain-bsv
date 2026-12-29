@@ -1,0 +1,230 @@
+Cloning into 'xchain-r8-linux-rerun'...
+From https://github.com/cokechen1108-source/xchain-bsv
+ * branch            dev/minimal-pq-bsv -> FETCH_HEAD
+7d89635 PR #1 第八轮记录五条 Mac 命令复验、93 份证据和离线 Linux 补跑操作单
+ecfbe2b PR #1 第八轮修复测试程序静态库链接、分网复验与跨平台构建指纹核对
+133622b PR #1 第七轮 Linux 正式构建与回归报告，保留五条失败记录及全部证据
+f21204d PR #1 第七轮记录三网标识对照、现场清单、20 块入池计时及 Mac 隔离回归证据
+6249d3a PR #1 第七轮更换三网 v4 身份，补充新旧隔离和先入池再出块测量
+f0a33d0 PR #1 第六轮记录十项审查处理、13 项 macOS 回归与 60 份证据，注明 Linux 待补
+21a9d37 PR #1 第六轮按审查调整起链和成熟参数，完善验签、对时与钱包防回退
+b7127c0 PR #1 第五轮：记录六项验收、12 项 macOS 回归及 40 份原始证据
+ad31ba2 PR #1 第五轮：补测创世时间，核对双机时钟与身份，区分旧钱包提示并补 Linux 构建说明
+a17ead1 PR #1 Linux 补测：记录三版正式构建和 12 项回归结果
+7d89635b1707eccb0d2deb3e456a158988813c11
+HEAD is now at 7d89635 PR #1 第八轮记录五条 Mac 命令复验、93 份证据和离线 Linux 补跑操作单
+ doc/xchain/PR1-第八轮-20261229/README.md           |  292 ++
+ doc/xchain/PR1-第八轮-20261229/SHA256SUMS          |   93 +
+ .../evidence/attempts/linux-origin.json            |   15 +
+ .../evidence/attempts/results.json                 |   30 +
+ .../evidence/bench/samples.jsonl                   |  128 +
+ .../evidence/bench/summary.json                    |  332 ++
+ .../evidence/bench/xchain-pq-fast-v4.jsonl         |    6 +
+ .../evidence/bench/xchain-pq-load-v4.jsonl         |    6 +
+ doc/xchain/PR1-第八轮-20261229/evidence/build.json |   40 +
+ .../evidence/chain/accept.jsonl                    |   23 +
+ .../evidence/chain/authorization.jsonl             |    5 +
+ .../evidence/chain/budget.jsonl                    |    4 +
+ .../evidence/chain/check_pool.jsonl                |   10 +
+ .../evidence/chain/identity.jsonl                  |    8 +
+ .../evidence/chain/isolation.jsonl                 |   40 +
+ .../evidence/chain/joint_node.jsonl                |   17 +
+ .../PR1-第八轮-20261229/evidence/chain/peers.jsonl |   13 +
+ .../evidence/chain/policy.jsonl                    |    1 +
+ .../evidence/chain/sdk_node.jsonl                  |    8 +
+ .../evidence/chronicle/after.json                  |  798 ++++
+ .../evidence/chronicle/before.json                 |  769 ++++
+ .../evidence/chronicle/both.json                   | 1566 +++++++
+ .../evidence/chronicle/node.json                   |   31 +
+ .../evidence/clock6/window.jsonl                   |    7 +
+ .../evidence/commands/bad-inputs.txt               |   27 +
+ .../evidence/commands/browser-status.log           |   26 +
+ .../evidence/commands/browser.txt                  |   46 +
+ .../evidence/commands/changes.diff                 |  225 +
+ .../PR1-第八轮-20261229/evidence/commands/mac.tsv  |   65 +
+ .../evidence/commands/observation.txt              |   24 +
+ .../evidence/commands/review.txt                   |  109 +
+ .../evidence/commands/simulate.txt                 |   81 +
+ .../evidence/commands/status.tsv                   |   65 +
+ .../PR1-第八轮-20261229/evidence/comparison.json   |  755 +++
+ .../PR1-第八轮-20261229/evidence/cpp/startup.json  |   94 +
+ .../evidence/credit/acceptance.jsonl               |   17 +
+ .../PR1-第八轮-20261229/evidence/derived.json      |   34 +
+ .../PR1-第八轮-20261229/evidence/identity.json     |  144 +
+ .../evidence/legacy7/domains.json                  |   35 +
+ .../evidence/legacy7/field.json                    |   13 +
+ .../evidence/legacy7/versions.json                 |   37 +
+ .../evidence/legacy7/workers.json                  |   72 +
+ .../evidence/links/linux-mock-after.json           |   51 +
+ .../evidence/links/linux-mock-before.json          |   52 +
+ .../evidence/links/linux-mock-identity.json        |   51 +
+ .../PR1-第八轮-20261229/evidence/links/mac.json    |  318 ++
+ .../evidence/links/prior-check.jsonl               |    2 +
+ .../evidence/node6/handshake.json                  |    1 +
+ .../evidence/peers7/target-0.jsonl                 |   30 +
+ .../evidence/peers7/target-1.jsonl                 |   24 +
+ .../evidence/platform/compare.json                 |   30 +
+ .../evidence/platform/manifest-redacted.json       |   41 +
+ .../evidence/platform/refusals.jsonl               |   10 +
+ .../evidence/platform/target-0.jsonl               |   30 +
+ .../evidence/platform/target-1.jsonl               |   24 +
+ .../evidence/policy6/after.jsonl                   |   15 +
+ .../evidence/policy6/before.jsonl                  |   15 +
+ .../evidence/pool7/0-fifth.jsonl                   |    7 +
+ .../PR1-第八轮-20261229/evidence/pool7/0-v4.jsonl  |    7 +
+ .../evidence/pool7/1-fifth.jsonl                   |    7 +
+ .../PR1-第八轮-20261229/evidence/pool7/1-v4.jsonl  |    7 +
+ .../evidence/pool7/summary.json                    |   83 +
+ .../PR1-第八轮-20261229/evidence/r8/browser.json   | 2160 +++++++++
+ .../PR1-第八轮-20261229/evidence/r8/recovery.json  |    1 +
+ .../PR1-第八轮-20261229/evidence/r8/transfer.json  |    1 +
+ doc/xchain/PR1-第八轮-20261229/evidence/scope.json |   58 +
+ .../PR1-第八轮-20261229/evidence/sdk6/interop.json |    1 +
+ .../PR1-第八轮-20261229/evidence/sdk6/m3-js.json   |    1 +
+ .../evidence/sdk6/networks.json                    |  383 ++
+ .../PR1-第八轮-20261229/evidence/sim/compare.json  |    1 +
+ .../PR1-第八轮-20261229/evidence/sim/rewards.json  | 2927 ++++++++++++
+ .../PR1-第八轮-20261229/evidence/sim/series.txt    | 4802 ++++++++++++++++++++
+ .../PR1-第八轮-20261229/evidence/sim/summary.json  |   70 +
+ .../PR1-第八轮-20261229/evidence/tests/backup.txt  |   11 +
+ .../evidence/tests/backup6/field.txt               |    7 +
+ .../PR1-第八轮-20261229/evidence/tests/clock.txt   |   26 +
+ .../evidence/tests/compactsize.txt                 |   32 +
+ .../evidence/tests/directory.jsonl                 |    4 +
+ .../evidence/tests/directory.txt                   |    6 +
+ .../PR1-第八轮-20261229/evidence/tests/genesis.txt |   16 +
+ .../evidence/tests/identity.txt                    |   28 +
+ .../PR1-第八轮-20261229/evidence/tests/pool.txt    |   13 +
+ .../evidence/tests/time_auth.txt                   |   20 +
+ .../evidence/tests/time_identity.txt               |   20 +
+ .../evidence/timing/bench-0.log                    |    6 +
+ .../evidence/timing/bench-1.log                    |    6 +
+ .../evidence/timing/summary.log                    |    1 +
+ .../evidence/verify6/0-after.jsonl                 |   11 +
+ .../evidence/verify6/0-before.jsonl                |    9 +
+ .../evidence/verify6/1-after.jsonl                 |   11 +
+ .../evidence/verify6/1-before.jsonl                |    9 +
+ .../evidence/wallet/capacity.json                  |    1 +
+ .../evidence/wallet/full-import.json               |    1 +
+ .../evidence/wallet/wallet.json                    |  150 +
+ .../evidence/wallet/worker.json                    |    1 +
+ xchain/round6/chronicle.py                         |   13 +-
+ xchain/round7/identity.py                          |    3 +-
+ xchain/round7/peers.md                             |   60 +
+ xchain/round7/peers.py                             |   73 +-
+ xchain/round7/probe_link.py                        |   18 +
+ xchain/round7/regress.py                           |   18 +
+ 101 files changed, 17880 insertions(+), 15 deletions(-)
+A	doc/xchain/PR1-第八轮-20261229/README.md
+A	doc/xchain/PR1-第八轮-20261229/SHA256SUMS
+A	doc/xchain/PR1-第八轮-20261229/evidence/attempts/linux-origin.json
+A	doc/xchain/PR1-第八轮-20261229/evidence/attempts/results.json
+A	doc/xchain/PR1-第八轮-20261229/evidence/bench/samples.jsonl
+A	doc/xchain/PR1-第八轮-20261229/evidence/bench/summary.json
+A	doc/xchain/PR1-第八轮-20261229/evidence/bench/xchain-pq-fast-v4.jsonl
+A	doc/xchain/PR1-第八轮-20261229/evidence/bench/xchain-pq-load-v4.jsonl
+A	doc/xchain/PR1-第八轮-20261229/evidence/build.json
+A	doc/xchain/PR1-第八轮-20261229/evidence/chain/accept.jsonl
+A	doc/xchain/PR1-第八轮-20261229/evidence/chain/authorization.jsonl
+A	doc/xchain/PR1-第八轮-20261229/evidence/chain/budget.jsonl
+A	doc/xchain/PR1-第八轮-20261229/evidence/chain/check_pool.jsonl
+A	doc/xchain/PR1-第八轮-20261229/evidence/chain/identity.jsonl
+A	doc/xchain/PR1-第八轮-20261229/evidence/chain/isolation.jsonl
+A	doc/xchain/PR1-第八轮-20261229/evidence/chain/joint_node.jsonl
+A	doc/xchain/PR1-第八轮-20261229/evidence/chain/peers.jsonl
+A	doc/xchain/PR1-第八轮-20261229/evidence/chain/policy.jsonl
+A	doc/xchain/PR1-第八轮-20261229/evidence/chain/sdk_node.jsonl
+A	doc/xchain/PR1-第八轮-20261229/evidence/chronicle/after.json
+A	doc/xchain/PR1-第八轮-20261229/evidence/chronicle/before.json
+A	doc/xchain/PR1-第八轮-20261229/evidence/chronicle/both.json
+A	doc/xchain/PR1-第八轮-20261229/evidence/chronicle/node.json
+A	doc/xchain/PR1-第八轮-20261229/evidence/clock6/window.jsonl
+A	doc/xchain/PR1-第八轮-20261229/evidence/commands/bad-inputs.txt
+A	doc/xchain/PR1-第八轮-20261229/evidence/commands/browser-status.log
+A	doc/xchain/PR1-第八轮-20261229/evidence/commands/browser.txt
+A	doc/xchain/PR1-第八轮-20261229/evidence/commands/changes.diff
+A	doc/xchain/PR1-第八轮-20261229/evidence/commands/mac.tsv
+A	doc/xchain/PR1-第八轮-20261229/evidence/commands/observation.txt
+A	doc/xchain/PR1-第八轮-20261229/evidence/commands/review.txt
+A	doc/xchain/PR1-第八轮-20261229/evidence/commands/simulate.txt
+A	doc/xchain/PR1-第八轮-20261229/evidence/commands/status.tsv
+A	doc/xchain/PR1-第八轮-20261229/evidence/comparison.json
+A	doc/xchain/PR1-第八轮-20261229/evidence/cpp/startup.json
+A	doc/xchain/PR1-第八轮-20261229/evidence/credit/acceptance.jsonl
+A	doc/xchain/PR1-第八轮-20261229/evidence/derived.json
+A	doc/xchain/PR1-第八轮-20261229/evidence/identity.json
+A	doc/xchain/PR1-第八轮-20261229/evidence/legacy7/domains.json
+A	doc/xchain/PR1-第八轮-20261229/evidence/legacy7/field.json
+A	doc/xchain/PR1-第八轮-20261229/evidence/legacy7/versions.json
+A	doc/xchain/PR1-第八轮-20261229/evidence/legacy7/workers.json
+A	doc/xchain/PR1-第八轮-20261229/evidence/links/linux-mock-after.json
+A	doc/xchain/PR1-第八轮-20261229/evidence/links/linux-mock-before.json
+A	doc/xchain/PR1-第八轮-20261229/evidence/links/linux-mock-identity.json
+A	doc/xchain/PR1-第八轮-20261229/evidence/links/mac.json
+A	doc/xchain/PR1-第八轮-20261229/evidence/links/prior-check.jsonl
+A	doc/xchain/PR1-第八轮-20261229/evidence/node6/handshake.json
+A	doc/xchain/PR1-第八轮-20261229/evidence/peers7/target-0.jsonl
+A	doc/xchain/PR1-第八轮-20261229/evidence/peers7/target-1.jsonl
+A	doc/xchain/PR1-第八轮-20261229/evidence/platform/compare.json
+A	doc/xchain/PR1-第八轮-20261229/evidence/platform/manifest-redacted.json
+A	doc/xchain/PR1-第八轮-20261229/evidence/platform/refusals.jsonl
+A	doc/xchain/PR1-第八轮-20261229/evidence/platform/target-0.jsonl
+A	doc/xchain/PR1-第八轮-20261229/evidence/platform/target-1.jsonl
+A	doc/xchain/PR1-第八轮-20261229/evidence/policy6/after.jsonl
+A	doc/xchain/PR1-第八轮-20261229/evidence/policy6/before.jsonl
+A	doc/xchain/PR1-第八轮-20261229/evidence/pool7/0-fifth.jsonl
+A	doc/xchain/PR1-第八轮-20261229/evidence/pool7/0-v4.jsonl
+A	doc/xchain/PR1-第八轮-20261229/evidence/pool7/1-fifth.jsonl
+A	doc/xchain/PR1-第八轮-20261229/evidence/pool7/1-v4.jsonl
+A	doc/xchain/PR1-第八轮-20261229/evidence/pool7/summary.json
+A	doc/xchain/PR1-第八轮-20261229/evidence/r8/browser.json
+A	doc/xchain/PR1-第八轮-20261229/evidence/r8/recovery.json
+A	doc/xchain/PR1-第八轮-20261229/evidence/r8/transfer.json
+A	doc/xchain/PR1-第八轮-20261229/evidence/scope.json
+A	doc/xchain/PR1-第八轮-20261229/evidence/sdk6/interop.json
+A	doc/xchain/PR1-第八轮-20261229/evidence/sdk6/m3-js.json
+A	doc/xchain/PR1-第八轮-20261229/evidence/sdk6/networks.json
+A	doc/xchain/PR1-第八轮-20261229/evidence/sim/compare.json
+A	doc/xchain/PR1-第八轮-20261229/evidence/sim/rewards.json
+A	doc/xchain/PR1-第八轮-20261229/evidence/sim/series.txt
+A	doc/xchain/PR1-第八轮-20261229/evidence/sim/summary.json
+A	doc/xchain/PR1-第八轮-20261229/evidence/tests/backup.txt
+A	doc/xchain/PR1-第八轮-20261229/evidence/tests/backup6/field.txt
+A	doc/xchain/PR1-第八轮-20261229/evidence/tests/clock.txt
+A	doc/xchain/PR1-第八轮-20261229/evidence/tests/compactsize.txt
+A	doc/xchain/PR1-第八轮-20261229/evidence/tests/directory.jsonl
+A	doc/xchain/PR1-第八轮-20261229/evidence/tests/directory.txt
+A	doc/xchain/PR1-第八轮-20261229/evidence/tests/genesis.txt
+A	doc/xchain/PR1-第八轮-20261229/evidence/tests/identity.txt
+A	doc/xchain/PR1-第八轮-20261229/evidence/tests/pool.txt
+A	doc/xchain/PR1-第八轮-20261229/evidence/tests/time_auth.txt
+A	doc/xchain/PR1-第八轮-20261229/evidence/tests/time_identity.txt
+A	doc/xchain/PR1-第八轮-20261229/evidence/timing/bench-0.log
+A	doc/xchain/PR1-第八轮-20261229/evidence/timing/bench-1.log
+A	doc/xchain/PR1-第八轮-20261229/evidence/timing/summary.log
+A	doc/xchain/PR1-第八轮-20261229/evidence/verify6/0-after.jsonl
+A	doc/xchain/PR1-第八轮-20261229/evidence/verify6/0-before.jsonl
+A	doc/xchain/PR1-第八轮-20261229/evidence/verify6/1-after.jsonl
+A	doc/xchain/PR1-第八轮-20261229/evidence/verify6/1-before.jsonl
+A	doc/xchain/PR1-第八轮-20261229/evidence/wallet/capacity.json
+A	doc/xchain/PR1-第八轮-20261229/evidence/wallet/full-import.json
+A	doc/xchain/PR1-第八轮-20261229/evidence/wallet/wallet.json
+A	doc/xchain/PR1-第八轮-20261229/evidence/wallet/worker.json
+M	xchain/round6/chronicle.py
+M	xchain/round7/identity.py
+M	xchain/round7/peers.md
+M	xchain/round7/peers.py
+A	xchain/round7/probe_link.py
+M	xchain/round7/regress.py
+ecfbe2b2773bfbbdd1512d3e5e40ba9dfc0719e7 PR #1 第八轮修复测试程序静态库链接、分网复验与跨平台构建指纹核对
+133622b8a817135d475059b0c5ada4e029de8453
+6249d3a129601121bb16153b4da0d475ec26291a
+f21204d9ad874a394ab69a3426192ab6ace32ad6
+f0a33d0613256e688f3005f8f5ed41aafcba2e51
+21a9d37ce53ff3860c332a8b961c8dbb8f19582c
+b7127c0c26a95a27e66507fe192cf816dad37983
+e7afdba7bcc4a82c9e4db4e7dba98ed071fa5c31
+9301b8b2d6f5252bb212c96d5463fe62bf59b1fa
+91d69a8eded55805dd82f173aeeb2d5f4bc71b68
+9345d1b5e98a0a22ce7d7b1a5a8bdbf9250c6043
+91e121b0e06275af5bcf8bd5b3a6cd1af1e0a28f

@@ -1,0 +1,30 @@
+{
+  "mode": "B",
+  "total": 440,
+  "counts": {
+    "other_count": 436,
+    "other_exception": 436,
+    "crc32c_count": 4,
+    "crc32c_Werror": 4,
+    "crc32c_exception": 4,
+    "crc32c_effective": 4
+  },
+  "werror_files": [
+    "/home/tester/m2/src/leveldb/crc32c/src/crc32c.cc",
+    "/home/tester/m2/src/leveldb/crc32c/src/crc32c_arm64.cc",
+    "/home/tester/m2/src/leveldb/crc32c/src/crc32c_portable.cc",
+    "/home/tester/m2/src/leveldb/crc32c/src/crc32c_sse42.cc"
+  ]
+}
+Preflight: /usr/bin/g++ -DCRC32C_HAVE_CONFIG_H=1 -I/home/tester/xc-linux-release-r8-m2/src/leveldb/crc32c/include -I/home/tester/m2/src/leveldb/crc32c/include -Wall -Wextra -Werror -fno-exceptions -fno-rtti -O2 -g0 -Wno-error=address -std=gnu++20 -fvisibility=hidden -UNDEBUG -Wall -Wcast-align -Wextra -Wformat -Wformat-security -Wshadow -Wvla -Wsuggest-override -Wstack-protector -fstack-protector-all -fwrapv -fsyntax-only /home/tester/m2/src/leveldb/crc32c/src/crc32c.cc
+ In file included from /home/tester/m2/src/leveldb/crc32c/src/crc32c.cc:11:
+/home/tester/m2/src/leveldb/crc32c/src/./crc32c_arm64_check.h: In function ‘bool crc32c::CanUseArm64Crc32()’:
+/home/tester/m2/src/leveldb/crc32c/src/./crc32c_arm64_check.h:43:37: warning: the address of ‘long unsigned int getauxval(long unsigned int)’ will never be NULL [-Waddress]
+   43 |   unsigned long hwcap = (&getauxval != nullptr) ? getauxval(AT_HWCAP) : 0;
+      |                          ~~~~~~~~~~~^~~~~~~~~~
+In file included from /home/tester/m2/src/leveldb/crc32c/src/./crc32c_arm64_check.h:21:
+/usr/include/aarch64-linux-gnu/sys/auxv.h:31:26: note: ‘long unsigned int getauxval(long unsigned int)’ declared here
+   31 | extern unsigned long int getauxval (unsigned long int __type)
+      |                          ^~~~~~~~~
+
+address warning retained; exit 0
