@@ -1,0 +1,10 @@
++ cmake --build /home/tester/xc-linux-release-v2 --target bitcoin-cli --parallel 16
+[1/9] Linking C static library src/secp256k1/src/libsecp256k1.a
+[2/9] Building CXX object src/univalue/CMakeFiles/univalue.dir/lib/univalue_get.cpp.o
+[3/9] Building CXX object src/univalue/CMakeFiles/univalue.dir/lib/univalue_write.cpp.o
+[4/9] Building CXX object src/univalue/CMakeFiles/univalue.dir/lib/univalue_read.cpp.o
+[5/9] Linking CXX static library src/univalue/libunivalue.a
+[6/9] Linking CXX static library src/libutil.a
+[7/9] Linking CXX static library src/librpcclient.a
+[8/9] Linking CXX static library src/libcommon.a
+[9/9] Linking CXX executable src/bitcoin-cli

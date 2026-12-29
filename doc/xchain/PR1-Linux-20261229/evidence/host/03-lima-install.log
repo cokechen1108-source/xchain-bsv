@@ -1,0 +1,15 @@
+==> Downloading bottle manifests
+✔︎ Bottle Manifest lima (2.2.0)
+==> Would install 1 formula:
+lima
+==> Fetching downloads for: lima
+✔︎ Bottle lima (2.2.0)
+==> Pouring lima--2.2.0.arm64_tahoe.bottle.tar.gz
+==> Caveats
+The guest agents for non-native architectures are now provided in a separate formula:
+  brew install lima-additional-guestagents
+==> Summary
+🍺  /opt/homebrew/Cellar/lima/2.2.0: 147 files, 80.9MB
+==> Caveats
+zsh completions have been installed to:
+  /opt/homebrew/share/zsh/site-functions

@@ -1,0 +1,127 @@
+{
+  "genesis": {
+    "passed": 11,
+    "same_test_names": true
+  },
+  "time_identity": {
+    "passed": 5,
+    "same_test_names": true
+  },
+  "pool": {
+    "passed": 8,
+    "same_test_names": true
+  },
+  "backup": {
+    "passed": 6,
+    "same_test_names": true
+  },
+  "compactsize": {
+    "passed": 27,
+    "same_test_names": true
+  },
+  "same_mock_time_results": [
+    {
+      "mock": true,
+      "age_s": -1,
+      "height": 0,
+      "result": "创世时间在未来，超前 1 秒。请等时钟自然追上，不要改系统时间或证明内容"
+    },
+    {
+      "mock": true,
+      "age_s": 0,
+      "height": 0,
+      "result": "通过模拟模板检查"
+    },
+    {
+      "mock": true,
+      "age_s": 300,
+      "height": 0,
+      "result": "通过模拟模板检查"
+    },
+    {
+      "mock": true,
+      "age_s": 86399,
+      "height": 0,
+      "result": "通过模拟模板检查"
+    },
+    {
+      "mock": true,
+      "age_s": 86400,
+      "height": 0,
+      "result": "创世已过 86400 秒，满 24 小时仍无第 1 块。请停止起链并核实，禁止启动矿池"
+    },
+    {
+      "mock": true,
+      "age_s": 86401,
+      "height": 0,
+      "result": "创世已过 86401 秒，满 24 小时仍无第 1 块。请停止起链并核实，禁止启动矿池"
+    },
+    {
+      "mock": true,
+      "age_s": 86401,
+      "height": 1,
+      "result": "通过模拟模板检查"
+    },
+    {
+      "mock": true,
+      "age_s": 172800,
+      "height": 720,
+      "result": "通过模拟模板检查"
+    }
+  ],
+  "wallet/worker.json": {
+    "passed": true,
+    "different_fields": {}
+  },
+  "wallet/previous-v3.json": {
+    "passed": true,
+    "different_fields": {}
+  },
+  "wallet/capacity.json": {
+    "passed": true,
+    "different_fields": {
+      "chrome": {
+        "macOS": "148.0.7778.96",
+        "Linux": "148.0.7778.0"
+      },
+      "restoreMs": {
+        "macOS": 1151,
+        "Linux": 1178
+      },
+      "signMs": {
+        "macOS": 13011,
+        "Linux": 12113
+      }
+    }
+  },
+  "wallet/full-import.json": {
+    "passed": true,
+    "different_fields": {
+      "chrome": {
+        "macOS": "148.0.7778.96",
+        "Linux": "148.0.7778.0"
+      },
+      "restoreMs": {
+        "macOS": 5023,
+        "Linux": 4434
+      },
+      "signMs": {
+        "macOS": 7478,
+        "Linux": 6844
+      }
+    }
+  },
+  "r8/recovery.json": {
+    "passed": true,
+    "different_fields": {}
+  },
+  "r8/transfer.json": {
+    "passed": true,
+    "different_fields": {
+      "sha256": {
+        "macOS": "ca25196ed9c9eceb84c8c23f94baf81a688385b9c548e70bf5cdc821ed4e5684",
+        "Linux": "bd3d41b8b70ee215a1563f4dfb46c19fbcab065af61a268e1c1224f9f01c1580"
+      }
+    }
+  }
+}

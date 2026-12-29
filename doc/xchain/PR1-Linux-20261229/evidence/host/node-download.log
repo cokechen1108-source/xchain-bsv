@@ -1,0 +1,7 @@
++zsh:8> p=node-v22.23.2-linux-arm64.tar.xz
++zsh:9> url=https://nodejs.org/dist/v22.23.2
++zsh:10> curl -fLsS --retry 2 --connect-timeout 15 https://nodejs.org/dist/v22.23.2/SHASUMS256.txt
++zsh:10> grep ' node-v22.23.2-linux-arm64.tar.xz$'
++zsh:11> curl -fLsS --retry 2 --connect-timeout 15 https://nodejs.org/dist/v22.23.2/node-v22.23.2-linux-arm64.tar.xz -o node-v22.23.2-linux-arm64.tar.xz
++zsh:12> shasum -a 256 -c node-v22.23.2-linux-arm64.tar.xz.sha256
+node-v22.23.2-linux-arm64.tar.xz: OK

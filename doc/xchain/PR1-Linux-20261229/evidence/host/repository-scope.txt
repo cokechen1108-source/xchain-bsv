@@ -1,0 +1,11 @@
+git rev-parse HEAD (pre-report)
+6cd103e596d3a676d16094fd018c6d1b0ba4251a
+git rev-parse origin/review/bsv-v1.2.3
+0b0bc2eb0554f953aaade611cb7e0c1820b8785a
+git diff --stat 91e121b 6cd103e -- . :(exclude)doc/xchain/PR1-第四轮-20261229
+git diff --exit-code 91e121b -- . ':(exclude)doc/xchain/PR1-第四轮-20261229' ':(exclude)doc/xchain/PR1-Linux-20261229'
+exit=0
+git status --porcelain --untracked-files=all -- . ':(exclude)doc/xchain/PR1-Linux-20261229'
+exit=0
+Expected new report root: doc/xchain/PR1-Linux-20261229/
+Post-commit check: git diff --stat 6cd103e HEAD

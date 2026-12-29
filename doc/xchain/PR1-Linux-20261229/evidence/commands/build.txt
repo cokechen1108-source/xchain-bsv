@@ -1,0 +1,113 @@
+# --- build-linux.sh ---
+set -euo pipefail
+umask 077
+export XCHAIN_DEPS="$HOME/xc-deps"
+export PATH="$XCHAIN_DEPS/bin:$HOME/py/bin:$HOME/node-v22.23.2-linux-arm64/bin:$PATH"
+export CPATH="$XCHAIN_DEPS/include"
+unset XCHAIN_BENCH8336 XCHAIN_FIELD_GENESIS
+out="$HOME/evidence/build"
+mkdir -p "$out"
+test "$(ip -o link show | wc -l)" = 1
+test -z "$(ip route)"
+{
+date -u
+uname -a
+cat /etc/os-release
+lscpu
+nproc
+free -b
+df -h /
+ip -br address
+ip route show table all
+cc --version
+c++ --version
+cmake --version
+ninja --version
+openssl version -a
+openssl list -signature-algorithms | grep ML-DSA-44
+python3 --version
+node --version
+"$(cat "$HOME/chrome-path")" --version
+python3 -m pip freeze
+dpkg-query -W libevent-dev libboost1.83-dev libboost-thread-dev gcc g++ binutils
+} > "$out/environment.txt" 2>&1
+for tree in v4 v3 v2; do
+ cd "$HOME/$tree"
+ BUILD="$HOME/xc-linux-release-$tree"
+ mkdir -m 700 "$BUILD"
+ echo "start $tree $(date -u)"
+ (
+ set -x
+ cmake -S . -B "$BUILD" -G Ninja -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_PREFIX_PATH="$XCHAIN_DEPS" -DOPENSSL_ROOT_DIR="$XCHAIN_DEPS" \
+  -DCMAKE_C_FLAGS_RELEASE="-O2 -g0" -DCMAKE_CXX_FLAGS_RELEASE="-O2 -g0" \
+  -DBUILD_BITCOIN_WALLET=OFF -DBUILD_BITCOIN_ZMQ=OFF -DBUILD_BITCOIN_UPNP=OFF \
+  -DBUILD_BITCOIN_BENCH=OFF -DENABLE_TCMALLOC=OFF -DUSE_HARDENING=ON -Denable_debug=OFF
+ ) > "$out/$tree-config.log" 2>&1 || { echo "$tree configure failed"; tail -30 "$out/$tree-config.log"; continue; }
+ (
+ set -x
+ cmake --build "$BUILD" --target bitcoind --target bitcoin-cli --parallel 16
+ ) > "$out/$tree-build.log" 2>&1 || { echo "$tree build failed"; tail -30 "$out/$tree-build.log"; continue; }
+ (
+ set -x
+ cd "$BUILD"
+ grep -E '^(CMAKE_(CXX|C)_FLAGS_RELEASE|CMAKE_BUILD_TYPE|CMAKE_PREFIX_PATH|OPENSSL_|BUILD_BITCOIN_|USE_HARDENING|ENABLE_TCMALLOC|enable_debug|HAVE_ARM64_CRC32C)' CMakeCache.txt
+ ninja -t commands bitcoind | grep -E ' -c .*/src/bitcoind.cpp$| -o src/bitcoind '
+ sha256sum src/bitcoind src/bitcoin-cli
+ for bin in src/bitcoind src/bitcoin-cli; do
+ readelf -h -d "$bin"
+ readelf -Ws "$bin" | grep -E '__stack_chk_fail|__memcpy_chk' || true
+ ldd "$bin"
+ done
+ c++ -O2 -g0 -dM -E -x c++ -include features.h /dev/null | grep -E 'FORTIFY|STACK_PROTECTOR' || true
+ ) > "$out/$tree-inspect.log" 2>&1
+ echo "done $tree $(date -u)"
+done
+
+# --- cli-inspect.sh ---
+. "$HOME/host/regression-env.sh"
+set -euo pipefail
+for tree in v4 v3 v2; do
+ out="$E/build"
+ b="$HOME/xc-linux-release-$tree"
+ cd "$b"
+ echo "checking $tree at $(date -u)"
+ if [[ ! -x src/bitcoin-cli ]]; then
+   (
+      set -x
+      cmake --build "$b" --target bitcoin-cli --parallel 16
+   ) > "$out/$tree-cli.log" 2>&1 || { echo "$tree cli failed"; tail -16 "$out/$tree-cli.log"; }
+ fi
+ (
+   set -x
+   grep -E '^(CMAKE_(CXX|C)_FLAGS_RELEASE|CMAKE_BUILD_TYPE|CMAKE_PREFIX_PATH|OPENSSL_|BUILD_BITCOIN_|USE_HARDENING|ENABLE_TCMALLOC|enable_debug|HAVE_ARM64_CRC32C|HAVE_STRONG_GETAUXVAL|HAVE_WEAK_GETAUXVAL)' CMakeCache.txt
+   cat src/leveldb/crc32c/include/crc32c/crc32c_config.h
+   ninja -t commands bitcoind | grep -E ' -c .*/src/bitcoind.cpp$| -o src/bitcoind '
+   ninja -t commands bitcoin-cli | grep -E ' -c .*/src/bitcoin-cli.cpp$| -o src/bitcoin-cli '
+   for bin in src/bitcoind src/bitcoin-cli; do
+     if [[ -x "$bin" ]]; then
+       sha256sum "$bin"
+       readelf -h -d "$bin"
+       readelf -Ws "$bin" | grep -E '__stack_chk_fail|__memcpy_chk' || true
+       ldd "$bin"
+     else
+       echo "$bin unavailable"
+     fi
+   done
+   c++ -O2 -g0 -dM -E -x c++ -include features.h /dev/null | grep -E 'FORTIFY|STACK_PROTECTOR' || true
+   python3 - <<'PY'
+import json,shlex,subprocess
+for item in json.load(open('compile_commands.json')):
+ if item['file'].endswith(('/src/bitcoind.cpp','/src/bitcoin-cli.cpp')):
+    cmd=shlex.split(item['command'])
+    cmd=cmd[:cmd.index('-o')]+['-dM','-E',item['file']]
+    print('Macro check', shlex.join(cmd),flush=True)
+    data=subprocess.check_output(cmd,text=True)
+    print('\n'.join(l for l in data.splitlines() if l.startswith(('#define _FORTIFY_SOURCE ', '#define __USE_FORTIFY_LEVEL ', '#define __SSP_ALL__ ', '#define __OPTIMIZE__ '))))
+PY
+   grep -nE 'fDefaultConsistencyChecks|fTestBlockCandidateValidity' "$HOME/$tree/src/chainparams.cpp" | tail -2
+   nl -ba "$HOME/$tree/src/leveldb/crc32c/CMakeLists.txt" | sed -n '49,58p'
+   nl -ba "$HOME/$tree/src/leveldb/crc32c/src/crc32c_arm64_check.h" | sed -n '17,45p'
+ ) > "$out/$tree-inspect.log" 2>&1
+ grep -E 'unavailable|^[a-f0-9]{64} |Type:|FLAGS_1|^#define (_FORTIFY_SOURCE|__USE_FORTIFY_LEVEL|__SSP_ALL__)' "$out/$tree-inspect.log" || true
+done

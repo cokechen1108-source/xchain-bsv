@@ -1,0 +1,20 @@
+test_automatic_local_and_peer_identity_check (xchain.round4.field_tests.FieldChecks.test_automatic_local_and_peer_identity_check) ... A、B、本机节点和独立预期创世指纹一致 0000000000000000000000000000000000000000000000000000000000000001 两份证明文件 SHA-256 一致 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+合成记录拒绝结果 创世指纹不一致，A 0000000000000000000000000000000000000000000000000000000000000001，B 0000000000000000000000000000000000000000000000000000000000000002，本机 0000000000000000000000000000000000000000000000000000000000000001，独立预期 0000000000000000000000000000000000000000000000000000000000000001。停止联调，不得启动矿池
+ok
+test_first_block_arrives_before_deadline_across_snapshot (xchain.round4.field_tests.FieldChecks.test_first_block_arrives_before_deadline_across_snapshot) ... ok
+test_missing_snapshot_and_unready_template (xchain.round4.field_tests.FieldChecks.test_missing_snapshot_and_unready_template) ... ok
+test_preflight_fresh_and_restart (xchain.round4.field_tests.FieldChecks.test_preflight_fresh_and_restart) ... ok
+test_time_window_actual_messages (xchain.round4.field_tests.FieldChecks.test_time_window_actual_messages) ... {"mock": true, "age_s": -1, "height": 0, "result": "创世时间在未来，超前 1 秒。请等时钟自然追上，不要改系统时间或证明内容"}
+{"mock": true, "age_s": 0, "height": 0, "result": "通过模拟模板检查"}
+{"mock": true, "age_s": 300, "height": 0, "result": "通过模拟模板检查"}
+{"mock": true, "age_s": 86399, "height": 0, "result": "通过模拟模板检查"}
+{"mock": true, "age_s": 86400, "height": 0, "result": "创世已过 86400 秒，满 24 小时仍无第 1 块。请停止起链并核实，禁止启动矿池"}
+{"mock": true, "age_s": 86401, "height": 0, "result": "创世已过 86401 秒，满 24 小时仍无第 1 块。请停止起链并核实，禁止启动矿池"}
+{"mock": true, "age_s": 86401, "height": 1, "result": "通过模拟模板检查"}
+{"mock": true, "age_s": 172800, "height": 720, "result": "通过模拟模板检查"}
+ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.041s
+
+OK

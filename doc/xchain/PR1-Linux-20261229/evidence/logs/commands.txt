@@ -1,0 +1,11 @@
+python3 -B -m unittest -v xchain.round3.test_genesis
+env XCHAIN_FIELD_GENESIS=0000000000000000000000000000000000000000000000000000000000000001 python3 -B -m unittest -v xchain.round4.field_tests
+env XCHAIN_FIELD_GENESIS=0000000000000000000000000000000000000000000000000000000000000001 python3 -B -m unittest -v xchain.round3.field.test_field
+env XCHAIN_FIELD_GENESIS=0000000000000000000000000000000000000000000000000000000000000001 python3 -B -m unittest -v xchain.round4.backup_test
+python3 -B -m unittest -v xchain.m3.tests.test_index xchain.m3.tests.test_credit xchain.m3.tests.test_envelope xchain.m3.tests.test_incremental xchain.m3.tests.test_compactsize
+node /home/tester/lab/test_worker.mjs /home/tester/lab/extension
+node /home/tester/lab/test-previous.mjs /home/tester/lab/third-writer.mjs
+node /home/tester/lab/test_transfer.mjs
+node /home/tester/lab/test_recovery.mjs
+python3 -B xchain/round3/wallet/capacity.py --chrome /home/tester/.cache/ms-playwright/chromium-1223/chrome-linux/chrome --scratch /home/tester/lab
+python3 -B xchain/round3/wallet/capacity.py --restore-form --chrome /home/tester/.cache/ms-playwright/chromium-1223/chrome-linux/chrome --scratch /home/tester/lab

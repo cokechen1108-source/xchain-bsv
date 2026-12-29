@@ -1,0 +1,8 @@
+From https://github.com/cokechen1108-source/xchain-bsv
+ * branch            dev/minimal-pq-bsv -> FETCH_HEAD
+6cd103e PR #1 第四轮验收：记录 macOS 回归、34 份证据及 Linux 离线环境缺口
+91e121b PR #1 第四轮：核对创世时间与身份，拒绝缺失签字历史的旧备份
+e7afdba PR #1 第三轮：按 234 TH/s 定标起链难度，隔离压测并补齐本机验收与联调材料
+HEAD is now at 91e121b PR #1 第四轮：核对创世时间与身份，拒绝缺失签字历史的旧备份
+91e121b0e06275af5bcf8bd5b3a6cd1af1e0a28f
+6cd103e596d3a676d16094fd018c6d1b0ba4251a

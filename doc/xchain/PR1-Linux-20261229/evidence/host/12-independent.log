@@ -1,0 +1,24 @@
+sudo: unable to resolve host lima-xchain-linux-20261229: Temporary failure in name resolution
+lo               UNKNOWN        127.0.0.1/8 ::1/128
+begin 2026-12-29T05:46:23Z genesis.txt
+2026-12-29T05:46:23Z	tests/genesis.txt	0
+begin 2026-12-29T05:46:23Z time_identity.txt
+2026-12-29T05:46:24Z	tests/time_identity.txt	0
+begin 2026-12-29T05:46:24Z pool.txt
+2026-12-29T05:46:25Z	tests/pool.txt	0
+begin 2026-12-29T05:46:25Z backup.txt
+2026-12-29T05:46:29Z	tests/backup.txt	0
+begin 2026-12-29T05:46:29Z compactsize.txt
+2026-12-29T05:46:29Z	tests/compactsize.txt	0
+begin 2026-12-29T05:46:30Z worker.json
+2026-12-29T05:46:31Z	wallet/worker.json	0
+begin 2026-12-29T05:46:31Z previous-v3.json
+2026-12-29T05:46:31Z	wallet/previous-v3.json	0
+begin 2026-12-29T05:46:31Z transfer.json
+2026-12-29T05:46:32Z	r8/transfer.json	0
+begin 2026-12-29T05:46:32Z recovery.json
+2026-12-29T05:46:32Z	r8/recovery.json	0
+begin 2026-12-29T05:46:32Z capacity.json
+2026-12-29T05:46:49Z	wallet/capacity.json	0
+begin 2026-12-29T05:46:49Z full-import.json
+2026-12-29T05:47:06Z	wallet/full-import.json	0

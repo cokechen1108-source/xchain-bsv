@@ -1,0 +1,100 @@
+limactl version 2.2.0
+time="2026-12-29T13:41:32+08:00" level=info msg="Terminal is not available, proceeding without opening an editor"
+time="2026-12-29T13:41:32+08:00" level=info msg="Starting the instance `xchain-linux-20261229` with internal VM driver `vz`"
+time="2026-12-29T13:41:32+08:00" level=info msg="Attempting to download the image" arch=aarch64 digest="sha256:988fa609ca9078ab9374d7574adb0c86ff108340a1afd24e1131018dcf9fb6c5" location=<RUN>/noble-server-cloudimg-arm64.img
+time="2026-12-29T13:41:32+08:00" level=info msg="Downloaded the image from `<RUN>/noble-server-cloudimg-arm64.img`"
+time="2026-12-29T13:41:32+08:00" level=info msg="Converting `/private/tmp/xc-pr1.oPERxOns/xchain-linux-20261229/image` (qcow2) to a raw disk `/private/tmp/xc-pr1.oPERxOns/xchain-linux-20261229/disk`"
+time="2026-12-29T13:41:34+08:00" level=info msg="Expanding to 54GiB"
+time="2026-12-29T13:41:35+08:00" level=info msg="[hostagent] hostagent socket created at /private/tmp/xc-pr1.oPERxOns/xchain-linux-20261229/ha.sock"
+time="2026-12-29T13:41:35+08:00" level=info msg="[hostagent] Starting VZ (hint: to watch the boot progress, see `/private/tmp/xc-pr1.oPERxOns/xchain-linux-20261229/serial*.log`)"
+time="2026-12-29T13:41:35+08:00" level=info msg="[hostagent] [VZ] - vm state change: running"
+time="2026-12-29T13:41:43+08:00" level=info msg="[hostagent] SSH server does not seem to be running on vsock port, using usernet forwarder"
+time="2026-12-29T13:41:43+08:00" level=info msg="SSH Local Port: 59396"
+time="2026-12-29T13:41:43+08:00" level=info msg="[hostagent] Running in plain mode. Mounts, dynamic port forwarding, containerd, etc. will be ignored. Guest agent will not be running."
+time="2026-12-29T13:41:43+08:00" level=info msg="[hostagent] Waiting for the essential requirement 1 of 2: `ssh`"
+time="2026-12-29T13:41:44+08:00" level=info msg="[hostagent] The essential requirement 1 of 2 is satisfied"
+time="2026-12-29T13:41:44+08:00" level=info msg="[hostagent] Waiting for the essential requirement 2 of 2: `Explicitly start ssh ControlMaster`"
+time="2026-12-29T13:41:44+08:00" level=info msg="[hostagent] The essential requirement 2 of 2 is satisfied"
+time="2026-12-29T13:41:44+08:00" level=info msg="[hostagent] Waiting for the final requirement 1 of 1: `boot scripts must have finished`"
+time="2026-12-29T13:41:47+08:00" level=info msg="[hostagent] The final requirement 1 of 1 is satisfied"
+time="2026-12-29T13:41:47+08:00" level=info msg="READY. Run `ssh -F `/private/tmp/xc-pr1.oPERxOns/xchain-linux-20261229/ssh.config` lima-xchain-linux-20261229` to open the shell."
+NAME                     STATUS     SSH                VMTYPE    ARCH       CPUS    MEMORY    DISK     DIR
+xchain-linux-20261229    Running    127.0.0.1:59396    vz        aarch64    16      48GiB     54GiB    /private/tmp/xc-pr1.oPERxOns/xchain-linux-20261229
+Linux lima-xchain-linux-20261229 6.8.0-155-generic #155-Ubuntu SMP PREEMPT_DYNAMIC Wed Dec  2 12:46:24 UTC 2026 aarch64 aarch64 aarch64 GNU/Linux
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+VERSION="24.04.5 LTS (Noble Numbat)"
+VERSION_CODENAME=noble
+ID=ubuntu
+ID_LIKE=debian
+HOME_URL="https://www.ubuntu.com/"
+SUPPORT_URL="https://help.ubuntu.com/"
+BUG_REPORT_URL="https://bugs.launchpad.net/ubuntu/"
+PRIVACY_POLICY_URL="https://www.ubuntu.com/legal/terms-and-policies/privacy-policy"
+UBUNTU_CODENAME=noble
+LOGO=ubuntu-logo
+16
+               total        used        free      shared  buff/cache   available
+Mem:     50410749952   859467776 49620914176     1077248   383459328 49551282176
+Swap:              0           0           0
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/vda1        52G  1.8G   50G   4% /
+lo               UNKNOWN        127.0.0.1/8 ::1/128
+eth0             UP             192.168.5.15/24 metric 200 fe80::5055:55ff:fec4:84bd/64
+status: done
+## Note, this file is written by cloud-init on first boot of an instance
+## modifications made here will not survive a re-bundle.
+##
+## If you wish to make changes you can:
+## a.) add 'apt_preserve_sources_list: true' to /etc/cloud/cloud.cfg
+##     or do the same in user-data
+## b.) add supplemental sources in /etc/apt/sources.list.d
+## c.) make changes to template file
+##      /etc/cloud/templates/sources.list.ubuntu.deb822.tmpl
+##
+
+# See http://help.ubuntu.com/community/UpgradeNotes for how to upgrade to
+# newer versions of the distribution.
+
+## Ubuntu distribution repository
+##
+## The following settings can be adjusted to configure which packages to use from Ubuntu.
+## Mirror your choices (except for URIs and Suites) in the security section below to
+## ensure timely security updates.
+##
+## Types: Append deb-src to enable the fetching of source package.
+## URIs: A URL to the repository (you may add multiple URLs)
+## Suites: The following additional suites can be configured
+##   <name>-updates   - Major bug fix updates produced after the final release of the
+##                      distribution.
+##   <name>-backports - software from this repository may not have been tested as
+##                      extensively as that contained in the main release, although it includes
+##                      newer versions of some applications which may provide useful features.
+##                      Also, please note that software in backports WILL NOT receive any review
+##                      or updates from the Ubuntu security team.
+## Components: Aside from main, the following components can be added to the list
+##   restricted  - Software that may not be under a free license, or protected by patents.
+##   universe    - Community maintained packages. Software in this repository receives maintenance
+##                 from volunteers in the Ubuntu community, or a 10 year security maintenance
+##                 commitment from Canonical when an Ubuntu Pro subscription is attached.
+##   multiverse  - Community maintained of restricted. Software from this repository is
+##                 ENTIRELY UNSUPPORTED by the Ubuntu team, and may not be under a free
+##                 licence. Please satisfy yourself as to your rights to use the software.
+##                 Also, please note that software in multiverse WILL NOT receive any
+##                 review or updates from the Ubuntu security team.
+##
+## See the sources.list(5) manual page for further settings.
+Types: deb
+URIs: http://ports.ubuntu.com/ubuntu-ports
+Suites: noble noble-updates noble-backports
+Components: main universe restricted multiverse
+Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+
+## Ubuntu security updates. Aside from URIs and Suites,
+## this should mirror your choices in the previous section.
+Types: deb
+URIs: http://ports.ubuntu.com/ubuntu-ports
+Suites: noble-security
+Components: main universe restricted multiverse
+Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg

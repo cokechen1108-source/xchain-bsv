@@ -1,0 +1,12 @@
++ date -u
+Tue Dec 29 05:44:13 UTC 2026
++ ip -br address
+lo               UNKNOWN        127.0.0.1/8 ::1/128
+eth0             UP             192.168.5.15/24 metric 200 fe80::5055:55ff:fec4:84bd/64
+Lima SSH peer and local address
+192.168.5.2 38149 192.168.5.15 22
++ echo 'Lima SSH peer and local address'
++ echo '192.168.5.2 38149 192.168.5.15 22'
++ peer=192.168.5.2
++ [[ 192.168.5.2 == 192.168.5.* ]]
++ sudo nft -f -

@@ -1,0 +1,8 @@
++zsh:9> p=openssl-3.6.5.tar.gz
++zsh:10> url=https://github.com/openssl/openssl/releases/download/openssl-3.6.5
++zsh:11> curl -fLsS --retry 2 https://github.com/openssl/openssl/releases/download/openssl-3.6.5/openssl-3.6.5.tar.gz.sha256 -o openssl-3.6.5.tar.gz.sha256
++zsh:12> curl -fLsS --retry 2 https://github.com/openssl/openssl/releases/download/openssl-3.6.5/openssl-3.6.5.tar.gz -o openssl-3.6.5.tar.gz
++zsh:13> cat openssl-3.6.5.tar.gz.sha256
+a2157c2830efdec3788939b00c9b0638306d3f0bbb76dc4832ee503bb397df98 *openssl-3.6.5.tar.gz
++zsh:14> shasum -a 256 openssl-3.6.5.tar.gz
+a2157c2830efdec3788939b00c9b0638306d3f0bbb76dc4832ee503bb397df98  openssl-3.6.5.tar.gz

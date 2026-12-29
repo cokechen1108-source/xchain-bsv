@@ -1,0 +1,35 @@
+sudo: unable to resolve host lima-xchain-linux-20261229: Temporary failure in name resolution
++ umask 077
++ cd /home/tester
++ mkdir -p evidence/build
++ ip -br address
+lo               UNKNOWN        127.0.0.1/8 ::1/128
+++ ls /sys/class/net
+++ wc -l
++ test 1 -ge 1
+++ ip -o link show
+++ wc -l
++ test 1 = 1
+++ ip route
++ test -z ''
++ tar xzf deps/openssl-3.6.5.tar.gz
++ cd openssl-3.6.5
++ ./Configure linux-aarch64 --prefix=/home/tester/xc-deps --openssldir=/home/tester/xc-deps/ssl --libdir=lib shared no-tests -Wl,-rpath,/home/tester/xc-deps/lib
++ make -j16
++ make install_sw
++ /home/tester/xc-deps/bin/openssl version -a
+OpenSSL 3.6.5 29 Sep 2026 (Library: OpenSSL 3.6.5 29 Sep 2026)
+built on: Tue Dec 29 05:44:43 2026 UTC
+platform: linux-aarch64
+options:  bn(64,64)
+compiler: gcc -fPIC -pthread -Wa,--noexecstack -Wall -O3 -DOPENSSL_USE_NODELETE -DOPENSSL_PIC -DOPENSSL_BUILDING_OPENSSL -DNDEBUG
+OPENSSLDIR: "/home/tester/xc-deps/ssl"
+ENGINESDIR: "/home/tester/xc-deps/lib/engines-3"
+MODULESDIR: "/home/tester/xc-deps/lib/ossl-modules"
+Seeding source: os-specific
+CPUINFO: OPENSSL_armcap=0x8fd
++ /home/tester/xc-deps/bin/openssl list -signature-algorithms
++ grep ML-DSA-44
+  { 2.16.840.1.101.3.4.3.17, id-ml-dsa-44, ML-DSA-44, MLDSA44 } @ default
++ sha256sum /home/tester/xc-deps/lib/libcrypto.so.3
+3a63edab7736c691be8fcffff789cf94e7b917b725276cf98e8d672cdaa70463  /home/tester/xc-deps/lib/libcrypto.so.3
