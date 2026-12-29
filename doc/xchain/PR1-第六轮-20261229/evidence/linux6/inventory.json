@@ -1,0 +1,58 @@
+{
+  "arch": "arm64",
+  "os": "Darwin",
+  "available": {
+    "docker": false,
+    "podman": false,
+    "nerdctl": false,
+    "colima": false,
+    "limactl": false,
+    "container": false,
+    "vfkit": false,
+    "tart": false,
+    "orbctl": false,
+    "multipass": false,
+    "qemu-system-aarch64": false,
+    "qemu-system-x86_64": false,
+    "VBoxManage": false,
+    "prlctl": false,
+    "vmrun": false,
+    "utmctl": false
+  },
+  "apps": {
+    "Docker": false,
+    "UTM": false,
+    "OrbStack": false,
+    "VMware Fusion": false,
+    "Rancher Desktop": false,
+    "Parallels Desktop": false,
+    "VirtualBox": false,
+    "Podman Desktop": false
+  },
+  "sockets": {
+    "/var/run/docker.sock": false,
+    "~/.docker/run/docker.sock": false,
+    "~/.colima/default/docker.sock": false,
+    "~/.orbstack/run/docker.sock": false
+  },
+  "docker_link_exists": true,
+  "docker_target_usable": false,
+  "offline_image_candidates": 4,
+  "search": "Local downloads, desktop, documents, VM caches, work/runs up to 5 levels. No network or downloads.",
+  "created": false,
+  "removed": null,
+  "build": null,
+  "regression": null,
+  "candidates_checked_bytes": {
+    "asmap.raw": [
+      59,
+      59,
+      59
+    ],
+    "client.raw": [
+      4288
+    ]
+  },
+  "usable_linux_images_found": 0,
+  "result": "Linux 回归待补，没有数据。查找范围内缺可用环境及离线 Linux 系统镜像，未创建或删除虚拟机。"
+}

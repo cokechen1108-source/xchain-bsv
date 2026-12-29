@@ -1,0 +1,15 @@
+{"case": "large-tx", "bytes": 1015841, "fee_units": 2000, "outputs": 22001, "pool": false, "reason": "64: pq-tx-size-policy", "local_rpc_ms": 26.060792}
+{"case": "large-tx-block", "accepted": true, "both_agree": true, "local_submit_ms": 48.12}
+{"case": "zero-memo", "bytes": 69389, "fee_units": 100, "outputs": 2, "pool": false, "reason": "64: pq-nonstandard-output", "local_rpc_ms": 2.309375}
+{"case": "zero-memo-block", "accepted": true, "both_agree": true, "local_submit_ms": 6.940875}
+{"case": "split-memo", "bytes": 69398, "fee_units": 100, "outputs": 3, "pool": false, "reason": "64: pq-nonstandard-output", "local_rpc_ms": 2.862417}
+{"case": "split-memo-block", "accepted": true, "both_agree": true, "local_submit_ms": 8.685792}
+{"case": "tiny-outputs", "bytes": 95841, "fee_units": 200, "outputs": 2001, "pool": false, "reason": "64: pq-nonstandard-output", "local_rpc_ms": 4.24825}
+{"case": "tiny-outputs-block", "accepted": true, "both_agree": true, "local_submit_ms": 13.678917}
+{"case": "threshold", "bytes": 69434, "fee_units": 100, "outputs": 3, "pool": true, "reason": null, "local_rpc_ms": 4.752583}
+{"case": "threshold-block", "accepted": true, "both_agree": true, "local_submit_ms": 10.706708}
+{"case": "single", "bytes": 3839, "fee_units": 100, "outputs": 1, "pool": true, "reason": null, "local_rpc_ms": 1.723458}
+{"case": "single-block", "accepted": true, "both_agree": true, "local_submit_ms": 7.592375}
+{"case": "excess-count", "bytes": 98049, "fee_units": 200, "outputs": 2049, "pool": false, "reason": "64: pq-nonstandard-output", "local_rpc_ms": 3.816792}
+{"case": "excess-count-block", "accepted": true, "both_agree": true, "local_submit_ms": 14.060708}
+{"case": "block", "tx_bytes": 8950500, "tx_count": 130, "total_fee_units": 26000, "selected_count": 116, "selected_bytes": 7986600, "admission_rpc_ms": 251.374833, "local_submit_ms": 223.362167, "external_block_accepted": true, "peer_agrees": true, "baseline": false, "daemon": "6b122318793ba9c809636930c685d368e55551ff79e949210dfe8d99a32d898d"}

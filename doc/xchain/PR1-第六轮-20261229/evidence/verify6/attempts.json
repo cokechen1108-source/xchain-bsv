@@ -1,0 +1,20 @@
+[
+  {
+    "network": "xchain-pq-fast-v3",
+    "candidate_sha256": "6b122318793ba9c809636930c685d368e55551ff79e949210dfe8d99a32d898d",
+    "error": "OSError: [Errno 49] Can't assign requested address",
+    "phase": "after: uninstrumented warm-up getbestblockhash",
+    "last_event": "cache",
+    "rpc_stage": "connect",
+    "completed": false
+  },
+  {
+    "network": "xchain-pq-load-v3",
+    "candidate_sha256": "6b122318793ba9c809636930c685d368e55551ff79e949210dfe8d99a32d898d",
+    "error": "OSError: [Errno 49] Can't assign requested address",
+    "phase": "after: temporary instrumented startup",
+    "last_event": "full-block-time",
+    "rpc_stage": "connect",
+    "completed": false
+  }
+]

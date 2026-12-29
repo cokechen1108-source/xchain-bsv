@@ -1,0 +1,10 @@
+M	src/bitcoind.cpp
+M	src/chainparams.cpp
+M	src/consensus/params.h
+M	src/net/net_processing.cpp
+M	src/script/pq_signature.cpp
+M	src/script/pq_signature.h
+M	src/txmempool.cpp
+M	src/validation.cpp
+M	src/validation.h
+M	src/wallet/merkle_tx.cpp

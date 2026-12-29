@@ -1,0 +1,38 @@
+[
+  {
+    "test": "first compile",
+    "diagnostic": "no member named 'GetConsensus' in 'Consensus::Params'",
+    "handling": "use ::Params() in Consensus namespace",
+    "rerun_passed": true
+  },
+  {
+    "test": "M1 template (first)",
+    "diagnostic": "AssertionError: ('getblocktemplate', {'code': -9, 'message': 'Bitcoin is not connected!'})",
+    "handling": "connect local peers before reading template",
+    "rerun_passed": true
+  },
+  {
+    "test": "M1 template (second)",
+    "diagnostic": "AssertionError: ('getblocktemplate', {'code': -10, 'message': 'Bitcoin is downloading blocks...'})",
+    "handling": "keep synthetic timestamps within initial sync window",
+    "rerun_passed": true
+  },
+  {
+    "test": "authorization warmup",
+    "diagnostic": "OSError: [Errno 49] Can't assign requested address",
+    "handling": "wait for local sockets before issuing first request",
+    "rerun_passed": true
+  },
+  {
+    "test": "additional M3 example",
+    "diagnostic": "PQ startup rejected: Closed PQ v3 requires a mined -pqgenesis seal",
+    "handling": "use explicit -pqfast=1 in disposable fourth node",
+    "rerun_passed": true
+  },
+  {
+    "test": "data output fixture",
+    "diagnostic": "ushort format requires 0 <= number <= 65535",
+    "handling": "encode CompactSize lengths above 65535 in synthetic fixture",
+    "rerun_passed": true
+  }
+]

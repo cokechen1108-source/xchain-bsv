@@ -1,0 +1,21 @@
+{
+  "log": [
+    "OK legacy-seed-only-import-rejected",
+    "OK new-wallet-v3-authenticated-empty-history-lock-wrong-password-unlock",
+    "OK fresh-profile-readonly-before-independent-serial-confirmation",
+    "OK chrome-authenticated-zero-history-restore-and-independent-profiles",
+    "OK origin-network-management-hidden-text-denied-and-popup-closed",
+    "OK chrome-openssl-bidirectional-messages-tamper-and-replay",
+    "OK reject-legacy-reversed-duplicate-raw-script-both-wallet-and-sdk",
+    "OK independent-live-node-rejects-wrong-value-script-and-missing-input-before-prompt",
+    "OK payment-invalid-address-owner-rate-unknown-field-and-cancel"
+  ],
+  "first_failure": "Timeout 10000ms exceeded while waiting for event page",
+  "stage": "dashboard confirmation, before calling submit",
+  "prior_cancel_mempool_empty": true,
+  "first_broadcast_not_reached": true,
+  "prior_profile_reused": false,
+  "prior_payment_repeated": false,
+  "exact_root_cause": null,
+  "result": "stopped and preserved first record"
+}

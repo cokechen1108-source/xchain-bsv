@@ -1,0 +1,13 @@
+test_lan_bounds_and_private_only_files (xchain.round3.field.test_field.OfflineTests) ... ok
+test_manual_authorization_and_no_blind_retry (xchain.round3.field.test_field.OfflineTests) ... ok
+test_observer_cpu_and_forced_branch (xchain.round3.field.test_field.OfflineTests) ... ok
+test_offline_reconciliation_synthetic_times_only (xchain.round3.field.test_field.OfflineTests) ... ok
+test_share_coverage_only_within_canonical_window (xchain.round3.field.test_field.OfflineTests) ... ok
+test_share_identity_includes_ntime (xchain.round3.field.test_field.OfflineTests) ... ok
+test_spend_synthetic_reward_and_verify (xchain.round3.field.test_field.OfflineTests) ... ok
+test_stratum_loopback_mock_rpc_and_journal (xchain.round3.field.test_field.OfflineTests) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 3.011s
+
+OK

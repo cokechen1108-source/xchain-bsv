@@ -1,0 +1,1566 @@
+{
+  "previous": {
+    "daemon_sha256": "e49c5f91d05aa646325086c170f08ede6cf44deef09ef3afcd363589caef2267",
+    "library_version": "round5",
+    "network_startup": false,
+    "params": [
+      {
+        "network": "xchain-pq-v3",
+        "genesis_height": 1,
+        "chronicle_height": 15000,
+        "genesis_grace": 0,
+        "chronicle_grace": 72,
+        "policy_num_bytes": 10000
+      },
+      {
+        "network": "xchain-pq-fast-v3",
+        "genesis_height": 1,
+        "chronicle_height": 15000,
+        "genesis_grace": 0,
+        "chronicle_grace": 72,
+        "policy_num_bytes": 10000
+      },
+      {
+        "network": "xchain-pq-load-v3",
+        "genesis_height": 1,
+        "chronicle_height": 15000,
+        "genesis_grace": 0,
+        "chronicle_grace": 72,
+        "policy_num_bytes": 10000
+      }
+    ],
+    "ordinary": [
+      {
+        "network": "xchain-pq-v3",
+        "height": 1,
+        "chronicle": false,
+        "consensus_num_bytes": 750000,
+        "op_substr": "NOPx reserved for soft-fork upgrades",
+        "op_2mul": "Attempted to use a disabled opcode",
+        "op_2div": "Attempted to use a disabled opcode",
+        "op_ver": "Opcode missing or not understood",
+        "ordinary_hash_type_0x61": "Illegal use of SIGHASH_CHRONICLE",
+        "nonminimal_push_v1": "Data push larger than necessary",
+        "nonminimal_push_v2": "Data push larger than necessary"
+      },
+      {
+        "network": "xchain-pq-v3",
+        "height": 2,
+        "chronicle": false,
+        "consensus_num_bytes": 750000,
+        "op_substr": "NOPx reserved for soft-fork upgrades",
+        "op_2mul": "Attempted to use a disabled opcode",
+        "op_2div": "Attempted to use a disabled opcode",
+        "op_ver": "Opcode missing or not understood",
+        "ordinary_hash_type_0x61": "Illegal use of SIGHASH_CHRONICLE",
+        "nonminimal_push_v1": "Data push larger than necessary",
+        "nonminimal_push_v2": "Data push larger than necessary"
+      },
+      {
+        "network": "xchain-pq-v3",
+        "height": 73,
+        "chronicle": false,
+        "consensus_num_bytes": 750000,
+        "op_substr": "NOPx reserved for soft-fork upgrades",
+        "op_2mul": "Attempted to use a disabled opcode",
+        "op_2div": "Attempted to use a disabled opcode",
+        "op_ver": "Opcode missing or not understood",
+        "ordinary_hash_type_0x61": "Illegal use of SIGHASH_CHRONICLE",
+        "nonminimal_push_v1": "Data push larger than necessary",
+        "nonminimal_push_v2": "Data push larger than necessary"
+      },
+      {
+        "network": "xchain-pq-fast-v3",
+        "height": 1,
+        "chronicle": false,
+        "consensus_num_bytes": 750000,
+        "op_substr": "NOPx reserved for soft-fork upgrades",
+        "op_2mul": "Attempted to use a disabled opcode",
+        "op_2div": "Attempted to use a disabled opcode",
+        "op_ver": "Opcode missing or not understood",
+        "ordinary_hash_type_0x61": "Illegal use of SIGHASH_CHRONICLE",
+        "nonminimal_push_v1": "Data push larger than necessary",
+        "nonminimal_push_v2": "Data push larger than necessary"
+      },
+      {
+        "network": "xchain-pq-fast-v3",
+        "height": 2,
+        "chronicle": false,
+        "consensus_num_bytes": 750000,
+        "op_substr": "NOPx reserved for soft-fork upgrades",
+        "op_2mul": "Attempted to use a disabled opcode",
+        "op_2div": "Attempted to use a disabled opcode",
+        "op_ver": "Opcode missing or not understood",
+        "ordinary_hash_type_0x61": "Illegal use of SIGHASH_CHRONICLE",
+        "nonminimal_push_v1": "Data push larger than necessary",
+        "nonminimal_push_v2": "Data push larger than necessary"
+      },
+      {
+        "network": "xchain-pq-fast-v3",
+        "height": 73,
+        "chronicle": false,
+        "consensus_num_bytes": 750000,
+        "op_substr": "NOPx reserved for soft-fork upgrades",
+        "op_2mul": "Attempted to use a disabled opcode",
+        "op_2div": "Attempted to use a disabled opcode",
+        "op_ver": "Opcode missing or not understood",
+        "ordinary_hash_type_0x61": "Illegal use of SIGHASH_CHRONICLE",
+        "nonminimal_push_v1": "Data push larger than necessary",
+        "nonminimal_push_v2": "Data push larger than necessary"
+      },
+      {
+        "network": "xchain-pq-load-v3",
+        "height": 1,
+        "chronicle": false,
+        "consensus_num_bytes": 750000,
+        "op_substr": "NOPx reserved for soft-fork upgrades",
+        "op_2mul": "Attempted to use a disabled opcode",
+        "op_2div": "Attempted to use a disabled opcode",
+        "op_ver": "Opcode missing or not understood",
+        "ordinary_hash_type_0x61": "Illegal use of SIGHASH_CHRONICLE",
+        "nonminimal_push_v1": "Data push larger than necessary",
+        "nonminimal_push_v2": "Data push larger than necessary"
+      },
+      {
+        "network": "xchain-pq-load-v3",
+        "height": 2,
+        "chronicle": false,
+        "consensus_num_bytes": 750000,
+        "op_substr": "NOPx reserved for soft-fork upgrades",
+        "op_2mul": "Attempted to use a disabled opcode",
+        "op_2div": "Attempted to use a disabled opcode",
+        "op_ver": "Opcode missing or not understood",
+        "ordinary_hash_type_0x61": "Illegal use of SIGHASH_CHRONICLE",
+        "nonminimal_push_v1": "Data push larger than necessary",
+        "nonminimal_push_v2": "Data push larger than necessary"
+      },
+      {
+        "network": "xchain-pq-load-v3",
+        "height": 73,
+        "chronicle": false,
+        "consensus_num_bytes": 750000,
+        "op_substr": "NOPx reserved for soft-fork upgrades",
+        "op_2mul": "Attempted to use a disabled opcode",
+        "op_2div": "Attempted to use a disabled opcode",
+        "op_ver": "Opcode missing or not understood",
+        "ordinary_hash_type_0x61": "Illegal use of SIGHASH_CHRONICLE",
+        "nonminimal_push_v1": "Data push larger than necessary",
+        "nonminimal_push_v2": "Data push larger than necessary"
+      }
+    ],
+    "window": [
+      {
+        "network": "xchain-pq-v3",
+        "height": 0,
+        "in_chronicle_window": false,
+        "clear_calls_per_test_counter": 1,
+        "crossing_on_next_height": {
+          "genesis": true,
+          "chronicle": false
+        }
+      },
+      {
+        "network": "xchain-pq-v3",
+        "height": 1,
+        "in_chronicle_window": false,
+        "clear_calls_per_test_counter": 0,
+        "crossing_on_next_height": {
+          "genesis": false,
+          "chronicle": false
+        }
+      },
+      {
+        "network": "xchain-pq-v3",
+        "height": 2,
+        "in_chronicle_window": false,
+        "clear_calls_per_test_counter": 0,
+        "crossing_on_next_height": {
+          "genesis": false,
+          "chronicle": false
+        }
+      },
+      {
+        "network": "xchain-pq-v3",
+        "height": 72,
+        "in_chronicle_window": false,
+        "clear_calls_per_test_counter": 0,
+        "crossing_on_next_height": {
+          "genesis": false,
+          "chronicle": false
+        }
+      },
+      {
+        "network": "xchain-pq-v3",
+        "height": 73,
+        "in_chronicle_window": false,
+        "clear_calls_per_test_counter": 0,
+        "crossing_on_next_height": {
+          "genesis": false,
+          "chronicle": false
+        }
+      },
+      {
+        "network": "xchain-pq-fast-v3",
+        "height": 0,
+        "in_chronicle_window": false,
+        "clear_calls_per_test_counter": 1,
+        "crossing_on_next_height": {
+          "genesis": true,
+          "chronicle": false
+        }
+      },
+      {
+        "network": "xchain-pq-fast-v3",
+        "height": 1,
+        "in_chronicle_window": false,
+        "clear_calls_per_test_counter": 0,
+        "crossing_on_next_height": {
+          "genesis": false,
+          "chronicle": false
+        }
+      },
+      {
+        "network": "xchain-pq-fast-v3",
+        "height": 2,
+        "in_chronicle_window": false,
+        "clear_calls_per_test_counter": 0,
+        "crossing_on_next_height": {
+          "genesis": false,
+          "chronicle": false
+        }
+      },
+      {
+        "network": "xchain-pq-fast-v3",
+        "height": 72,
+        "in_chronicle_window": false,
+        "clear_calls_per_test_counter": 0,
+        "crossing_on_next_height": {
+          "genesis": false,
+          "chronicle": false
+        }
+      },
+      {
+        "network": "xchain-pq-fast-v3",
+        "height": 73,
+        "in_chronicle_window": false,
+        "clear_calls_per_test_counter": 0,
+        "crossing_on_next_height": {
+          "genesis": false,
+          "chronicle": false
+        }
+      },
+      {
+        "network": "xchain-pq-load-v3",
+        "height": 0,
+        "in_chronicle_window": false,
+        "clear_calls_per_test_counter": 1,
+        "crossing_on_next_height": {
+          "genesis": true,
+          "chronicle": false
+        }
+      },
+      {
+        "network": "xchain-pq-load-v3",
+        "height": 1,
+        "in_chronicle_window": false,
+        "clear_calls_per_test_counter": 0,
+        "crossing_on_next_height": {
+          "genesis": false,
+          "chronicle": false
+        }
+      },
+      {
+        "network": "xchain-pq-load-v3",
+        "height": 2,
+        "in_chronicle_window": false,
+        "clear_calls_per_test_counter": 0,
+        "crossing_on_next_height": {
+          "genesis": false,
+          "chronicle": false
+        }
+      },
+      {
+        "network": "xchain-pq-load-v3",
+        "height": 72,
+        "in_chronicle_window": false,
+        "clear_calls_per_test_counter": 0,
+        "crossing_on_next_height": {
+          "genesis": false,
+          "chronicle": false
+        }
+      },
+      {
+        "network": "xchain-pq-load-v3",
+        "height": 73,
+        "in_chronicle_window": false,
+        "clear_calls_per_test_counter": 0,
+        "crossing_on_next_height": {
+          "genesis": false,
+          "chronicle": false
+        }
+      }
+    ],
+    "number": [
+      {
+        "op": "OP_BIN2NUM",
+        "bytes": 750000,
+        "result": "No error"
+      },
+      {
+        "op": "OP_BIN2NUM",
+        "bytes": 750001,
+        "result": "Given operand is not a number within the valid range [-2^31...2^31]"
+      }
+    ],
+    "pq": [
+      {
+        "case": "single",
+        "utxo_after_chronicle": false,
+        "global_chronicle": false,
+        "consensus": false,
+        "result": "ok"
+      },
+      {
+        "case": "single",
+        "utxo_after_chronicle": false,
+        "global_chronicle": false,
+        "consensus": true,
+        "result": "ok"
+      },
+      {
+        "case": "single",
+        "utxo_after_chronicle": false,
+        "global_chronicle": true,
+        "consensus": false,
+        "result": "ok"
+      },
+      {
+        "case": "single",
+        "utxo_after_chronicle": false,
+        "global_chronicle": true,
+        "consensus": true,
+        "result": "ok"
+      },
+      {
+        "case": "single",
+        "utxo_after_chronicle": true,
+        "global_chronicle": false,
+        "consensus": false,
+        "result": "ok"
+      },
+      {
+        "case": "single",
+        "utxo_after_chronicle": true,
+        "global_chronicle": false,
+        "consensus": true,
+        "result": "ok"
+      },
+      {
+        "case": "single",
+        "utxo_after_chronicle": true,
+        "global_chronicle": true,
+        "consensus": false,
+        "result": "ok"
+      },
+      {
+        "case": "single",
+        "utxo_after_chronicle": true,
+        "global_chronicle": true,
+        "consensus": true,
+        "result": "ok"
+      },
+      {
+        "case": "single-bad-proof-0",
+        "utxo_after_chronicle": false,
+        "global_chronicle": false,
+        "consensus": false,
+        "result": "pq-signature"
+      },
+      {
+        "case": "single-bad-proof-0",
+        "utxo_after_chronicle": false,
+        "global_chronicle": false,
+        "consensus": true,
+        "result": "pq-signature"
+      },
+      {
+        "case": "single-bad-proof-0",
+        "utxo_after_chronicle": false,
+        "global_chronicle": true,
+        "consensus": false,
+        "result": "pq-signature"
+      },
+      {
+        "case": "single-bad-proof-0",
+        "utxo_after_chronicle": false,
+        "global_chronicle": true,
+        "consensus": true,
+        "result": "pq-signature"
+      },
+      {
+        "case": "single-bad-proof-0",
+        "utxo_after_chronicle": true,
+        "global_chronicle": false,
+        "consensus": false,
+        "result": "pq-signature"
+      },
+      {
+        "case": "single-bad-proof-0",
+        "utxo_after_chronicle": true,
+        "global_chronicle": false,
+        "consensus": true,
+        "result": "pq-signature"
+      },
+      {
+        "case": "single-bad-proof-0",
+        "utxo_after_chronicle": true,
+        "global_chronicle": true,
+        "consensus": false,
+        "result": "pq-signature"
+      },
+      {
+        "case": "single-bad-proof-0",
+        "utxo_after_chronicle": true,
+        "global_chronicle": true,
+        "consensus": true,
+        "result": "pq-signature"
+      },
+      {
+        "case": "single-chronicle-bit-0",
+        "utxo_after_chronicle": false,
+        "global_chronicle": false,
+        "consensus": false,
+        "result": "pq-encoding"
+      },
+      {
+        "case": "single-chronicle-bit-0",
+        "utxo_after_chronicle": false,
+        "global_chronicle": false,
+        "consensus": true,
+        "result": "pq-encoding"
+      },
+      {
+        "case": "single-chronicle-bit-0",
+        "utxo_after_chronicle": false,
+        "global_chronicle": true,
+        "consensus": false,
+        "result": "pq-encoding"
+      },
+      {
+        "case": "single-chronicle-bit-0",
+        "utxo_after_chronicle": false,
+        "global_chronicle": true,
+        "consensus": true,
+        "result": "pq-encoding"
+      },
+      {
+        "case": "single-chronicle-bit-0",
+        "utxo_after_chronicle": true,
+        "global_chronicle": false,
+        "consensus": false,
+        "result": "pq-encoding"
+      },
+      {
+        "case": "single-chronicle-bit-0",
+        "utxo_after_chronicle": true,
+        "global_chronicle": false,
+        "consensus": true,
+        "result": "pq-encoding"
+      },
+      {
+        "case": "single-chronicle-bit-0",
+        "utxo_after_chronicle": true,
+        "global_chronicle": true,
+        "consensus": false,
+        "result": "pq-encoding"
+      },
+      {
+        "case": "single-chronicle-bit-0",
+        "utxo_after_chronicle": true,
+        "global_chronicle": true,
+        "consensus": true,
+        "result": "pq-encoding"
+      },
+      {
+        "case": "joint",
+        "utxo_after_chronicle": false,
+        "global_chronicle": false,
+        "consensus": false,
+        "result": "ok"
+      },
+      {
+        "case": "joint",
+        "utxo_after_chronicle": false,
+        "global_chronicle": false,
+        "consensus": true,
+        "result": "ok"
+      },
+      {
+        "case": "joint",
+        "utxo_after_chronicle": false,
+        "global_chronicle": true,
+        "consensus": false,
+        "result": "ok"
+      },
+      {
+        "case": "joint",
+        "utxo_after_chronicle": false,
+        "global_chronicle": true,
+        "consensus": true,
+        "result": "ok"
+      },
+      {
+        "case": "joint",
+        "utxo_after_chronicle": true,
+        "global_chronicle": false,
+        "consensus": false,
+        "result": "ok"
+      },
+      {
+        "case": "joint",
+        "utxo_after_chronicle": true,
+        "global_chronicle": false,
+        "consensus": true,
+        "result": "ok"
+      },
+      {
+        "case": "joint",
+        "utxo_after_chronicle": true,
+        "global_chronicle": true,
+        "consensus": false,
+        "result": "ok"
+      },
+      {
+        "case": "joint",
+        "utxo_after_chronicle": true,
+        "global_chronicle": true,
+        "consensus": true,
+        "result": "ok"
+      },
+      {
+        "case": "joint-bad-proof-0",
+        "utxo_after_chronicle": false,
+        "global_chronicle": false,
+        "consensus": false,
+        "result": "pq-signature"
+      },
+      {
+        "case": "joint-bad-proof-0",
+        "utxo_after_chronicle": false,
+        "global_chronicle": false,
+        "consensus": true,
+        "result": "pq-signature"
+      },
+      {
+        "case": "joint-bad-proof-0",
+        "utxo_after_chronicle": false,
+        "global_chronicle": true,
+        "consensus": false,
+        "result": "pq-signature"
+      },
+      {
+        "case": "joint-bad-proof-0",
+        "utxo_after_chronicle": false,
+        "global_chronicle": true,
+        "consensus": true,
+        "result": "pq-signature"
+      },
+      {
+        "case": "joint-bad-proof-0",
+        "utxo_after_chronicle": true,
+        "global_chronicle": false,
+        "consensus": false,
+        "result": "pq-signature"
+      },
+      {
+        "case": "joint-bad-proof-0",
+        "utxo_after_chronicle": true,
+        "global_chronicle": false,
+        "consensus": true,
+        "result": "pq-signature"
+      },
+      {
+        "case": "joint-bad-proof-0",
+        "utxo_after_chronicle": true,
+        "global_chronicle": true,
+        "consensus": false,
+        "result": "pq-signature"
+      },
+      {
+        "case": "joint-bad-proof-0",
+        "utxo_after_chronicle": true,
+        "global_chronicle": true,
+        "consensus": true,
+        "result": "pq-signature"
+      },
+      {
+        "case": "joint-chronicle-bit-0",
+        "utxo_after_chronicle": false,
+        "global_chronicle": false,
+        "consensus": false,
+        "result": "pq-encoding"
+      },
+      {
+        "case": "joint-chronicle-bit-0",
+        "utxo_after_chronicle": false,
+        "global_chronicle": false,
+        "consensus": true,
+        "result": "pq-encoding"
+      },
+      {
+        "case": "joint-chronicle-bit-0",
+        "utxo_after_chronicle": false,
+        "global_chronicle": true,
+        "consensus": false,
+        "result": "pq-encoding"
+      },
+      {
+        "case": "joint-chronicle-bit-0",
+        "utxo_after_chronicle": false,
+        "global_chronicle": true,
+        "consensus": true,
+        "result": "pq-encoding"
+      },
+      {
+        "case": "joint-chronicle-bit-0",
+        "utxo_after_chronicle": true,
+        "global_chronicle": false,
+        "consensus": false,
+        "result": "pq-encoding"
+      },
+      {
+        "case": "joint-chronicle-bit-0",
+        "utxo_after_chronicle": true,
+        "global_chronicle": false,
+        "consensus": true,
+        "result": "pq-encoding"
+      },
+      {
+        "case": "joint-chronicle-bit-0",
+        "utxo_after_chronicle": true,
+        "global_chronicle": true,
+        "consensus": false,
+        "result": "pq-encoding"
+      },
+      {
+        "case": "joint-chronicle-bit-0",
+        "utxo_after_chronicle": true,
+        "global_chronicle": true,
+        "consensus": true,
+        "result": "pq-encoding"
+      },
+      {
+        "case": "joint-bad-proof-1",
+        "utxo_after_chronicle": false,
+        "global_chronicle": false,
+        "consensus": false,
+        "result": "pq-signature"
+      },
+      {
+        "case": "joint-bad-proof-1",
+        "utxo_after_chronicle": false,
+        "global_chronicle": false,
+        "consensus": true,
+        "result": "pq-signature"
+      },
+      {
+        "case": "joint-bad-proof-1",
+        "utxo_after_chronicle": false,
+        "global_chronicle": true,
+        "consensus": false,
+        "result": "pq-signature"
+      },
+      {
+        "case": "joint-bad-proof-1",
+        "utxo_after_chronicle": false,
+        "global_chronicle": true,
+        "consensus": true,
+        "result": "pq-signature"
+      },
+      {
+        "case": "joint-bad-proof-1",
+        "utxo_after_chronicle": true,
+        "global_chronicle": false,
+        "consensus": false,
+        "result": "pq-signature"
+      },
+      {
+        "case": "joint-bad-proof-1",
+        "utxo_after_chronicle": true,
+        "global_chronicle": false,
+        "consensus": true,
+        "result": "pq-signature"
+      },
+      {
+        "case": "joint-bad-proof-1",
+        "utxo_after_chronicle": true,
+        "global_chronicle": true,
+        "consensus": false,
+        "result": "pq-signature"
+      },
+      {
+        "case": "joint-bad-proof-1",
+        "utxo_after_chronicle": true,
+        "global_chronicle": true,
+        "consensus": true,
+        "result": "pq-signature"
+      },
+      {
+        "case": "joint-chronicle-bit-1",
+        "utxo_after_chronicle": false,
+        "global_chronicle": false,
+        "consensus": false,
+        "result": "pq-encoding"
+      },
+      {
+        "case": "joint-chronicle-bit-1",
+        "utxo_after_chronicle": false,
+        "global_chronicle": false,
+        "consensus": true,
+        "result": "pq-encoding"
+      },
+      {
+        "case": "joint-chronicle-bit-1",
+        "utxo_after_chronicle": false,
+        "global_chronicle": true,
+        "consensus": false,
+        "result": "pq-encoding"
+      },
+      {
+        "case": "joint-chronicle-bit-1",
+        "utxo_after_chronicle": false,
+        "global_chronicle": true,
+        "consensus": true,
+        "result": "pq-encoding"
+      },
+      {
+        "case": "joint-chronicle-bit-1",
+        "utxo_after_chronicle": true,
+        "global_chronicle": false,
+        "consensus": false,
+        "result": "pq-encoding"
+      },
+      {
+        "case": "joint-chronicle-bit-1",
+        "utxo_after_chronicle": true,
+        "global_chronicle": false,
+        "consensus": true,
+        "result": "pq-encoding"
+      },
+      {
+        "case": "joint-chronicle-bit-1",
+        "utxo_after_chronicle": true,
+        "global_chronicle": true,
+        "consensus": false,
+        "result": "pq-encoding"
+      },
+      {
+        "case": "joint-chronicle-bit-1",
+        "utxo_after_chronicle": true,
+        "global_chronicle": true,
+        "consensus": true,
+        "result": "pq-encoding"
+      }
+    ],
+    "maturity": [],
+    "ordinary_lock_pq_spend": "pq-key-lock"
+  },
+  "current": {
+    "daemon_sha256": "6b122318793ba9c809636930c685d368e55551ff79e949210dfe8d99a32d898d",
+    "library_version": "round6",
+    "network_startup": false,
+    "params": [
+      {
+        "network": "xchain-pq-v3",
+        "genesis_height": 1,
+        "chronicle_height": 1,
+        "genesis_grace": 0,
+        "chronicle_grace": 72,
+        "policy_num_bytes": 10000
+      },
+      {
+        "network": "xchain-pq-fast-v3",
+        "genesis_height": 1,
+        "chronicle_height": 1,
+        "genesis_grace": 0,
+        "chronicle_grace": 72,
+        "policy_num_bytes": 10000
+      },
+      {
+        "network": "xchain-pq-load-v3",
+        "genesis_height": 1,
+        "chronicle_height": 1,
+        "genesis_grace": 0,
+        "chronicle_grace": 72,
+        "policy_num_bytes": 10000
+      }
+    ],
+    "ordinary": [
+      {
+        "network": "xchain-pq-v3",
+        "height": 1,
+        "chronicle": true,
+        "consensus_num_bytes": 32000000,
+        "op_substr": "No error",
+        "op_2mul": "No error",
+        "op_2div": "No error",
+        "op_ver": "No error",
+        "ordinary_hash_type_0x61": "No error",
+        "nonminimal_push_v1": "Data push larger than necessary",
+        "nonminimal_push_v2": "No error"
+      },
+      {
+        "network": "xchain-pq-v3",
+        "height": 2,
+        "chronicle": true,
+        "consensus_num_bytes": 32000000,
+        "op_substr": "No error",
+        "op_2mul": "No error",
+        "op_2div": "No error",
+        "op_ver": "No error",
+        "ordinary_hash_type_0x61": "No error",
+        "nonminimal_push_v1": "Data push larger than necessary",
+        "nonminimal_push_v2": "No error"
+      },
+      {
+        "network": "xchain-pq-v3",
+        "height": 73,
+        "chronicle": true,
+        "consensus_num_bytes": 32000000,
+        "op_substr": "No error",
+        "op_2mul": "No error",
+        "op_2div": "No error",
+        "op_ver": "No error",
+        "ordinary_hash_type_0x61": "No error",
+        "nonminimal_push_v1": "Data push larger than necessary",
+        "nonminimal_push_v2": "No error"
+      },
+      {
+        "network": "xchain-pq-fast-v3",
+        "height": 1,
+        "chronicle": true,
+        "consensus_num_bytes": 32000000,
+        "op_substr": "No error",
+        "op_2mul": "No error",
+        "op_2div": "No error",
+        "op_ver": "No error",
+        "ordinary_hash_type_0x61": "No error",
+        "nonminimal_push_v1": "Data push larger than necessary",
+        "nonminimal_push_v2": "No error"
+      },
+      {
+        "network": "xchain-pq-fast-v3",
+        "height": 2,
+        "chronicle": true,
+        "consensus_num_bytes": 32000000,
+        "op_substr": "No error",
+        "op_2mul": "No error",
+        "op_2div": "No error",
+        "op_ver": "No error",
+        "ordinary_hash_type_0x61": "No error",
+        "nonminimal_push_v1": "Data push larger than necessary",
+        "nonminimal_push_v2": "No error"
+      },
+      {
+        "network": "xchain-pq-fast-v3",
+        "height": 73,
+        "chronicle": true,
+        "consensus_num_bytes": 32000000,
+        "op_substr": "No error",
+        "op_2mul": "No error",
+        "op_2div": "No error",
+        "op_ver": "No error",
+        "ordinary_hash_type_0x61": "No error",
+        "nonminimal_push_v1": "Data push larger than necessary",
+        "nonminimal_push_v2": "No error"
+      },
+      {
+        "network": "xchain-pq-load-v3",
+        "height": 1,
+        "chronicle": true,
+        "consensus_num_bytes": 32000000,
+        "op_substr": "No error",
+        "op_2mul": "No error",
+        "op_2div": "No error",
+        "op_ver": "No error",
+        "ordinary_hash_type_0x61": "No error",
+        "nonminimal_push_v1": "Data push larger than necessary",
+        "nonminimal_push_v2": "No error"
+      },
+      {
+        "network": "xchain-pq-load-v3",
+        "height": 2,
+        "chronicle": true,
+        "consensus_num_bytes": 32000000,
+        "op_substr": "No error",
+        "op_2mul": "No error",
+        "op_2div": "No error",
+        "op_ver": "No error",
+        "ordinary_hash_type_0x61": "No error",
+        "nonminimal_push_v1": "Data push larger than necessary",
+        "nonminimal_push_v2": "No error"
+      },
+      {
+        "network": "xchain-pq-load-v3",
+        "height": 73,
+        "chronicle": true,
+        "consensus_num_bytes": 32000000,
+        "op_substr": "No error",
+        "op_2mul": "No error",
+        "op_2div": "No error",
+        "op_ver": "No error",
+        "ordinary_hash_type_0x61": "No error",
+        "nonminimal_push_v1": "Data push larger than necessary",
+        "nonminimal_push_v2": "No error"
+      }
+    ],
+    "window": [
+      {
+        "network": "xchain-pq-v3",
+        "height": 0,
+        "in_chronicle_window": true,
+        "clear_calls_per_test_counter": 1,
+        "crossing_on_next_height": {
+          "genesis": true,
+          "chronicle": true
+        }
+      },
+      {
+        "network": "xchain-pq-v3",
+        "height": 1,
+        "in_chronicle_window": true,
+        "clear_calls_per_test_counter": 0,
+        "crossing_on_next_height": {
+          "genesis": false,
+          "chronicle": false
+        }
+      },
+      {
+        "network": "xchain-pq-v3",
+        "height": 2,
+        "in_chronicle_window": true,
+        "clear_calls_per_test_counter": 0,
+        "crossing_on_next_height": {
+          "genesis": false,
+          "chronicle": false
+        }
+      },
+      {
+        "network": "xchain-pq-v3",
+        "height": 72,
+        "in_chronicle_window": true,
+        "clear_calls_per_test_counter": 0,
+        "crossing_on_next_height": {
+          "genesis": false,
+          "chronicle": false
+        }
+      },
+      {
+        "network": "xchain-pq-v3",
+        "height": 73,
+        "in_chronicle_window": false,
+        "clear_calls_per_test_counter": 0,
+        "crossing_on_next_height": {
+          "genesis": false,
+          "chronicle": false
+        }
+      },
+      {
+        "network": "xchain-pq-fast-v3",
+        "height": 0,
+        "in_chronicle_window": true,
+        "clear_calls_per_test_counter": 1,
+        "crossing_on_next_height": {
+          "genesis": true,
+          "chronicle": true
+        }
+      },
+      {
+        "network": "xchain-pq-fast-v3",
+        "height": 1,
+        "in_chronicle_window": true,
+        "clear_calls_per_test_counter": 0,
+        "crossing_on_next_height": {
+          "genesis": false,
+          "chronicle": false
+        }
+      },
+      {
+        "network": "xchain-pq-fast-v3",
+        "height": 2,
+        "in_chronicle_window": true,
+        "clear_calls_per_test_counter": 0,
+        "crossing_on_next_height": {
+          "genesis": false,
+          "chronicle": false
+        }
+      },
+      {
+        "network": "xchain-pq-fast-v3",
+        "height": 72,
+        "in_chronicle_window": true,
+        "clear_calls_per_test_counter": 0,
+        "crossing_on_next_height": {
+          "genesis": false,
+          "chronicle": false
+        }
+      },
+      {
+        "network": "xchain-pq-fast-v3",
+        "height": 73,
+        "in_chronicle_window": false,
+        "clear_calls_per_test_counter": 0,
+        "crossing_on_next_height": {
+          "genesis": false,
+          "chronicle": false
+        }
+      },
+      {
+        "network": "xchain-pq-load-v3",
+        "height": 0,
+        "in_chronicle_window": true,
+        "clear_calls_per_test_counter": 1,
+        "crossing_on_next_height": {
+          "genesis": true,
+          "chronicle": true
+        }
+      },
+      {
+        "network": "xchain-pq-load-v3",
+        "height": 1,
+        "in_chronicle_window": true,
+        "clear_calls_per_test_counter": 0,
+        "crossing_on_next_height": {
+          "genesis": false,
+          "chronicle": false
+        }
+      },
+      {
+        "network": "xchain-pq-load-v3",
+        "height": 2,
+        "in_chronicle_window": true,
+        "clear_calls_per_test_counter": 0,
+        "crossing_on_next_height": {
+          "genesis": false,
+          "chronicle": false
+        }
+      },
+      {
+        "network": "xchain-pq-load-v3",
+        "height": 72,
+        "in_chronicle_window": true,
+        "clear_calls_per_test_counter": 0,
+        "crossing_on_next_height": {
+          "genesis": false,
+          "chronicle": false
+        }
+      },
+      {
+        "network": "xchain-pq-load-v3",
+        "height": 73,
+        "in_chronicle_window": false,
+        "clear_calls_per_test_counter": 0,
+        "crossing_on_next_height": {
+          "genesis": false,
+          "chronicle": false
+        }
+      }
+    ],
+    "number": [
+      {
+        "op": "OP_BIN2NUM",
+        "bytes": 32000000,
+        "result": "No error"
+      },
+      {
+        "op": "OP_BIN2NUM",
+        "bytes": 32000001,
+        "result": "Given operand is not a number within the valid range [-2^31...2^31]"
+      }
+    ],
+    "pq": [
+      {
+        "case": "single",
+        "utxo_after_chronicle": false,
+        "global_chronicle": false,
+        "consensus": false,
+        "result": "ok"
+      },
+      {
+        "case": "single",
+        "utxo_after_chronicle": false,
+        "global_chronicle": false,
+        "consensus": true,
+        "result": "ok"
+      },
+      {
+        "case": "single",
+        "utxo_after_chronicle": false,
+        "global_chronicle": true,
+        "consensus": false,
+        "result": "ok"
+      },
+      {
+        "case": "single",
+        "utxo_after_chronicle": false,
+        "global_chronicle": true,
+        "consensus": true,
+        "result": "ok"
+      },
+      {
+        "case": "single",
+        "utxo_after_chronicle": true,
+        "global_chronicle": false,
+        "consensus": false,
+        "result": "ok"
+      },
+      {
+        "case": "single",
+        "utxo_after_chronicle": true,
+        "global_chronicle": false,
+        "consensus": true,
+        "result": "ok"
+      },
+      {
+        "case": "single",
+        "utxo_after_chronicle": true,
+        "global_chronicle": true,
+        "consensus": false,
+        "result": "ok"
+      },
+      {
+        "case": "single",
+        "utxo_after_chronicle": true,
+        "global_chronicle": true,
+        "consensus": true,
+        "result": "ok"
+      },
+      {
+        "case": "single-bad-proof-0",
+        "utxo_after_chronicle": false,
+        "global_chronicle": false,
+        "consensus": false,
+        "result": "pq-signature"
+      },
+      {
+        "case": "single-bad-proof-0",
+        "utxo_after_chronicle": false,
+        "global_chronicle": false,
+        "consensus": true,
+        "result": "pq-signature"
+      },
+      {
+        "case": "single-bad-proof-0",
+        "utxo_after_chronicle": false,
+        "global_chronicle": true,
+        "consensus": false,
+        "result": "pq-signature"
+      },
+      {
+        "case": "single-bad-proof-0",
+        "utxo_after_chronicle": false,
+        "global_chronicle": true,
+        "consensus": true,
+        "result": "pq-signature"
+      },
+      {
+        "case": "single-bad-proof-0",
+        "utxo_after_chronicle": true,
+        "global_chronicle": false,
+        "consensus": false,
+        "result": "pq-signature"
+      },
+      {
+        "case": "single-bad-proof-0",
+        "utxo_after_chronicle": true,
+        "global_chronicle": false,
+        "consensus": true,
+        "result": "pq-signature"
+      },
+      {
+        "case": "single-bad-proof-0",
+        "utxo_after_chronicle": true,
+        "global_chronicle": true,
+        "consensus": false,
+        "result": "pq-signature"
+      },
+      {
+        "case": "single-bad-proof-0",
+        "utxo_after_chronicle": true,
+        "global_chronicle": true,
+        "consensus": true,
+        "result": "pq-signature"
+      },
+      {
+        "case": "single-chronicle-bit-0",
+        "utxo_after_chronicle": false,
+        "global_chronicle": false,
+        "consensus": false,
+        "result": "pq-encoding"
+      },
+      {
+        "case": "single-chronicle-bit-0",
+        "utxo_after_chronicle": false,
+        "global_chronicle": false,
+        "consensus": true,
+        "result": "pq-encoding"
+      },
+      {
+        "case": "single-chronicle-bit-0",
+        "utxo_after_chronicle": false,
+        "global_chronicle": true,
+        "consensus": false,
+        "result": "pq-encoding"
+      },
+      {
+        "case": "single-chronicle-bit-0",
+        "utxo_after_chronicle": false,
+        "global_chronicle": true,
+        "consensus": true,
+        "result": "pq-encoding"
+      },
+      {
+        "case": "single-chronicle-bit-0",
+        "utxo_after_chronicle": true,
+        "global_chronicle": false,
+        "consensus": false,
+        "result": "pq-encoding"
+      },
+      {
+        "case": "single-chronicle-bit-0",
+        "utxo_after_chronicle": true,
+        "global_chronicle": false,
+        "consensus": true,
+        "result": "pq-encoding"
+      },
+      {
+        "case": "single-chronicle-bit-0",
+        "utxo_after_chronicle": true,
+        "global_chronicle": true,
+        "consensus": false,
+        "result": "pq-encoding"
+      },
+      {
+        "case": "single-chronicle-bit-0",
+        "utxo_after_chronicle": true,
+        "global_chronicle": true,
+        "consensus": true,
+        "result": "pq-encoding"
+      },
+      {
+        "case": "joint",
+        "utxo_after_chronicle": false,
+        "global_chronicle": false,
+        "consensus": false,
+        "result": "ok"
+      },
+      {
+        "case": "joint",
+        "utxo_after_chronicle": false,
+        "global_chronicle": false,
+        "consensus": true,
+        "result": "ok"
+      },
+      {
+        "case": "joint",
+        "utxo_after_chronicle": false,
+        "global_chronicle": true,
+        "consensus": false,
+        "result": "ok"
+      },
+      {
+        "case": "joint",
+        "utxo_after_chronicle": false,
+        "global_chronicle": true,
+        "consensus": true,
+        "result": "ok"
+      },
+      {
+        "case": "joint",
+        "utxo_after_chronicle": true,
+        "global_chronicle": false,
+        "consensus": false,
+        "result": "ok"
+      },
+      {
+        "case": "joint",
+        "utxo_after_chronicle": true,
+        "global_chronicle": false,
+        "consensus": true,
+        "result": "ok"
+      },
+      {
+        "case": "joint",
+        "utxo_after_chronicle": true,
+        "global_chronicle": true,
+        "consensus": false,
+        "result": "ok"
+      },
+      {
+        "case": "joint",
+        "utxo_after_chronicle": true,
+        "global_chronicle": true,
+        "consensus": true,
+        "result": "ok"
+      },
+      {
+        "case": "joint-bad-proof-0",
+        "utxo_after_chronicle": false,
+        "global_chronicle": false,
+        "consensus": false,
+        "result": "pq-signature"
+      },
+      {
+        "case": "joint-bad-proof-0",
+        "utxo_after_chronicle": false,
+        "global_chronicle": false,
+        "consensus": true,
+        "result": "pq-signature"
+      },
+      {
+        "case": "joint-bad-proof-0",
+        "utxo_after_chronicle": false,
+        "global_chronicle": true,
+        "consensus": false,
+        "result": "pq-signature"
+      },
+      {
+        "case": "joint-bad-proof-0",
+        "utxo_after_chronicle": false,
+        "global_chronicle": true,
+        "consensus": true,
+        "result": "pq-signature"
+      },
+      {
+        "case": "joint-bad-proof-0",
+        "utxo_after_chronicle": true,
+        "global_chronicle": false,
+        "consensus": false,
+        "result": "pq-signature"
+      },
+      {
+        "case": "joint-bad-proof-0",
+        "utxo_after_chronicle": true,
+        "global_chronicle": false,
+        "consensus": true,
+        "result": "pq-signature"
+      },
+      {
+        "case": "joint-bad-proof-0",
+        "utxo_after_chronicle": true,
+        "global_chronicle": true,
+        "consensus": false,
+        "result": "pq-signature"
+      },
+      {
+        "case": "joint-bad-proof-0",
+        "utxo_after_chronicle": true,
+        "global_chronicle": true,
+        "consensus": true,
+        "result": "pq-signature"
+      },
+      {
+        "case": "joint-chronicle-bit-0",
+        "utxo_after_chronicle": false,
+        "global_chronicle": false,
+        "consensus": false,
+        "result": "pq-encoding"
+      },
+      {
+        "case": "joint-chronicle-bit-0",
+        "utxo_after_chronicle": false,
+        "global_chronicle": false,
+        "consensus": true,
+        "result": "pq-encoding"
+      },
+      {
+        "case": "joint-chronicle-bit-0",
+        "utxo_after_chronicle": false,
+        "global_chronicle": true,
+        "consensus": false,
+        "result": "pq-encoding"
+      },
+      {
+        "case": "joint-chronicle-bit-0",
+        "utxo_after_chronicle": false,
+        "global_chronicle": true,
+        "consensus": true,
+        "result": "pq-encoding"
+      },
+      {
+        "case": "joint-chronicle-bit-0",
+        "utxo_after_chronicle": true,
+        "global_chronicle": false,
+        "consensus": false,
+        "result": "pq-encoding"
+      },
+      {
+        "case": "joint-chronicle-bit-0",
+        "utxo_after_chronicle": true,
+        "global_chronicle": false,
+        "consensus": true,
+        "result": "pq-encoding"
+      },
+      {
+        "case": "joint-chronicle-bit-0",
+        "utxo_after_chronicle": true,
+        "global_chronicle": true,
+        "consensus": false,
+        "result": "pq-encoding"
+      },
+      {
+        "case": "joint-chronicle-bit-0",
+        "utxo_after_chronicle": true,
+        "global_chronicle": true,
+        "consensus": true,
+        "result": "pq-encoding"
+      },
+      {
+        "case": "joint-bad-proof-1",
+        "utxo_after_chronicle": false,
+        "global_chronicle": false,
+        "consensus": false,
+        "result": "pq-signature"
+      },
+      {
+        "case": "joint-bad-proof-1",
+        "utxo_after_chronicle": false,
+        "global_chronicle": false,
+        "consensus": true,
+        "result": "pq-signature"
+      },
+      {
+        "case": "joint-bad-proof-1",
+        "utxo_after_chronicle": false,
+        "global_chronicle": true,
+        "consensus": false,
+        "result": "pq-signature"
+      },
+      {
+        "case": "joint-bad-proof-1",
+        "utxo_after_chronicle": false,
+        "global_chronicle": true,
+        "consensus": true,
+        "result": "pq-signature"
+      },
+      {
+        "case": "joint-bad-proof-1",
+        "utxo_after_chronicle": true,
+        "global_chronicle": false,
+        "consensus": false,
+        "result": "pq-signature"
+      },
+      {
+        "case": "joint-bad-proof-1",
+        "utxo_after_chronicle": true,
+        "global_chronicle": false,
+        "consensus": true,
+        "result": "pq-signature"
+      },
+      {
+        "case": "joint-bad-proof-1",
+        "utxo_after_chronicle": true,
+        "global_chronicle": true,
+        "consensus": false,
+        "result": "pq-signature"
+      },
+      {
+        "case": "joint-bad-proof-1",
+        "utxo_after_chronicle": true,
+        "global_chronicle": true,
+        "consensus": true,
+        "result": "pq-signature"
+      },
+      {
+        "case": "joint-chronicle-bit-1",
+        "utxo_after_chronicle": false,
+        "global_chronicle": false,
+        "consensus": false,
+        "result": "pq-encoding"
+      },
+      {
+        "case": "joint-chronicle-bit-1",
+        "utxo_after_chronicle": false,
+        "global_chronicle": false,
+        "consensus": true,
+        "result": "pq-encoding"
+      },
+      {
+        "case": "joint-chronicle-bit-1",
+        "utxo_after_chronicle": false,
+        "global_chronicle": true,
+        "consensus": false,
+        "result": "pq-encoding"
+      },
+      {
+        "case": "joint-chronicle-bit-1",
+        "utxo_after_chronicle": false,
+        "global_chronicle": true,
+        "consensus": true,
+        "result": "pq-encoding"
+      },
+      {
+        "case": "joint-chronicle-bit-1",
+        "utxo_after_chronicle": true,
+        "global_chronicle": false,
+        "consensus": false,
+        "result": "pq-encoding"
+      },
+      {
+        "case": "joint-chronicle-bit-1",
+        "utxo_after_chronicle": true,
+        "global_chronicle": false,
+        "consensus": true,
+        "result": "pq-encoding"
+      },
+      {
+        "case": "joint-chronicle-bit-1",
+        "utxo_after_chronicle": true,
+        "global_chronicle": true,
+        "consensus": false,
+        "result": "pq-encoding"
+      },
+      {
+        "case": "joint-chronicle-bit-1",
+        "utxo_after_chronicle": true,
+        "global_chronicle": true,
+        "consensus": true,
+        "result": "pq-encoding"
+      }
+    ],
+    "maturity": [
+      {
+        "network": "main",
+        "coinbase_maturity": 100
+      },
+      {
+        "network": "test",
+        "coinbase_maturity": 100
+      },
+      {
+        "network": "regtest",
+        "coinbase_maturity": 100
+      },
+      {
+        "network": "stn",
+        "coinbase_maturity": 100
+      },
+      {
+        "network": "xchain-pq-v3",
+        "coinbase_maturity": 500
+      },
+      {
+        "network": "xchain-pq-fast-v3",
+        "coinbase_maturity": 500
+      },
+      {
+        "network": "xchain-pq-load-v3",
+        "coinbase_maturity": 500
+      }
+    ],
+    "ordinary_lock_pq_spend": "pq-key-lock"
+  },
+  "matching_pq_rows": 64,
+  "synthetic_era_pairs": true,
+  "passed": true
+}
