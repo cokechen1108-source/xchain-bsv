@@ -1,12 +1,12 @@
 """Field startup and offline identity exchange. No remote RPC or consensus code."""
 import argparse
 from hashlib import sha256
-import json
 import os
 from pathlib import Path
 import re
 import time
 
+from ..round5 import identity
 from ..round3.field.common import check, guard, light, local_args, local_node, private_folder, save
 
 FIRST_BLOCK_WINDOW = 86400
@@ -68,24 +68,28 @@ def snapshot(rpc, seal, role, out):
     row = live_identity(rpc)
     check(row['stamp'] == stamp and rpc('getconnectioncount') >= 1,
           '本机时间不符或尚未连上另一节点，停止导出')
-    save(out, dict(role=role, **row, seal_sha256=digest, observed=int(time.time())))
+    record = identity.attach(dict(role=role, **row, seal_sha256=digest, observed=int(time.time())))
+    save(out, record)
     print(role, '节点创世指纹', row['genesis'], '文件 SHA-256', digest)
+    print(role, '记录 SHA-256', record['record_sha256'])
+    return record['record_sha256']
 
 
 def read_snapshot(path, role):
-    check(path.is_file() and not path.is_symlink() and 0 < path.stat().st_size <= 2048,
-          f'{role} 机身份记录缺失或文件无效')
-    data = json.loads(path.read_text())
-    check(type(data) is dict and set(data) == {'role','network','genesis','stamp','height',
-          'seal_sha256','observed'} and data['role'] == role and data['network'] == light.CHAIN
-          and all(isinstance(data[k],str) and re.fullmatch('[a-f0-9]{64}',data[k])
-                  for k in ('genesis','seal_sha256')), f'{role} 机身份记录格式或网络有误')
-    check(type(data['observed']) is int and 0 <= int(time.time())-data['observed'] < SNAPSHOT_TTL,
-          f'{role} 机身份记录时间在未来或已满 30 分钟，请重新核对并导出')
+    data = identity.verified(path,role)
+    check(data['role']==role and data['network']==light.CHAIN,
+          f"{role} 机身份记录格式或网络有误，预期 {role}/{light.CHAIN}，"
+          f"实际 {data['role']!r}/{data['network']!r}")
+    identity.fingerprint(data['genesis'],role+' 机创世指纹')
+    identity.fingerprint(data['seal_sha256'],role+' 机证明文件指纹')
+    now = int(time.time())
+    check(type(data['observed']) is int and 0 <= now-data['observed'] < SNAPSHOT_TTL,
+          f"{role} 机身份记录时间在未来或已满 30 分钟，导出 {data['observed']!r}，"
+          f"本机当前 {now}，请重新核对并导出")
     return data
 
 
-def compare(a, b, local):
+def compare(a, b, local, expected):
     """Never treat an exchanged file as independent evidence of network consensus."""
     guard()
     left, right = read_snapshot(a,'A'), read_snapshot(b,'B')
@@ -94,7 +98,8 @@ def compare(a, b, local):
           f"本机 {local['genesis']}，独立预期 {light.GENESIS}。停止联调，不得启动矿池")
     check(left['seal_sha256'] == right['seal_sha256'],
           f"证明文件指纹不同，A {left['seal_sha256']}，B {right['seal_sha256']}。停止联调")
-    check(left['stamp'] == right['stamp'] == local['stamp'], '创世时间不一致，停止联调')
+    check(left['stamp'] == right['stamp'] == local['stamp'],
+          f"创世时间不一致，A {left['stamp']!r}，B {right['stamp']!r}，本机 {local['stamp']}，停止联调")
     for row in (left,right):
         # Judge each snapshot at export. The live node may already have mined
         # block 1 since then. Its current height gates the pool independently.
@@ -102,8 +107,10 @@ def compare(a, b, local):
               row['height'] >= 0 and row['observed'] >= row['stamp'] and
               (row['height'] > 0 or row['observed']-row['stamp'] < FIRST_BLOCK_WINDOW),
               '身份记录的创世时间或高度不合规，停止联调')
+    final = identity.verify_pair(expected, left['record_sha256'], right['record_sha256'],
+                                 left['seal_sha256'], light.GENESIS)
     print('A、B、本机节点和独立预期创世指纹一致', light.GENESIS,
-          '两份证明文件 SHA-256 一致', left['seal_sha256'])
+          '两份证明文件 SHA-256 一致', left['seal_sha256'], '两人最终指纹核对通过', final)
 
 
 def pair_args(parser):
@@ -132,7 +139,8 @@ def main():
     elif args.action == 'snapshot':
         snapshot(local_node(args),args.seal,args.role,args.out)
     else:
-        compare(args.identity_a,args.identity_b,live_identity(local_node(args)))
+        expected = identity.prompt_pair()
+        compare(args.identity_a,args.identity_b,live_identity(local_node(args)),expected)
 
 
 if __name__ == '__main__':

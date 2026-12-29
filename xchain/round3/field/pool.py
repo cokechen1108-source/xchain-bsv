@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import sys
 
+from ...round5.identity import prompt_pair
 from ...round4.field import check_time, compare, live_identity, pair_args
 
 from .common import check, journal, local_args, local_node, stopping
@@ -13,7 +14,7 @@ from .common import check, journal, local_args, local_node, stopping
 
 def check_start(rpc, args):
     current = live_identity(rpc)
-    compare(args.identity_a,args.identity_b,current)
+    compare(args.identity_a,args.identity_b,current,getattr(args,'expected_pair',None))
     check(rpc('getconnectioncount') >= 1, '等待另一台节点完成连接')
     try:
         ready = rpc('getblocktemplate')['height'] == rpc('getblockcount') + 1
@@ -43,6 +44,7 @@ def launch(serve, interface, difficulty):
     check(len(payout) == 37, '奖励地址须为单签')
     check(not interface(args.pqlan).ip.is_loopback and 1024 <= args.port <= 65535,
           '请使用封闭局域网本机地址和非特权端口')
+    args.expected_pair = prompt_pair()
     check_start(rpc, args)
     check(sys.stdin.isatty(), '请在本机交互终端输入本次矿机专用口令')
     password = getpass.getpass('矿机一次性口令（16 至 32 个可打印 ASCII 字符） ')

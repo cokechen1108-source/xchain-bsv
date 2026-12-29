@@ -53,8 +53,10 @@ class FieldChecks(unittest.TestCase):
         # are substituted at the file-reading boundary in this offline fixture.
         with patch.object(field,'read_proof',return_value=(NOW-self.age,'a'*64)), \
              redirect_stdout(StringIO()):
-            field.snapshot(self.rpc, None, 'A', self.args.identity_a)
-            field.snapshot(self.rpc, None, 'B', self.args.identity_b)
+            a = field.snapshot(self.rpc, None, 'A', self.args.identity_a)
+            b = field.snapshot(self.rpc, None, 'B', self.args.identity_b)
+            final = field.identity.final_digest(a,b,'a'*64,IDENTITY)
+            self.args.expected_pair = (final,final)  # Test-only operators.
 
     def test_time_window_actual_messages(self):
         for age,height,reason in [(-1,0,'超前 1 秒'),(0,0,None),(300,0,None),
@@ -105,11 +107,14 @@ class FieldChecks(unittest.TestCase):
         self.tip = IDENTITY
         path = self.args.identity_b
         row = json.loads(path.read_text())
+        row.pop('record_sha256')
         for change,reason in [({'genesis':OTHER},'指纹不一致'),({'seal_sha256':'b'*64},'证明文件指纹不同'),
                               ({'role':'A'},'格式或网络'),({'observed':NOW-1800},'满 30 分钟'),
                               ({'observed':NOW+1},'在未来'),({'stamp':NOW},'时间不一致')]:
             with self.subTest(change=change):
-                path.write_text(json.dumps(dict(row,**change)))
+                # Keep an internally consistent envelope to exercise the prior checks.
+                envelope = field.identity.attach(dict(row,**change))
+                path.write_bytes(field.identity.compact(envelope)+b'\n')
                 with self.assertRaisesRegex(ValueError,reason) as error:
                     pool.check_start(self.rpc,self.args)
                 if 'genesis' in change:

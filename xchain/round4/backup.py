@@ -12,6 +12,11 @@ from ..round3.field.common import check, light, private_folder
 
 LIMIT = 96 * 1024 * 1024
 LEGACY = '旧版备份仅含种子，无法恢复防重签记录。请改用带签字记录的最新完整备份。'
+LEGACY_FOLDER = ('这是第三轮格式的现场钱包目录。本机 encrypted.json 仅含种子，缺少第四轮要求的防重复签字记录，'
+                 '本程序不能打开。现场尚未正式建过钱包，请在新目录里新建钱包。旧目录请原样保留，'
+                 '不要删除、不要修改，也不要尝试把它改成可签字状态。')
+LEGACY_TRACES = ('发现 .reserved 或 .signed 文件，说明这个钱包可能签过字，需要人工核对。'
+                 '这些文件不能当作完整的防重复签字记录使用。')
 INVALID = '口令错误、网络不符或完整备份已损坏，请停止操作。'
 
 
@@ -60,7 +65,12 @@ def read(path, password, purpose):
           '请核对本人钱包文件、大小和权限')
     obj = json.loads(path.read_text())
     check(isinstance(obj, dict), INVALID)
-    check(obj.get('version') != 1, LEGACY)
+    if obj.get('version') == 1:
+        if purpose == 'local':
+            # Inspect only names. Never interpret old sidecars as verified history.
+            traces = any(p.name.endswith(('.reserved', '.signed')) for p in path.parent.iterdir())
+            raise ValueError(LEGACY_FOLDER + (LEGACY_TRACES if traces else ''))
+        raise ValueError(LEGACY)
     check(set(obj) == {'version','kind','salt','iv','ciphertext'} and obj['kind'] == purpose
           and obj['version'] == 3, '请使用本机现场钱包导出的完整备份，不能直接导入内部快照。')
     salt, iv, encrypted = (bytes.fromhex(obj[k]) for k in ('salt','iv','ciphertext'))
