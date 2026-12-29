@@ -1,0 +1,289 @@
+++ nproc
++ cmake --build /home/tester/xc-linux-release-r7-m2 --target bitcoind --target bitcoin-cli --parallel 16
+[1/267] Building CXX object src/CMakeFiles/util.dir/compat/strnlen.cpp.o
+[2/267] Building CXX object src/CMakeFiles/util.dir/support/cleanse.cpp.o
+[3/267] Building CXX object src/CMakeFiles/util.dir/compat/glibc_sanity.cpp.o
+[4/267] Building CXX object src/CMakeFiles/util.dir/compat/glibcxx_sanity.cpp.o
+[5/267] Building CXX object src/CMakeFiles/util.dir/cfile_util.cpp.o
+[6/267] Building CXX object src/CMakeFiles/util.dir/binary_counter.cpp.o
+[7/267] Building CXX object src/CMakeFiles/util.dir/rpc/text_writer.cpp.o
+[8/267] Building CXX object src/CMakeFiles/util.dir/clientversion.cpp.o
+[9/267] Building CXX object src/CMakeFiles/util.dir/chainparamsbase.cpp.o
+[10/267] Building CXX object src/CMakeFiles/util.dir/support/lockedpool.cpp.o
+[11/267] Building CXX object src/CMakeFiles/util.dir/threadpriority.cpp.o
+[12/267] Building CXX object src/CMakeFiles/util.dir/fs.cpp.o
+[13/267] Building CXX object src/CMakeFiles/util.dir/threadinterrupt.cpp.o
+[14/267] Building CXX object src/CMakeFiles/util.dir/uint256.cpp.o
+[15/267] Building CXX object src/CMakeFiles/util.dir/utilmoneystr.cpp.o
+[16/267] Building CXX object src/CMakeFiles/util.dir/random.cpp.o
+/home/tester/m2/src/random.cpp: In function ‘bool GetHWRand(uint8_t*)’:
+/home/tester/m2/src/random.cpp:107:32: warning: unused parameter ‘ent32’ [-Wunused-parameter]
+  107 | static bool GetHWRand(uint8_t* ent32)
+      |                       ~~~~~~~~~^~~~~
+[17/267] Building CXX object src/CMakeFiles/util.dir/net/netaddress.cpp.o
+[18/267] Building CXX object src/CMakeFiles/common.dir/amount.cpp.o
+[19/267] Building CXX object src/CMakeFiles/util.dir/utilstrencodings.cpp.o
+[20/267] Building CXX object src/CMakeFiles/common.dir/compressor.cpp.o
+[21/267] Building CXX object src/CMakeFiles/common.dir/base58.cpp.o
+[22/267] Building CXX object src/CMakeFiles/util.dir/logging.cpp.o
+[23/267] Building CXX object src/CMakeFiles/common.dir/consensus/merkle.cpp.o
+[24/267] Building CXX object src/CMakeFiles/util.dir/sync.cpp.o
+[25/267] Building CXX object src/CMakeFiles/util.dir/logging_impl.cpp.o
+[26/267] Building CXX object src/CMakeFiles/common.dir/configscriptpolicy.cpp.o
+[27/267] Building CXX object src/CMakeFiles/util.dir/rpc/protocol.cpp.o
+[28/267] Building CXX object src/CMakeFiles/common.dir/net/block_parser.cpp.o
+[29/267] Building CXX object src/CMakeFiles/common.dir/net/blocktxn_parser.cpp.o
+[30/267] Building CXX object src/CMakeFiles/common.dir/net/fixed_len_parser.cpp.o
+[31/267] Building CXX object src/CMakeFiles/common.dir/key.cpp.o
+[32/267] Building CXX object src/CMakeFiles/common.dir/chainparams.cpp.o
+[33/267] Building CXX object src/CMakeFiles/common.dir/net/cmpctblock_parser.cpp.o
+[34/267] Building CXX object src/CMakeFiles/common.dir/net/single_seg_parser.cpp.o
+[35/267] Building CXX object src/CMakeFiles/common.dir/net/fixed_len_multi_parser.cpp.o
+[36/267] Building CXX object src/CMakeFiles/common.dir/net/prefilled_tx_parser.cpp.o
+[37/267] Building CXX object src/CMakeFiles/util.dir/net/netbase.cpp.o
+[38/267] Building CXX object src/CMakeFiles/common.dir/net/msg_parser_buffer.cpp.o
+[39/267] Building CXX object src/CMakeFiles/common.dir/core_read.cpp.o
+[40/267] Building CXX object src/CMakeFiles/common.dir/net/tx_parser.cpp.o
+[41/267] Building CXX object src/CMakeFiles/common.dir/script/script_flags.cpp.o
+[42/267] Building CXX object src/CMakeFiles/common.dir/protocol_era.cpp.o
+[43/267] Building CXX object src/CMakeFiles/common.dir/net/disk_backed_parser.cpp.o
+[44/267] Building CXX object src/CMakeFiles/common.dir/rpc/jsonwriter.cpp.o
+[45/267] Building CXX object src/CMakeFiles/common.dir/net/cmpct_size.cpp.o
+[46/267] Building CXX object src/CMakeFiles/common.dir/net/msg_buffer.cpp.o
+[47/267] Building CXX object src/CMakeFiles/common.dir/primitives/block.cpp.o
+[48/267] Building CXX object src/CMakeFiles/util.dir/utiltime.cpp.o
+[49/267] Building CXX object src/CMakeFiles/common.dir/streams.cpp.o
+[50/267] Building CXX object src/CMakeFiles/common.dir/keystore.cpp.o
+[51/267] Building CXX object src/CMakeFiles/common.dir/write_preferring_upgradable_mutex.cpp.o
+[52/267] Building CXX object src/CMakeFiles/common.dir/txhasher.cpp.o
+[53/267] Building CXX object src/CMakeFiles/common.dir/core_write.cpp.o
+[54/267] Building CXX object src/CMakeFiles/bitcoinconsensus.dir/big_int.cpp.o
+[55/267] Building CXX object src/CMakeFiles/bitcoinconsensus.dir/arith_uint256.cpp.o
+[56/267] Building CXX object src/CMakeFiles/bitcoinconsensus.dir/script/conditional_tracker.cpp.o
+[57/267] Building CXX object src/CMakeFiles/bitcoinconsensus.dir/hash.cpp.o
+[58/267] Building CXX object src/CMakeFiles/bitcoinconsensus.dir/script/opcodes.cpp.o
+[59/267] Building CXX object src/CMakeFiles/bitcoinconsensus.dir/pubkey.cpp.o
+[60/267] Building CXX object src/CMakeFiles/bitcoinconsensus.dir/script/script_error.cpp.o
+[61/267] Building CXX object src/CMakeFiles/bitcoinconsensus.dir/script/limitedstack.cpp.o
+[62/267] Building CXX object src/CMakeFiles/bitcoinconsensus.dir/script/pq_signature.cpp.o
+[63/267] Building CXX object src/CMakeFiles/bitcoinconsensus.dir/primitives/transaction.cpp.o
+[64/267] Building CXX object src/CMakeFiles/common.dir/coins.cpp.o
+[65/267] Building CXX object src/CMakeFiles/bitcoinconsensus.dir/script/script.cpp.o
+[66/267] Building CXX object src/CMakeFiles/common.dir/script/sign.cpp.o
+[67/267] Building CXX object src/CMakeFiles/bitcoinconsensus.dir/script/script_num.cpp.o
+[68/267] Building CXX object src/CMakeFiles/bitcoinconsensus.dir/taskcancellation.cpp.o
+[69/267] Building CXX object src/CMakeFiles/common.dir/dstencode.cpp.o
+[70/267] Building CXX object src/CMakeFiles/bitcoinconsensus.dir/verify_script_flags.cpp.o
+[71/267] Building CXX object src/CMakeFiles/server.dir/block_file_info.cpp.o
+[72/267] Building CXX object src/CMakeFiles/util.dir/util.cpp.o
+[73/267] Building CXX object src/CMakeFiles/common.dir/config.cpp.o
+[74/267] Building CXX object src/CMakeFiles/common.dir/scheduler.cpp.o
+[75/267] Building CXX object src/CMakeFiles/bitcoinconsensus.dir/script/interpreter.cpp.o
+[76/267] Building CXX object src/CMakeFiles/common.dir/script/standard.cpp.o
+[77/267] Building CXX object src/CMakeFiles/common.dir/protocol.cpp.o
+[78/267] Building CXX object src/CMakeFiles/server.dir/addrman.cpp.o
+[79/267] Building CXX object src/CMakeFiles/common.dir/transaction_specific_config.cpp.o
+[80/267] Building CXX object src/CMakeFiles/server.dir/addrdb.cpp.o
+[81/267] Building CXX object src/CMakeFiles/bitcoinconsensus.dir/script/bitcoinconsensus.cpp.o
+[82/267] Building CXX object src/CMakeFiles/server.dir/abort_node.cpp.o
+[83/267] Building CXX object src/CMakeFiles/server.dir/double_spend/dscallback_msg.cpp.o
+[84/267] Building CXX object src/CMakeFiles/server.dir/bloom.cpp.o
+[85/267] Building CXX object src/CMakeFiles/server.dir/block_index_store_loader.cpp.o
+[86/267] Building CXX object src/CMakeFiles/server.dir/dbwrapper.cpp.o
+[87/267] Building CXX object src/CMakeFiles/server.dir/chain.cpp.o
+[88/267] Building CXX object src/CMakeFiles/server.dir/checkpoints.cpp.o
+[89/267] Building CXX object src/CMakeFiles/server.dir/block_file_access.cpp.o
+[90/267] Building CXX object src/CMakeFiles/server.dir/double_spend/dstxn_serialiser.cpp.o
+[91/267] Building CXX object src/CMakeFiles/server.dir/blockencodings.cpp.o
+[92/267] Building CXX object src/CMakeFiles/server.dir/frozentxo_logging.cpp.o
+[93/267] Building CXX object src/CMakeFiles/server.dir/block_read_cache.cpp.o
+[94/267] Building CXX object src/CMakeFiles/server.dir/block_index.cpp.o
+[95/267] Building CXX object src/CMakeFiles/server.dir/frozentxo_db.cpp.o
+[96/267] Building CXX object src/CMakeFiles/server.dir/frozentxo.cpp.o
+[97/267] Building CXX object src/CMakeFiles/server.dir/blockfileinfostore.cpp.o
+[98/267] Building CXX object src/CMakeFiles/server.dir/merkleproof.cpp.o
+[99/267] Building CXX object src/CMakeFiles/server.dir/miner_id/coinbase_doc.cpp.o
+[100/267] Building CXX object src/CMakeFiles/server.dir/miner_id/datareftx.cpp.o
+[101/267] Building CXX object src/CMakeFiles/server.dir/double_spend/dsdetected_message.cpp.o
+[102/267] Building CXX object src/CMakeFiles/server.dir/invalid_txn_publisher.cpp.o
+[103/267] Building CXX object src/CMakeFiles/server.dir/merkleblock.cpp.o
+[104/267] Building CXX object src/CMakeFiles/server.dir/invalid_txn_sinks/zmq_sink.cpp.o
+[105/267] Building CXX object src/CMakeFiles/server.dir/merkletreedb.cpp.o
+[106/267] Building CXX object src/CMakeFiles/server.dir/double_spend/dsattempt_handler.cpp.o
+[107/267] Building CXX object src/CMakeFiles/server.dir/miner_id/miner_id.cpp.o
+[108/267] Building CXX object src/CMakeFiles/server.dir/httprpc.cpp.o
+[109/267] Building CXX object src/CMakeFiles/server.dir/merkletree.cpp.o
+[110/267] Building CXX object src/CMakeFiles/server.dir/miner_id/miner_info_error.cpp.o
+[111/267] Building CXX object src/CMakeFiles/server.dir/miner_id/miner_info_ref.cpp.o
+[112/267] Building CXX object src/CMakeFiles/server.dir/miner_id/miner_info_doc.cpp.o
+[113/267] Building CXX object src/CMakeFiles/server.dir/miner_id/revokemid.cpp.o
+[114/267] Building CXX object src/CMakeFiles/server.dir/httpserver.cpp.o
+[115/267] Building CXX object src/CMakeFiles/server.dir/invalid_txn_sinks/file_sink.cpp.o
+[116/267] Building CXX object src/CMakeFiles/server.dir/miner_id/miner_info_tracker.cpp.o
+[117/267] Building CXX object src/CMakeFiles/server.dir/mempooltxdb.cpp.o
+[118/267] Building CXX object src/CMakeFiles/server.dir/mining/journal_builder.cpp.o
+[119/267] Building CXX object src/CMakeFiles/server.dir/miner_id/dataref_index.cpp.o
+[120/267] Building CXX object src/CMakeFiles/server.dir/mining/journal_change_set.cpp.o
+[121/267] Building CXX object src/CMakeFiles/server.dir/net/association_id.cpp.o
+[122/267] Building CXX object src/CMakeFiles/server.dir/miner_id/miner_info.cpp.o
+[123/267] Building CXX object src/CMakeFiles/server.dir/mining/journal.cpp.o
+[124/267] Building CXX object src/CMakeFiles/server.dir/net/net_message.cpp.o
+[125/267] Building CXX object src/CMakeFiles/server.dir/mining/candidates.cpp.o
+[126/267] Building CXX object src/CMakeFiles/server.dir/net/node_state.cpp.o
+[127/267] Building CXX object src/CMakeFiles/server.dir/mining/journal_entry.cpp.o
+[128/267] Building CXX object src/CMakeFiles/server.dir/mining/assembler.cpp.o
+[129/267] Building CXX object src/CMakeFiles/server.dir/mining/factory.cpp.o
+[130/267] Building CXX object src/CMakeFiles/server.dir/merkletreestore.cpp.o
+[131/267] Building CXX object src/CMakeFiles/server.dir/mining/group_builder.cpp.o
+[132/267] Building CXX object src/CMakeFiles/server.dir/policy/fees.cpp.o
+[133/267] Building CXX object src/CMakeFiles/server.dir/net/association.cpp.o
+[134/267] Building CXX object src/CMakeFiles/server.dir/mining/journaling_block_assembler.cpp.o
+[135/267] Building CXX object src/CMakeFiles/server.dir/net/block_download_tracker.cpp.o
+[136/267] Building CXX object src/CMakeFiles/server.dir/miner_id/miner_id_db.cpp.o
+[137/267] Building CXX object src/CMakeFiles/server.dir/noui.cpp.o
+[138/267] Building CXX object src/CMakeFiles/server.dir/net/stream_policy.cpp.o
+[139/267] Building CXX object src/CMakeFiles/server.dir/net/stream.cpp.o
+[140/267] Building CXX object src/CMakeFiles/server.dir/net/validation_scheduler.cpp.o
+[141/267] Building CXX object src/CMakeFiles/server.dir/net/stream_policy_factory.cpp.o
+[142/267] Building CXX object src/CMakeFiles/server.dir/pow.cpp.o
+[143/267] Building CXX object src/CMakeFiles/server.dir/init.cpp.o
+[144/267] Building CXX object src/CMakeFiles/server.dir/policy/policy.cpp.o
+[145/267] Building CXX object src/CMakeFiles/server.dir/orphan_txns.cpp.o
+[146/267] Building CXX object src/CMakeFiles/server.dir/processing_block_index.cpp.o
+[147/267] Building CXX object src/CMakeFiles/server.dir/rpc/abc.cpp.o
+[148/267] Building CXX object src/CMakeFiles/server.dir/rawtxvalidator.cpp.o
+[149/267] Building CXX object src/CMakeFiles/server.dir/rpc/frozentxo_rpc.cpp.o
+[150/267] Building CXX object src/CMakeFiles/server.dir/rest.cpp.o
+[151/267] Building CXX object src/CMakeFiles/server.dir/rpc/mining-fbb.cpp.o
+[152/267] Building CXX object src/CMakeFiles/server.dir/rpc/safe_mode.cpp.o
+[153/267] Building CXX object src/CMakeFiles/server.dir/script/scriptcache.cpp.o
+[154/267] Building CXX object src/CMakeFiles/server.dir/rpc/misc.cpp.o
+/home/tester/m2/src/rpc/misc.cpp: In function ‘CScript createmultisig_redeemScript(CWallet*, const UniValue&)’:
+/home/tester/m2/src/rpc/misc.cpp:308:52: warning: unused parameter ‘pwallet’ [-Wunused-parameter]
+  308 | CScript createmultisig_redeemScript(CWallet *const pwallet,
+      |                                     ~~~~~~~~~~~~~~~^~~~~~~
+[155/267] Building CXX object src/CMakeFiles/server.dir/rpc/webhook_client.cpp.o
+[156/267] Building CXX object src/CMakeFiles/server.dir/rpc/net.cpp.o
+[157/267] Building CXX object src/CMakeFiles/server.dir/rpc/mining.cpp.o
+[158/267] Building CXX object src/CMakeFiles/server.dir/rpc/miner_info.cpp.o
+[159/267] Building CXX object src/CMakeFiles/server.dir/net/net.cpp.o
+[160/267] Building CXX object src/CMakeFiles/server.dir/rpc/blockchain.cpp.o
+[161/267] Building CXX object src/CMakeFiles/server.dir/script/ismine.cpp.o
+[162/267] Building CXX object src/CMakeFiles/server.dir/script/sigcache.cpp.o
+[163/267] Building CXX object src/CMakeFiles/server.dir/timedata.cpp.o
+[164/267] Building CXX object src/CMakeFiles/server.dir/txn_recent_rejects.cpp.o
+[165/267] Building CXX object src/CMakeFiles/server.dir/txn_grouper.cpp.o
+[166/267] Building CXX object src/CMakeFiles/server.dir/safe_mode.cpp.o
+[167/267] Building CXX object src/CMakeFiles/server.dir/rpc/server.cpp.o
+[168/267] Building CXX object src/CMakeFiles/server.dir/tx_mempool_info.cpp.o
+[169/267] Building CXX object src/CMakeFiles/server.dir/vmtouch.cpp.o
+[170/267] Building CXX object src/CMakeFiles/server.dir/rpc/rawtransaction.cpp.o
+[171/267] Building CXX object src/CMakeFiles/server.dir/txmempoolevictioncandidates.cpp.o
+[172/267] Building CXX object src/CMakeFiles/rpcclient.dir/rpc/client.cpp.o
+[173/267] Building CXX object src/CMakeFiles/server.dir/txn_double_spend_detector.cpp.o
+[174/267] Building CXX object src/CMakeFiles/rpcclient.dir/rpc/http_response.cpp.o
+[175/267] Building CXX object src/CMakeFiles/rpcclient.dir/rpc/http_request.cpp.o
+[176/267] Building CXX object src/CMakeFiles/server.dir/time_locked_mempool.cpp.o
+[177/267] Building CXX object src/crypto/CMakeFiles/crypto.dir/aes.cpp.o
+[178/267] Building CXX object src/crypto/CMakeFiles/crypto.dir/chacha20.cpp.o
+[179/267] Building CXX object src/crypto/CMakeFiles/crypto.dir/hmac_sha256.cpp.o
+[180/267] Building CXX object src/crypto/CMakeFiles/crypto.dir/hmac_sha512.cpp.o
+[181/267] Building CXX object src/crypto/CMakeFiles/crypto.dir/sha1.cpp.o
+[182/267] Building CXX object src/crypto/CMakeFiles/crypto.dir/ripemd160.cpp.o
+[183/267] Building CXX object src/CMakeFiles/server.dir/net/net_processing.cpp.o
+[184/267] Building CXX object src/crypto/CMakeFiles/crypto.dir/sha256_sse4.cpp.o
+[185/267] Building CXX object src/crypto/CMakeFiles/crypto.dir/sha256_sse4_shim.cpp.o
+[186/267] Building CXX object src/crypto/CMakeFiles/crypto.dir/sha256.cpp.o
+[187/267] Building CXX object src/crypto/CMakeFiles/crypto.dir/sha256d64_shani.cpp.o
+[188/267] Building CXX object src/crypto/CMakeFiles/crypto.dir/sha256_dispatch.cpp.o
+/home/tester/m2/src/crypto/sha256_dispatch.cpp:99:13: warning: ‘bool SelfTestD64(sha256_dispatch::DBlock2wayType)’ defined but not used [-Wunused-function]
+   99 | static bool SelfTestD64(sha256_dispatch::DBlock2wayType tr)
+      |             ^~~~~~~~~~~
+[189/267] Building CXX object src/crypto/CMakeFiles/crypto.dir/sha256d64_shani_shim.cpp.o
+[190/267] Building CXX object src/crypto/CMakeFiles/crypto.dir/sha256_shani_shim.cpp.o
+[191/267] Building CXX object src/crypto/CMakeFiles/crypto.dir/sha256_stream_scalar.cpp.o
+[192/267] Building CXX object src/crypto/CMakeFiles/crypto.dir/sha512.cpp.o
+[193/267] Building CXX object src/crypto/CMakeFiles/crypto.dir/sha256d64_scalar.cpp.o
+[194/267] Linking CXX static library src/crypto/libcrypto.a
+[195/267] Building CXX object src/CMakeFiles/server.dir/ui_interface.cpp.o
+[196/267] Building CXX object src/CMakeFiles/server.dir/warnings.cpp.o
+[197/267] Building CXX object src/leveldb/CMakeFiles/leveldb.dir/db/builder.cc.o
+[198/267] Building CXX object src/leveldb/CMakeFiles/leveldb.dir/db/c.cc.o
+[199/267] Building CXX object src/CMakeFiles/server.dir/txn_propagator.cpp.o
+[200/267] Building CXX object src/CMakeFiles/server.dir/txn_validation_data.cpp.o
+[201/267] Building CXX object src/leveldb/CMakeFiles/leveldb.dir/db/db_iter.cc.o
+[202/267] Building CXX object src/leveldb/CMakeFiles/leveldb.dir/db/filename.cc.o
+[203/267] Building CXX object src/leveldb/CMakeFiles/leveldb.dir/db/dbformat.cc.o
+[204/267] Building CXX object src/leveldb/CMakeFiles/leveldb.dir/db/log_reader.cc.o
+[205/267] Building CXX object src/leveldb/CMakeFiles/leveldb.dir/db/log_writer.cc.o
+[206/267] Building CXX object src/leveldb/CMakeFiles/leveldb.dir/db/dumpfile.cc.o
+[207/267] Building CXX object src/CMakeFiles/rpcclient.dir/rpc/client_utils.cpp.o
+[208/267] Building CXX object src/leveldb/CMakeFiles/leveldb.dir/db/memtable.cc.o
+[209/267] Building CXX object src/leveldb/CMakeFiles/leveldb.dir/db/table_cache.cc.o
+[210/267] Building CXX object src/CMakeFiles/bitcoin-cli.dir/bitcoin-cli.cpp.o
+[211/267] Building CXX object src/leveldb/CMakeFiles/leveldb.dir/table/block_builder.cc.o
+[212/267] Building CXX object src/leveldb/CMakeFiles/leveldb.dir/db/write_batch.cc.o
+[213/267] Building CXX object src/leveldb/CMakeFiles/leveldb.dir/db/db_impl.cc.o
+[214/267] Building CXX object src/leveldb/CMakeFiles/leveldb.dir/db/version_edit.cc.o
+[215/267] Building CXX object src/leveldb/CMakeFiles/leveldb.dir/table/iterator.cc.o
+[216/267] Building CXX object src/leveldb/CMakeFiles/leveldb.dir/table/filter_block.cc.o
+[217/267] Building CXX object src/leveldb/CMakeFiles/leveldb.dir/db/repair.cc.o
+[218/267] Building CXX object src/leveldb/CMakeFiles/leveldb.dir/table/block.cc.o
+[219/267] Building CXX object src/CMakeFiles/server.dir/validationinterface.cpp.o
+[220/267] Building CXX object src/leveldb/CMakeFiles/leveldb.dir/util/arena.cc.o
+[221/267] Building CXX object src/leveldb/CMakeFiles/leveldb.dir/table/format.cc.o
+[222/267] Building CXX object src/leveldb/CMakeFiles/leveldb.dir/table/merger.cc.o
+[223/267] Building CXX object src/leveldb/CMakeFiles/leveldb.dir/util/bloom.cc.o
+[224/267] Building CXX object src/leveldb/CMakeFiles/leveldb.dir/table/table.cc.o
+[225/267] Building CXX object src/leveldb/CMakeFiles/leveldb.dir/table/table_builder.cc.o
+[226/267] Building CXX object src/leveldb/CMakeFiles/leveldb.dir/table/two_level_iterator.cc.o
+[227/267] Building CXX object src/leveldb/CMakeFiles/leveldb.dir/util/filter_policy.cc.o
+[228/267] Building CXX object src/leveldb/CMakeFiles/leveldb.dir/util/cache.cc.o
+[229/267] Building CXX object src/leveldb/CMakeFiles/leveldb.dir/util/coding.cc.o
+[230/267] Building CXX object src/leveldb/CMakeFiles/leveldb.dir/util/crc32c.cc.o
+[231/267] Building CXX object src/leveldb/CMakeFiles/leveldb.dir/util/env.cc.o
+[232/267] Building CXX object src/leveldb/crc32c/CMakeFiles/crc32c_sse42.dir/src/crc32c_sse42.cc.o
+[233/267] Building CXX object src/leveldb/CMakeFiles/leveldb.dir/util/comparator.cc.o
+[234/267] Building CXX object src/leveldb/CMakeFiles/leveldb.dir/util/options.cc.o
+[235/267] Building CXX object src/leveldb/CMakeFiles/leveldb.dir/util/hash.cc.o
+[236/267] Building CXX object src/leveldb/crc32c/CMakeFiles/crc32c.dir/src/crc32c_portable.cc.o
+[237/267] Building C object src/secp256k1/src/CMakeFiles/secp256k1_precomputed.dir/precomputed_ecmult_gen.c.o
+[238/267] Building CXX object src/leveldb/CMakeFiles/leveldb.dir/util/logging.cc.o
+[239/267] Building CXX object src/leveldb/crc32c/CMakeFiles/crc32c.dir/src/crc32c.cc.o
+In file included from /home/tester/m2/src/leveldb/crc32c/src/crc32c.cc:11:
+/home/tester/m2/src/leveldb/crc32c/src/./crc32c_arm64_check.h: In function ‘bool crc32c::CanUseArm64Crc32()’:
+/home/tester/m2/src/leveldb/crc32c/src/./crc32c_arm64_check.h:43:37: warning: the address of ‘long unsigned int getauxval(long unsigned int)’ will never be NULL [-Waddress]
+   43 |   unsigned long hwcap = (&getauxval != nullptr) ? getauxval(AT_HWCAP) : 0;
+      |                          ~~~~~~~~~~~^~~~~~~~~~
+In file included from /home/tester/m2/src/leveldb/crc32c/src/./crc32c_arm64_check.h:21:
+/usr/include/aarch64-linux-gnu/sys/auxv.h:31:26: note: ‘long unsigned int getauxval(long unsigned int)’ declared here
+   31 | extern unsigned long int getauxval (unsigned long int __type)
+      |                          ^~~~~~~~~
+[240/267] Building CXX object src/leveldb/CMakeFiles/leveldb.dir/util/status.cc.o
+[241/267] Building CXX object src/leveldb/crc32c/CMakeFiles/crc32c_arm64.dir/src/crc32c_arm64.cc.o
+[242/267] Building CXX object src/leveldb/CMakeFiles/leveldb.dir/db/version_set.cc.o
+[243/267] Linking CXX static library src/leveldb/crc32c/libcrc32c.a
+[244/267] Building CXX object src/univalue/CMakeFiles/univalue.dir/lib/univalue_get.cpp.o
+[245/267] Building CXX object src/leveldb/CMakeFiles/leveldb.dir/helpers/memenv/memenv.cc.o
+[246/267] Building CXX object src/univalue/CMakeFiles/univalue.dir/lib/univalue_write.cpp.o
+[247/267] Building CXX object src/CMakeFiles/rpcclient.dir/rpc/client_config.cpp.o
+[248/267] Building CXX object src/leveldb/CMakeFiles/leveldb.dir/util/env_posix.cc.o
+[249/267] Linking CXX static library src/leveldb/libleveldb.a
+[250/267] Building CXX object src/univalue/CMakeFiles/univalue.dir/lib/univalue_read.cpp.o
+[251/267] Building CXX object src/univalue/CMakeFiles/univalue.dir/lib/univalue.cpp.o
+[252/267] Linking CXX static library src/univalue/libunivalue.a
+[253/267] Linking CXX static library src/libutil.a
+[254/267] Linking CXX static library src/librpcclient.a
+[255/267] Building C object src/secp256k1/src/CMakeFiles/secp256k1_precomputed.dir/precomputed_ecmult.c.o
+[256/267] Building C object src/secp256k1/src/CMakeFiles/secp256k1.dir/secp256k1.c.o
+[257/267] Building CXX object src/CMakeFiles/server.dir/txn_validator.cpp.o
+[258/267] Linking C static library src/secp256k1/src/libsecp256k1.a
+[259/267] Linking CXX static library src/libcommon.a
+[260/267] Linking CXX static library src/libbitcoinconsensus.a
+[261/267] Linking CXX executable src/bitcoin-cli
+[262/267] Building CXX object src/CMakeFiles/server.dir/txdb.cpp.o
+[263/267] Building CXX object src/CMakeFiles/bitcoind.dir/bitcoind.cpp.o
+[264/267] Building CXX object src/CMakeFiles/server.dir/txmempool.cpp.o
+[265/267] Building CXX object src/CMakeFiles/server.dir/validation.cpp.o
+[266/267] Linking CXX static library src/libserver.a
+[267/267] Linking CXX executable src/bitcoind

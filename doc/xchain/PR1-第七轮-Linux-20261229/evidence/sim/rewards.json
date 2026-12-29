@@ -1,0 +1,2927 @@
+{
+  "from_height_1_delta": 0,
+  "from_height_1_equal": true,
+  "networks": {
+    "main": {
+      "block_frequency": 1,
+      "blocks_per_period": 210000,
+      "epochs": [
+        {
+          "end": 209999,
+          "end_reward": 5000000000,
+          "epoch": 0,
+          "first_group": [
+            5000000000
+          ],
+          "group": [
+            5000000000
+          ],
+          "last_positive_height": 209999,
+          "next_reward": 2500000000,
+          "start": 0,
+          "total": 1050000000000000
+        },
+        {
+          "end": 419999,
+          "end_reward": 2500000000,
+          "epoch": 1,
+          "first_group": [
+            2500000000
+          ],
+          "group": [
+            2500000000
+          ],
+          "last_positive_height": 419999,
+          "next_reward": 1250000000,
+          "start": 210000,
+          "total": 525000000000000
+        },
+        {
+          "end": 629999,
+          "end_reward": 1250000000,
+          "epoch": 2,
+          "first_group": [
+            1250000000
+          ],
+          "group": [
+            1250000000
+          ],
+          "last_positive_height": 629999,
+          "next_reward": 625000000,
+          "start": 420000,
+          "total": 262500000000000
+        },
+        {
+          "end": 839999,
+          "end_reward": 625000000,
+          "epoch": 3,
+          "first_group": [
+            625000000
+          ],
+          "group": [
+            625000000
+          ],
+          "last_positive_height": 839999,
+          "next_reward": 312500000,
+          "start": 630000,
+          "total": 131250000000000
+        },
+        {
+          "end": 1049999,
+          "end_reward": 312500000,
+          "epoch": 4,
+          "first_group": [
+            312500000
+          ],
+          "group": [
+            312500000
+          ],
+          "last_positive_height": 1049999,
+          "next_reward": 156250000,
+          "start": 840000,
+          "total": 65625000000000
+        },
+        {
+          "end": 1259999,
+          "end_reward": 156250000,
+          "epoch": 5,
+          "first_group": [
+            156250000
+          ],
+          "group": [
+            156250000
+          ],
+          "last_positive_height": 1259999,
+          "next_reward": 78125000,
+          "start": 1050000,
+          "total": 32812500000000
+        },
+        {
+          "end": 1469999,
+          "end_reward": 78125000,
+          "epoch": 6,
+          "first_group": [
+            78125000
+          ],
+          "group": [
+            78125000
+          ],
+          "last_positive_height": 1469999,
+          "next_reward": 39062500,
+          "start": 1260000,
+          "total": 16406250000000
+        },
+        {
+          "end": 1679999,
+          "end_reward": 39062500,
+          "epoch": 7,
+          "first_group": [
+            39062500
+          ],
+          "group": [
+            39062500
+          ],
+          "last_positive_height": 1679999,
+          "next_reward": 19531250,
+          "start": 1470000,
+          "total": 8203125000000
+        },
+        {
+          "end": 1889999,
+          "end_reward": 19531250,
+          "epoch": 8,
+          "first_group": [
+            19531250
+          ],
+          "group": [
+            19531250
+          ],
+          "last_positive_height": 1889999,
+          "next_reward": 9765625,
+          "start": 1680000,
+          "total": 4101562500000
+        },
+        {
+          "end": 2099999,
+          "end_reward": 9765625,
+          "epoch": 9,
+          "first_group": [
+            9765625
+          ],
+          "group": [
+            9765625
+          ],
+          "last_positive_height": 2099999,
+          "next_reward": 4882812,
+          "start": 1890000,
+          "total": 2050781250000
+        },
+        {
+          "end": 2309999,
+          "end_reward": 4882812,
+          "epoch": 10,
+          "first_group": [
+            4882812
+          ],
+          "group": [
+            4882812
+          ],
+          "last_positive_height": 2309999,
+          "next_reward": 2441406,
+          "start": 2100000,
+          "total": 1025390520000
+        },
+        {
+          "end": 2519999,
+          "end_reward": 2441406,
+          "epoch": 11,
+          "first_group": [
+            2441406
+          ],
+          "group": [
+            2441406
+          ],
+          "last_positive_height": 2519999,
+          "next_reward": 1220703,
+          "start": 2310000,
+          "total": 512695260000
+        },
+        {
+          "end": 2729999,
+          "end_reward": 1220703,
+          "epoch": 12,
+          "first_group": [
+            1220703
+          ],
+          "group": [
+            1220703
+          ],
+          "last_positive_height": 2729999,
+          "next_reward": 610351,
+          "start": 2520000,
+          "total": 256347630000
+        },
+        {
+          "end": 2939999,
+          "end_reward": 610351,
+          "epoch": 13,
+          "first_group": [
+            610351
+          ],
+          "group": [
+            610351
+          ],
+          "last_positive_height": 2939999,
+          "next_reward": 305175,
+          "start": 2730000,
+          "total": 128173710000
+        },
+        {
+          "end": 3149999,
+          "end_reward": 305175,
+          "epoch": 14,
+          "first_group": [
+            305175
+          ],
+          "group": [
+            305175
+          ],
+          "last_positive_height": 3149999,
+          "next_reward": 152587,
+          "start": 2940000,
+          "total": 64086750000
+        },
+        {
+          "end": 3359999,
+          "end_reward": 152587,
+          "epoch": 15,
+          "first_group": [
+            152587
+          ],
+          "group": [
+            152587
+          ],
+          "last_positive_height": 3359999,
+          "next_reward": 76293,
+          "start": 3150000,
+          "total": 32043270000
+        },
+        {
+          "end": 3569999,
+          "end_reward": 76293,
+          "epoch": 16,
+          "first_group": [
+            76293
+          ],
+          "group": [
+            76293
+          ],
+          "last_positive_height": 3569999,
+          "next_reward": 38146,
+          "start": 3360000,
+          "total": 16021530000
+        },
+        {
+          "end": 3779999,
+          "end_reward": 38146,
+          "epoch": 17,
+          "first_group": [
+            38146
+          ],
+          "group": [
+            38146
+          ],
+          "last_positive_height": 3779999,
+          "next_reward": 19073,
+          "start": 3570000,
+          "total": 8010660000
+        },
+        {
+          "end": 3989999,
+          "end_reward": 19073,
+          "epoch": 18,
+          "first_group": [
+            19073
+          ],
+          "group": [
+            19073
+          ],
+          "last_positive_height": 3989999,
+          "next_reward": 9536,
+          "start": 3780000,
+          "total": 4005330000
+        },
+        {
+          "end": 4199999,
+          "end_reward": 9536,
+          "epoch": 19,
+          "first_group": [
+            9536
+          ],
+          "group": [
+            9536
+          ],
+          "last_positive_height": 4199999,
+          "next_reward": 4768,
+          "start": 3990000,
+          "total": 2002560000
+        },
+        {
+          "end": 4409999,
+          "end_reward": 4768,
+          "epoch": 20,
+          "first_group": [
+            4768
+          ],
+          "group": [
+            4768
+          ],
+          "last_positive_height": 4409999,
+          "next_reward": 2384,
+          "start": 4200000,
+          "total": 1001280000
+        },
+        {
+          "end": 4619999,
+          "end_reward": 2384,
+          "epoch": 21,
+          "first_group": [
+            2384
+          ],
+          "group": [
+            2384
+          ],
+          "last_positive_height": 4619999,
+          "next_reward": 1192,
+          "start": 4410000,
+          "total": 500640000
+        },
+        {
+          "end": 4829999,
+          "end_reward": 1192,
+          "epoch": 22,
+          "first_group": [
+            1192
+          ],
+          "group": [
+            1192
+          ],
+          "last_positive_height": 4829999,
+          "next_reward": 596,
+          "start": 4620000,
+          "total": 250320000
+        },
+        {
+          "end": 5039999,
+          "end_reward": 596,
+          "epoch": 23,
+          "first_group": [
+            596
+          ],
+          "group": [
+            596
+          ],
+          "last_positive_height": 5039999,
+          "next_reward": 298,
+          "start": 4830000,
+          "total": 125160000
+        },
+        {
+          "end": 5249999,
+          "end_reward": 298,
+          "epoch": 24,
+          "first_group": [
+            298
+          ],
+          "group": [
+            298
+          ],
+          "last_positive_height": 5249999,
+          "next_reward": 149,
+          "start": 5040000,
+          "total": 62580000
+        },
+        {
+          "end": 5459999,
+          "end_reward": 149,
+          "epoch": 25,
+          "first_group": [
+            149
+          ],
+          "group": [
+            149
+          ],
+          "last_positive_height": 5459999,
+          "next_reward": 74,
+          "start": 5250000,
+          "total": 31290000
+        },
+        {
+          "end": 5669999,
+          "end_reward": 74,
+          "epoch": 26,
+          "first_group": [
+            74
+          ],
+          "group": [
+            74
+          ],
+          "last_positive_height": 5669999,
+          "next_reward": 37,
+          "start": 5460000,
+          "total": 15540000
+        },
+        {
+          "end": 5879999,
+          "end_reward": 37,
+          "epoch": 27,
+          "first_group": [
+            37
+          ],
+          "group": [
+            37
+          ],
+          "last_positive_height": 5879999,
+          "next_reward": 18,
+          "start": 5670000,
+          "total": 7770000
+        },
+        {
+          "end": 6089999,
+          "end_reward": 18,
+          "epoch": 28,
+          "first_group": [
+            18
+          ],
+          "group": [
+            18
+          ],
+          "last_positive_height": 6089999,
+          "next_reward": 9,
+          "start": 5880000,
+          "total": 3780000
+        },
+        {
+          "end": 6299999,
+          "end_reward": 9,
+          "epoch": 29,
+          "first_group": [
+            9
+          ],
+          "group": [
+            9
+          ],
+          "last_positive_height": 6299999,
+          "next_reward": 4,
+          "start": 6090000,
+          "total": 1890000
+        },
+        {
+          "end": 6509999,
+          "end_reward": 4,
+          "epoch": 30,
+          "first_group": [
+            4
+          ],
+          "group": [
+            4
+          ],
+          "last_positive_height": 6509999,
+          "next_reward": 2,
+          "start": 6300000,
+          "total": 840000
+        },
+        {
+          "end": 6719999,
+          "end_reward": 2,
+          "epoch": 31,
+          "first_group": [
+            2
+          ],
+          "group": [
+            2
+          ],
+          "last_positive_height": 6719999,
+          "next_reward": 1,
+          "start": 6510000,
+          "total": 420000
+        },
+        {
+          "end": 6929999,
+          "end_reward": 1,
+          "epoch": 32,
+          "first_group": [
+            1
+          ],
+          "group": [
+            1
+          ],
+          "last_positive_height": 6929999,
+          "next_reward": 0,
+          "start": 6720000,
+          "total": 210000
+        },
+        {
+          "end": 7139999,
+          "end_reward": 0,
+          "epoch": 33,
+          "first_group": [
+            0
+          ],
+          "group": [
+            0
+          ],
+          "last_positive_height": -1,
+          "next_reward": 0,
+          "start": 6930000,
+          "total": 0
+        }
+      ],
+      "from_height_1_ceiling": 2099994997690000,
+      "genesis": "000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f",
+      "genesis_output": 5000000000,
+      "height_0_formula": 5000000000,
+      "height_1": 5000000000,
+      "heights_checked": 7140000,
+      "nominal_total": 2099999997690000,
+      "seconds_per_block": 600
+    },
+    "xchain-pq-fast-v4": {
+      "block_frequency": 5,
+      "blocks_per_period": 1050000,
+      "epochs": [
+        {
+          "end": 1049999,
+          "end_reward": 1000000000,
+          "epoch": 0,
+          "first_group": [
+            5000000000,
+            0,
+            0,
+            0,
+            0
+          ],
+          "group": [
+            1000000000,
+            1000000000,
+            1000000000,
+            1000000000,
+            1000000000
+          ],
+          "last_positive_height": 1049999,
+          "next_reward": 500000000,
+          "start": 0,
+          "total": 1050000000000000
+        },
+        {
+          "end": 2099999,
+          "end_reward": 500000000,
+          "epoch": 1,
+          "first_group": [
+            500000000,
+            500000000,
+            500000000,
+            500000000,
+            500000000
+          ],
+          "group": [
+            500000000,
+            500000000,
+            500000000,
+            500000000,
+            500000000
+          ],
+          "last_positive_height": 2099999,
+          "next_reward": 250000000,
+          "start": 1050000,
+          "total": 525000000000000
+        },
+        {
+          "end": 3149999,
+          "end_reward": 250000000,
+          "epoch": 2,
+          "first_group": [
+            250000000,
+            250000000,
+            250000000,
+            250000000,
+            250000000
+          ],
+          "group": [
+            250000000,
+            250000000,
+            250000000,
+            250000000,
+            250000000
+          ],
+          "last_positive_height": 3149999,
+          "next_reward": 125000000,
+          "start": 2100000,
+          "total": 262500000000000
+        },
+        {
+          "end": 4199999,
+          "end_reward": 125000000,
+          "epoch": 3,
+          "first_group": [
+            125000000,
+            125000000,
+            125000000,
+            125000000,
+            125000000
+          ],
+          "group": [
+            125000000,
+            125000000,
+            125000000,
+            125000000,
+            125000000
+          ],
+          "last_positive_height": 4199999,
+          "next_reward": 62500000,
+          "start": 3150000,
+          "total": 131250000000000
+        },
+        {
+          "end": 5249999,
+          "end_reward": 62500000,
+          "epoch": 4,
+          "first_group": [
+            62500000,
+            62500000,
+            62500000,
+            62500000,
+            62500000
+          ],
+          "group": [
+            62500000,
+            62500000,
+            62500000,
+            62500000,
+            62500000
+          ],
+          "last_positive_height": 5249999,
+          "next_reward": 31250000,
+          "start": 4200000,
+          "total": 65625000000000
+        },
+        {
+          "end": 6299999,
+          "end_reward": 31250000,
+          "epoch": 5,
+          "first_group": [
+            31250000,
+            31250000,
+            31250000,
+            31250000,
+            31250000
+          ],
+          "group": [
+            31250000,
+            31250000,
+            31250000,
+            31250000,
+            31250000
+          ],
+          "last_positive_height": 6299999,
+          "next_reward": 15625000,
+          "start": 5250000,
+          "total": 32812500000000
+        },
+        {
+          "end": 7349999,
+          "end_reward": 15625000,
+          "epoch": 6,
+          "first_group": [
+            15625000,
+            15625000,
+            15625000,
+            15625000,
+            15625000
+          ],
+          "group": [
+            15625000,
+            15625000,
+            15625000,
+            15625000,
+            15625000
+          ],
+          "last_positive_height": 7349999,
+          "next_reward": 7812500,
+          "start": 6300000,
+          "total": 16406250000000
+        },
+        {
+          "end": 8399999,
+          "end_reward": 7812500,
+          "epoch": 7,
+          "first_group": [
+            7812500,
+            7812500,
+            7812500,
+            7812500,
+            7812500
+          ],
+          "group": [
+            7812500,
+            7812500,
+            7812500,
+            7812500,
+            7812500
+          ],
+          "last_positive_height": 8399999,
+          "next_reward": 3906250,
+          "start": 7350000,
+          "total": 8203125000000
+        },
+        {
+          "end": 9449999,
+          "end_reward": 3906250,
+          "epoch": 8,
+          "first_group": [
+            3906250,
+            3906250,
+            3906250,
+            3906250,
+            3906250
+          ],
+          "group": [
+            3906250,
+            3906250,
+            3906250,
+            3906250,
+            3906250
+          ],
+          "last_positive_height": 9449999,
+          "next_reward": 1953125,
+          "start": 8400000,
+          "total": 4101562500000
+        },
+        {
+          "end": 10499999,
+          "end_reward": 1953125,
+          "epoch": 9,
+          "first_group": [
+            1953125,
+            1953125,
+            1953125,
+            1953125,
+            1953125
+          ],
+          "group": [
+            1953125,
+            1953125,
+            1953125,
+            1953125,
+            1953125
+          ],
+          "last_positive_height": 10499999,
+          "next_reward": 976563,
+          "start": 9450000,
+          "total": 2050781250000
+        },
+        {
+          "end": 11549999,
+          "end_reward": 976562,
+          "epoch": 10,
+          "first_group": [
+            976563,
+            976563,
+            976562,
+            976562,
+            976562
+          ],
+          "group": [
+            976563,
+            976563,
+            976562,
+            976562,
+            976562
+          ],
+          "last_positive_height": 11549999,
+          "next_reward": 488282,
+          "start": 10500000,
+          "total": 1025390520000
+        },
+        {
+          "end": 12599999,
+          "end_reward": 488281,
+          "epoch": 11,
+          "first_group": [
+            488282,
+            488281,
+            488281,
+            488281,
+            488281
+          ],
+          "group": [
+            488282,
+            488281,
+            488281,
+            488281,
+            488281
+          ],
+          "last_positive_height": 12599999,
+          "next_reward": 244141,
+          "start": 11550000,
+          "total": 512695260000
+        },
+        {
+          "end": 13649999,
+          "end_reward": 244140,
+          "epoch": 12,
+          "first_group": [
+            244141,
+            244141,
+            244141,
+            244140,
+            244140
+          ],
+          "group": [
+            244141,
+            244141,
+            244141,
+            244140,
+            244140
+          ],
+          "last_positive_height": 13649999,
+          "next_reward": 122071,
+          "start": 12600000,
+          "total": 256347630000
+        },
+        {
+          "end": 14699999,
+          "end_reward": 122070,
+          "epoch": 13,
+          "first_group": [
+            122071,
+            122070,
+            122070,
+            122070,
+            122070
+          ],
+          "group": [
+            122071,
+            122070,
+            122070,
+            122070,
+            122070
+          ],
+          "last_positive_height": 14699999,
+          "next_reward": 61035,
+          "start": 13650000,
+          "total": 128173710000
+        },
+        {
+          "end": 15749999,
+          "end_reward": 61035,
+          "epoch": 14,
+          "first_group": [
+            61035,
+            61035,
+            61035,
+            61035,
+            61035
+          ],
+          "group": [
+            61035,
+            61035,
+            61035,
+            61035,
+            61035
+          ],
+          "last_positive_height": 15749999,
+          "next_reward": 30518,
+          "start": 14700000,
+          "total": 64086750000
+        },
+        {
+          "end": 16799999,
+          "end_reward": 30517,
+          "epoch": 15,
+          "first_group": [
+            30518,
+            30518,
+            30517,
+            30517,
+            30517
+          ],
+          "group": [
+            30518,
+            30518,
+            30517,
+            30517,
+            30517
+          ],
+          "last_positive_height": 16799999,
+          "next_reward": 15259,
+          "start": 15750000,
+          "total": 32043270000
+        },
+        {
+          "end": 17849999,
+          "end_reward": 15258,
+          "epoch": 16,
+          "first_group": [
+            15259,
+            15259,
+            15259,
+            15258,
+            15258
+          ],
+          "group": [
+            15259,
+            15259,
+            15259,
+            15258,
+            15258
+          ],
+          "last_positive_height": 17849999,
+          "next_reward": 7630,
+          "start": 16800000,
+          "total": 16021530000
+        },
+        {
+          "end": 18899999,
+          "end_reward": 7629,
+          "epoch": 17,
+          "first_group": [
+            7630,
+            7629,
+            7629,
+            7629,
+            7629
+          ],
+          "group": [
+            7630,
+            7629,
+            7629,
+            7629,
+            7629
+          ],
+          "last_positive_height": 18899999,
+          "next_reward": 3815,
+          "start": 17850000,
+          "total": 8010660000
+        },
+        {
+          "end": 19949999,
+          "end_reward": 3814,
+          "epoch": 18,
+          "first_group": [
+            3815,
+            3815,
+            3815,
+            3814,
+            3814
+          ],
+          "group": [
+            3815,
+            3815,
+            3815,
+            3814,
+            3814
+          ],
+          "last_positive_height": 19949999,
+          "next_reward": 1908,
+          "start": 18900000,
+          "total": 4005330000
+        },
+        {
+          "end": 20999999,
+          "end_reward": 1907,
+          "epoch": 19,
+          "first_group": [
+            1908,
+            1907,
+            1907,
+            1907,
+            1907
+          ],
+          "group": [
+            1908,
+            1907,
+            1907,
+            1907,
+            1907
+          ],
+          "last_positive_height": 20999999,
+          "next_reward": 954,
+          "start": 19950000,
+          "total": 2002560000
+        },
+        {
+          "end": 22049999,
+          "end_reward": 953,
+          "epoch": 20,
+          "first_group": [
+            954,
+            954,
+            954,
+            953,
+            953
+          ],
+          "group": [
+            954,
+            954,
+            954,
+            953,
+            953
+          ],
+          "last_positive_height": 22049999,
+          "next_reward": 477,
+          "start": 21000000,
+          "total": 1001280000
+        },
+        {
+          "end": 23099999,
+          "end_reward": 476,
+          "epoch": 21,
+          "first_group": [
+            477,
+            477,
+            477,
+            477,
+            476
+          ],
+          "group": [
+            477,
+            477,
+            477,
+            477,
+            476
+          ],
+          "last_positive_height": 23099999,
+          "next_reward": 239,
+          "start": 22050000,
+          "total": 500640000
+        },
+        {
+          "end": 24149999,
+          "end_reward": 238,
+          "epoch": 22,
+          "first_group": [
+            239,
+            239,
+            238,
+            238,
+            238
+          ],
+          "group": [
+            239,
+            239,
+            238,
+            238,
+            238
+          ],
+          "last_positive_height": 24149999,
+          "next_reward": 120,
+          "start": 23100000,
+          "total": 250320000
+        },
+        {
+          "end": 25199999,
+          "end_reward": 119,
+          "epoch": 23,
+          "first_group": [
+            120,
+            119,
+            119,
+            119,
+            119
+          ],
+          "group": [
+            120,
+            119,
+            119,
+            119,
+            119
+          ],
+          "last_positive_height": 25199999,
+          "next_reward": 60,
+          "start": 24150000,
+          "total": 125160000
+        },
+        {
+          "end": 26249999,
+          "end_reward": 59,
+          "epoch": 24,
+          "first_group": [
+            60,
+            60,
+            60,
+            59,
+            59
+          ],
+          "group": [
+            60,
+            60,
+            60,
+            59,
+            59
+          ],
+          "last_positive_height": 26249999,
+          "next_reward": 30,
+          "start": 25200000,
+          "total": 62580000
+        },
+        {
+          "end": 27299999,
+          "end_reward": 29,
+          "epoch": 25,
+          "first_group": [
+            30,
+            30,
+            30,
+            30,
+            29
+          ],
+          "group": [
+            30,
+            30,
+            30,
+            30,
+            29
+          ],
+          "last_positive_height": 27299999,
+          "next_reward": 15,
+          "start": 26250000,
+          "total": 31290000
+        },
+        {
+          "end": 28349999,
+          "end_reward": 14,
+          "epoch": 26,
+          "first_group": [
+            15,
+            15,
+            15,
+            15,
+            14
+          ],
+          "group": [
+            15,
+            15,
+            15,
+            15,
+            14
+          ],
+          "last_positive_height": 28349999,
+          "next_reward": 8,
+          "start": 27300000,
+          "total": 15540000
+        },
+        {
+          "end": 29399999,
+          "end_reward": 7,
+          "epoch": 27,
+          "first_group": [
+            8,
+            8,
+            7,
+            7,
+            7
+          ],
+          "group": [
+            8,
+            8,
+            7,
+            7,
+            7
+          ],
+          "last_positive_height": 29399999,
+          "next_reward": 4,
+          "start": 28350000,
+          "total": 7770000
+        },
+        {
+          "end": 30449999,
+          "end_reward": 3,
+          "epoch": 28,
+          "first_group": [
+            4,
+            4,
+            4,
+            3,
+            3
+          ],
+          "group": [
+            4,
+            4,
+            4,
+            3,
+            3
+          ],
+          "last_positive_height": 30449999,
+          "next_reward": 2,
+          "start": 29400000,
+          "total": 3780000
+        },
+        {
+          "end": 31499999,
+          "end_reward": 1,
+          "epoch": 29,
+          "first_group": [
+            2,
+            2,
+            2,
+            2,
+            1
+          ],
+          "group": [
+            2,
+            2,
+            2,
+            2,
+            1
+          ],
+          "last_positive_height": 31499999,
+          "next_reward": 1,
+          "start": 30450000,
+          "total": 1890000
+        },
+        {
+          "end": 32549999,
+          "end_reward": 0,
+          "epoch": 30,
+          "first_group": [
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          "group": [
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          "last_positive_height": 32549998,
+          "next_reward": 1,
+          "start": 31500000,
+          "total": 840000
+        },
+        {
+          "end": 33599999,
+          "end_reward": 0,
+          "epoch": 31,
+          "first_group": [
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          "group": [
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          "last_positive_height": 33599996,
+          "next_reward": 1,
+          "start": 32550000,
+          "total": 420000
+        },
+        {
+          "end": 34649999,
+          "end_reward": 0,
+          "epoch": 32,
+          "first_group": [
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "group": [
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "last_positive_height": 34649995,
+          "next_reward": 0,
+          "start": 33600000,
+          "total": 210000
+        },
+        {
+          "end": 35699999,
+          "end_reward": 0,
+          "epoch": 33,
+          "first_group": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "group": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "last_positive_height": -1,
+          "next_reward": 0,
+          "start": 34650000,
+          "total": 0
+        }
+      ],
+      "from_height_1_ceiling": 2099994997690000,
+      "genesis": "071a2aca7be97cc7ac37533d3640a72d4acd9362d34a45cf5ce9a362d04b0908",
+      "genesis_output": 0,
+      "height_0_formula": 5000000000,
+      "height_1": 0,
+      "heights_checked": 35700000,
+      "nominal_total": 2099999997690000,
+      "seconds_per_block": 120
+    },
+    "xchain-pq-load-v4": {
+      "block_frequency": 5,
+      "blocks_per_period": 1050000,
+      "epochs": [
+        {
+          "end": 1049999,
+          "end_reward": 1000000000,
+          "epoch": 0,
+          "first_group": [
+            5000000000,
+            0,
+            0,
+            0,
+            0
+          ],
+          "group": [
+            1000000000,
+            1000000000,
+            1000000000,
+            1000000000,
+            1000000000
+          ],
+          "last_positive_height": 1049999,
+          "next_reward": 500000000,
+          "start": 0,
+          "total": 1050000000000000
+        },
+        {
+          "end": 2099999,
+          "end_reward": 500000000,
+          "epoch": 1,
+          "first_group": [
+            500000000,
+            500000000,
+            500000000,
+            500000000,
+            500000000
+          ],
+          "group": [
+            500000000,
+            500000000,
+            500000000,
+            500000000,
+            500000000
+          ],
+          "last_positive_height": 2099999,
+          "next_reward": 250000000,
+          "start": 1050000,
+          "total": 525000000000000
+        },
+        {
+          "end": 3149999,
+          "end_reward": 250000000,
+          "epoch": 2,
+          "first_group": [
+            250000000,
+            250000000,
+            250000000,
+            250000000,
+            250000000
+          ],
+          "group": [
+            250000000,
+            250000000,
+            250000000,
+            250000000,
+            250000000
+          ],
+          "last_positive_height": 3149999,
+          "next_reward": 125000000,
+          "start": 2100000,
+          "total": 262500000000000
+        },
+        {
+          "end": 4199999,
+          "end_reward": 125000000,
+          "epoch": 3,
+          "first_group": [
+            125000000,
+            125000000,
+            125000000,
+            125000000,
+            125000000
+          ],
+          "group": [
+            125000000,
+            125000000,
+            125000000,
+            125000000,
+            125000000
+          ],
+          "last_positive_height": 4199999,
+          "next_reward": 62500000,
+          "start": 3150000,
+          "total": 131250000000000
+        },
+        {
+          "end": 5249999,
+          "end_reward": 62500000,
+          "epoch": 4,
+          "first_group": [
+            62500000,
+            62500000,
+            62500000,
+            62500000,
+            62500000
+          ],
+          "group": [
+            62500000,
+            62500000,
+            62500000,
+            62500000,
+            62500000
+          ],
+          "last_positive_height": 5249999,
+          "next_reward": 31250000,
+          "start": 4200000,
+          "total": 65625000000000
+        },
+        {
+          "end": 6299999,
+          "end_reward": 31250000,
+          "epoch": 5,
+          "first_group": [
+            31250000,
+            31250000,
+            31250000,
+            31250000,
+            31250000
+          ],
+          "group": [
+            31250000,
+            31250000,
+            31250000,
+            31250000,
+            31250000
+          ],
+          "last_positive_height": 6299999,
+          "next_reward": 15625000,
+          "start": 5250000,
+          "total": 32812500000000
+        },
+        {
+          "end": 7349999,
+          "end_reward": 15625000,
+          "epoch": 6,
+          "first_group": [
+            15625000,
+            15625000,
+            15625000,
+            15625000,
+            15625000
+          ],
+          "group": [
+            15625000,
+            15625000,
+            15625000,
+            15625000,
+            15625000
+          ],
+          "last_positive_height": 7349999,
+          "next_reward": 7812500,
+          "start": 6300000,
+          "total": 16406250000000
+        },
+        {
+          "end": 8399999,
+          "end_reward": 7812500,
+          "epoch": 7,
+          "first_group": [
+            7812500,
+            7812500,
+            7812500,
+            7812500,
+            7812500
+          ],
+          "group": [
+            7812500,
+            7812500,
+            7812500,
+            7812500,
+            7812500
+          ],
+          "last_positive_height": 8399999,
+          "next_reward": 3906250,
+          "start": 7350000,
+          "total": 8203125000000
+        },
+        {
+          "end": 9449999,
+          "end_reward": 3906250,
+          "epoch": 8,
+          "first_group": [
+            3906250,
+            3906250,
+            3906250,
+            3906250,
+            3906250
+          ],
+          "group": [
+            3906250,
+            3906250,
+            3906250,
+            3906250,
+            3906250
+          ],
+          "last_positive_height": 9449999,
+          "next_reward": 1953125,
+          "start": 8400000,
+          "total": 4101562500000
+        },
+        {
+          "end": 10499999,
+          "end_reward": 1953125,
+          "epoch": 9,
+          "first_group": [
+            1953125,
+            1953125,
+            1953125,
+            1953125,
+            1953125
+          ],
+          "group": [
+            1953125,
+            1953125,
+            1953125,
+            1953125,
+            1953125
+          ],
+          "last_positive_height": 10499999,
+          "next_reward": 976563,
+          "start": 9450000,
+          "total": 2050781250000
+        },
+        {
+          "end": 11549999,
+          "end_reward": 976562,
+          "epoch": 10,
+          "first_group": [
+            976563,
+            976563,
+            976562,
+            976562,
+            976562
+          ],
+          "group": [
+            976563,
+            976563,
+            976562,
+            976562,
+            976562
+          ],
+          "last_positive_height": 11549999,
+          "next_reward": 488282,
+          "start": 10500000,
+          "total": 1025390520000
+        },
+        {
+          "end": 12599999,
+          "end_reward": 488281,
+          "epoch": 11,
+          "first_group": [
+            488282,
+            488281,
+            488281,
+            488281,
+            488281
+          ],
+          "group": [
+            488282,
+            488281,
+            488281,
+            488281,
+            488281
+          ],
+          "last_positive_height": 12599999,
+          "next_reward": 244141,
+          "start": 11550000,
+          "total": 512695260000
+        },
+        {
+          "end": 13649999,
+          "end_reward": 244140,
+          "epoch": 12,
+          "first_group": [
+            244141,
+            244141,
+            244141,
+            244140,
+            244140
+          ],
+          "group": [
+            244141,
+            244141,
+            244141,
+            244140,
+            244140
+          ],
+          "last_positive_height": 13649999,
+          "next_reward": 122071,
+          "start": 12600000,
+          "total": 256347630000
+        },
+        {
+          "end": 14699999,
+          "end_reward": 122070,
+          "epoch": 13,
+          "first_group": [
+            122071,
+            122070,
+            122070,
+            122070,
+            122070
+          ],
+          "group": [
+            122071,
+            122070,
+            122070,
+            122070,
+            122070
+          ],
+          "last_positive_height": 14699999,
+          "next_reward": 61035,
+          "start": 13650000,
+          "total": 128173710000
+        },
+        {
+          "end": 15749999,
+          "end_reward": 61035,
+          "epoch": 14,
+          "first_group": [
+            61035,
+            61035,
+            61035,
+            61035,
+            61035
+          ],
+          "group": [
+            61035,
+            61035,
+            61035,
+            61035,
+            61035
+          ],
+          "last_positive_height": 15749999,
+          "next_reward": 30518,
+          "start": 14700000,
+          "total": 64086750000
+        },
+        {
+          "end": 16799999,
+          "end_reward": 30517,
+          "epoch": 15,
+          "first_group": [
+            30518,
+            30518,
+            30517,
+            30517,
+            30517
+          ],
+          "group": [
+            30518,
+            30518,
+            30517,
+            30517,
+            30517
+          ],
+          "last_positive_height": 16799999,
+          "next_reward": 15259,
+          "start": 15750000,
+          "total": 32043270000
+        },
+        {
+          "end": 17849999,
+          "end_reward": 15258,
+          "epoch": 16,
+          "first_group": [
+            15259,
+            15259,
+            15259,
+            15258,
+            15258
+          ],
+          "group": [
+            15259,
+            15259,
+            15259,
+            15258,
+            15258
+          ],
+          "last_positive_height": 17849999,
+          "next_reward": 7630,
+          "start": 16800000,
+          "total": 16021530000
+        },
+        {
+          "end": 18899999,
+          "end_reward": 7629,
+          "epoch": 17,
+          "first_group": [
+            7630,
+            7629,
+            7629,
+            7629,
+            7629
+          ],
+          "group": [
+            7630,
+            7629,
+            7629,
+            7629,
+            7629
+          ],
+          "last_positive_height": 18899999,
+          "next_reward": 3815,
+          "start": 17850000,
+          "total": 8010660000
+        },
+        {
+          "end": 19949999,
+          "end_reward": 3814,
+          "epoch": 18,
+          "first_group": [
+            3815,
+            3815,
+            3815,
+            3814,
+            3814
+          ],
+          "group": [
+            3815,
+            3815,
+            3815,
+            3814,
+            3814
+          ],
+          "last_positive_height": 19949999,
+          "next_reward": 1908,
+          "start": 18900000,
+          "total": 4005330000
+        },
+        {
+          "end": 20999999,
+          "end_reward": 1907,
+          "epoch": 19,
+          "first_group": [
+            1908,
+            1907,
+            1907,
+            1907,
+            1907
+          ],
+          "group": [
+            1908,
+            1907,
+            1907,
+            1907,
+            1907
+          ],
+          "last_positive_height": 20999999,
+          "next_reward": 954,
+          "start": 19950000,
+          "total": 2002560000
+        },
+        {
+          "end": 22049999,
+          "end_reward": 953,
+          "epoch": 20,
+          "first_group": [
+            954,
+            954,
+            954,
+            953,
+            953
+          ],
+          "group": [
+            954,
+            954,
+            954,
+            953,
+            953
+          ],
+          "last_positive_height": 22049999,
+          "next_reward": 477,
+          "start": 21000000,
+          "total": 1001280000
+        },
+        {
+          "end": 23099999,
+          "end_reward": 476,
+          "epoch": 21,
+          "first_group": [
+            477,
+            477,
+            477,
+            477,
+            476
+          ],
+          "group": [
+            477,
+            477,
+            477,
+            477,
+            476
+          ],
+          "last_positive_height": 23099999,
+          "next_reward": 239,
+          "start": 22050000,
+          "total": 500640000
+        },
+        {
+          "end": 24149999,
+          "end_reward": 238,
+          "epoch": 22,
+          "first_group": [
+            239,
+            239,
+            238,
+            238,
+            238
+          ],
+          "group": [
+            239,
+            239,
+            238,
+            238,
+            238
+          ],
+          "last_positive_height": 24149999,
+          "next_reward": 120,
+          "start": 23100000,
+          "total": 250320000
+        },
+        {
+          "end": 25199999,
+          "end_reward": 119,
+          "epoch": 23,
+          "first_group": [
+            120,
+            119,
+            119,
+            119,
+            119
+          ],
+          "group": [
+            120,
+            119,
+            119,
+            119,
+            119
+          ],
+          "last_positive_height": 25199999,
+          "next_reward": 60,
+          "start": 24150000,
+          "total": 125160000
+        },
+        {
+          "end": 26249999,
+          "end_reward": 59,
+          "epoch": 24,
+          "first_group": [
+            60,
+            60,
+            60,
+            59,
+            59
+          ],
+          "group": [
+            60,
+            60,
+            60,
+            59,
+            59
+          ],
+          "last_positive_height": 26249999,
+          "next_reward": 30,
+          "start": 25200000,
+          "total": 62580000
+        },
+        {
+          "end": 27299999,
+          "end_reward": 29,
+          "epoch": 25,
+          "first_group": [
+            30,
+            30,
+            30,
+            30,
+            29
+          ],
+          "group": [
+            30,
+            30,
+            30,
+            30,
+            29
+          ],
+          "last_positive_height": 27299999,
+          "next_reward": 15,
+          "start": 26250000,
+          "total": 31290000
+        },
+        {
+          "end": 28349999,
+          "end_reward": 14,
+          "epoch": 26,
+          "first_group": [
+            15,
+            15,
+            15,
+            15,
+            14
+          ],
+          "group": [
+            15,
+            15,
+            15,
+            15,
+            14
+          ],
+          "last_positive_height": 28349999,
+          "next_reward": 8,
+          "start": 27300000,
+          "total": 15540000
+        },
+        {
+          "end": 29399999,
+          "end_reward": 7,
+          "epoch": 27,
+          "first_group": [
+            8,
+            8,
+            7,
+            7,
+            7
+          ],
+          "group": [
+            8,
+            8,
+            7,
+            7,
+            7
+          ],
+          "last_positive_height": 29399999,
+          "next_reward": 4,
+          "start": 28350000,
+          "total": 7770000
+        },
+        {
+          "end": 30449999,
+          "end_reward": 3,
+          "epoch": 28,
+          "first_group": [
+            4,
+            4,
+            4,
+            3,
+            3
+          ],
+          "group": [
+            4,
+            4,
+            4,
+            3,
+            3
+          ],
+          "last_positive_height": 30449999,
+          "next_reward": 2,
+          "start": 29400000,
+          "total": 3780000
+        },
+        {
+          "end": 31499999,
+          "end_reward": 1,
+          "epoch": 29,
+          "first_group": [
+            2,
+            2,
+            2,
+            2,
+            1
+          ],
+          "group": [
+            2,
+            2,
+            2,
+            2,
+            1
+          ],
+          "last_positive_height": 31499999,
+          "next_reward": 1,
+          "start": 30450000,
+          "total": 1890000
+        },
+        {
+          "end": 32549999,
+          "end_reward": 0,
+          "epoch": 30,
+          "first_group": [
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          "group": [
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          "last_positive_height": 32549998,
+          "next_reward": 1,
+          "start": 31500000,
+          "total": 840000
+        },
+        {
+          "end": 33599999,
+          "end_reward": 0,
+          "epoch": 31,
+          "first_group": [
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          "group": [
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          "last_positive_height": 33599996,
+          "next_reward": 1,
+          "start": 32550000,
+          "total": 420000
+        },
+        {
+          "end": 34649999,
+          "end_reward": 0,
+          "epoch": 32,
+          "first_group": [
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "group": [
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "last_positive_height": 34649995,
+          "next_reward": 0,
+          "start": 33600000,
+          "total": 210000
+        },
+        {
+          "end": 35699999,
+          "end_reward": 0,
+          "epoch": 33,
+          "first_group": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "group": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "last_positive_height": -1,
+          "next_reward": 0,
+          "start": 34650000,
+          "total": 0
+        }
+      ],
+      "from_height_1_ceiling": 2099994997690000,
+      "genesis": "069d1ee389cd4a120b49c675a45eec7d5f6bd250aa3ebc01392cca8cf11441bd",
+      "genesis_output": 0,
+      "height_0_formula": 5000000000,
+      "height_1": 0,
+      "heights_checked": 35700000,
+      "nominal_total": 2099999997690000,
+      "seconds_per_block": 120
+    },
+    "xchain-pq-v4": {
+      "block_frequency": 5,
+      "blocks_per_period": 1050000,
+      "epochs": [
+        {
+          "end": 1049999,
+          "end_reward": 1000000000,
+          "epoch": 0,
+          "first_group": [
+            5000000000,
+            0,
+            0,
+            0,
+            0
+          ],
+          "group": [
+            1000000000,
+            1000000000,
+            1000000000,
+            1000000000,
+            1000000000
+          ],
+          "last_positive_height": 1049999,
+          "next_reward": 500000000,
+          "start": 0,
+          "total": 1050000000000000
+        },
+        {
+          "end": 2099999,
+          "end_reward": 500000000,
+          "epoch": 1,
+          "first_group": [
+            500000000,
+            500000000,
+            500000000,
+            500000000,
+            500000000
+          ],
+          "group": [
+            500000000,
+            500000000,
+            500000000,
+            500000000,
+            500000000
+          ],
+          "last_positive_height": 2099999,
+          "next_reward": 250000000,
+          "start": 1050000,
+          "total": 525000000000000
+        },
+        {
+          "end": 3149999,
+          "end_reward": 250000000,
+          "epoch": 2,
+          "first_group": [
+            250000000,
+            250000000,
+            250000000,
+            250000000,
+            250000000
+          ],
+          "group": [
+            250000000,
+            250000000,
+            250000000,
+            250000000,
+            250000000
+          ],
+          "last_positive_height": 3149999,
+          "next_reward": 125000000,
+          "start": 2100000,
+          "total": 262500000000000
+        },
+        {
+          "end": 4199999,
+          "end_reward": 125000000,
+          "epoch": 3,
+          "first_group": [
+            125000000,
+            125000000,
+            125000000,
+            125000000,
+            125000000
+          ],
+          "group": [
+            125000000,
+            125000000,
+            125000000,
+            125000000,
+            125000000
+          ],
+          "last_positive_height": 4199999,
+          "next_reward": 62500000,
+          "start": 3150000,
+          "total": 131250000000000
+        },
+        {
+          "end": 5249999,
+          "end_reward": 62500000,
+          "epoch": 4,
+          "first_group": [
+            62500000,
+            62500000,
+            62500000,
+            62500000,
+            62500000
+          ],
+          "group": [
+            62500000,
+            62500000,
+            62500000,
+            62500000,
+            62500000
+          ],
+          "last_positive_height": 5249999,
+          "next_reward": 31250000,
+          "start": 4200000,
+          "total": 65625000000000
+        },
+        {
+          "end": 6299999,
+          "end_reward": 31250000,
+          "epoch": 5,
+          "first_group": [
+            31250000,
+            31250000,
+            31250000,
+            31250000,
+            31250000
+          ],
+          "group": [
+            31250000,
+            31250000,
+            31250000,
+            31250000,
+            31250000
+          ],
+          "last_positive_height": 6299999,
+          "next_reward": 15625000,
+          "start": 5250000,
+          "total": 32812500000000
+        },
+        {
+          "end": 7349999,
+          "end_reward": 15625000,
+          "epoch": 6,
+          "first_group": [
+            15625000,
+            15625000,
+            15625000,
+            15625000,
+            15625000
+          ],
+          "group": [
+            15625000,
+            15625000,
+            15625000,
+            15625000,
+            15625000
+          ],
+          "last_positive_height": 7349999,
+          "next_reward": 7812500,
+          "start": 6300000,
+          "total": 16406250000000
+        },
+        {
+          "end": 8399999,
+          "end_reward": 7812500,
+          "epoch": 7,
+          "first_group": [
+            7812500,
+            7812500,
+            7812500,
+            7812500,
+            7812500
+          ],
+          "group": [
+            7812500,
+            7812500,
+            7812500,
+            7812500,
+            7812500
+          ],
+          "last_positive_height": 8399999,
+          "next_reward": 3906250,
+          "start": 7350000,
+          "total": 8203125000000
+        },
+        {
+          "end": 9449999,
+          "end_reward": 3906250,
+          "epoch": 8,
+          "first_group": [
+            3906250,
+            3906250,
+            3906250,
+            3906250,
+            3906250
+          ],
+          "group": [
+            3906250,
+            3906250,
+            3906250,
+            3906250,
+            3906250
+          ],
+          "last_positive_height": 9449999,
+          "next_reward": 1953125,
+          "start": 8400000,
+          "total": 4101562500000
+        },
+        {
+          "end": 10499999,
+          "end_reward": 1953125,
+          "epoch": 9,
+          "first_group": [
+            1953125,
+            1953125,
+            1953125,
+            1953125,
+            1953125
+          ],
+          "group": [
+            1953125,
+            1953125,
+            1953125,
+            1953125,
+            1953125
+          ],
+          "last_positive_height": 10499999,
+          "next_reward": 976563,
+          "start": 9450000,
+          "total": 2050781250000
+        },
+        {
+          "end": 11549999,
+          "end_reward": 976562,
+          "epoch": 10,
+          "first_group": [
+            976563,
+            976563,
+            976562,
+            976562,
+            976562
+          ],
+          "group": [
+            976563,
+            976563,
+            976562,
+            976562,
+            976562
+          ],
+          "last_positive_height": 11549999,
+          "next_reward": 488282,
+          "start": 10500000,
+          "total": 1025390520000
+        },
+        {
+          "end": 12599999,
+          "end_reward": 488281,
+          "epoch": 11,
+          "first_group": [
+            488282,
+            488281,
+            488281,
+            488281,
+            488281
+          ],
+          "group": [
+            488282,
+            488281,
+            488281,
+            488281,
+            488281
+          ],
+          "last_positive_height": 12599999,
+          "next_reward": 244141,
+          "start": 11550000,
+          "total": 512695260000
+        },
+        {
+          "end": 13649999,
+          "end_reward": 244140,
+          "epoch": 12,
+          "first_group": [
+            244141,
+            244141,
+            244141,
+            244140,
+            244140
+          ],
+          "group": [
+            244141,
+            244141,
+            244141,
+            244140,
+            244140
+          ],
+          "last_positive_height": 13649999,
+          "next_reward": 122071,
+          "start": 12600000,
+          "total": 256347630000
+        },
+        {
+          "end": 14699999,
+          "end_reward": 122070,
+          "epoch": 13,
+          "first_group": [
+            122071,
+            122070,
+            122070,
+            122070,
+            122070
+          ],
+          "group": [
+            122071,
+            122070,
+            122070,
+            122070,
+            122070
+          ],
+          "last_positive_height": 14699999,
+          "next_reward": 61035,
+          "start": 13650000,
+          "total": 128173710000
+        },
+        {
+          "end": 15749999,
+          "end_reward": 61035,
+          "epoch": 14,
+          "first_group": [
+            61035,
+            61035,
+            61035,
+            61035,
+            61035
+          ],
+          "group": [
+            61035,
+            61035,
+            61035,
+            61035,
+            61035
+          ],
+          "last_positive_height": 15749999,
+          "next_reward": 30518,
+          "start": 14700000,
+          "total": 64086750000
+        },
+        {
+          "end": 16799999,
+          "end_reward": 30517,
+          "epoch": 15,
+          "first_group": [
+            30518,
+            30518,
+            30517,
+            30517,
+            30517
+          ],
+          "group": [
+            30518,
+            30518,
+            30517,
+            30517,
+            30517
+          ],
+          "last_positive_height": 16799999,
+          "next_reward": 15259,
+          "start": 15750000,
+          "total": 32043270000
+        },
+        {
+          "end": 17849999,
+          "end_reward": 15258,
+          "epoch": 16,
+          "first_group": [
+            15259,
+            15259,
+            15259,
+            15258,
+            15258
+          ],
+          "group": [
+            15259,
+            15259,
+            15259,
+            15258,
+            15258
+          ],
+          "last_positive_height": 17849999,
+          "next_reward": 7630,
+          "start": 16800000,
+          "total": 16021530000
+        },
+        {
+          "end": 18899999,
+          "end_reward": 7629,
+          "epoch": 17,
+          "first_group": [
+            7630,
+            7629,
+            7629,
+            7629,
+            7629
+          ],
+          "group": [
+            7630,
+            7629,
+            7629,
+            7629,
+            7629
+          ],
+          "last_positive_height": 18899999,
+          "next_reward": 3815,
+          "start": 17850000,
+          "total": 8010660000
+        },
+        {
+          "end": 19949999,
+          "end_reward": 3814,
+          "epoch": 18,
+          "first_group": [
+            3815,
+            3815,
+            3815,
+            3814,
+            3814
+          ],
+          "group": [
+            3815,
+            3815,
+            3815,
+            3814,
+            3814
+          ],
+          "last_positive_height": 19949999,
+          "next_reward": 1908,
+          "start": 18900000,
+          "total": 4005330000
+        },
+        {
+          "end": 20999999,
+          "end_reward": 1907,
+          "epoch": 19,
+          "first_group": [
+            1908,
+            1907,
+            1907,
+            1907,
+            1907
+          ],
+          "group": [
+            1908,
+            1907,
+            1907,
+            1907,
+            1907
+          ],
+          "last_positive_height": 20999999,
+          "next_reward": 954,
+          "start": 19950000,
+          "total": 2002560000
+        },
+        {
+          "end": 22049999,
+          "end_reward": 953,
+          "epoch": 20,
+          "first_group": [
+            954,
+            954,
+            954,
+            953,
+            953
+          ],
+          "group": [
+            954,
+            954,
+            954,
+            953,
+            953
+          ],
+          "last_positive_height": 22049999,
+          "next_reward": 477,
+          "start": 21000000,
+          "total": 1001280000
+        },
+        {
+          "end": 23099999,
+          "end_reward": 476,
+          "epoch": 21,
+          "first_group": [
+            477,
+            477,
+            477,
+            477,
+            476
+          ],
+          "group": [
+            477,
+            477,
+            477,
+            477,
+            476
+          ],
+          "last_positive_height": 23099999,
+          "next_reward": 239,
+          "start": 22050000,
+          "total": 500640000
+        },
+        {
+          "end": 24149999,
+          "end_reward": 238,
+          "epoch": 22,
+          "first_group": [
+            239,
+            239,
+            238,
+            238,
+            238
+          ],
+          "group": [
+            239,
+            239,
+            238,
+            238,
+            238
+          ],
+          "last_positive_height": 24149999,
+          "next_reward": 120,
+          "start": 23100000,
+          "total": 250320000
+        },
+        {
+          "end": 25199999,
+          "end_reward": 119,
+          "epoch": 23,
+          "first_group": [
+            120,
+            119,
+            119,
+            119,
+            119
+          ],
+          "group": [
+            120,
+            119,
+            119,
+            119,
+            119
+          ],
+          "last_positive_height": 25199999,
+          "next_reward": 60,
+          "start": 24150000,
+          "total": 125160000
+        },
+        {
+          "end": 26249999,
+          "end_reward": 59,
+          "epoch": 24,
+          "first_group": [
+            60,
+            60,
+            60,
+            59,
+            59
+          ],
+          "group": [
+            60,
+            60,
+            60,
+            59,
+            59
+          ],
+          "last_positive_height": 26249999,
+          "next_reward": 30,
+          "start": 25200000,
+          "total": 62580000
+        },
+        {
+          "end": 27299999,
+          "end_reward": 29,
+          "epoch": 25,
+          "first_group": [
+            30,
+            30,
+            30,
+            30,
+            29
+          ],
+          "group": [
+            30,
+            30,
+            30,
+            30,
+            29
+          ],
+          "last_positive_height": 27299999,
+          "next_reward": 15,
+          "start": 26250000,
+          "total": 31290000
+        },
+        {
+          "end": 28349999,
+          "end_reward": 14,
+          "epoch": 26,
+          "first_group": [
+            15,
+            15,
+            15,
+            15,
+            14
+          ],
+          "group": [
+            15,
+            15,
+            15,
+            15,
+            14
+          ],
+          "last_positive_height": 28349999,
+          "next_reward": 8,
+          "start": 27300000,
+          "total": 15540000
+        },
+        {
+          "end": 29399999,
+          "end_reward": 7,
+          "epoch": 27,
+          "first_group": [
+            8,
+            8,
+            7,
+            7,
+            7
+          ],
+          "group": [
+            8,
+            8,
+            7,
+            7,
+            7
+          ],
+          "last_positive_height": 29399999,
+          "next_reward": 4,
+          "start": 28350000,
+          "total": 7770000
+        },
+        {
+          "end": 30449999,
+          "end_reward": 3,
+          "epoch": 28,
+          "first_group": [
+            4,
+            4,
+            4,
+            3,
+            3
+          ],
+          "group": [
+            4,
+            4,
+            4,
+            3,
+            3
+          ],
+          "last_positive_height": 30449999,
+          "next_reward": 2,
+          "start": 29400000,
+          "total": 3780000
+        },
+        {
+          "end": 31499999,
+          "end_reward": 1,
+          "epoch": 29,
+          "first_group": [
+            2,
+            2,
+            2,
+            2,
+            1
+          ],
+          "group": [
+            2,
+            2,
+            2,
+            2,
+            1
+          ],
+          "last_positive_height": 31499999,
+          "next_reward": 1,
+          "start": 30450000,
+          "total": 1890000
+        },
+        {
+          "end": 32549999,
+          "end_reward": 0,
+          "epoch": 30,
+          "first_group": [
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          "group": [
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          "last_positive_height": 32549998,
+          "next_reward": 1,
+          "start": 31500000,
+          "total": 840000
+        },
+        {
+          "end": 33599999,
+          "end_reward": 0,
+          "epoch": 31,
+          "first_group": [
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          "group": [
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          "last_positive_height": 33599996,
+          "next_reward": 1,
+          "start": 32550000,
+          "total": 420000
+        },
+        {
+          "end": 34649999,
+          "end_reward": 0,
+          "epoch": 32,
+          "first_group": [
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "group": [
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "last_positive_height": 34649995,
+          "next_reward": 0,
+          "start": 33600000,
+          "total": 210000
+        },
+        {
+          "end": 35699999,
+          "end_reward": 0,
+          "epoch": 33,
+          "first_group": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "group": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "last_positive_height": -1,
+          "next_reward": 0,
+          "start": 34650000,
+          "total": 0
+        }
+      ],
+      "from_height_1_ceiling": 2099994997690000,
+      "genesis": null,
+      "genesis_output": 0,
+      "height_0_formula": 5000000000,
+      "height_1": 0,
+      "heights_checked": 35700000,
+      "nominal_total": 2099999997690000,
+      "seconds_per_block": 120,
+      "unsealed_template": true
+    }
+  },
+  "nominal_equal": true,
+  "period_target_seconds": 126000000,
+  "sha256": {
+    "daemon": "968c1fc37b8ac337c34b25a8c59791c1c069ecbadd0ddaa7cd0164caa283d71c",
+    "libserver": "8c484c9b72c3e2cc5b52b61d4ac7b8ca7e7f85c81564f6cb1d0243ea37e38617",
+    "probe.cpp": "45c94c944594ff5751ddb98d6fc42193630486cc6459ab59f98f06f8e8e3e277"
+  },
+  "units_per_coin": 100000000
+}

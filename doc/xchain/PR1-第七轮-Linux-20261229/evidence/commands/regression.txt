@@ -1,0 +1,219 @@
+# --- drive-tests.sh ---
+set -euo pipefail
+umask 077
+. ./env.sh
+for f in testscripts/*.sh; do bash -n "$f"; done
+tar --no-xattrs -cf - testscripts | offline tar xf -
+offline bash testscripts/run.sh 2>&1 | tee host/10-regression.log
+
+# --- after.sh ---
+set -euox pipefail
+umask 077
+cd "$HOME"
+date -u
+ip -br address
+ip route show table all
+for tree in r7 sixth fifth third v2 m1 m2 fourth; do
+ (
+  cd "$HOME/$tree"
+  git rev-parse HEAD
+  git diff --stat HEAD
+  git diff --exit-code HEAD
+  git status --porcelain
+  test "$(git rev-parse HEAD)" = "$(cat "$HOME/evidence/build/$tree/commit.txt")"
+  build="$HOME/xc-linux-release-r7-$tree"
+  if [[ $tree == r7 ]]; then build="$HOME/xc-linux-release-r7"; fi
+  cd "$build"
+  sha256sum -c "$HOME/evidence/build/$tree/programs.sha256"
+ )
+done
+date -u
+
+# --- export.sh ---
+set -euo pipefail
+umask 077
+. ./env.sh
+offline bash scripts/after.sh >host/12-final-source.log 2>&1
+guest bash -s <scripts/verify-offline.sh >host/13-final-net.log 2>&1
+guest 'set -e; cd evidence; find . -type f -print0 | sort -z | xargs -0 sha256sum' > guest.sha256
+mkdir -p export
+guest 'cd evidence; tar cf - .' | tar xf - -C export
+(cd export; shasum -a 256 -c ../guest.sha256) > host/14-export-check.txt
+wc -l guest.sha256 host/14-export-check.txt
+tail -10 host/12-final-source.log
+tail -6 host/14-export-check.txt
+
+# --- testscripts/browser.sh ---
+check_ports() {
+  local log="$E/logs/ports-$1.txt"
+  {
+    date -u
+    for ((trial=0;trial<70;trial++)); do
+      if ! ss -tanH | grep -E ':(39566|39567|39568)\b'; then echo "ports free"; break; fi
+      sleep 2
+    done
+    date -u
+  } > "$log"
+}
+run_case logs/m2-build.txt node xchain/m2/wallet/build.mjs "$NODE_MODULES" "$LAB/m2"
+run_case logs/web-build.txt node xchain/m4/r8/build.mjs "$NODE_MODULES" "$LAB/web"
+run_case logs/wallet-build.txt node xchain/m4/wallet/build.mjs "$NODE_MODULES" "$LAB/extension"
+run_case logs/worker-build.txt "$esbuild" xchain/m4/wallet/test_worker.mjs --platform=node --bundle --format=esm --outfile="$LAB/worker.mjs"
+run_case wallet/worker.json node "$LAB/worker.mjs" "$LAB/extension"
+run_case logs/transfer-build.txt "$esbuild" xchain/m4/r8/test_transfer.mjs --bundle --format=esm --platform=node --outfile="$LAB/test_transfer.mjs"
+run_case r8/transfer.json node "$LAB/test_transfer.mjs"
+run_case logs/recovery-build.txt "$esbuild" xchain/round3/r8/test_recovery.mjs --bundle --format=esm --platform=node --outfile="$LAB/test_recovery.mjs"
+run_case r8/recovery.json node "$LAB/test_recovery.mjs"
+run_case wallet/capacity.json python3 -B xchain/round3/wallet/capacity.py --chrome "$CHROME" --scratch "$LAB"
+run_case wallet/full-import.json python3 -B xchain/round3/wallet/capacity.py --restore-form --chrome "$CHROME" --scratch "$LAB"
+if test -x "$DAEMON"; then
+ check_ports m2
+ run_case logs/m2-browser.log python3 -B xchain/m2/wallet/browser_qa.py --chrome "$CHROME" --extension "$LAB/m2" --daemon "$DAEMON" --scratch "$LAB" --out "$LAB/m2-check"
+ if test -f "$LAB/m2-check/wallet.json"; then cp "$LAB/m2-check/wallet.json" "$E/wallet/"; fi
+fi
+
+# --- testscripts/independent.sh ---
+run_case logs/source.diff git diff f0a33d0 6249d3a -- src
+run_case logs/upstream.tsv git diff --name-status 0b0bc2e 6249d3a -- src
+run_case logs/unchanged.txt git diff --exit-code f0a33d0 6249d3a -- doc/xchain src/pow.cpp src/validation.cpp src/script src/consensus src/net xchain/m3/envelope.py xchain/round6/verify_bench.py
+run_case derive.json python3 -B -m xchain.round7.derive
+run_case tests/clock.txt python3 -B -m unittest -v xchain.round5.clock_tests
+run_case tests/time_auth.txt python3 -B -m unittest -v xchain.round6.time_tests
+run_case clock6/window.jsonl python3 -B -m xchain.round6.pool_window
+run_case clock6/wait.txt python3 -B -m xchain.round6.time_wait
+run_case tests/genesis.txt python3 -B -m unittest -v xchain.round3.test_genesis
+for spec in round4.field_tests:time_identity round5.identity_tests:identity round3.field.test_field:pool round4.backup_test:backup round6.backup_test:backup6/field; do
+ run_case "tests/${spec#*:}.txt" env XCHAIN_FIELD_GENESIS="$mock" python3 -B -m unittest -v "xchain.${spec%:*}"
+done
+run_case tests/directory.jsonl env XCHAIN_FIELD_GENESIS="$mock" python3 -B -m unittest -v xchain.round5.wallet_directory
+run_case tests/compactsize.txt python3 -B -m unittest -v xchain.m3.tests.test_index xchain.m3.tests.test_credit xchain.m3.tests.test_envelope xchain.m3.tests.test_incremental xchain.m3.tests.test_compactsize
+run_case sdk6/networks.json python3 -B -m xchain.round6.sdk_networks
+run_case sdk6/interop.json python3 -B xchain/m2/sdk/check_interop.py --scratch "$LAB"
+run_case logs/m3-build.txt "$esbuild" xchain/m3/tests/test_js.mjs --bundle --platform=node --format=esm --outfile="$LAB/m3.mjs"
+run_case sdk6/m3-js.json node "$LAB/m3.mjs"
+run_case legacy7/field.json env XCHAIN_FIELD_GENESIS="$mock" python3 -B -m xchain.round7.legacy field --scratch "$LAB"
+run_case legacy7/workers.json python3 -B -m xchain.round7.legacy workers --scratch "$LAB"
+
+# --- testscripts/measure.sh ---
+for side in before after; do
+ build=$BUILD
+ if [[ $side == before ]]; then build=$BASELINE; fi
+ run_case "chronicle/$side.json" python3 -B -m xchain.round7.regress eras "$side" --build "$build"
+ for mode in 0 1; do
+  run_case "verify6/$mode-$side.jsonl" env XCHAIN_BENCH8336="$mode" python3 -B -m xchain.round7.regress direct "$side" --build "$build"
+ done
+ run_case "policy6/$side.jsonl" python3 -B -m xchain.round7.regress policy "$side" --build "$build"
+done
+mkdir "$LAB/pool7"
+for pair in 0-fifth 0-v4 1-v4 1-fifth; do
+ load=${pair%-*}; side=${pair#*-}
+ binary=$DAEMON
+ if [[ "$side" == fifth ]]; then binary="$BASELINE/src/bitcoind"; fi
+ run_case "pool7/$pair.jsonl" env XCHAIN_BENCH8336="$load" python3 -B -m xchain.round7.pool_bench --side "$side" --daemon "$binary" --scratch "$LAB" --blocks 5
+ cp "$E/pool7/$pair.jsonl" "$LAB/pool7/"
+done
+run_case pool7/summary.json python3 -B -m xchain.round7.pool_summary "$LAB/pool7"
+mkdir -m 700 "$LAB/limits"
+python3 -B xchain/round3/sample.py "$LAB/limits" > "$E/logs/sampler.txt" 2>&1 &
+sampler=$!
+trap 'touch "$LAB/limits/stop"' EXIT
+for flag in 0 1; do
+ run_case "logs/bench-$flag.log" env XCHAIN_BENCH8336="$flag" python3 -B -m xchain.round3.bench --daemon "$DAEMON" --lab "$LAB/limits" --blocks 1
+done
+touch "$LAB/limits/stop"
+sampler_rc=0
+wait "$sampler" || sampler_rc=$?
+echo "sampler exit $sampler_rc"
+trap - EXIT
+cp "$LAB/limits/"*.jsonl "$E/bench-raw/" || true
+run_case logs/summarize.log python3 -B -m xchain.round3.summarize --lab "$LAB/limits" --out "$E/bench"
+
+# --- testscripts/nodes.sh ---
+run_case cpp/startup.json python3 -B -m xchain.round5.startup --build "$BUILD"
+run_case identity.json python3 -B -m xchain.round7.identity --build "$BUILD"
+run_case chain/identity.jsonl python3 -B -m xchain.round4.identity --daemon "$DAEMON" --previous "$SIX/src/bitcoind"
+run_case chain/identity-third.jsonl python3 -B -m xchain.round4.identity --daemon "$DAEMON" --previous "$PREV"
+run_case chain/peers.jsonl python3 -B -m xchain.round3.isolation --daemon "$DAEMON" --v2 "$OLD_DAEMON"
+for mode in 0 1; do
+ run_case "peers7/target-$mode.jsonl" env XCHAIN_BENCH8336="$mode" python3 -B -m xchain.round7.peers --scratch "$LAB" --daemon "$DAEMON" --m1 "$M1" --m2 "$M2" --v2 "$OLD_DAEMON" --third "$PREV" --fourth "$FOURTH" --fifth "$BASELINE/src/bitcoind" --sixth "$SIX/src/bitcoind"
+done
+run_case logs/difficulty.txt python3 -B xchain/round3/difficulty.py --build "$BUILD" --th 234 --out "$LAB/daa"
+if test -f "$LAB/daa/summary.json"; then
+ cp "$LAB/daa/"{series.txt,summary.json} "$E/sim/"
+ run_case sim/compare.json python3 -B -m xchain.round3.check_series "$LAB/daa"
+fi
+run_case sim/rewards.json python3 -B xchain/pr1/subsidy/check.py --build "$BUILD" --scratch "$LAB"
+run_case credit/acceptance.jsonl python3 -B -m xchain.m3.tests.acceptance --daemon "$DAEMON" --scratch "$LAB"
+for test in xchain/m1/{isolation,accept,authorization,policy,budget}.py xchain/m2/mining/check_pool.py xchain/m2/tests/{joint_node,sdk_node}.py; do
+ name=$(basename "$test" .py)
+ run_case "chain/$name.jsonl" python3 -B "$test" --daemon "$DAEMON" --scratch "$LAB"
+done
+run_case chronicle/node.json python3 -B -m xchain.round6.chronicle_node --daemon "$DAEMON" --scratch "$LAB"
+run_case node6/handshake.json python3 -B -m xchain.round6.handshake --daemon "$DAEMON"
+for case in versions domains; do
+ run_case "legacy7/$case.json" python3 -B -m xchain.round7.legacy "$case" --daemon "$DAEMON" --scratch "$LAB"
+done
+
+# --- testscripts/run.sh ---
+. "$HOME/testscripts/variables.sh"
+. "$HOME/testscripts/independent.sh"
+. "$HOME/testscripts/browser.sh"
+if test -x "$DAEMON"; then
+ . "$HOME/testscripts/nodes.sh"
+ . "$HOME/testscripts/measure.sh"
+ check_ports r8
+ run_case logs/r8-browser.log python3 -B -m xchain.m4.r8.browser_qa --daemon "$DAEMON" --web "$LAB/web" --extension "$LAB/extension" --chrome "$CHROME" --scratch "$LAB" --out "$LAB/r8-check"
+ for file in browser.json events.jsonl; do
+  if test -f "$LAB/r8-check/$file"; then cp "$LAB/r8-check/$file" "$E/r8/"; fi
+ done
+fi
+run_case logs/mac-74.txt bash -c 'cd doc/xchain/PR1-第七轮-20261229 && sha256sum -c SHA256SUMS'
+run_case logs/mac-verify.txt python3 -B -m xchain.round7.verify
+date -u
+wc -l "$E/logs/status.tsv"
+awk '$4!=0' "$E/logs/status.tsv"
+
+# --- testscripts/variables.sh ---
+set -euo pipefail
+umask 077
+unset XCHAIN_FIELD_GENESIS XCHAIN_BENCH8336
+export XCHAIN_DEPS=$HOME/xc-deps CPATH=$HOME/xc-deps/include
+export PATH=$XCHAIN_DEPS/bin:$HOME/py/bin:$HOME/node-v22.23.2-linux-arm64/bin:$PATH
+export NODE_MODULES=$HOME/js/node_modules
+export NODE_PATH=$NODE_MODULES
+export CHROME="$(cat "$HOME/chrome-path")"
+esbuild=$NODE_MODULES/esbuild/bin/esbuild
+export BUILD=$HOME/xc-linux-release-r7
+export DAEMON=$BUILD/src/bitcoind
+export SIX=$BUILD-sixth BASELINE=$BUILD-fifth PREV=$BUILD-third/src/bitcoind
+export OLD_DAEMON=$BUILD-v2/src/bitcoind M1=$BUILD-m1/src/bitcoind M2=$BUILD-m2/src/bitcoind FOURTH=$BUILD-fourth/src/bitcoind
+export PYTHONDONTWRITEBYTECODE=1
+export LAB="$(mktemp -d "$HOME/r7lab.XXXXXXXX")"
+export TMPDIR="$LAB"
+E=$HOME/evidence
+cd "$HOME/r7"
+mkdir -p "$E"/{logs,stderr,tests,chain,wallet,sim,bench-raw,r8,pool7}
+test "$(ip -o link show | wc -l)" = 1
+test -z "$(ip route)"
+ip -br address
+git rev-parse HEAD
+echo "LAB=$LAB"
+mock="$(printf '%064d' 1)"
+run_case() {
+  local dst=$1 st=0 t f err; shift
+  f="$E/$dst"
+  err="$E/stderr/${dst//\//_}.stderr"
+  mkdir -p "$(dirname "$f")"
+  test ! -e "$f" && test ! -e "$err" || { echo "duplicate case: $dst"; exit 9; }
+  t=$(date -u +%FT%TZ)
+  printf 'start %s %s\n' "$t" "$dst"
+  { printf '%s\t' "$dst"; printf '%q ' "$@"; printf '\n'; } >>"$E/logs/commands.tsv"
+  if [[ "$dst" == tests/*.txt ]]; then
+   "$@" >"$f" 2>&1 || st=$?
+  else
+   "$@" >"$f" 2>"$err" || st=$?
+  fi
+  printf '%s\t%s\t%s\t%s\n' "$t" "$(date -u +%FT%TZ)" "$dst" "$st" | tee -a "$E/logs/status.tsv"
+  if ((st)); then tail -10 "$err" 2>/dev/null || tail -8 "$f"; fi
+  return 0
+}

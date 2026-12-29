@@ -1,0 +1,70 @@
+{
+  "hashes_per_s": 234000000000000,
+  "expected_hashes": 28080000000000000,
+  "bits": "0x1a0290ef",
+  "target": "0000000000000290ef0000000000000000000000000000000000000000000000",
+  "work": 28080074225477301,
+  "expected_s": 120.00031720289445,
+  "difficulty": 6537801.99530251,
+  "node_sha256": "968c1fc37b8ac337c34b25a8c59791c1c069ecbadd0ddaa7cd0164caa283d71c",
+  "unsealed_template_matches": true,
+  "consistency": 0,
+  "candidate_check": 0,
+  "standard": 0,
+  "pow_limit": "000000000000290ef00000000000000000000000000000000000000000000000",
+  "checks": [
+    1024,
+    8336,
+    128
+  ],
+  "scenarios": {
+    "0.5": {
+      "blocks": 1200,
+      "initial_mean_s": 240,
+      "stable_from_height": 148,
+      "blocks_after_bootstrap": 1,
+      "elapsed_after_bootstrap_s": 120.0003172029028,
+      "final_144_mean_s": 120,
+      "max_interval_s": 240,
+      "max_future_s": 0,
+      "stalled": false,
+      "final_bits": "1a0521de"
+    },
+    "1": {
+      "blocks": 1200,
+      "initial_mean_s": 120,
+      "stable_from_height": 148,
+      "blocks_after_bootstrap": 1,
+      "elapsed_after_bootstrap_s": 120.0003172027973,
+      "final_144_mean_s": 120,
+      "max_interval_s": 120,
+      "max_future_s": 0,
+      "stalled": false,
+      "final_bits": "1a0290ef"
+    },
+    "2": {
+      "blocks": 1200,
+      "initial_mean_s": 60,
+      "stable_from_height": 148,
+      "blocks_after_bootstrap": 1,
+      "elapsed_after_bootstrap_s": 120.00103075146035,
+      "final_144_mean_s": 120,
+      "max_interval_s": 121,
+      "max_future_s": 0,
+      "stalled": false,
+      "final_bits": "1a01487c"
+    },
+    "10": {
+      "blocks": 1200,
+      "initial_mean_s": 12,
+      "stable_from_height": 292,
+      "blocks_after_bootstrap": 145,
+      "elapsed_after_bootstrap_s": 7092.48776249302,
+      "final_144_mean_s": 120,
+      "max_interval_s": 121,
+      "max_future_s": 0,
+      "stalled": false,
+      "final_bits": "1941b094"
+    }
+  }
+}

@@ -1,0 +1,118 @@
++ git rev-parse HEAD
+f21204d9ad874a394ab69a3426192ab6ace32ad6
++ git diff --exit-code HEAD
++ grep -nE '396[678][23]|xchain-pq-.*v4' src/chainparamsbase.cpp
+16:const std::string CBaseChainParams::XCHAIN_PQ = "xchain-pq-v4";
+17:const std::string CBaseChainParams::XCHAIN_FAST = "xchain-pq-fast-v4";
+18:const std::string CBaseChainParams::XCHAIN_LOAD = "xchain-pq-load-v4";
+36:        return std::make_unique<CBaseChainParams>(39682, chain);
+38:        return std::make_unique<CBaseChainParams>(39672, chain);
+40:        return std::make_unique<CBaseChainParams>(39662, chain);
++ sed -n 1586,1621p src/chainparams.cpp
+class XChainPQParams final : public CChainParams {
+public:
+    explicit XChainPQParams(const std::string& id) {
+        const bool load = id == CBaseChainParams::XCHAIN_LOAD;
+        const bool fast = load || id == CBaseChainParams::XCHAIN_FAST;
+        strNetworkID = id;
+        using Magic = CMessageHeader::MessageMagic;
+        netMagic = load ? Magic{0xf2, 0xf9, 0x3b, 0x1d} :
+                   fast ? Magic{0x87, 0xb2, 0x8d, 0x6c} : Magic{0x2d, 0x99, 0xc4, 0xad};
+        diskMagic = load ? Magic{0x1d, 0x23, 0x5c, 0xde} :
+                    fast ? Magic{0x03, 0x90, 0x6a, 0xac} : Magic{0x37, 0xfc, 0x15, 0x2b};
+        nDefaultPort = load ? 39683 : fast ? 39673 : 39663;
+        nPruneAfterHeight = 1000;
+        base58Prefixes[PUBKEY_ADDRESS] = {0x37};
+        base58Prefixes[SCRIPT_ADDRESS] = {0x75};
+        base58Prefixes[SECRET_KEY] = {0xb1};
+        base58Prefixes[EXT_PUBLIC_KEY] = {0x58, 0x50, 0x51, 0x02};
+        base58Prefixes[EXT_SECRET_KEY] = {0x58, 0x50, 0x52, 0x02};
+        consensus.subsidyFrequency = 5;
+        consensus.coinbaseMaturity = 5 * COINBASE_MATURITY;
+        consensus.nSubsidyHalvingInterval = 210000 * consensus.subsidyFrequency;
+        consensus.BIP34Height = consensus.BIP65Height = consensus.BIP66Height = 1;
+        consensus.BIP34Hash = uint256();
+        consensus.CSVHeight = consensus.genesisHeight = 1;
+        consensus.chronicleHeight = 1;
+        consensus.p2shHeight = P2SH_ACTIVATION_REGTEST;
+        consensus.uahfHeight = 0;
+        consensus.powLimit = fast
+            ? uint256S("1fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff")
+            : ArithToUint256(arith_uint256().SetCompact(0x1a0290ef) << 4);
+        consensus.nPowTargetSpacing = 120;
+        // Cash DAA requires the first median endpoint at height >= 3
+        // and a full 144-block sample. Bootstrap at the genesis target.
+        consensus.daaHeight = 147;
+        consensus.nPowTargetTimespan = 2016 * consensus.nPowTargetSpacing;
+        consensus.fPowAllowMinDifficultyBlocks = false;
++ sed -n 157,181p src/bitcoind.cpp
+        }
+    } else {
+        gArgs.ForceSetArg("-connect", "0");
+    }
+
+    if (!fast && gArgs.GetArg("-pqgenesis", "").empty())
+        throw std::runtime_error("Closed PQ v4 requires a mined -pqgenesis seal");
+    // Pin an independently supplied identity before opening the data directory.
+    // The loopback chains have fixed genesis blocks and may opt in for testing.
+    if (!fast || gArgs.IsArgSet("-pqexpected")) {
+        const auto expected = gArgs.GetArg("-pqexpected", "");
+        if (expected.size() != 64 ||
+            expected.find_first_not_of("0123456789abcdef") != std::string::npos)
+            throw std::runtime_error("请用 -pqexpected 显式指定经独立核对的预期创世指纹（64 位小写十六进制）");
+        const auto chain = CreateChainParams(ChainNameFromCommandLine());
+        const auto& genesis = chain->GenesisBlock();
+        const auto actual = genesis.GetHash().GetHex();
+        if (actual != expected)
+            throw std::runtime_error("创世指纹不一致，拒绝启动。本机=" + actual + " 预期=" + expected);
+        // The pool checks the 24-hour deadline against actual chain height.
+        // A restart must not assume that an existing chain is still at height 0.
+        if (!fast && genesis.GetBlockTime() > GetTime())
+            throw std::runtime_error("创世时间在未来，请等本机时钟自然追上，不要改系统时间或证明");
+    }
+
++ grep -nE 'old binary|'\''m1'\'':' xchain/round7/peers.py
+21:    'm1': ('91d69a8', '361099d0d4fce99b4dd77547f7e5a76d703fc81e0024de09906be832ee920f8c'),
+213:        check(sha256(path.read_bytes()).hexdigest() == expected, 'old binary ' + key)
++ sed -n 60,87p xchain/round7/identity.py
+    link = link[2:-2]
+    old = flags[flags.index('-o')+1]
+    assert old.endswith('/bitcoind.cpp.o') and link.count(old)==1
+    assert link[link.index('-o')+1]=='src/bitcoind'
+    obj,exe = folder/'identity.o',folder/'identity'
+    link[link.index(old)] = obj
+    link[link.index('-o')+1] = exe
+    subprocess.run([*flags[:flags.index('-MD')],'-c',Path(__file__).with_suffix('.cpp').resolve(),
+                    '-o',obj],cwd=build,check=True)
+    subprocess.run(link,cwd=build,check=True)
+    return subprocess.check_output([exe],cwd=folder,text=True).splitlines()
+
+
+def run(build):
+    before = sha256((build/'src/bitcoind').read_bytes()).hexdigest()
+    current, old = derive(), registry()
+    historical = {v[k] for v in old for k in ('net','disk')}
+    values = [v[k] for v in current.values() for k in ('net','disk')]
+    assert len(values)==len(set(values))==6 and historical.isdisjoint(values)
+    assert header(0,0,bytes(8)).hex()==current['closed']['unsealed_header']
+    assert [(current[n]['network'],current[n]['genesis']) for n in ('fast','load')]==[
+        (pq_network.FAST_NAME,pq_network.FAST_HASH),(pq_network.LOAD_NAME,pq_network.LOAD_HASH)]
+    with TemporaryDirectory() as tmp:
+        rows = inspect(build, Path(tmp).resolve())
+    assert len(rows)==3
+    for kind,line,port in zip(('closed','fast','load'),rows,(39663,39673,39683)):
+        name,folder,p2p,rpc,net,disk,raw,digest,*rules = line.split('\t')
+        spec=current[kind]
++ cd /home/tester/xc-linux-release-r7
++ ninja -t commands bitcoind
++ tail -1
+: && /usr/bin/g++ -O2 -g0 -Wno-error=address -Wl,-z,relro -Wl,-z,now -Wl,-z,noexecstack -Wl,-z,nodlopen -Wl,-pie -Wl,--dependency-file=src/CMakeFiles/bitcoind.dir/link.d src/CMakeFiles/bitcoind.dir/bitcoind.cpp.o -o src/bitcoind  -Wl,-rpath,/home/tester/xc-deps/lib  src/libserver.a  src/librpcclient.a  -lrt  /usr/lib/aarch64-linux-gnu/libevent.so  src/libbitcoinconsensus.a  src/libcommon.a  src/secp256k1/src/libsecp256k1.a  /home/tester/xc-deps/lib/libcrypto.so  src/leveldb/libleveldb.a  src/leveldb/crc32c/libcrc32c.a  /usr/lib/aarch64-linux-gnu/libevent_pthreads.so  src/libutil.a  src/univalue/libunivalue.a  src/crypto/libcrypto.a  /home/tester/xc-deps/lib/libcrypto.so  /usr/lib/aarch64-linux-gnu/libboost_chrono.so.1.83.0  /usr/lib/aarch64-linux-gnu/libboost_filesystem.so.1.83.0  /usr/lib/aarch64-linux-gnu/libboost_program_options.so.1.83.0  /usr/lib/aarch64-linux-gnu/libboost_thread.so.1.83.0  /usr/lib/aarch64-linux-gnu/libboost_atomic.so.1.83.0 && :
++ nm -AC src/libcommon.a src/libbitcoinconsensus.a src/libserver.a
++ grep -E '( U | T )CMutableTransaction::CMutableTransaction\(\)$'
++ grep -E ' T |:chainparams.cpp.o:'
++ head -20
+src/libcommon.a:chainparams.cpp.o:                 U CMutableTransaction::CMutableTransaction()
+src/libbitcoinconsensus.a:transaction.cpp.o:0000000000000000 T CMutableTransaction::CMutableTransaction()
+src/libbitcoinconsensus.a:transaction.cpp.o:0000000000000000 T CMutableTransaction::CMutableTransaction()
++ sha256sum src/bitcoind
+968c1fc37b8ac337c34b25a8c59791c1c069ecbadd0ddaa7cd0164caa283d71c  src/bitcoind

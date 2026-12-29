@@ -1,0 +1,213 @@
+lo               UNKNOWN        127.0.0.1/8 ::1/128
+f21204d9ad874a394ab69a3426192ab6ace32ad6
+LAB=/home/tester/r7lab.eWuvVBho
+start 2026-12-29T15:05:20Z logs/source.diff
+2026-12-29T15:05:20Z	2026-12-29T15:05:20Z	logs/source.diff	0
+start 2026-12-29T15:05:20Z logs/upstream.tsv
+2026-12-29T15:05:20Z	2026-12-29T15:05:20Z	logs/upstream.tsv	0
+start 2026-12-29T15:05:20Z logs/unchanged.txt
+2026-12-29T15:05:20Z	2026-12-29T15:05:20Z	logs/unchanged.txt	0
+start 2026-12-29T15:05:20Z derive.json
+2026-12-29T15:05:20Z	2026-12-29T15:05:20Z	derive.json	0
+start 2026-12-29T15:05:20Z tests/clock.txt
+2026-12-29T15:05:20Z	2026-12-29T15:05:21Z	tests/clock.txt	0
+start 2026-12-29T15:05:21Z tests/time_auth.txt
+2026-12-29T15:05:21Z	2026-12-29T15:05:25Z	tests/time_auth.txt	0
+start 2026-12-29T15:05:25Z clock6/window.jsonl
+2026-12-29T15:05:25Z	2026-12-29T15:05:25Z	clock6/window.jsonl	0
+start 2026-12-29T15:05:25Z clock6/wait.txt
+2026-12-29T15:05:25Z	2026-12-29T15:05:29Z	clock6/wait.txt	0
+start 2026-12-29T15:05:29Z tests/genesis.txt
+2026-12-29T15:05:29Z	2026-12-29T15:05:29Z	tests/genesis.txt	0
+start 2026-12-29T15:05:29Z tests/time_identity.txt
+2026-12-29T15:05:29Z	2026-12-29T15:05:29Z	tests/time_identity.txt	0
+start 2026-12-29T15:05:29Z tests/identity.txt
+2026-12-29T15:05:29Z	2026-12-29T15:05:29Z	tests/identity.txt	0
+start 2026-12-29T15:05:29Z tests/pool.txt
+2026-12-29T15:05:29Z	2026-12-29T15:05:31Z	tests/pool.txt	0
+start 2026-12-29T15:05:31Z tests/backup.txt
+2026-12-29T15:05:31Z	2026-12-29T15:05:34Z	tests/backup.txt	0
+start 2026-12-29T15:05:34Z tests/backup6/field.txt
+2026-12-29T15:05:34Z	2026-12-29T15:06:16Z	tests/backup6/field.txt	0
+start 2026-12-29T15:06:16Z tests/directory.jsonl
+2026-12-29T15:06:16Z	2026-12-29T15:06:17Z	tests/directory.jsonl	0
+start 2026-12-29T15:06:17Z tests/compactsize.txt
+2026-12-29T15:06:17Z	2026-12-29T15:06:17Z	tests/compactsize.txt	0
+start 2026-12-29T15:06:17Z sdk6/networks.json
+2026-12-29T15:06:17Z	2026-12-29T15:06:17Z	sdk6/networks.json	0
+start 2026-12-29T15:06:17Z sdk6/interop.json
+2026-12-29T15:06:17Z	2026-12-29T15:06:18Z	sdk6/interop.json	0
+start 2026-12-29T15:06:18Z logs/m3-build.txt
+2026-12-29T15:06:18Z	2026-12-29T15:06:18Z	logs/m3-build.txt	0
+start 2026-12-29T15:06:18Z sdk6/m3-js.json
+2026-12-29T15:06:18Z	2026-12-29T15:06:19Z	sdk6/m3-js.json	0
+start 2026-12-29T15:06:19Z legacy7/field.json
+2026-12-29T15:06:19Z	2026-12-29T15:06:21Z	legacy7/field.json	0
+start 2026-12-29T15:06:21Z legacy7/workers.json
+2026-12-29T15:06:21Z	2026-12-29T15:06:23Z	legacy7/workers.json	0
+start 2026-12-29T15:06:23Z logs/m2-build.txt
+2026-12-29T15:06:23Z	2026-12-29T15:06:23Z	logs/m2-build.txt	0
+start 2026-12-29T15:06:23Z logs/web-build.txt
+2026-12-29T15:06:23Z	2026-12-29T15:06:23Z	logs/web-build.txt	0
+start 2026-12-29T15:06:23Z logs/wallet-build.txt
+2026-12-29T15:06:23Z	2026-12-29T15:06:23Z	logs/wallet-build.txt	0
+start 2026-12-29T15:06:23Z logs/worker-build.txt
+2026-12-29T15:06:23Z	2026-12-29T15:06:24Z	logs/worker-build.txt	0
+start 2026-12-29T15:06:24Z wallet/worker.json
+2026-12-29T15:06:24Z	2026-12-29T15:06:26Z	wallet/worker.json	0
+start 2026-12-29T15:06:26Z logs/transfer-build.txt
+2026-12-29T15:06:26Z	2026-12-29T15:06:26Z	logs/transfer-build.txt	0
+start 2026-12-29T15:06:26Z r8/transfer.json
+2026-12-29T15:06:26Z	2026-12-29T15:06:26Z	r8/transfer.json	0
+start 2026-12-29T15:06:26Z logs/recovery-build.txt
+2026-12-29T15:06:26Z	2026-12-29T15:06:26Z	logs/recovery-build.txt	0
+start 2026-12-29T15:06:26Z r8/recovery.json
+2026-12-29T15:06:26Z	2026-12-29T15:06:26Z	r8/recovery.json	0
+start 2026-12-29T15:06:26Z wallet/capacity.json
+2026-12-29T15:06:26Z	2026-12-29T15:06:41Z	wallet/capacity.json	0
+start 2026-12-29T15:06:41Z wallet/full-import.json
+2026-12-29T15:06:41Z	2026-12-29T15:06:57Z	wallet/full-import.json	0
+start 2026-12-29T15:06:57Z logs/m2-browser.log
+2026-12-29T15:06:57Z	2026-12-29T15:07:03Z	logs/m2-browser.log	0
+start 2026-12-29T15:07:03Z cpp/startup.json
+2026-12-29T15:07:03Z	2026-12-29T15:07:05Z	cpp/startup.json	0
+start 2026-12-29T15:07:05Z identity.json
+2026-12-29T15:07:05Z	2026-12-29T15:07:06Z	identity.json	1
+  File "/home/tester/r7/xchain/round7/identity.py", line 106, in <module>
+    run(parser.parse_args().build.resolve())
+  File "/home/tester/r7/xchain/round7/identity.py", line 83, in run
+    rows = inspect(build, Path(tmp).resolve())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/tester/r7/xchain/round7/identity.py", line 69, in inspect
+    subprocess.run(link,cwd=build,check=True)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/usr/bin/g++', '-O2', '-g0', '-Wno-error=address', '-Wl,-z,relro', '-Wl,-z,now', '-Wl,-z,noexecstack', '-Wl,-z,nodlopen', '-Wl,-pie', '-Wl,--dependency-file=src/CMakeFiles/bitcoind.dir/link.d', PosixPath('/home/tester/r7lab.eWuvVBho/tmpxoxw6cvc/identity.o'), '-o', PosixPath('/home/tester/r7lab.eWuvVBho/tmpxoxw6cvc/identity'), '-Wl,-rpath,/home/tester/xc-deps/lib', 'src/libserver.a', 'src/librpcclient.a', '-lrt', '/usr/lib/aarch64-linux-gnu/libevent.so', 'src/libbitcoinconsensus.a', 'src/libcommon.a', 'src/secp256k1/src/libsecp256k1.a', '/home/tester/xc-deps/lib/libcrypto.so', 'src/leveldb/libleveldb.a', 'src/leveldb/crc32c/libcrc32c.a', '/usr/lib/aarch64-linux-gnu/libevent_pthreads.so', 'src/libutil.a', 'src/univalue/libunivalue.a', 'src/crypto/libcrypto.a', '/home/tester/xc-deps/lib/libcrypto.so', '/usr/lib/aarch64-linux-gnu/libboost_chrono.so.1.83.0', '/usr/lib/aarch64-linux-gnu/libboost_filesystem.so.1.83.0', '/usr/lib/aarch64-linux-gnu/libboost_program_options.so.1.83.0', '/usr/lib/aarch64-linux-gnu/libboost_thread.so.1.83.0', '/usr/lib/aarch64-linux-gnu/libboost_atomic.so.1.83.0']' returned non-zero exit status 1.
+start 2026-12-29T15:07:06Z chain/identity.jsonl
+2026-12-29T15:07:06Z	2026-12-29T15:07:08Z	chain/identity.jsonl	0
+start 2026-12-29T15:07:08Z chain/identity-third.jsonl
+2026-12-29T15:07:08Z	2026-12-29T15:07:10Z	chain/identity-third.jsonl	0
+start 2026-12-29T15:07:10Z chain/peers.jsonl
+2026-12-29T15:07:10Z	2026-12-29T15:07:12Z	chain/peers.jsonl	0
+start 2026-12-29T15:07:12Z peers7/target-0.jsonl
+2026-12-29T15:07:12Z	2026-12-29T15:07:12Z	peers7/target-0.jsonl	1
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/tester/r7/xchain/round7/peers.py", line 248, in <module>
+    main()
+  File "/home/tester/r7/xchain/round7/peers.py", line 213, in main
+    check(sha256(path.read_bytes()).hexdigest() == expected, 'old binary ' + key)
+  File "/home/tester/r7/xchain/m1/accept.py", line 32, in check
+    raise AssertionError(label)
+AssertionError: old binary m1
+start 2026-12-29T15:07:12Z peers7/target-1.jsonl
+2026-12-29T15:07:12Z	2026-12-29T15:07:12Z	peers7/target-1.jsonl	1
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/tester/r7/xchain/round7/peers.py", line 248, in <module>
+    main()
+  File "/home/tester/r7/xchain/round7/peers.py", line 213, in main
+    check(sha256(path.read_bytes()).hexdigest() == expected, 'old binary ' + key)
+  File "/home/tester/r7/xchain/m1/accept.py", line 32, in check
+    raise AssertionError(label)
+AssertionError: old binary m1
+start 2026-12-29T15:07:12Z logs/difficulty.txt
+2026-12-29T15:07:12Z	2026-12-29T15:07:15Z	logs/difficulty.txt	0
+start 2026-12-29T15:07:15Z sim/compare.json
+2026-12-29T15:07:15Z	2026-12-29T15:07:16Z	sim/compare.json	0
+start 2026-12-29T15:07:16Z sim/rewards.json
+2026-12-29T15:07:16Z	2026-12-29T15:07:19Z	sim/rewards.json	0
+start 2026-12-29T15:07:19Z credit/acceptance.jsonl
+2026-12-29T15:07:19Z	2026-12-29T15:07:25Z	credit/acceptance.jsonl	0
+start 2026-12-29T15:07:25Z chain/isolation.jsonl
+2026-12-29T15:07:25Z	2026-12-29T15:07:25Z	chain/isolation.jsonl	0
+start 2026-12-29T15:07:25Z chain/accept.jsonl
+2026-12-29T15:07:25Z	2026-12-29T15:07:31Z	chain/accept.jsonl	0
+start 2026-12-29T15:07:31Z chain/authorization.jsonl
+2026-12-29T15:07:31Z	2026-12-29T15:07:32Z	chain/authorization.jsonl	0
+start 2026-12-29T15:07:32Z chain/policy.jsonl
+2026-12-29T15:07:32Z	2026-12-29T15:07:34Z	chain/policy.jsonl	0
+start 2026-12-29T15:07:34Z chain/budget.jsonl
+2026-12-29T15:07:34Z	2026-12-29T15:07:36Z	chain/budget.jsonl	0
+start 2026-12-29T15:07:36Z chain/check_pool.jsonl
+2026-12-29T15:07:36Z	2026-12-29T15:08:09Z	chain/check_pool.jsonl	0
+start 2026-12-29T15:08:09Z chain/joint_node.jsonl
+2026-12-29T15:08:09Z	2026-12-29T15:08:12Z	chain/joint_node.jsonl	0
+start 2026-12-29T15:08:12Z chain/sdk_node.jsonl
+2026-12-29T15:08:12Z	2026-12-29T15:08:16Z	chain/sdk_node.jsonl	0
+start 2026-12-29T15:08:16Z chronicle/node.json
+2026-12-29T15:08:16Z	2026-12-29T15:08:17Z	chronicle/node.json	0
+start 2026-12-29T15:08:17Z node6/handshake.json
+2026-12-29T15:08:17Z	2026-12-29T15:08:34Z	node6/handshake.json	0
+start 2026-12-29T15:08:34Z legacy7/versions.json
+2026-12-29T15:08:34Z	2026-12-29T15:08:36Z	legacy7/versions.json	0
+start 2026-12-29T15:08:36Z legacy7/domains.json
+2026-12-29T15:08:36Z	2026-12-29T15:08:38Z	legacy7/domains.json	0
+start 2026-12-29T15:08:38Z chronicle/before.json
+2026-12-29T15:08:38Z	2026-12-29T15:08:39Z	chronicle/before.json	1
+  File "/home/tester/r7/xchain/round7/regress.py", line 73, in <module>
+    exercise(args,Path(tmp).resolve())
+  File "/home/tester/r7/xchain/round7/regress.py", line 56, in exercise
+    result = chronicle.run(args.build,old,list(chronicle.fixtures()))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/tester/r7lab.eWuvVBho/tmpqlihi0z0/xchain/round6/chronicle.py", line 85, in run
+  File "/home/tester/r7lab.eWuvVBho/tmpqlihi0z0/xchain/round6/chronicle.py", line 50, in build
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/usr/bin/g++', '-O2', '-g0', '-Wno-error=address', '-Wl,-z,relro', '-Wl,-z,now', '-Wl,-z,noexecstack', '-Wl,-z,nodlopen', '-Wl,-pie', '-Wl,--dependency-file=src/CMakeFiles/bitcoind.dir/link.d', '/home/tester/r7lab.eWuvVBho/chronicle-sxwvo8p9/chronicle.o', '-o', '/home/tester/r7lab.eWuvVBho/chronicle-sxwvo8p9/chronicle', '-Wl,-rpath,/home/tester/xc-deps/lib', 'src/libserver.a', 'src/librpcclient.a', '-lrt', '/usr/lib/aarch64-linux-gnu/libevent.so', 'src/libbitcoinconsensus.a', 'src/libcommon.a', 'src/secp256k1/src/libsecp256k1.a', '/home/tester/xc-deps/lib/libcrypto.so', 'src/leveldb/libleveldb.a', 'src/leveldb/crc32c/libcrc32c.a', '/usr/lib/aarch64-linux-gnu/libevent_pthreads.so', 'src/libutil.a', 'src/univalue/libunivalue.a', 'src/crypto/libcrypto.a', '/home/tester/xc-deps/lib/libcrypto.so', '/usr/lib/aarch64-linux-gnu/libboost_chrono.so.1.83.0', '/usr/lib/aarch64-linux-gnu/libboost_filesystem.so.1.83.0', '/usr/lib/aarch64-linux-gnu/libboost_program_options.so.1.83.0', '/usr/lib/aarch64-linux-gnu/libboost_thread.so.1.83.0', '/usr/lib/aarch64-linux-gnu/libboost_atomic.so.1.83.0']' returned non-zero exit status 1.
+start 2026-12-29T15:08:39Z verify6/0-before.jsonl
+2026-12-29T15:08:39Z	2026-12-29T15:08:43Z	verify6/0-before.jsonl	0
+start 2026-12-29T15:08:43Z verify6/1-before.jsonl
+2026-12-29T15:08:43Z	2026-12-29T15:08:59Z	verify6/1-before.jsonl	0
+start 2026-12-29T15:08:59Z policy6/before.jsonl
+2026-12-29T15:08:59Z	2026-12-29T15:09:02Z	policy6/before.jsonl	0
+start 2026-12-29T15:09:02Z chronicle/after.json
+2026-12-29T15:09:02Z	2026-12-29T15:09:04Z	chronicle/after.json	1
+    result = chronicle.run(args.build,old,list(chronicle.fixtures()))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/tester/r7/xchain/round6/chronicle.py", line 85, in run
+    executable=build(directory,folder,previous)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/tester/r7/xchain/round6/chronicle.py", line 50, in build
+    subprocess.run(link,cwd=directory,check=True)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/usr/bin/g++', '-O2', '-g0', '-Wno-error=address', '-Wl,-z,relro', '-Wl,-z,now', '-Wl,-z,noexecstack', '-Wl,-z,nodlopen', '-Wl,-pie', '-Wl,--dependency-file=src/CMakeFiles/bitcoind.dir/link.d', '/home/tester/r7lab.eWuvVBho/chronicle-22pavmtf/chronicle.o', '-o', '/home/tester/r7lab.eWuvVBho/chronicle-22pavmtf/chronicle', '-Wl,-rpath,/home/tester/xc-deps/lib', 'src/libserver.a', 'src/librpcclient.a', '-lrt', '/usr/lib/aarch64-linux-gnu/libevent.so', 'src/libbitcoinconsensus.a', 'src/libcommon.a', 'src/secp256k1/src/libsecp256k1.a', '/home/tester/xc-deps/lib/libcrypto.so', 'src/leveldb/libleveldb.a', 'src/leveldb/crc32c/libcrc32c.a', '/usr/lib/aarch64-linux-gnu/libevent_pthreads.so', 'src/libutil.a', 'src/univalue/libunivalue.a', 'src/crypto/libcrypto.a', '/home/tester/xc-deps/lib/libcrypto.so', '/usr/lib/aarch64-linux-gnu/libboost_chrono.so.1.83.0', '/usr/lib/aarch64-linux-gnu/libboost_filesystem.so.1.83.0', '/usr/lib/aarch64-linux-gnu/libboost_program_options.so.1.83.0', '/usr/lib/aarch64-linux-gnu/libboost_thread.so.1.83.0', '/usr/lib/aarch64-linux-gnu/libboost_atomic.so.1.83.0']' returned non-zero exit status 1.
+start 2026-12-29T15:09:04Z verify6/0-after.jsonl
+2026-12-29T15:09:04Z	2026-12-29T15:09:11Z	verify6/0-after.jsonl	0
+start 2026-12-29T15:09:11Z verify6/1-after.jsonl
+2026-12-29T15:09:11Z	2026-12-29T15:09:27Z	verify6/1-after.jsonl	0
+start 2026-12-29T15:09:27Z policy6/after.jsonl
+2026-12-29T15:09:27Z	2026-12-29T15:09:30Z	policy6/after.jsonl	0
+start 2026-12-29T15:09:30Z pool7/0-fifth.jsonl
+2026-12-29T15:09:30Z	2026-12-29T15:09:39Z	pool7/0-fifth.jsonl	0
+start 2026-12-29T15:09:39Z pool7/0-v4.jsonl
+2026-12-29T15:09:39Z	2026-12-29T15:09:48Z	pool7/0-v4.jsonl	0
+start 2026-12-29T15:09:48Z pool7/1-v4.jsonl
+2026-12-29T15:09:48Z	2026-12-29T15:10:32Z	pool7/1-v4.jsonl	0
+start 2026-12-29T15:10:32Z pool7/1-fifth.jsonl
+2026-12-29T15:10:32Z	2026-12-29T15:11:16Z	pool7/1-fifth.jsonl	0
+start 2026-12-29T15:11:16Z pool7/summary.json
+2026-12-29T15:11:16Z	2026-12-29T15:11:16Z	pool7/summary.json	0
+start 2026-12-29T15:11:16Z logs/bench-0.log
+2026-12-29T15:11:16Z	2026-12-29T15:11:21Z	logs/bench-0.log	0
+start 2026-12-29T15:11:21Z logs/bench-1.log
+2026-12-29T15:11:21Z	2026-12-29T15:11:47Z	logs/bench-1.log	0
+sampler exit 0
+start 2026-12-29T15:11:47Z logs/summarize.log
+2026-12-29T15:11:47Z	2026-12-29T15:11:47Z	logs/summarize.log	0
+start 2026-12-29T15:12:20Z logs/r8-browser.log
+2026-12-29T15:12:20Z	2026-12-29T15:13:04Z	logs/r8-browser.log	0
+start 2026-12-29T15:13:04Z logs/mac-74.txt
+2026-12-29T15:13:04Z	2026-12-29T15:13:04Z	logs/mac-74.txt	0
+start 2026-12-29T15:13:04Z logs/mac-verify.txt
+2026-12-29T15:13:04Z	2026-12-29T15:13:04Z	logs/mac-verify.txt	0
+Tue Dec 29 15:13:04 UTC 2026
+76 /home/tester/evidence/logs/status.tsv
+2026-12-29T15:07:05Z	2026-12-29T15:07:06Z	identity.json	1
+2026-12-29T15:07:12Z	2026-12-29T15:07:12Z	peers7/target-0.jsonl	1
+2026-12-29T15:07:12Z	2026-12-29T15:07:12Z	peers7/target-1.jsonl	1
+2026-12-29T15:08:38Z	2026-12-29T15:08:39Z	chronicle/before.json	1
+2026-12-29T15:09:02Z	2026-12-29T15:09:04Z	chronicle/after.json	1

@@ -1,0 +1,323 @@
+g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
+Copyright (C) 2023 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+uid=501(tester) gid=1000(tester) groups=1000(tester)
++ date -u
+Tue Dec 29 14:58:44 UTC 2026
++ ip -br address
+lo               UNKNOWN        127.0.0.1/8 ::1/128
+eth0             UP             192.168.5.15/24 metric 200 fe80::5055:55ff:fe61:71b7/64
+Lima SSH peer and local address
+192.168.5.2 41584 192.168.5.15 22
++ echo 'Lima SSH peer and local address'
++ echo '192.168.5.2 41584 192.168.5.15 22'
++ peer=192.168.5.2
++ [[ 192.168.5.2 == 192.168.5.* ]]
++ sudo nft -f -
++ sudo ip netns add xconly
++ sudo ip netns exec xconly ip link set lo up
++ sudo nft list table inet xchain_isolated
+table inet xchain_isolated {
+	chain output {
+		type filter hook output priority -50; policy drop;
+		oifname "lo" accept
+		ip daddr 192.168.5.2 tcp sport 22 ct state established accept
+		counter packets 0 bytes 0 reject with icmpx admin-prohibited
+	}
+
+	chain input {
+		type filter hook input priority -50; policy drop;
+		iifname "lo" accept
+		ip saddr 192.168.5.2 tcp dport 22 accept
+	}
+
+	chain forward {
+		type filter hook forward priority -50; policy drop;
+	}
+}
++ sudo ip netns exec xconly ip -br address
+lo               UNKNOWN        127.0.0.1/8 ::1/128
++ sudo ip netns exec xconly ip route show table all
+local 127.0.0.0/8 dev lo table local proto kernel scope host src 127.0.0.1
+local 127.0.0.1 dev lo table local proto kernel scope host src 127.0.0.1
+broadcast 127.255.255.255 dev lo table local proto kernel scope link src 127.0.0.1
+local ::1 dev lo table local proto kernel metric 0 pref medium
++ curl --noproxy '*' --connect-timeout 3 --max-time 5 -IsS https://1.1.1.1/
+curl: (7) Failed to connect to 1.1.1.1 port 443 after 0 ms: Couldn't connect to server
+guest blocked curl status=7
++ echo 'guest blocked curl status=7'
++ sudo ip netns exec xconly curl --noproxy '*' --connect-timeout 3 --max-time 5 -IsS https://1.1.1.1/
+curl: (7) Failed to connect to 1.1.1.1 port 443 after 0 ms: Couldn't connect to server
+xconly blocked curl status=7
++ echo 'xconly blocked curl status=7'
++ sudo nft list table inet xchain_isolated
+table inet xchain_isolated {
+	chain output {
+		type filter hook output priority -50; policy drop;
+		oifname "lo" accept
+		ip daddr 192.168.5.2 tcp sport 22 ct state established accept
+		counter packets 1 bytes 60 reject with icmpx admin-prohibited
+	}
+
+	chain input {
+		type filter hook input priority -50; policy drop;
+		iifname "lo" accept
+		ip saddr 192.168.5.2 tcp dport 22 accept
+	}
+
+	chain forward {
+		type filter hook forward priority -50; policy drop;
+	}
+}
++ date -u
+Tue Dec 29 14:58:45 UTC 2026
+table inet xchain_isolated {
+	chain output {
+		type filter hook output priority -50; policy drop;
+		oifname "lo" accept
+		ip daddr 192.168.5.2 tcp sport 22 ct state established accept
+		counter packets 1 bytes 60 reject with icmpx admin-prohibited
+	}
+
+	chain input {
+		type filter hook input priority -50; policy drop;
+		iifname "lo" accept
+		ip saddr 192.168.5.2 tcp dport 22 accept
+	}
+
+	chain forward {
+		type filter hook forward priority -50; policy drop;
+	}
+}
++ date -u
+Tue Dec 29 14:58:45 UTC 2026
++ sudo nft list table inet xchain_isolated
+table inet xchain_isolated {
+	chain output {
+		type filter hook output priority -50; policy drop;
+		oifname "lo" accept
+		ip daddr 192.168.5.2 tcp sport 22 ct state established accept
+		counter packets 1 bytes 60 reject with icmpx admin-prohibited
+	}
+
+	chain input {
+		type filter hook input priority -50; policy drop;
+		iifname "lo" accept
+		ip saddr 192.168.5.2 tcp dport 22 accept
+	}
+
+	chain forward {
+		type filter hook forward priority -50; policy drop;
+	}
+}
++ sudo ip netns exec xconly ip -br address
+lo               UNKNOWN        127.0.0.1/8 ::1/128
++ sudo ip netns exec xconly ip route show table all
+local 127.0.0.0/8 dev lo table local proto kernel scope host src 127.0.0.1
+local 127.0.0.1 dev lo table local proto kernel scope host src 127.0.0.1
+broadcast 127.255.255.255 dev lo table local proto kernel scope link src 127.0.0.1
+local ::1 dev lo table local proto kernel metric 0 pref medium
++ curl --noproxy '*' --connect-timeout 3 --max-time 5 -IsS https://1.1.1.1/
+curl: (7) Failed to connect to 1.1.1.1 port 443 after 0 ms: Couldn't connect to server
+guest blocked curl status=7
++ echo 'guest blocked curl status=7'
++ sudo ip netns exec xconly curl --noproxy '*' --connect-timeout 3 --max-time 5 -IsS https://1.1.1.1/
+curl: (7) Failed to connect to 1.1.1.1 port 443 after 0 ms: Couldn't connect to server
+xconly blocked curl status=7
++ echo 'xconly blocked curl status=7'
++ sudo nft list table inet xchain_isolated
+table inet xchain_isolated {
+	chain output {
+		type filter hook output priority -50; policy drop;
+		oifname "lo" accept
+		ip daddr 192.168.5.2 tcp sport 22 ct state established accept
+		counter packets 2 bytes 120 reject with icmpx admin-prohibited
+	}
+
+	chain input {
+		type filter hook input priority -50; policy drop;
+		iifname "lo" accept
+		ip saddr 192.168.5.2 tcp dport 22 accept
+	}
+
+	chain forward {
+		type filter hook forward priority -50; policy drop;
+	}
+}
++ date -u
+Tue Dec 29 14:58:45 UTC 2026
+uid=501(tester) gid=1000(tester) groups=1000(tester)
+lo               UNKNOWN        127.0.0.1/8 ::1/128
++ umask 077
++ cd /home/tester
+++ ip -o link show
+++ wc -l
++ test 1 = 1
+++ ip route
++ test -z ''
++ sha256sum -c host/bundle.sha256
+xchain-r7.bundle: OK
++ git clone -b dev/minimal-pq-bsv /home/tester/xchain-r7.bundle r7
+Cloning into 'r7'...
++ cd r7
+++ cat ../host/head.txt
++ git checkout --detach f21204d9ad874a394ab69a3426192ab6ace32ad6
+HEAD is now at f21204d PR #1 第七轮记录三网标识对照、现场清单、20 块入池计时及 Mac 隔离回归证据
++ git bundle verify ../xchain-r7.bundle
+The bundle contains these 7 refs:
+f21204d9ad874a394ab69a3426192ab6ace32ad6 refs/heads/dev/minimal-pq-bsv
+60ec8bf13ca12a1a9045217dd76c14254dc1374e refs/remotes/origin/HEAD
+60ec8bf13ca12a1a9045217dd76c14254dc1374e refs/remotes/origin/archive/old-16-item-lab
+f21204d9ad874a394ab69a3426192ab6ace32ad6 refs/remotes/origin/dev/minimal-pq-bsv
+60ec8bf13ca12a1a9045217dd76c14254dc1374e refs/remotes/origin/main
+0b0bc2eb0554f953aaade611cb7e0c1820b8785a refs/remotes/origin/review/bsv-v1.2.3
+f21204d9ad874a394ab69a3426192ab6ace32ad6 HEAD
+The bundle records a complete history.
+The bundle uses this hash algorithm: sha1
+../xchain-r7.bundle is okay
++ git fsck --full --no-dangling
++ git log --oneline -8
+f21204d PR #1 第七轮记录三网标识对照、现场清单、20 块入池计时及 Mac 隔离回归证据
+6249d3a PR #1 第七轮更换三网 v4 身份，补充新旧隔离和先入池再出块测量
+f0a33d0 PR #1 第六轮记录十项审查处理、13 项 macOS 回归与 60 份证据，注明 Linux 待补
+21a9d37 PR #1 第六轮按审查调整起链和成熟参数，完善验签、对时与钱包防回退
+b7127c0 PR #1 第五轮：记录六项验收、12 项 macOS 回归及 40 份原始证据
+ad31ba2 PR #1 第五轮：补测创世时间，核对双机时钟与身份，区分旧钱包提示并补 Linux 构建说明
+a17ead1 PR #1 Linux 补测：记录三版正式构建和 12 项回归结果
+f715499 PR #1 Linux 回归：记录 ARM64 节点编译失败、独立测试与隔离证据
++ for rev in 6249d3a f21204d 21a9d37 b7127c0 f0a33d0 e7afdba 9301b8b 91e121b 91d69a8 9345d1b 0b0bc2e
++ git rev-parse '6249d3a^{commit}'
+6249d3a129601121bb16153b4da0d475ec26291a
++ for rev in 6249d3a f21204d 21a9d37 b7127c0 f0a33d0 e7afdba 9301b8b 91e121b 91d69a8 9345d1b 0b0bc2e
++ git rev-parse 'f21204d^{commit}'
+f21204d9ad874a394ab69a3426192ab6ace32ad6
++ for rev in 6249d3a f21204d 21a9d37 b7127c0 f0a33d0 e7afdba 9301b8b 91e121b 91d69a8 9345d1b 0b0bc2e
++ git rev-parse '21a9d37^{commit}'
+21a9d37ce53ff3860c332a8b961c8dbb8f19582c
++ for rev in 6249d3a f21204d 21a9d37 b7127c0 f0a33d0 e7afdba 9301b8b 91e121b 91d69a8 9345d1b 0b0bc2e
++ git rev-parse 'b7127c0^{commit}'
+b7127c0c26a95a27e66507fe192cf816dad37983
++ for rev in 6249d3a f21204d 21a9d37 b7127c0 f0a33d0 e7afdba 9301b8b 91e121b 91d69a8 9345d1b 0b0bc2e
++ git rev-parse 'f0a33d0^{commit}'
+f0a33d0613256e688f3005f8f5ed41aafcba2e51
++ for rev in 6249d3a f21204d 21a9d37 b7127c0 f0a33d0 e7afdba 9301b8b 91e121b 91d69a8 9345d1b 0b0bc2e
++ git rev-parse 'e7afdba^{commit}'
+e7afdba7bcc4a82c9e4db4e7dba98ed071fa5c31
++ for rev in 6249d3a f21204d 21a9d37 b7127c0 f0a33d0 e7afdba 9301b8b 91e121b 91d69a8 9345d1b 0b0bc2e
++ git rev-parse '9301b8b^{commit}'
+9301b8b2d6f5252bb212c96d5463fe62bf59b1fa
++ for rev in 6249d3a f21204d 21a9d37 b7127c0 f0a33d0 e7afdba 9301b8b 91e121b 91d69a8 9345d1b 0b0bc2e
++ git rev-parse '91e121b^{commit}'
+91e121b0e06275af5bcf8bd5b3a6cd1af1e0a28f
++ for rev in 6249d3a f21204d 21a9d37 b7127c0 f0a33d0 e7afdba 9301b8b 91e121b 91d69a8 9345d1b 0b0bc2e
++ git rev-parse '91d69a8^{commit}'
+91d69a8eded55805dd82f173aeeb2d5f4bc71b68
++ for rev in 6249d3a f21204d 21a9d37 b7127c0 f0a33d0 e7afdba 9301b8b 91e121b 91d69a8 9345d1b 0b0bc2e
++ git rev-parse '9345d1b^{commit}'
+9345d1b5e98a0a22ce7d7b1a5a8bdbf9250c6043
++ for rev in 6249d3a f21204d 21a9d37 b7127c0 f0a33d0 e7afdba 9301b8b 91e121b 91d69a8 9345d1b 0b0bc2e
++ git rev-parse '0b0bc2e^{commit}'
+0b0bc2eb0554f953aaade611cb7e0c1820b8785a
++ git worktree add --detach ../sixth 21a9d37
+Preparing worktree (detached HEAD 21a9d37)
+HEAD is now at 21a9d37 PR #1 第六轮按审查调整起链和成熟参数，完善验签、对时与钱包防回退
++ git worktree add --detach ../fifth b7127c0
+Preparing worktree (detached HEAD b7127c0)
+HEAD is now at b7127c0 PR #1 第五轮：记录六项验收、12 项 macOS 回归及 40 份原始证据
++ git worktree add --detach ../third e7afdba
+Preparing worktree (detached HEAD e7afdba)
+HEAD is now at e7afdba PR #1 第三轮：按 234 TH/s 定标起链难度，隔离压测并补齐本机验收与联调材料
++ git worktree add --detach ../v2 9301b8b
+Preparing worktree (detached HEAD 9301b8b)
+HEAD is now at 9301b8b 完成 PR #1 六项修复及封闭本机验收，保留私链验收门槛
++ git worktree add --detach ../m1 91d69a8
+Preparing worktree (detached HEAD 91d69a8)
+HEAD is now at 91d69a8 M1: Isolate the BSV test chain and enforce native ML-DSA-44 spending
++ git worktree add --detach ../m2 9345d1b
+Preparing worktree (detached HEAD 9345d1b)
+HEAD is now at 9345d1b M2: Integrate peer, mining, SDK, wallet and two-party signing tests
++ git worktree add --detach ../fourth 91e121b
+Preparing worktree (detached HEAD 91e121b)
+HEAD is now at 91e121b PR #1 第四轮：核对创世时间与身份，拒绝缺失签字历史的旧备份
++ git worktree list
+/home/tester/r7      f21204d (detached HEAD)
+/home/tester/fifth   b7127c0 (detached HEAD)
+/home/tester/fourth  91e121b (detached HEAD)
+/home/tester/m1      91d69a8 (detached HEAD)
+/home/tester/m2      9345d1b (detached HEAD)
+/home/tester/sixth   21a9d37 (detached HEAD)
+/home/tester/third   e7afdba (detached HEAD)
+/home/tester/v2      9301b8b (detached HEAD)
++ for tree in r7 sixth fifth third v2 m1 m2 fourth
++ git -C /home/tester/r7 diff --exit-code HEAD
++ git -C /home/tester/r7 rev-parse HEAD
+f21204d9ad874a394ab69a3426192ab6ace32ad6
++ for tree in r7 sixth fifth third v2 m1 m2 fourth
++ git -C /home/tester/sixth diff --exit-code HEAD
++ git -C /home/tester/sixth rev-parse HEAD
+21a9d37ce53ff3860c332a8b961c8dbb8f19582c
++ for tree in r7 sixth fifth third v2 m1 m2 fourth
++ git -C /home/tester/fifth diff --exit-code HEAD
++ git -C /home/tester/fifth rev-parse HEAD
+b7127c0c26a95a27e66507fe192cf816dad37983
++ for tree in r7 sixth fifth third v2 m1 m2 fourth
++ git -C /home/tester/third diff --exit-code HEAD
++ git -C /home/tester/third rev-parse HEAD
+e7afdba7bcc4a82c9e4db4e7dba98ed071fa5c31
++ for tree in r7 sixth fifth third v2 m1 m2 fourth
++ git -C /home/tester/v2 diff --exit-code HEAD
++ git -C /home/tester/v2 rev-parse HEAD
+9301b8b2d6f5252bb212c96d5463fe62bf59b1fa
++ for tree in r7 sixth fifth third v2 m1 m2 fourth
++ git -C /home/tester/m1 diff --exit-code HEAD
++ git -C /home/tester/m1 rev-parse HEAD
+91d69a8eded55805dd82f173aeeb2d5f4bc71b68
++ for tree in r7 sixth fifth third v2 m1 m2 fourth
++ git -C /home/tester/m2 diff --exit-code HEAD
++ git -C /home/tester/m2 rev-parse HEAD
+9345d1b5e98a0a22ce7d7b1a5a8bdbf9250c6043
++ for tree in r7 sixth fifth third v2 m1 m2 fourth
++ git -C /home/tester/fourth diff --exit-code HEAD
++ git -C /home/tester/fourth rev-parse HEAD
+91e121b0e06275af5bcf8bd5b3a6cd1af1e0a28f
++ git diff --stat f21204d HEAD
++ git diff --stat 6249d3a HEAD -- src xchain
++ git diff --exit-code 0b0bc2e HEAD -- src/leveldb/crc32c/src/crc32c_arm64_check.h src/leveldb/crc32c/CMakeLists.txt
++ date -u
+Tue Dec 29 14:58:48 UTC 2026
++ umask 077
++ cd /home/tester
++ mkdir -p evidence/build
++ ip -br address
+lo               UNKNOWN        127.0.0.1/8 ::1/128
+++ ls /sys/class/net
+++ wc -l
++ test 1 -ge 1
+++ ip -o link show
+++ wc -l
++ test 1 = 1
+++ ip route
++ test -z ''
++ tar xzf deps/openssl-3.6.5.tar.gz
++ cd openssl-3.6.5
++ ./Configure linux-aarch64 --prefix=/home/tester/xc-deps --openssldir=/home/tester/xc-deps/ssl --libdir=lib shared no-tests -Wl,-rpath,/home/tester/xc-deps/lib
++ make -j16
++ make install_sw
++ /home/tester/xc-deps/bin/openssl version -a
+OpenSSL 3.6.5 29 Sep 2026 (Library: OpenSSL 3.6.5 29 Sep 2026)
+built on: Tue Dec 29 14:58:54 2026 UTC
+platform: linux-aarch64
+options:  bn(64,64)
+compiler: gcc -fPIC -pthread -Wa,--noexecstack -Wall -O3 -DOPENSSL_USE_NODELETE -DOPENSSL_PIC -DOPENSSL_BUILDING_OPENSSL -DNDEBUG
+OPENSSLDIR: "/home/tester/xc-deps/ssl"
+ENGINESDIR: "/home/tester/xc-deps/lib/engines-3"
+MODULESDIR: "/home/tester/xc-deps/lib/ossl-modules"
+Seeding source: os-specific
+CPUINFO: OPENSSL_armcap=0x8fd
++ /home/tester/xc-deps/bin/openssl list -signature-algorithms
++ grep ML-DSA-44
+  { 2.16.840.1.101.3.4.3.17, id-ml-dsa-44, ML-DSA-44, MLDSA44 } @ default
++ sha256sum /home/tester/xc-deps/lib/libcrypto.so.3
+f9bf44c3a0169743df28adc58f5478aa22bf134797357dd19b29c1de072a45b3  /home/tester/xc-deps/lib/libcrypto.so.3

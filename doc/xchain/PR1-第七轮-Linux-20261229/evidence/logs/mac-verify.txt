@@ -1,0 +1,2 @@
+{"cases": 4, "matched_bits": 4800, "proof_of_work": false, "source": "synthetic node timestamp series"}
+{"evidence_verified": 74, "macos": true, "linux": null, "real_closed_genesis": null, "historical_frames": 24, "cross_network_frames": 2, "pooled_transactions": 93600}

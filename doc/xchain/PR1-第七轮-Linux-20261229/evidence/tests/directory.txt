@@ -1,0 +1,6 @@
+test_round_three_layout (xchain.round5.wallet_directory.LegacyFolder.test_round_three_layout) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.372s
+
+OK

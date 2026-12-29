@@ -1,0 +1,28 @@
+test_missing_or_disagreeing_operators (xchain.round5.identity_tests.IdentityChecks.test_missing_or_disagreeing_operators) ... 模拟拒绝 缺少两人独立录入的最终指纹，停止联调
+模拟拒绝 缺少两人独立录入的最终指纹，停止联调
+模拟拒绝 缺少两人独立录入的最终指纹，停止联调
+模拟拒绝 甲最终指纹缺失或格式错误，须输入完整的 64 位小写十六进制指纹
+模拟拒绝 乙最终指纹缺失或格式错误，须输入完整的 64 位小写十六进制指纹
+模拟拒绝 甲最终指纹缺失或格式错误，须输入完整的 64 位小写十六进制指纹
+模拟拒绝 乙最终指纹缺失或格式错误，须输入完整的 64 位小写十六进制指纹
+模拟拒绝 两人最终指纹不同，甲 fa45481ceaff1467cb195db382c55675829213270b910be7653404a832e187a1，乙 0000000000000000000000000000000000000000000000000000000000000002，停止联调
+ok
+test_operator_calculation_and_compare (xchain.round5.identity_tests.IdentityChecks.test_operator_calculation_and_compare) ... 模拟一致 请独立记录最终指纹 fa45481ceaff1467cb195db382c55675829213270b910be7653404a832e187a1
+A、B、本机节点和独立预期创世指纹一致 0000000000000000000000000000000000000000000000000000000000000001 两份证明文件 SHA-256 一致 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 两人最终指纹核对通过 fa45481ceaff1467cb195db382c55675829213270b910be7653404a832e187a1
+ok
+test_pool_rechecks_paper_digest_after_password (xchain.round5.identity_tests.IdentityChecks.test_pool_rechecks_paper_digest_after_password) ... A、B、本机节点和独立预期创世指纹一致 0000000000000000000000000000000000000000000000000000000000000001 两份证明文件 SHA-256 一致 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 两人最终指纹核对通过 fa45481ceaff1467cb195db382c55675829213270b910be7653404a832e187a1
+口令后重新比对，未监听 最终指纹不一致，两人记录 fa45481ceaff1467cb195db382c55675829213270b910be7653404a832e187a1，本机重算 e45937cad93e99e9a468762c20625241ad9f51ec87786460d3323a7fd6d01854，停止联调
+ok
+test_reject_noncanonical_or_legacy_encoding (xchain.round5.identity_tests.IdentityChecks.test_reject_noncanonical_or_legacy_encoding) ... ok
+test_rewritten_record_and_hash (xchain.round5.identity_tests.IdentityChecks.test_rewritten_record_and_hash) ... 模拟拒绝 最终指纹不一致，两人记录 fa45481ceaff1467cb195db382c55675829213270b910be7653404a832e187a1，本机重算 e45937cad93e99e9a468762c20625241ad9f51ec87786460d3323a7fd6d01854，停止联调
+模拟拒绝 最终指纹不一致，两人记录 fa45481ceaff1467cb195db382c55675829213270b910be7653404a832e187a1，本机重算 f5543f202f8cce9a7fb86ef55114fc59dfb3bf10416aa9e065938570295a43de，停止联调
+ok
+test_stale_attached_hash (xchain.round5.identity_tests.IdentityChecks.test_stale_attached_hash) ... 模拟拒绝 B 机记录指纹不一致，附带 d193cd79e5355c8270ebc30424f942c4c954a2ee241be05443daad50c7dfb32f，重算 9f42cd7d3f383c1350ae97b99e19a83026d6e45a2168e7b0ca46924cff5d42e5，停止联调
+模拟拒绝 B 机记录指纹不一致，附带 d193cd79e5355c8270ebc30424f942c4c954a2ee241be05443daad50c7dfb32f，重算 01ab278749965dd3a455be7f0d2e0273d6b41b543e71221fb494a93384f61e9c，停止联调
+模拟拒绝 B 机记录指纹不一致，附带 d193cd79e5355c8270ebc30424f942c4c954a2ee241be05443daad50c7dfb32f，重算 c9a22bb50c284e78ec5b3fa69e5d8fed25d30aba0bc95823b5ca60f6237020cc，停止联调
+ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.016s
+
+OK

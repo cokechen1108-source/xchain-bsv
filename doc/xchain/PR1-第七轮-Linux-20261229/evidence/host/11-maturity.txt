@@ -1,0 +1,3 @@
+src/chainparams.cpp:1605:        consensus.coinbaseMaturity = 5 * COINBASE_MATURITY;
+src/consensus/consensus.h:75:static const int COINBASE_MATURITY = 100;
+src/consensus/params.h:21:    int coinbaseMaturity{COINBASE_MATURITY};

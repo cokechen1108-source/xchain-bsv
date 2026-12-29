@@ -1,0 +1,156 @@
+from pathlib import Path
+exec(Path('qa-common.py').read_text())
+import statistics
+build=js(Path('build.json'))
+daemon=build['r7']['programs']['bitcoind']['sha256']
+verdict={}
+def record(name,status,**data):
+ verdict[name]=dict(matches=bool(status),**data)
+ if not status: print('review:',name)
+def data(name,base=linux):return js(base/(name+'.json'))
+def old(name):return data(name,mac)
+def chain(name):return rows('chain/'+name)
+def rows(name,base=linux):return lines(base/(name+'.jsonl'))
+def keyed(name):return {r['case']:r for r in chain(name)}
+def eq(name,keys):
+ a=data(name); b=old(name)
+ record(name,all(a[k]==b[k] for k in keys),fields=keys)
+def check_unit():
+ for name,n in [('genesis',11),('time_identity',5),('pool',8),('backup',6),('compactsize',27),('clock',6),('time_auth',5),('identity',6),('backup6/field',1),('directory',1)]:
+  ids=[]
+  for base in (mac,linux):
+   p=base/'tests'/(name+'.txt')
+   if name=='directory' and base==linux:p=base/'stderr/tests_directory.jsonl.stderr'
+   s=p.read_text()
+   items=re.findall(r'^(test_\w+) \(([^\n]+?)\) \.\.\.',s,re.M)
+   assert len(items)==n and s.strip().endswith('OK') and f'Ran {n} test' in s,(name,str(base))
+   ids.append(sorted([k if k.endswith('.'+i) else k+'.'+i for i,k in items]))
+  record('unit-'+name,ids[0]==ids[1],tests=n)
+ times=[]
+ for base in (mac,linux):
+  s=(base/'tests/time_identity.txt').read_text()
+  times.append([json.loads(l) for l in re.findall(r'\{"mock": true, "age_s":[^{}\n]+\}',s)])
+ record('clock',times[0]==times[1] and len(times[-1])==8,actual=times[-1])
+ a=rows('tests/directory')
+ record('directory-integrity',len(a)==4 and all(r['unchanged'] and not r['signed'] and r['before_sha256']==r['after_sha256'] for r in a))
+ record('window',len(rows('clock6/window'))==7 and all(x['passed'] for x in rows('clock6/window')))
+def bootstrap():
+ s=data('sim/summary')
+ record('difficulty',s['node_sha256']==daemon and s['bits']=='0x1a0290ef' and s['consistency']==s['candidate_check']==0 and s['checks']==[1024,8336,128] and s['unsealed_template_matches'] and s['expected_s']==old('sim/summary')['expected_s'])
+ record('retarget',data('sim/compare')['matched_bits']==4800 and (linux/'sim/series.txt').read_bytes()==(mac/'sim/series.txt').read_bytes())
+ record('rewards',data('sim/rewards')['from_height_1_delta']==0)
+ p=data('cpp/startup')
+ record('startup-program',p['daemon_sha256']==daemon and p['passed'] and not p['production_genesis_solved'] and p['startup_byte_exact'] and p['test_process']==old('cpp/startup')['test_process'] and all(sha((repo/'src'/k).read_bytes())==v for k,v in p['source_sha256'].items()))
+ a=data('derive')
+ official=old('identity')
+ h={v[k] for v in official['history'] for k in ('net','disk')}
+ current={v[k] for v in a.values() for k in ('net','disk')}
+ record('v4-derivation-only',len(current)==6 and current.isdisjoint(h) and len(official['history'])==12 and all(all(v==official['networks'][n][k] for k,v in a[n].items()) for n in a),scope='independent derivation compared with macOS registry only')
+ record('v4-diff',len((linux/'logs/upstream.tsv').read_text().splitlines())==22 and (linux/'logs/source.diff').read_text().count('diff --git')==3)
+ for key in ('identity','identity-third'):
+  i=keyed(key)
+  record(key,all(i[c]['disconnected'] for c in ['absent','different','previous-v3']) and i['same-expected']['connected'] and i['complete']['passed'] and not i['complete']['sealed_chain'] and i['mismatched-expected']['untouched'] and i['missing-expected']['rejected'] and all('断开连接' in i[c]['diagnostic'] for c in ['absent','different']))
+ p=[r for r in chain('peers') if r['case']=='foreign-peer']
+ record('foreign-peers',len(p)==3 and all(r['disconnected'] and not r['peers'] for r in p) and keyed('peers')['network-isolation']['passed'],magic=[r['old_magic'] for r in p])
+ g=keyed('isolation')
+ ks=['no-seal','bad-seal','missing-expected','bad-expected','bench-closed','bench-lan','subnet-first','subnet-last','narrow-first','narrow-last','peer-reserved','chronicle-override','magic-override']
+ record('startup',all(g[k]['rejected'] and g[k]['untouched'] for k in ks) and g['isolation-complete']['passed'],cases={k:g[k]['reason'] for k in ks})
+def node_cases():
+ for f in sorted((mac/'chain').glob('*.jsonl')):
+  prevnames=[r['case'] for r in lines(f)]
+  names=[r['case'] for r in lines(linux/'chain'/f.name)]
+  record('case-coverage-'+f.stem,prevnames==names,count=len(names))
+ record('tx-budget',keyed('accept')['complete']['status']=='passed' and keyed('accept')['over-transaction-budget']['block']=='pq-tx-budget' and any('128-inputs' in r.get('cases',{}) for r in chain('accept')))
+ record('block-budget',[r['checks'] for r in chain('budget')]==[1025,1024,1024,1] and chain('budget')[0]['reason']=='pq-block-budget')
+ record('pool-reorg',keyed('check_pool')['complete']['status']=='passed' and keyed('check_pool')['restart']['confirmed'] and 'reorg' in keyed('check_pool'))
+ fee=chain('policy')[0]
+ cols=['bytes','fee','mining_per_kB','pool_per_kB','template_selected','nodes']
+ ref=lines(mac/'chain/policy.jsonl')[0]
+ record('fee',all(fee[k]==ref[k] for k in cols),settings={k:fee[k] for k in cols})
+def bench():
+ s=data('bench/summary')
+ runs={}
+ for name,limit in [('fast',1024),('load',8336)]:
+  rows=lines(linux/f'bench/xchain-pq-{name}-v4.jsonl')
+  assert rows[1]['checks']==limit+1 and rows[1]['rejected']=='pq-block-budget'
+  assert all(r['checks']==limit for r in rows[2:-1]) and rows[-1]['agree']
+  runs[name]=dict(limit=limit,overflow=rows[1]['checks'],agree=True)
+ record('block-limits',s['blocks']==6 and s['submitted']==21060 and all(row['rejected']==0 for row in s['rows']),runs=runs,blocks=s['blocks'],submitted=s['submitted'])
+def wallet():
+ w=data('wallet/wallet')
+ ref=old('wallet/wallet')
+ record('wallet-profiles',w['profiles']==5 and [v['case'] for v in w['events']]==[v['case'] for v in ref['events']] and w['events'][0]['locked'],events=len(w['events']),profiles=w['profiles'])
+def browser():
+ a=data('r8/browser')
+ def event(k):return [x for x in a if x['event']==k]
+ r=event('record-restored')
+ t=event('rejected-recovery')
+ total=sum(len(x['fields']) for x in t if x['prompts']==x['submissions']==0)
+ record('browser-recovery',len(r)==5 and {x['step'] for x in r}=={'pay','paid','deliver','honest','fraud'} and all(x['same_txid'] and x['same_bytes'] and x['signing_intents']==x['submissions']==1 for x in r) and total==25,steps=[x['step'] for x in r],denials=total)
+ final=event('final')[0];download=event('download')[0]
+ record('browser-final',a[-1]['passed'] and final['payment_requests']==2 and final['two_nodes_agree'] and len(final['transactions'])==15 and final['records']==13 and download['original_sha256']==download['downloaded_sha256']==event('listing')[0]['plaintext_sha256'] and not event('negative-package')[0]['payment_requests'] and not event('rollback')[0]['repeated_payments'],transactions=len(final['transactions']),records=final['records'],payment_requests=final['payment_requests'])
+ record('browser-prompts',len(event('approval'))==24 and not event('negative-package')[0]['wallet_prompts'] and a[0]['daemon']==daemon)
+def special():
+ for name in ['wallet/capacity','wallet/full-import']:
+  a=data(name)
+  record(name,a['passed'] and a['signed']==a['duplicateBlocked']==a['verifiedAfterRestore']==5001 and not a['broadcasts'])
+ eq('r8/recovery',['passed','accepted','rejected','refused'])
+ w=data('wallet/worker')
+ record('worker',all(w[k] for k in ['passed','seedOnlyImportRejected','seedOnlyUnlockRejected','newWalletSigns','duplicateBlockedAfterRestore','olderRejected','blankProfileReadOnly','latestDuplicateBlocked']) and w['snapshot']==100 and w['latestRestored']==101 and w['broadcasts']==0)
+ x=data('legacy7/workers')
+ record('workers',x['passed'] and x['worker']['passed'] and x['previous']['passed'])
+ a=data('legacy7/domains')
+ b=data('legacy7/field')
+ record('legacy-acceptance',a['passed'] and b['passed'] and a['oldAddressPaymentPlanAccepted'] and b['oldAddressAccepted'] and a['oldAddressAcceptedInPython'])
+ record('legacy-rejection',a['oldTxShareRejected'] and a['oldWebProofRejected'] and a['oldXcaiRejected'] and a['stagingCleared'] and not a['installed'] and a['unspent'] and a['rejection']['block']=='pq-signature' and b['oldBackupRestoresInOldWallet'] and not b['newWalletCreated'])
+ v=data('legacy7/versions')
+ record('versions',v['same_bytes_on_both'] and v['passed'] and sorted(t['version'] for t in v['transactions'])==[1,2,2] and [r['wire_version'] for r in chain('sdk_node') if 'wire_version' in r]==[1]*6)
+ eq('legacy7/versions',['javascript_rejected_foreign_prefixes','javascript_rejected_legacy_prefixes','reject_changed_fee_version_or_wire'])
+ eq('sdk6/networks',['passed','rejected','identical_locks','distinct_prefixes'])
+ eq('sdk6/interop',['ok','matching_transactions','backup_both_ways','message_both_ways'])
+ eq('sdk6/m3-js',['passed','invalidAuth','invalidNative','invalidContent'])
+ record('credit',rows('credit/acceptance')[-1]['passed'])
+ a=data('chronicle/node')
+ record('chronicle-node-only',len(a['outputs'])>0 and all(o['block_spend']=='pq-key-lock' and o['unchanged_tip'] for o in a['outputs']),note='eras library probes failed to link. No 64-case comparison.')
+ c=keyed('check_pool')
+ record('maturity-node-only',c['immature-reward']['block']=='bad-txns-premature-spend-of-coinbase' and c['reward-spent']['height']==506)
+ h=data('node6/handshake')
+ record('ban',h['attempts']==5 and h['correct_during_ban_rejected'] and h['post_expiry_handshake'] and h['ban']['banned_until']-h['ban']['ban_created']==15,seconds=h['duration_s'])
+def measurements():
+ keys=('case','bytes','outputs','fee_units','pool','reason','accepted','both_agree','tx_count','selected_count','selected_bytes','peer_agrees','external_block_accepted')
+ for side,label in [('before','fifth'),('after','r7')]:
+  def decisions(base):
+   return [[r.get(k) for k in keys] for r in rows('policy6/'+side,base)]
+  record('policy-'+side,decisions(linux)==decisions(mac))
+  for mode,n in enumerate([1024,8336]):
+   name='verify6/'+str(mode)+'-'+side
+   results=rows(name)
+   def event(e):return [r for r in results if r['event']==e]
+   pooled,=event('pool-through-block')
+   ok=results[-1]['passed'] and results[0]['daemon']==build[label]['programs']['bitcoind']['sha256'] and pooled['total']==(3 if side=='before' else 2) and len(event('rejected'))==2 and all(r['unchanged'] and r['reason']=='pq-signature' for r in event('rejected'))
+   metrics={}
+   for kind in ('dependent','independent'):
+    timed,counted=[[r for r in event(t) if r['kind']==kind][0] for t in ['full-block-time','full-block-counts']]
+    ok=ok and timed['block']==counted['block'] and counted['evp']==counted['inputs']==n and timed['connect_total_ms']>0 and (side=='before' or counted['threads']>1)
+    metrics[kind]=dict(connect_ms=timed['connect_total_ms'],threads=counted['threads'])
+   if side=='after':
+    ok=ok and len(event('cache'))==2 and all(len(r['cases'])==17 for r in event('cache')) and pooled['block']['hit']==1
+   record(name,ok,actual_calls=pooled['total'],observed=metrics)
+ s=data('pool7/summary')
+ record('pool-totals',s['passed'] and s['blocks']==20 and s['pooled_transactions']==93600 and s['daemons']['v4']==daemon and s['daemons']['fifth']==build['fifth']['programs']['bitcoind']['sha256'])
+ for mode,n in enumerate([1024,8336]):
+  for label in ['fifth','v4']:
+   name='pool7/'+str(mode)+'-'+label
+   a=rows(name)
+   samples=a[1:-1]
+   times=[i['connect_total_ms'] for i in samples]
+   ok=len(samples)==5 and a[-1]['passed'] and statistics.median(times)==a[-1]['median_ms'] and all(i['selected']==i['pooled']==i['single_inputs']==n and i['confirmed_peer'] and i['pool_and_template_identical'] and i['validated_including_coinbase']==n+1 and i['connect_samples']==1 for i in samples)
+   record(name,ok,linux_ms=times,median=statistics.median(times),mac_median=rows(name,mac)[-1]['median_ms'])
+for function in (check_unit,bootstrap,node_cases,bench,wallet,browser,special,measurements):
+ try:function()
+ except Exception as e:
+  import traceback
+  traceback.print_exc()
+  record('incomplete-'+function.__name__,False,reason=repr(e))
+Path('behavior-comparison.json').write_text(json.dumps(verdict,indent=2,ensure_ascii=False)+'\n')
+print(len(verdict),'checks',sum(v['matches'] for v in verdict.values()),'confirmed, excludes peers7 & real closed network')

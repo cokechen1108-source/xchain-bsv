@@ -1,0 +1,20 @@
+test_actual_monotonic_wait (xchain.round6.time_tests.ClockAuth.test_actual_monotonic_wait) ... {"measured_wait_ns": 4002031724}
+ok
+test_authenticated_loopback (xchain.round6.time_tests.ClockAuth.test_authenticated_loopback) ... {"same_host": true, "authenticated": true, "tampered_reply_rejected": true, "port_closed": true, "a_start_ns": 1798556725141808963, "a_end_ns": 1798556725142053043, "b_ns": 1798556725141984968, "elapsed_ns": 245998, "tick_ns": 2, "a_mid_utc": "2026-12-29T15:05:25.141931003Z", "b_utc": "2026-12-29T15:05:25.141984968Z", "b_minus_a_ns": 53965, "bound_ns": 124919, "threshold_ns": 2000000000}
+ok
+test_messages_bound_to_each_other_and_peers (xchain.round6.time_tests.ClockAuth.test_messages_bound_to_each_other_and_peers) ... {"phases": 4, "wrong_key": true, "swapped_peers": true, "wrong_phase": true, "fabricated": true, "truncated": true, "altered": true, "replay_rejected": true}
+ok
+test_no_reuse_of_unauthenticated_measurement_or_secret (xchain.round6.time_tests.ClockAuth.test_no_reuse_of_unauthenticated_measurement_or_secret) ... ok
+test_synthetic_handoff_both_directions (xchain.round6.time_tests.ClockAuth.test_synthetic_handoff_both_directions) ... {"mock": true, "b_minus_a_s": -3.0, "rejected": true}
+{"mock": true, "b_minus_a_s": -2.0, "wait_s": 4.0, "proof_age_s": 2, "proof_time_valid": true, "identity_valid": true, "real_proof": false}
+{"mock": true, "b_minus_a_s": -1.5, "wait_s": 4.0, "proof_age_s": 2, "proof_time_valid": true, "identity_valid": true, "real_proof": false}
+{"mock": true, "b_minus_a_s": 0.0, "wait_s": 4.0, "proof_age_s": 4, "proof_time_valid": true, "identity_valid": true, "real_proof": false}
+{"mock": true, "b_minus_a_s": 1.5, "wait_s": 4.0, "proof_age_s": 5, "proof_time_valid": true, "identity_valid": true, "real_proof": false}
+{"mock": true, "b_minus_a_s": 2.0, "wait_s": 4.0, "proof_age_s": 6, "proof_time_valid": true, "identity_valid": true, "real_proof": false}
+{"mock": true, "b_minus_a_s": 3.0, "rejected": true}
+ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 4.023s
+
+OK

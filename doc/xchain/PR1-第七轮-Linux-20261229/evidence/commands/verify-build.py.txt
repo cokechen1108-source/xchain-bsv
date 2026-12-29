@@ -1,0 +1,55 @@
+import json,re,gzip,hashlib,shlex
+from pathlib import Path
+base=Path('export/build')
+def read(p): return p.read_text()
+idx={}
+for folder in sorted(base.iterdir()):
+ if not folder.is_dir():continue
+ tree=folder.name
+ plan='B'
+ obj=dict(phase=plan,revision=tree,commit=read(folder/'commit.txt').strip())
+ rev=dict(r7='f21204d',sixth='21a9d37',fifth='b7127c0',third='e7afdba',v2='9301b8b',m1='91d69a8',m2='9345d1b',fourth='91e121b')[tree]
+ assert obj['commit'].startswith(rev),tree
+ idx[folder.name]=obj
+ obj['invocation']=read(folder/'configure.log').splitlines()[0]
+ obj['compiler']=next((l for l in read(folder/'configure.log').splitlines() if 'CXX compiler identification is' in l),'unknown')
+ obj['success']=(folder/'programs.sha256').is_file()
+ if (folder/'build.log').exists():
+  obj['errors']=[l for l in read(folder/'build.log').splitlines() if 'error:' in l or 'FAILED:' in l]
+  obj['warnings']=[l for l in read(folder/'build.log').splitlines() if 'warning:' in l]
+ if (folder/'scope.log').exists():
+  scope=json.JSONDecoder().raw_decode(read(folder/'scope.log'))[0]
+  obj['scope']=scope
+  db=json.load(gzip.open(folder/'compile_commands.json.gz'))
+  assert len(db)==scope['total']
+  flags=[shlex.split(c['command']) for c in db]
+  assert all('-w' not in f and '-Wno-error' not in f for f in flags)
+  assert all('-Wno-error=address' in f for f in flags)==(plan=='B')
+  for cmd in flags:
+   if '-Werror' in cmd and '-Wno-error=address' in cmd: assert cmd.index('-Werror')<cmd.index('-Wno-error=address')
+  assert 'HAVE_ARM64_CRC32C:INTERNAL=1' in read(folder/'config.txt')
+ if not obj['success']: continue
+ obj['programs']={}
+ obj['source_flags']=read(folder/'source-flags.txt').splitlines()
+ config=read(folder/'config.txt')
+ for flag in ['CMAKE_BUILD_TYPE:STRING=Release','enable_debug:BOOL=OFF','USE_HARDENING:BOOL=ON','BUILD_BITCOIN_UPNP:BOOL=OFF','BUILD_BITCOIN_ZMQ:BOOL=OFF','BUILD_BITCOIN_WALLET:BOOL=OFF','BUILD_BITCOIN_BENCH:BOOL=OFF','ENABLE_TCMALLOC:BOOL=OFF']: assert flag in config
+ for row in read(folder/'programs.sha256').splitlines():
+  digest,prog=row.split()
+  name=prog.split('/')[-1]
+  elf=read(folder/(name+'-elf.txt'))
+  full=[c['command'] for c in db if c['file'].endswith('/src/'+name+'.cpp')]
+  assert len(full)==1 and all(tok in full[0].split() for tok in ['-O2','-g0','-fstack-protector-all','-UNDEBUG'])
+  pp=read(folder/'preprocess.txt').splitlines()
+  index=next(i for i,l in enumerate(pp) if l.endswith('/src/'+name+'.cpp'))
+  m={}
+  for l in pp[index+1:]:
+   if not l.startswith('#define'):break
+   _,k,val=l.split(maxsplit=2)
+   m[k]=val
+  obj['programs'][name]=dict(sha256=digest,macros=m,stack_protection='__stack_chk_fail@' in elf,pie=bool(re.search('Type: +DYN',elf) and re.search('FLAGS_1.*PIE',elf)),optimized=True)
+  assert obj['programs'][name]['pie'] and obj['programs'][name]['stack_protection'],(tree,name)
+  assert m['_FORTIFY_SOURCE']=='3' and m['__OPTIMIZE__']=='1',m
+  assert re.search(r'^[0-9a-f]{64}$',digest)
+ assert len(obj['programs'])==2
+ print(tree,obj['commit'][:7],obj['programs']['bitcoind']['sha256'][:12],obj['scope']['counts'])
+Path('build.json').write_text(json.dumps(idx,indent=2,ensure_ascii=False)+'\n')

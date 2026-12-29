@@ -1,0 +1,10 @@
+/usr/bin/g++ -DBOOST_AC_USE_STD_ATOMIC -DBOOST_ATOMIC_DYN_LINK -DBOOST_ATOMIC_NO_LIB -DBOOST_CHRONO_DYN_LINK -DBOOST_CHRONO_NO_LIB -DBOOST_FILESYSTEM_DYN_LINK -DBOOST_FILESYSTEM_NO_LIB -DBOOST_PROGRAM_OPTIONS_DYN_LINK -DBOOST_PROGRAM_OPTIONS_NO_LIB -DBOOST_SP_USE_STD_ATOMIC -DBOOST_THREAD_DYN_LINK -DBOOST_THREAD_NO_LIB -DHAVE_CONFIG_H -I/home/tester/xc-linux-release-r7-m2/src/crypto/.. -isystem /home/tester/m2/src/secp256k1/include -isystem /home/tester/m2/src/univalue/include -isystem /home/tester/m2/src -O2 -g0 -Wno-error=address -std=gnu++20 -fvisibility=hidden -UNDEBUG -Wall -Wcast-align -Wextra -Wformat -Wformat-security -Wshadow -Wvla -Wsuggest-override -Wstack-protector -fstack-protector-all -fwrapv -dM -E /home/tester/m2/src/bitcoin-cli.cpp
+#define __USE_FORTIFY_LEVEL 3
+#define _FORTIFY_SOURCE 3
+#define __OPTIMIZE__ 1
+#define __SSP_ALL__ 2
+/usr/bin/g++ -DBOOST_AC_USE_STD_ATOMIC -DBOOST_ATOMIC_DYN_LINK -DBOOST_ATOMIC_NO_LIB -DBOOST_CHRONO_DYN_LINK -DBOOST_CHRONO_NO_LIB -DBOOST_FILESYSTEM_DYN_LINK -DBOOST_FILESYSTEM_NO_LIB -DBOOST_PROGRAM_OPTIONS_DYN_LINK -DBOOST_PROGRAM_OPTIONS_NO_LIB -DBOOST_SP_USE_STD_ATOMIC -DBOOST_THREAD_DYN_LINK -DBOOST_THREAD_NO_LIB -DHAVE_CONFIG_H -I/home/tester/xc-linux-release-r7-m2/src/crypto/.. -I/home/tester/m2/src/leveldb/crc32c/include -isystem /home/tester/m2/src/leveldb/include -isystem /home/tester/m2/src/secp256k1/include -isystem /home/tester/m2/src/univalue/include -isystem /home/tester/m2/src -isystem /home/tester/xc-deps/include -O2 -g0 -Wno-error=address -std=gnu++20 -fvisibility=hidden -UNDEBUG -Wall -Wcast-align -Wextra -Wformat -Wformat-security -Wshadow -Wvla -Wsuggest-override -Wstack-protector -fstack-protector-all -fwrapv -dM -E /home/tester/m2/src/bitcoind.cpp
+#define __OPTIMIZE__ 1
+#define __USE_FORTIFY_LEVEL 3
+#define _FORTIFY_SOURCE 3
+#define __SSP_ALL__ 2

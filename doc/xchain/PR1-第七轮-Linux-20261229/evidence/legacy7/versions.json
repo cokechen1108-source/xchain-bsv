@@ -1,0 +1,37 @@
+{
+  "previous_sdk": "b7127c0c26a95a27e66507fe192cf816dad37983",
+  "current_daemon_sha256": "968c1fc37b8ac337c34b25a8c59791c1c069ecbadd0ddaa7cd0164caa283d71c",
+  "network": "xchain-pq-fast-v4",
+  "same_host_peers": 2,
+  "archived_originals_restored": 2,
+  "reject_changed_fee_version_or_wire": true,
+  "reject_old_share_for_new_signing": true,
+  "javascript_rejected_foreign_prefixes": 4,
+  "javascript_rejected_legacy_prefixes": 4,
+  "confirmed_height": 508,
+  "confirmed_tip": "1e9b29b610334ec0f3969a25904e3fda0aaa2f1bdff0c8ec7ac0f281c2be8541",
+  "same_bytes_on_both": true,
+  "transactions": [
+    {
+      "kind": "payment",
+      "version": 2,
+      "txid": "70040acc6490547b5b30ee64847cd64d6bd4ffb5013e82235c7275ea1be8cb10"
+    },
+    {
+      "kind": "record",
+      "version": 2,
+      "txid": "83670dba3852648def6ba066c3ab170833d1256ef5ea10397825a0858af4ee01"
+    },
+    {
+      "kind": "record",
+      "version": 1,
+      "txid": "7f67b8da3bfccbbfb7ec1a651ea661f799d93ae4a6f36361d81ce4ee6f6bf0d3"
+    }
+  ],
+  "passed": true,
+  "generator_overrides": [
+    "network",
+    "genesis"
+  ],
+  "same_network_fixture": true
+}

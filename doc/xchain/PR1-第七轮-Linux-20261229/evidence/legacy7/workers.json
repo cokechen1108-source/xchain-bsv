@@ -1,0 +1,72 @@
+{
+  "fifth": "b7127c0c26a95a27e66507fe192cf816dad37983",
+  "third": "e7afdba7bcc4a82c9e4db4e7dba98ed071fa5c31",
+  "network": "xchain-pq-fast-v4",
+  "generator_overrides": [
+    "network",
+    "genesis"
+  ],
+  "same_network_fixture": true,
+  "worker": {
+    "passed": true,
+    "chrome": "simulated",
+    "refusals": 103,
+    "windowsCreated": 114,
+    "legacyV2": {
+      "oldPrefix": true,
+      "version": 2,
+      "exactBytes": true,
+      "signatureVerified": true,
+      "readonlyRecovery": true,
+      "duplicateRefused": true
+    },
+    "directPayment": true,
+    "record": true,
+    "timeout": true,
+    "autoLock": true,
+    "restore": true,
+    "snapshot": 100,
+    "latestRestored": 101,
+    "olderRejected": true,
+    "latestHistoryIdentical": true,
+    "latestDuplicateBlocked": true,
+    "blankProfileReadOnly": true,
+    "readonlyAfterRelock": true,
+    "independentConfirmationRecorded": true,
+    "broadcasts": 0,
+    "mempool": 0,
+    "blocks": 0,
+    "blockedTargetsPerLayer": 4,
+    "noSignatureOnStorageFailure": true,
+    "recovered": [
+      "pay",
+      "paid",
+      "deliver",
+      "honest",
+      "fraud"
+    ],
+    "alteredOrIncompleteBackupsRejected": 6,
+    "seedOnlyImportRejected": true,
+    "seedOnlyUnlockRejected": true,
+    "seedOnlyCode": "SEED_ONLY",
+    "freshAuthenticatedEmptyJournal": true,
+    "newWalletSigns": true,
+    "restoredSignatures": 6,
+    "duplicateBlockedAfterRestore": true,
+    "chainCheckedBeforeAndAfterPrompt": true,
+    "exactRecovery": true,
+    "rejectedSpentAndTamperedBackup": true
+  },
+  "previous": {
+    "passed": true,
+    "network": "xchain-pq-fast-v4",
+    "version": 3,
+    "entries": 1,
+    "sameAddress": true,
+    "sameResult": true,
+    "signatureVerified": true,
+    "duplicateRejected": true,
+    "broadcasts": 0
+  },
+  "passed": true
+}
