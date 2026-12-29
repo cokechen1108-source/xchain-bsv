@@ -1,0 +1,90 @@
+{
+  "host": "Darwin",
+  "arch": "arm64",
+  "free_bytes": 20881895424,
+  "reserve_bytes": 20000000000,
+  "commands": {
+    "docker": false,
+    "colima": false,
+    "limactl": false,
+    "podman": false,
+    "nerdctl": false,
+    "orbctl": false,
+    "vfkit": false,
+    "tart": false,
+    "qemu-system-aarch64": false,
+    "qemu-system-x86_64": false,
+    "container": false,
+    "multipass": false,
+    "VBoxManage": false,
+    "krun": false,
+    "finch": false
+  },
+  "applications": {
+    "Docker": false,
+    "UTM": false,
+    "OrbStack": false,
+    "VMware Fusion": false,
+    "VirtualBox": false,
+    "Parallels Desktop": false,
+    "Podman Desktop": false,
+    "Rancher Desktop": false
+  },
+  "docker_links": {
+    "docker": {
+      "symlink": true,
+      "target_present": false
+    },
+    "com.docker.cli": {
+      "symlink": true,
+      "target_present": false
+    },
+    "docker-compose": {
+      "symlink": true,
+      "target_present": false
+    }
+  },
+  "docker_socket": false,
+  "scanned_roots": [
+    "Downloads",
+    "ai+web3",
+    "/usr/local/share"
+  ],
+  "depth": 7,
+  "patterns": [
+    "*.qcow*",
+    "*.iso",
+    "*.vmdk",
+    "*.vdi",
+    "*.utm",
+    "*.vhd*",
+    "docker.raw",
+    "*vmlinuz*",
+    "vmlinux*",
+    "initrd*",
+    "*rootfs*.tar*",
+    "*debian*.tar*",
+    "*ubuntu*.tar*",
+    "*alpine*.tar*",
+    "*.oci",
+    "linuxkit*",
+    "qemu-system-*",
+    "*linux*.img*",
+    "*docker*.dmg",
+    "*orbstack*.dmg",
+    "*utm*.dmg",
+    "*linux*.raw",
+    "*.vmwarevm",
+    "*.pvm",
+    "libcrypto.so.3"
+  ],
+  "matched_counts": {
+    "libcrypto.so.3": 5
+  },
+  "read_errors": 0,
+  "vm_framework_present": true,
+  "guest_created": false,
+  "linux_build": null,
+  "linux_regression": null,
+  "guest_deleted": null
+}
