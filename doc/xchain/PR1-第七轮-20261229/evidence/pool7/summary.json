@@ -1,0 +1,83 @@
+{
+  "passed": true,
+  "fifth_code": "ad31ba262ad5fb703cbe565367b77b1c152d2b50",
+  "daemons": {
+    "fifth": "e49c5f91d05aa646325086c170f08ede6cf44deef09ef3afcd363589caef2267",
+    "v4": "2cd254f8bf681171d3590d788db1535995220fcac6f0849b38552a833e97ffd2"
+  },
+  "metric": "Connect total",
+  "blocks": 20,
+  "pooled_transactions": 93600,
+  "groups": [
+    {
+      "mode": "fast",
+      "checks": 1024,
+      "bytes": 3931352,
+      "pooled": {
+        "fifth": {
+          "genesis": "12c005dcf35279c1142671e6d71ea8401604b4891f470848478647ed33d47f58",
+          "samples_ms": [
+            29.23,
+            26.78,
+            23.62,
+            24.16,
+            23.48
+          ],
+          "median_ms": 24.16,
+          "p95_nearest_rank_ms": 29.23
+        },
+        "v4": {
+          "genesis": "071a2aca7be97cc7ac37533d3640a72d4acd9362d34a45cf5ce9a362d04b0908",
+          "samples_ms": [
+            12.52,
+            13.18,
+            12.59,
+            16.73,
+            12.94
+          ],
+          "median_ms": 12.94,
+          "p95_nearest_rank_ms": 16.73
+        }
+      },
+      "direct_one_block_reference_ms": {
+        "fifth": 21.31,
+        "sixth": 25.38
+      }
+    },
+    {
+      "mode": "load",
+      "checks": 8336,
+      "bytes": 32002120,
+      "pooled": {
+        "fifth": {
+          "genesis": "1845a3b9de88546f9de0b5a4c91d906cba9782be2eaf68f81e34c37dbc9f828f",
+          "samples_ms": [
+            155.11,
+            134.49,
+            142.44,
+            158.73,
+            145.44
+          ],
+          "median_ms": 145.44,
+          "p95_nearest_rank_ms": 158.73
+        },
+        "v4": {
+          "genesis": "069d1ee389cd4a120b49c675a45eec7d5f6bd250aa3ebc01392cca8cf11441bd",
+          "samples_ms": [
+            60.62,
+            67.83,
+            70.18,
+            53.92,
+            59.16
+          ],
+          "median_ms": 60.62,
+          "p95_nearest_rank_ms": 70.18
+        }
+      },
+      "direct_one_block_reference_ms": {
+        "fifth": 131.47,
+        "sixth": 214.89
+      }
+    }
+  ]
+}

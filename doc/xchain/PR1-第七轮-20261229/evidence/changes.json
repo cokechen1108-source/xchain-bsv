@@ -1,0 +1,1245 @@
+{
+  "base": "f0a33d0613256e688f3005f8f5ed41aafcba2e51",
+  "code": "6249d3a129601121bb16153b4da0d475ec26291a",
+  "files": [
+    {
+      "file": "src/bitcoind.cpp",
+      "status": "M",
+      "blob": "b792cff0c22b91b55032eb7bf037f9014b967f89",
+      "hunks": [
+        {
+          "location": "-163 +163",
+          "before": [
+            "        throw std::runtime_error(\"Closed PQ v3 requires a mined -pqgenesis seal\");"
+          ],
+          "after": [
+            "        throw std::runtime_error(\"Closed PQ v4 requires a mined -pqgenesis seal\");"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "src/chainparams.cpp",
+      "status": "M",
+      "blob": "3281aa6bb26b04e1d308c0a4d89883ede83fc31c",
+      "hunks": [
+        {
+          "location": "-1574 +1574",
+          "before": [
+            "    CBlock result = CreateGenesisBlock(\"xChain PQ V3 | closed | 2026-12-29\","
+          ],
+          "after": [
+            "    CBlock result = CreateGenesisBlock(\"xChain PQ V4 | closed | 2026-12-29\","
+          ]
+        },
+        {
+          "location": "-1593,4 +1593,4",
+          "before": [
+            "        netMagic = load ? Magic{0x83, 0x5c, 0xb1, 0xf3} :",
+            "                   fast ? Magic{0x91, 0xb4, 0x4d, 0x63} : Magic{0xd7, 0x51, 0x3a, 0xe6};",
+            "        diskMagic = load ? Magic{0x8f, 0xc3, 0x02, 0x74} :",
+            "                    fast ? Magic{0x4b, 0xfb, 0x8c, 0x37} : Magic{0xb7, 0x6d, 0x19, 0xf1};"
+          ],
+          "after": [
+            "        netMagic = load ? Magic{0xf2, 0xf9, 0x3b, 0x1d} :",
+            "                   fast ? Magic{0x87, 0xb2, 0x8d, 0x6c} : Magic{0x2d, 0x99, 0xc4, 0xad};",
+            "        diskMagic = load ? Magic{0x1d, 0x23, 0x5c, 0xde} :",
+            "                    fast ? Magic{0x03, 0x90, 0x6a, 0xac} : Magic{0x37, 0xfc, 0x15, 0x2b};"
+          ]
+        },
+        {
+          "location": "-1625,2 +1625,2",
+          "before": [
+            "            load ? \"xChain PQ V3 | load | 2026-12-29\" : \"xChain PQ V3 | fast | 2026-12-29\",",
+            "            CScript() << OP_RETURN, 1780272000, load ? 12 : 11, 0x201fffff, 1, Amount{0})"
+          ],
+          "after": [
+            "            load ? \"xChain PQ V4 | load | 2026-12-29\" : \"xChain PQ V4 | fast | 2026-12-29\",",
+            "            CScript() << OP_RETURN, 1780272000, load ? 2 : 11, 0x201fffff, 1, Amount{0})"
+          ]
+        },
+        {
+          "location": "-1630,2 +1630,2",
+          "before": [
+            "            ? \"1845a3b9de88546f9de0b5a4c91d906cba9782be2eaf68f81e34c37dbc9f828f\"",
+            "            : \"12c005dcf35279c1142671e6d71ea8401604b4891f470848478647ed33d47f58\"))"
+          ],
+          "after": [
+            "            ? \"069d1ee389cd4a120b49c675a45eec7d5f6bd250aa3ebc01392cca8cf11441bd\"",
+            "            : \"071a2aca7be97cc7ac37533d3640a72d4acd9362d34a45cf5ce9a362d04b0908\"))"
+          ]
+        },
+        {
+          "location": "-1705 +1705",
+          "before": [
+            "        throw std::runtime_error(\"PQ v3 network magic is fixed\");"
+          ],
+          "after": [
+            "        throw std::runtime_error(\"PQ v4 network magic is fixed\");"
+          ]
+        },
+        {
+          "location": "-1707 +1707",
+          "before": [
+            "        throw std::runtime_error(\"Closed PQ v3 requires a mined -pqgenesis seal\");"
+          ],
+          "after": [
+            "        throw std::runtime_error(\"Closed PQ v4 requires a mined -pqgenesis seal\");"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "src/chainparamsbase.cpp",
+      "status": "M",
+      "blob": "0e84d19d4667b387627d23e7e5bf7e47d95e8ef9",
+      "hunks": [
+        {
+          "location": "-16,3 +16,3",
+          "before": [
+            "const std::string CBaseChainParams::XCHAIN_PQ = \"xchain-pq-v3\";",
+            "const std::string CBaseChainParams::XCHAIN_FAST = \"xchain-pq-fast-v3\";",
+            "const std::string CBaseChainParams::XCHAIN_LOAD = \"xchain-pq-load-v3\";"
+          ],
+          "after": [
+            "const std::string CBaseChainParams::XCHAIN_PQ = \"xchain-pq-v4\";",
+            "const std::string CBaseChainParams::XCHAIN_FAST = \"xchain-pq-fast-v4\";",
+            "const std::string CBaseChainParams::XCHAIN_LOAD = \"xchain-pq-load-v4\";"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "xchain/m1/isolation.py",
+      "status": "M",
+      "blob": "ba9330d161a897674eb3fbce871bfb6ef4c739a6",
+      "hunks": [
+        {
+          "location": "-112 +112",
+          "before": [
+            "    check(disk.hex() == '4bfb8c37', 'disk magic')"
+          ],
+          "after": [
+            "    check(disk.hex() == '03906aac', 'disk magic')"
+          ]
+        },
+        {
+          "location": "-125 +125",
+          "before": [
+            "            check(addr[0] == HOST and magic.hex() == '91b44d63' and magic != disk, 'network magic')"
+          ],
+          "after": [
+            "            check(addr[0] == HOST and magic.hex() == '87b28d6c' and magic != disk, 'network magic')"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "xchain/m2/mining/README.md",
+      "status": "M",
+      "blob": "b1cbfd5c881b9067b20ac9a36fe539909868c860",
+      "hunks": [
+        {
+          "location": "-3 +3,3",
+          "before": [
+            "默认仅在本机运行快测 A 网 `xchain-pq-fast-v3`。矿池从节点读取候选交易，核对顺序、字节、奖励与手续费。软件矿工只连接本机矿池。矿池先让节点检查候选块，再提交并核实它已成为最新块。奖励付给一个抗量子测试地址。"
+          ],
+          "after": [
+            "**第七轮 v4。** 只用同版节点和全新目录。地址前缀区分三种用途，不能区分新旧链。付款前另行核对网络名、创世指纹和收款人。旧链备份、已签交易和数据目录原样留存，禁止导入新链或重新广播。",
+            "",
+            "默认仅在本机运行快测 A 网 `xchain-pq-fast-v4`。矿池从节点读取候选交易，核对顺序、字节、奖励与手续费。软件矿工只连接本机矿池。矿池先让节点检查候选块，再提交并核实它已成为最新块。奖励付给一个抗量子测试地址。"
+          ]
+        },
+        {
+          "location": "-44 +46",
+          "before": [
+            "封闭网 `xchain-pq-v3` 另按[双机联调手册](../../round3/field/README.md)准备同一份已求解的创世证明。现场人员先启动两台带 `-pqgenesis` 和 `-pqlan` 的节点，核对链尖和对等连接，再以 `--field` 启动独立矿池。该模式不预挖，份额难度固定为 262144，区块难度跟随节点模板。Stratum V1 是明文协议，仅限不接公网的封闭网。"
+          ],
+          "after": [
+            "封闭网 `xchain-pq-v4` 另按[双机联调手册](../../round3/field/README.md)准备同一份已求解的创世证明。现场人员先启动两台带 `-pqgenesis` 和 `-pqlan` 的节点，核对链尖和对等连接，再以 `--field` 启动独立矿池。该模式不预挖，份额难度固定为 262144，区块难度跟随节点模板。Stratum V1 是明文协议，仅限不接公网的封闭网。"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "xchain/m2/mining/stratum.py",
+      "status": "M",
+      "blob": "41427ec77317866d2464e70797ecdda08d94899e",
+      "hunks": [
+        {
+          "location": "-27 +27",
+          "before": [
+            "FIELD = CHAIN == 'xchain-pq-v3'"
+          ],
+          "after": [
+            "FIELD = CHAIN == 'xchain-pq-v4'"
+          ]
+        },
+        {
+          "location": "-317 +317",
+          "before": [
+            "                          (CHAIN != 'xchain-pq-load-v3' or pqlan is None)),"
+          ],
+          "after": [
+            "                          (CHAIN != 'xchain-pq-load-v4' or pqlan is None)),"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "xchain/m2/pq_network.py",
+      "status": "M",
+      "blob": "8195be6c33c01db58641f6209c8bb7b8fe5f8c4d",
+      "hunks": [
+        {
+          "location": "-5,4 +5,4",
+          "before": [
+            "FAST_NAME = 'xchain-pq-fast-v3'",
+            "FAST_HASH = '12c005dcf35279c1142671e6d71ea8401604b4891f470848478647ed33d47f58'",
+            "LOAD_NAME = 'xchain-pq-load-v3'",
+            "LOAD_HASH = '1845a3b9de88546f9de0b5a4c91d906cba9782be2eaf68f81e34c37dbc9f828f'"
+          ],
+          "after": [
+            "FAST_NAME = 'xchain-pq-fast-v4'",
+            "FAST_HASH = '071a2aca7be97cc7ac37533d3640a72d4acd9362d34a45cf5ce9a362d04b0908'",
+            "LOAD_NAME = 'xchain-pq-load-v4'",
+            "LOAD_HASH = '069d1ee389cd4a120b49c675a45eec7d5f6bd250aa3ebc01392cca8cf11441bd'"
+          ]
+        },
+        {
+          "location": "-15 +15",
+          "before": [
+            "    CHAIN, GENESIS = 'xchain-pq-v3', os.environ['XCHAIN_FIELD_GENESIS']"
+          ],
+          "after": [
+            "    CHAIN, GENESIS = 'xchain-pq-v4', os.environ['XCHAIN_FIELD_GENESIS']"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "xchain/m2/sdk/README.md",
+      "status": "M",
+      "blob": "3c725f7211a14c9d06f5051a2f3d2549ae0235d4",
+      "hunks": [
+        {
+          "location": "-3 +3",
+          "before": [
+            "示例与 JS SDK 使用本机快测 A 网 `xchain-pq-fast-v3`。只用全新测试密钥和测试币。资金、密钥、签名、脚本与防堵预算均**需独立专家审查**。"
+          ],
+          "after": [
+            "**第七轮 v4。** 只用同版节点和全新目录。地址前缀区分三种用途，不能区分新旧链。付款前另行核对网络名、创世指纹和收款人。旧链备份、已签交易和数据目录原样留存，禁止导入新链或重新广播。"
+          ]
+        },
+        {
+          "location": "-5 +5,3",
+          "before": [
+            "Python 在导入 [pq_network.py](../pq_network.py) 时选定网络，默认也是快测 A。`XCHAIN_BENCH8336=1` 只用于回环压测 B 网 `xchain-pq-load-v3`。封闭调难网 `xchain-pq-v3` 由现场人员按[联调手册](../../round3/field/README.md)设置已核实的 `XCHAIN_FIELD_GENESIS`。网络切换须另起进程，禁止混用测试目录、备份和签名。JS SDK 固定使用快测 A，不随 Python 环境变量切换。"
+          ],
+          "after": [
+            "示例与 JS SDK 使用本机快测 A 网 `xchain-pq-fast-v4`。只用全新测试密钥和测试币。资金、密钥、签名、脚本与防堵预算均**需独立专家审查**。",
+            "",
+            "Python 在导入 [pq_network.py](../pq_network.py) 时选定网络，默认也是快测 A。`XCHAIN_BENCH8336=1` 只用于回环压测 B 网 `xchain-pq-load-v4`。封闭调难网 `xchain-pq-v4` 由现场人员按[联调手册](../../round3/field/README.md)设置已核实的 `XCHAIN_FIELD_GENESIS`。网络切换须另起进程，禁止混用测试目录、备份和签名。JS SDK 固定使用快测 A，不随 Python 环境变量切换。"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "xchain/m2/sdk/sdk.mjs",
+      "status": "M",
+      "blob": "1672c3448653cc294ac2a71b353b35680a0e9db0",
+      "hunks": [
+        {
+          "location": "-7,2 +7,2",
+          "before": [
+            "export const network = 'xchain-pq-fast-v3'",
+            "export const genesis = '12c005dcf35279c1142671e6d71ea8401604b4891f470848478647ed33d47f58'"
+          ],
+          "after": [
+            "export const network = 'xchain-pq-fast-v4'",
+            "export const genesis = '071a2aca7be97cc7ac37533d3640a72d4acd9362d34a45cf5ce9a362d04b0908'"
+          ]
+        },
+        {
+          "location": "-46,3 +46,3",
+          "before": [
+            "  'xchain-pq-v3': 'xccl',",
+            "  'xchain-pq-fast-v3': 'xcft',",
+            "  'xchain-pq-load-v3': 'xcld'"
+          ],
+          "after": [
+            "  'xchain-pq-v4': 'xccl',",
+            "  'xchain-pq-fast-v4': 'xcft',",
+            "  'xchain-pq-load-v4': 'xcld'"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "xchain/m2/sdk/sdk.py",
+      "status": "M",
+      "blob": "b85139fae2029dd90b9634e317c59ca9818399d9",
+      "hunks": [
+        {
+          "location": "-57,3 +57,3",
+          "before": [
+            "    'xchain-pq-v3': 'xccl',",
+            "    'xchain-pq-fast-v3': 'xcft',",
+            "    'xchain-pq-load-v3': 'xcld',"
+          ],
+          "after": [
+            "    'xchain-pq-v4': 'xccl',",
+            "    'xchain-pq-fast-v4': 'xcft',",
+            "    'xchain-pq-load-v4': 'xcld',"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "xchain/m2/wallet/README.md",
+      "status": "M",
+      "blob": "fc186d5a64446d30ed1e89f4e10e47ff9bc86166",
+      "hunks": [
+        {
+          "location": "-3 +3,3",
+          "before": [
+            "本副本只用于快测 A 网 `xchain-pq-fast-v3`。从归档分支的 `xchain/clients/build.mjs`、`wallet_qa.py` 和钱包签名确认流程选择性移植构建、独立浏览器配置和逐次确认方式。界面和请求校验已按本轮 SDK 改写。节点负责验签和记账，**不保管钱包私钥**。资金、密钥、签名、脚本和防堵预算均**需独立专家审查**。"
+          ],
+          "after": [
+            "**第七轮 v4。** 只用同版节点和全新目录。地址前缀区分三种用途，不能区分新旧链。付款前另行核对网络名、创世指纹和收款人。旧链备份、已签交易和数据目录原样留存，禁止导入新链或重新广播。",
+            "",
+            "本副本只用于快测 A 网 `xchain-pq-fast-v4`。从归档分支的 `xchain/clients/build.mjs`、`wallet_qa.py` 和钱包签名确认流程选择性移植构建、独立浏览器配置和逐次确认方式。界面和请求校验已按本轮 SDK 改写。节点负责验签和记账，**不保管钱包私钥**。资金、密钥、签名、脚本和防堵预算均**需独立专家审查**。"
+          ]
+        },
+        {
+          "location": "-29 +31",
+          "before": [
+            "    ...fields, op, network: 'xchain-pq-fast-v3', id: crypto.randomUUID()"
+          ],
+          "after": [
+            "    ...fields, op, network: 'xchain-pq-fast-v4', id: crypto.randomUUID()"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "xchain/m3/README.md",
+      "status": "M",
+      "blob": "6947ffdd504b7c2980fee4403a29f1be68870661",
+      "hunks": [
+        {
+          "location": "-5 +5",
+          "before": [
+            "本文示例与 JS SDK 用本机快测 A 网 `xchain-pq-fast-v3`。Python 随 [M2 网络配置](../m2/pq_network.py)选链。不同网络须分别使用独立钱包和索引目录。所有发布只用新建的本机测试身份和测试币。**资金、密钥、签名、脚本和防堵预算均需独立专家审查。** 不接入公网，不使用真实资产。只发布允许公开的内容。敏感凭证只放摘要，公开摘要本身也可能被关联。"
+          ],
+          "after": [
+            "本文示例与 JS SDK 用本机快测 A 网 `xchain-pq-fast-v4`。Python 随 [M2 网络配置](../m2/pq_network.py)选链。不同网络须分别使用独立钱包和索引目录。所有发布只用新建的本机测试身份和测试币。**资金、密钥、签名、脚本和防堵预算均需独立专家审查。** 不接入公网，不使用真实资产。只发布允许公开的内容。敏感凭证只放摘要，公开摘要本身也可能被关联。"
+          ]
+        },
+        {
+          "location": "-54 +54",
+          "before": [
+            "规范 JSON 按 ASCII 键递归排序，UTF-8 无 BOM，无额外空白，非 ASCII 字符不转义。拒收重复字段、额外字段、非法代理字符、非规范数字和尾随数据。身份签名消息依次是当前网络名拼接 `/xcai/v1` 的 ASCII 字节（快测 A 为 `xchain-pq-fast-v3/xcai/v1`）、一个零字节、反序创世块哈希、反序来源交易号、来源输出序号的小端 32 位表示和前五项的规范 JSON。更换来源必须重新签字。"
+          ],
+          "after": [
+            "规范 JSON 按 ASCII 键递归排序，UTF-8 无 BOM，无额外空白，非 ASCII 字符不转义。拒收重复字段、额外字段、非法代理字符、非规范数字和尾随数据。身份签名消息依次是当前网络名拼接 `/xcai/v1` 的 ASCII 字节（快测 A 为 `xchain-pq-fast-v4/xcai/v1`）、一个零字节、反序创世块哈希、反序来源交易号、来源输出序号的小端 32 位表示和前五项的规范 JSON。更换来源必须重新签字。"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "xchain/m4/README.md",
+      "status": "M",
+      "blob": "611a2e940be46e93180349dfc3d307f29301ffde",
+      "hunks": [
+        {
+          "location": "-26 +26",
+          "before": [
+            "使用 macOS、Python 3.9 或更新版本、支持 ML-DSA-44 的 OpenSSL 3.5 以上版本，以及本分支构建的节点。演示和浏览器钱包使用本机快测 A 网 `xchain-pq-fast-v3`。源码构建另需要 Node 22、esbuild 0.28.2、@noble/post-quantum 0.8.1 和 @noble/hashes 2.5.1。浏览器自动验收另依赖 Playwright Python 与 Chrome for Testing。路径用绝对路径。临时目录须为新建私有目录。生产节点、原来的 RC2 和历史数据目录均不得使用。"
+          ],
+          "after": [
+            "使用 macOS、Python 3.9 或更新版本、支持 ML-DSA-44 的 OpenSSL 3.5 以上版本，以及本分支构建的节点。演示和浏览器钱包使用本机快测 A 网 `xchain-pq-fast-v4`。源码构建另需要 Node 22、esbuild 0.28.2、@noble/post-quantum 0.8.1 和 @noble/hashes 2.5.1。浏览器自动验收另依赖 Playwright Python 与 Chrome for Testing。路径用绝对路径。临时目录须为新建私有目录。生产节点、原来的 RC2 和历史数据目录均不得使用。"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "xchain/m4/load/README.md",
+      "status": "M",
+      "blob": "c548328784ece1c8231db616194894b506db25f9",
+      "hunks": [
+        {
+          "location": "-16 +16",
+          "before": [
+            "在源码根目录设置 `DAEMON` 为本分支构建的 `xchain-pq-fast-v3` 节点可执行文件，`XCHAIN_DEPS` 为 OpenSSL 安装前缀。使用 macOS 自带 Python 3.9 及 `/bin/ps`，允许读取本次临时节点的驻留内存。仅运行在空白私有目录。每批检查可用空间和本次运行目录的已分配空间，低于 20 GB 或达到 280 MiB 时中止。"
+          ],
+          "after": [
+            "在源码根目录设置 `DAEMON` 为本分支构建的 `xchain-pq-fast-v4` 节点可执行文件，`XCHAIN_DEPS` 为 OpenSSL 安装前缀。使用 macOS 自带 Python 3.9 及 `/bin/ps`，允许读取本次临时节点的驻留内存。仅运行在空白私有目录。每批检查可用空间和本次运行目录的已分配空间，低于 20 GB 或达到 280 MiB 时中止。"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "xchain/m4/load/sample.py",
+      "status": "M",
+      "blob": "d042b58f234ae80137ddd54645b1696c2efa22c3",
+      "hunks": [
+        {
+          "location": "-12 +12",
+          "before": [
+            "        pid = int((folder / side / 'xchain-pq-fast-v3' / 'bitcoind.pid').read_text().strip())"
+          ],
+          "after": [
+            "        pid = int((folder / side / 'xchain-pq-fast-v4' / 'bitcoind.pid').read_text().strip())"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "xchain/m4/wallet/README.md",
+      "status": "M",
+      "blob": "bf638e11b2065f4a116e201fa6d04a38c722c3ec",
+      "hunks": [
+        {
+          "location": "-3 +3",
+          "before": [
+            "只在快测 A 网 `xchain-pq-fast-v3` 的独立 Chrome 测试配置中使用。创建全新的测试钱包或恢复同网 M2 或 M4 的最新第 3 版完整**测试**备份。第 1 版仅含种子，缺少签字历史，扩展拒绝导入和解锁。密钥和防重签存储需独立专家审查。直付与公开记录共用同一地址，锁定时销毁两个签名器。不要导入真实密钥、使用真实资产或发送含隐私的公开正文。资金、密钥、签名、脚本和防堵预算均**需独立专家审查**。"
+          ],
+          "after": [
+            "只在快测 A 网 `xchain-pq-fast-v4` 的独立 Chrome 测试配置中使用。创建全新的测试钱包或恢复同网 M2 或 M4 的最新第 3 版完整**测试**备份。第 1 版仅含种子，缺少签字历史，扩展拒绝导入和解锁。密钥和防重签存储需独立专家审查。直付与公开记录共用同一地址，锁定时销毁两个签名器。不要导入真实密钥、使用真实资产或发送含隐私的公开正文。资金、密钥、签名、脚本和防堵预算均**需独立专家审查**。"
+          ]
+        },
+        {
+          "location": "-11 +11",
+          "before": [
+            "仅允许 `http://127.0.0.1:39566`、`http://127.0.0.1:39567`。网页通过 `chrome.runtime.sendMessage(extensionId, request)` 调用。每次传入全新 `id`，推荐使用 `crypto.randomUUID()`。所有请求均包含 `network: 'xchain-pq-fast-v3'` 与 `op`。其他字段不得混入。"
+          ],
+          "after": [
+            "仅允许 `http://127.0.0.1:39566`、`http://127.0.0.1:39567`。网页通过 `chrome.runtime.sendMessage(extensionId, request)` 调用。每次传入全新 `id`，推荐使用 `crypto.randomUUID()`。所有请求均包含 `network: 'xchain-pq-fast-v4'` 与 `op`。其他字段不得混入。"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "xchain/pr1/credit/README.md",
+      "status": "M",
+      "blob": "19f5b5814fda421070d513e7203a9803dbf04145",
+      "hunks": [
+        {
+          "location": "-3 +3",
+          "before": [
+            "**私链未验收，禁止合并。** 只用本机隔离的 `xchain-pq-fast-v3` 节点、新建测试身份和测试币。资金、密钥、签名、脚本和防堵预算需独立专家审查。勿传入已有节点数据、真实钱包或生产路径。"
+          ],
+          "after": [
+            "**私链未验收，禁止合并。** 只用本机隔离的 `xchain-pq-fast-v4` 节点、新建测试身份和测试币。资金、密钥、签名、脚本和防堵预算需独立专家审查。勿传入已有节点数据、真实钱包或生产路径。"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "xchain/pr1/subsidy/check.py",
+      "status": "M",
+      "blob": "7de76ca1124bb0efd1eb742c68c4b095e953c134",
+      "hunks": [
+        {
+          "location": "-88 +88",
+          "before": [
+            "    require(set(results) == {'main', 'xchain-pq-v3', 'xchain-pq-fast-v3', 'xchain-pq-load-v3'}, 'Unexpected networks')"
+          ],
+          "after": [
+            "    require(set(results) == {'main', 'xchain-pq-v4', 'xchain-pq-fast-v4', 'xchain-pq-load-v4'}, 'Unexpected networks')"
+          ]
+        },
+        {
+          "location": "-117,3 +117,3",
+          "before": [
+            "    old, new = results['main'], results['xchain-pq-v3']",
+            "    fast = results['xchain-pq-fast-v3']",
+            "    load = results['xchain-pq-load-v3']"
+          ],
+          "after": [
+            "    old, new = results['main'], results['xchain-pq-v4']",
+            "    fast = results['xchain-pq-fast-v4']",
+            "    load = results['xchain-pq-load-v4']"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "xchain/pr1/wallet/README.md",
+      "status": "M",
+      "blob": "2707d9dba3e1a73ea6667b8312669c5209390e31",
+      "hunks": [
+        {
+          "location": "-3 +3,3",
+          "before": [
+            "当前扩展仅供本机快测 A 网 `xchain-pq-fast-v3`。私链未验收，禁止合并。资金、密钥、签名、脚本与防堵设计均**需独立专家审查**。"
+          ],
+          "after": [
+            "**第七轮 v4。** 只用同版节点和全新目录。地址前缀区分三种用途，不能区分新旧链。付款前另行核对网络名、创世指纹和收款人。旧链备份、已签交易和数据目录原样留存，禁止导入新链或重新广播。",
+            "",
+            "当前扩展仅供本机快测 A 网 `xchain-pq-fast-v4`。私链未验收，禁止合并。资金、密钥、签名、脚本与防堵设计均**需独立专家审查**。"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "xchain/round3/GENESIS.md",
+      "status": "M",
+      "blob": "0012f628c35f76a57c236bc9fde2b07467fe6e1e",
+      "hunks": [
+        {
+          "location": "-4,0 +5,2",
+          "before": [],
+          "after": [
+            "第七轮封闭网为 `xchain-pq-v4`，创世文案为 `xChain PQ V4 | closed | 2026-12-29`。须重新求解，旧证明、预期指纹、双人核对记录不能复用。保留旧资料原件，使用全新目录。",
+            ""
+          ]
+        }
+      ]
+    },
+    {
+      "file": "xchain/round3/field/README.md",
+      "status": "M",
+      "blob": "522fd7533f97d683f56add5500630c49096de0bd",
+      "hunks": [
+        {
+          "location": "-119 +119",
+          "before": [
+            "A、B 必须同时换用第六轮的整套程序。第三轮的同名 v3 节点没有在握手中提供创世指纹，新程序也会断开这类连接。网络名、魔数和签名域不变。"
+          ],
+          "after": [
+            "A、B 必须同时换用第七轮 v4 的整套程序。三网的网络名、网络和磁盘魔数、创世内容、签名域及数据子目录均已更换。重新计算封闭网创世证明、核对预期指纹和双方最终指纹。仅用全新目录，原网目录、备份和已签原件留在原处，不导入或重发。地址开头区分网络用途，不能据此判断新旧版本。"
+          ]
+        },
+        {
+          "location": "-146 +146",
+          "before": [
+            "- 最终指纹为以下五行 ASCII 文本的一次 SHA-256。首行为固定字符串 `xchain-pq-v3/identity-pair/v1`，后四行按上述顺序逐行写入四个指纹。每行末尾均带一个 LF（`0x0a`），包括最后一行。不加标签、空格、空行或回车。证明文件指纹覆盖 `seal.txt` 原始全部字节，保留原有换行。"
+          ],
+          "after": [
+            "- 最终指纹为以下五行 ASCII 文本的一次 SHA-256。首行为固定字符串 `xchain-pq-v4/identity-pair/v1`，后四行按上述顺序逐行写入四个指纹。每行末尾均带一个 LF（`0x0a`），包括最后一行。不加标签、空格、空行或回车。证明文件指纹覆盖 `seal.txt` 原始全部字节，保留原有换行。"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "xchain/round3/field/common.py",
+      "status": "M",
+      "blob": "de25a44d2f4751186ac45df6c6777a4f93c3070e",
+      "hunks": [
+        {
+          "location": "-22 +22",
+          "before": [
+            "    check(light.CHAIN == 'xchain-pq-v3' and re.fullmatch('[0-9a-f]{64}', light.GENESIS)"
+          ],
+          "after": [
+            "    check(light.CHAIN == 'xchain-pq-v4' and re.fullmatch('[0-9a-f]{64}', light.GENESIS)"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "xchain/round3/field/test_field.py",
+      "status": "M",
+      "blob": "8e7a3afbac5b7d3c480b5a8f2dc3b52bd6499cd3",
+      "hunks": [
+        {
+          "location": "-23 +23",
+          "before": [
+            "    if light.GENESIS != fake_hash(0) or light.CHAIN != 'xchain-pq-v3':"
+          ],
+          "after": [
+            "    if light.GENESIS != fake_hash(0) or light.CHAIN != 'xchain-pq-v4':"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "xchain/round3/genesis.py",
+      "status": "M",
+      "blob": "4189ffd4a15bcd44ed05f186e15d2a4765c51078",
+      "hunks": [
+        {
+          "location": "-25 +25",
+          "before": [
+            "LABEL = b'xChain PQ V3 | closed | 2026-12-29'"
+          ],
+          "after": [
+            "LABEL = b'xChain PQ V4 | closed | 2026-12-29'"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "xchain/round3/isolation.py",
+      "status": "M",
+      "blob": "ecc78dcc3ab5eb78bf32ecea85e095bb78cbdd97",
+      "hunks": [
+        {
+          "location": "-1 +1",
+          "before": [
+            "\"\"\"Replay the real v2/other loopback version packets into an isolated v3 node.\"\"\""
+          ],
+          "after": [
+            "\"\"\"Replay the real v2/other loopback version packets into an isolated v4 node.\"\"\""
+          ]
+        },
+        {
+          "location": "-61 +61",
+          "before": [
+            "    check(LOAD == '0', 'target must be fast-v3')"
+          ],
+          "after": [
+            "    check(LOAD == '0', 'target must be fast-v4')"
+          ]
+        },
+        {
+          "location": "-92 +92",
+          "before": [
+            "            foreign_peer(args.daemon,root/'v3load',port,rpc,'835cb1f3',"
+          ],
+          "after": [
+            "            foreign_peer(args.daemon,root/'v4load',port,rpc,'f2f93b1d',"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "xchain/round3/sample.py",
+      "status": "M",
+      "blob": "6dbf74dd5d550bcd7f86c25729f1194c98724736",
+      "hunks": [
+        {
+          "location": "-17 +17",
+          "before": [
+            "        for chain in ('xchain-pq-fast-v3','xchain-pq-load-v3'):"
+          ],
+          "after": [
+            "        for chain in ('xchain-pq-fast-v4','xchain-pq-load-v4'):"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "xchain/round3/summarize.py",
+      "status": "M",
+      "blob": "98522af080d3cf420b702e396e920b71f1d8cdd4",
+      "hunks": [
+        {
+          "location": "-30 +30",
+          "before": [
+            "def summarize(lab, out):"
+          ],
+          "after": [
+            "def summarize(lab, out, *, network_version='v4'):"
+          ]
+        },
+        {
+          "location": "-35 +35",
+          "before": [
+            "        chain = f'xchain-pq-{name}-v3'"
+          ],
+          "after": [
+            "        chain = f'xchain-pq-{name}-{network_version}'"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "xchain/round3/test_genesis.py",
+      "status": "M",
+      "blob": "24ad6ff589380eddccd5ffb2f92a44cc5240d272",
+      "hunks": [
+        {
+          "location": "-26 +26",
+          "before": [
+            "    label = b'xChain PQ V3 | closed | 2026-12-29'"
+          ],
+          "after": [
+            "    label = b'xChain PQ V4 | closed | 2026-12-29'"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "xchain/round3/verify.py",
+      "status": "M",
+      "blob": "cefd7a212e00584ae42a6fcba5854c4406777434",
+      "hunks": [
+        {
+          "location": "-29 +29",
+          "before": [
+            "        require(summarize(BASE/'bench',Path(tmp))==bench,'benchmark summary')"
+          ],
+          "after": [
+            "        require(summarize(BASE/'bench',Path(tmp),network_version='v3')==bench,'benchmark summary')"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "xchain/round3/wallet/README.md",
+      "status": "M",
+      "blob": "7884afe7020adf9afe7c5c3b81177dd7b31a89ec",
+      "hunks": [
+        {
+          "location": "-3 +3",
+          "before": [
+            "私链未验收，禁止合并。仅用于 `xchain-pq-fast-v3` 隔离测试。密钥、签字、备份和防重签流程**需独立专家审查**。本轮用法以此页为准。"
+          ],
+          "after": [
+            "私链未验收，禁止合并。仅用于 `xchain-pq-fast-v4` 隔离测试。密钥、签字、备份和防重签流程**需独立专家审查**。本轮用法以此页为准。"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "xchain/round4/backup_test.py",
+      "status": "M",
+      "blob": "e99e4041900aa50393a60e0fece16ae8de7ca971",
+      "hunks": [
+        {
+          "location": "-20 +20",
+          "before": [
+            "        if light.GENESIS != '1'.zfill(64) or light.CHAIN != 'xchain-pq-v3':"
+          ],
+          "after": [
+            "        if light.GENESIS != '1'.zfill(64) or light.CHAIN != 'xchain-pq-v4':"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "xchain/round4/field_tests.py",
+      "status": "M",
+      "blob": "686791d5cfb1adee4c568e6b3676953d0a12e632",
+      "hunks": [
+        {
+          "location": "-22 +22",
+          "before": [
+            "        self.assertEqual(field.light.CHAIN, 'xchain-pq-v3')"
+          ],
+          "after": [
+            "        self.assertEqual(field.light.CHAIN, 'xchain-pq-v4')"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "xchain/round4/identity.py",
+      "status": "M",
+      "blob": "8f987d4a28660300f4d4699b421b7d44e051617f",
+      "hunks": [
+        {
+          "location": "-44 +44",
+          "before": [
+            "                check(addr[0]==HOST and head[:4].hex()=='91b44d63' and 32<count<4096 and"
+          ],
+          "after": [
+            "                check(addr[0]==HOST and head[:4].hex()=='87b28d6c' and 32<count<4096 and"
+          ]
+        },
+        {
+          "location": "-80 +80",
+          "before": [
+            "    check(GENESIS==FAST_HASH,'use fast-v3 without other test environment flags')"
+          ],
+          "after": [
+            "    check(GENESIS==FAST_HASH,'use fast-v4 without other test environment flags')"
+          ]
+        },
+        {
+          "location": "-91,2 +91,6",
+          "before": [
+            "                foreign_peer(args.previous,root/'v3-before',a,rpc,'91b44d63',['-pqfast=1'])",
+            "                report('previous-v3',disconnected=True,reason='missing identity')"
+          ],
+          "after": [
+            "                # A v3 frame now has foreign magic. Its native IP ban must",
+            "                # stay on a separate fixture from the same-IP v4 positive test.",
+            "                other, = ports(1)",
+            "                with node(daemon,root/'v4-target',other,expected_genesis=FAST_HASH) as isolated:",
+            "                    foreign_peer(args.previous,root/'v3-before',other,isolated,'91b44d63',['-pqfast=1'])",
+            "                report('previous-v3',disconnected=True,reason='v3 wire magic is not v4')"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "xchain/round4/verify.py",
+      "status": "M",
+      "blob": "b706bc87d6f39ba6cba5be3b5b3553ac68990ac9",
+      "hunks": [
+        {
+          "location": "-59 +59",
+          "before": [
+            "        require(summarize(E/'bench',Path(tmp))==bench,'block limits')"
+          ],
+          "after": [
+            "        require(summarize(E/'bench',Path(tmp),network_version='v3')==bench,'block limits')"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "xchain/round5/identity.py",
+      "status": "M",
+      "blob": "ebf411038bff8c1500f3efd32dca1bac1fbebf4b",
+      "hunks": [
+        {
+          "location": "-14 +14",
+          "before": [
+            "PREFIX = 'xchain-pq-v3/identity-pair/v1'"
+          ],
+          "after": [
+            "PREFIX = 'xchain-pq-v4/identity-pair/v1'"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "xchain/round5/identity_tests.py",
+      "status": "M",
+      "blob": "6e9d7af55026b68abf823b344e9d2cc54c558e46",
+      "hunks": [
+        {
+          "location": "-46 +46",
+          "before": [
+            "            row = (f'{{\"role\":\"{role}\",\"network\":\"xchain-pq-v3\",\"genesis\":\"{fixture.IDENTITY}\",'"
+          ],
+          "after": [
+            "            row = (f'{{\"role\":\"{role}\",\"network\":\"xchain-pq-v4\",\"genesis\":\"{fixture.IDENTITY}\",'"
+          ]
+        },
+        {
+          "location": "-53 +53",
+          "before": [
+            "        final = sha256(('xchain-pq-v3/identity-pair/v1\\n'+'\\n'.join(inputs)+'\\n').encode('ascii')).hexdigest()"
+          ],
+          "after": [
+            "        final = sha256(('xchain-pq-v4/identity-pair/v1\\n'+'\\n'.join(inputs)+'\\n').encode('ascii')).hexdigest()"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "xchain/round5/startup.py",
+      "status": "M",
+      "blob": "901d7cfe0cd5d1b407976d55aee6f614b937721d",
+      "hunks": [
+        {
+          "location": "-97 +97",
+          "before": [
+            "              'missing-proof':'Closed PQ v3 requires a mined -pqgenesis seal',"
+          ],
+          "after": [
+            "              'missing-proof':'Closed PQ v4 requires a mined -pqgenesis seal',"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "xchain/round5/verify.py",
+      "status": "M",
+      "blob": "9038018bd9ff2ea60a98f1a61ecac64b1ab99b63",
+      "hunks": [
+        {
+          "location": "-146 +146",
+          "before": [
+            "        require(summarize(E/'bench',Path(tmp))==bench,'block limits')"
+          ],
+          "after": [
+            "        require(summarize(E/'bench',Path(tmp),network_version='v3')==bench,'block limits')"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "xchain/round5/wallet_directory.py",
+      "status": "M",
+      "blob": "a9ec41125c836b9c697f420ec92207df3fabda82",
+      "hunks": [
+        {
+          "location": "-29 +29",
+          "before": [
+            "        if light.GENESIS != '1'.zfill(64) or light.CHAIN != 'xchain-pq-v3':"
+          ],
+          "after": [
+            "        if light.GENESIS != '1'.zfill(64) or light.CHAIN != 'xchain-pq-v4':"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "xchain/round6/backup.md",
+      "status": "M",
+      "blob": "80c0cb4fe342ac580010389cff472bb621b4c2c8",
+      "hunks": [
+        {
+          "location": "-30 +30",
+          "before": [
+            "仅用临时生成的测试钱包、离线模拟 RPC 和浏览器接口。两种钱包分别在第 100 笔导出后继续签第 101 笔，未广播，检查旧备份、最新备份、空白环境及重复签署。扩展从第五轮提交取出历史 SDK 和签字日志实现，以原版地址和原版交易签名生成样本。在仓库根目录执行，需备齐本机依赖 `XCHAIN_DEPS` 和 `NODE_MODULES`。"
+          ],
+          "after": [
+            "仅用临时生成的测试钱包、离线模拟 RPC 和浏览器接口。两种钱包分别在第 100 笔导出后继续签第 101 笔，未广播，检查旧备份、最新备份、空白环境及重复签署。扩展从第五轮提交取出历史 SDK 和签字日志实现，仅在生成同网样本前替换网络名及创世标识，另按[隔离测试](../round7/legacy.md)验证未替换的旧链备份。在仓库根目录执行，需备齐本机依赖 `XCHAIN_DEPS` 和 `NODE_MODULES`。"
+          ]
+        },
+        {
+          "location": "-38,7 +38",
+          "before": [
+            "node xchain/m4/wallet/build.mjs \"$NODE_MODULES\" \"$lab/extension\"",
+            "\"$NODE_MODULES/esbuild/bin/esbuild\" xchain/m4/wallet/test_worker.mjs --platform=node --bundle --format=esm --log-level=error --outfile=\"$lab/worker.mjs\"",
+            "mkdir -p \"$lab/fifth/xchain/m2/sdk\" \"$lab/fifth/xchain/pr1/wallet\"",
+            "for p in xchain/m2/sdk/sdk.mjs xchain/pr1/wallet/{journal,storage}.mjs; do git show \"b7127c0:$p\" > \"$lab/fifth/$p\"; done",
+            "printf \"export * from './xchain/m2/sdk/sdk.mjs'\\nexport * from './xchain/pr1/wallet/journal.mjs'\\n\" > \"$lab/fifth/export.mjs\"",
+            "\"$NODE_MODULES/esbuild/bin/esbuild\" \"$lab/fifth/export.mjs\" --platform=node --bundle --format=esm --log-level=error --outfile=\"$lab/fifth.mjs\"",
+            "node \"$lab/worker.mjs\" \"$lab/extension\" \"$lab/fifth.mjs\""
+          ],
+          "after": [
+            "python3 -B -m xchain.round7.legacy workers --scratch \"$lab\""
+          ]
+        }
+      ]
+    },
+    {
+      "file": "xchain/round6/backup_test.py",
+      "status": "M",
+      "blob": "5364b7bfbf29ecd98a6449736673c54faf8a26ad",
+      "hunks": [
+        {
+          "location": "-19 +19",
+          "before": [
+            "        self.assertEqual((light.GENESIS,light.CHAIN),('1'.zfill(64),'xchain-pq-v3'))"
+          ],
+          "after": [
+            "        self.assertEqual((light.GENESIS,light.CHAIN),('1'.zfill(64),'xchain-pq-v4'))"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "xchain/round6/chronicle.md",
+      "status": "M",
+      "blob": "8ce9fafdf0a82283e80e0221591a6c7f33ed9067",
+      "hunks": [
+        {
+          "location": "-36 +36",
+          "before": [
+            "在仓库根目录使用两版已构建完成的可信 Ninja 目录和快速网 SDK 环境。`BUILD` 指当前目录，`BASELINE` 指第五轮构建，`SCRATCH` 指专用临时目录。去掉 `--previous` 仅检查当前版。"
+          ],
+          "after": [
+            "在仓库根目录使用两版已构建完成的可信 Ninja 目录和快速网 SDK 环境。`BUILD` 指当前目录，`BASELINE` 指第五轮构建，`SCRATCH` 指专用临时目录。第七轮起两边使用各自网络的合成签名，按原检查条件比较结果。"
+          ]
+        },
+        {
+          "location": "-39 +39,2",
+          "before": [
+            "python3 -B -m xchain.round6.chronicle --build \"$BUILD\" --previous \"$BASELINE\""
+          ],
+          "after": [
+            "python3 -B -m xchain.round7.regress eras before --build \"$BASELINE\"",
+            "python3 -B -m xchain.round7.regress eras after --build \"$BUILD\""
+          ]
+        },
+        {
+          "location": "-43 +44",
+          "before": [
+            "首条命令使用[对照驱动](chronicle.py)构建独立测试程序，不替换节点。第二条命令仅在本机回环快速网运行。对应验收记录为 `chronicle/eras.json` 与 `chronicle/node.json`。命令行拒绝测试及抗量子交易实际入块回归另见第六轮总报告。"
+          ],
+          "after": [
+            "前两条命令使用[对照驱动](chronicle.py)构建独立测试程序，不替换节点。第三条命令仅在本机回环快速网运行。对应验收记录为 `chronicle/eras.json` 与 `chronicle/node.json`。命令行拒绝测试及抗量子交易实际入块回归另见第六轮总报告。"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "xchain/round6/chronicle.py",
+      "status": "M",
+      "blob": "860d0c8ba4eb926a98a02d37c7d5a7f30aa37333",
+      "hunks": [
+        {
+          "location": "-128 +128",
+          "before": [
+            "        ['xchain-pq-v3','xchain-pq-fast-v3','xchain-pq-load-v3'])"
+          ],
+          "after": [
+            "        ['xchain-pq-v4','xchain-pq-fast-v4','xchain-pq-load-v4'])"
+          ]
+        },
+        {
+          "location": "-144 +144",
+          "before": [
+            "    assert sdk.network=='xchain-pq-fast-v3'"
+          ],
+          "after": [
+            "    assert sdk.network=='xchain-pq-fast-v4'"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "xchain/round6/chronicle_node.py",
+      "status": "M",
+      "blob": "3bb08a95504ec19ae021c9e55cb1713e9a81d230",
+      "hunks": [
+        {
+          "location": "-16 +16",
+          "before": [
+            "    assert CHAIN=='xchain-pq-fast-v3'"
+          ],
+          "after": [
+            "    assert CHAIN=='xchain-pq-fast-v4'"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "xchain/round6/sdk.md",
+      "status": "M",
+      "blob": "475d0123869b759a03e89f99ff3950943eced26d",
+      "hunks": [
+        {
+          "location": "-28,3 +28,3",
+          "before": [
+            "| xchain-pq-v3 | `xccl1:` | `xccl2:` |",
+            "| xchain-pq-fast-v3 | `xcft1:` | `xcft2:` |",
+            "| xchain-pq-load-v3 | `xcld1:` | `xcld2:` |"
+          ],
+          "after": [
+            "| xchain-pq-v4 | `xccl1:` | `xccl2:` |",
+            "| xchain-pq-fast-v4 | `xcft1:` | `xcft2:` |",
+            "| xchain-pq-load-v4 | `xcld1:` | `xcld2:` |"
+          ]
+        },
+        {
+          "location": "-36 +36",
+          "before": [
+            "只用已备好的离线依赖、临时钱包与同机回环节点。在仓库根目录设置 NODE_MODULES、XCHAIN_DEPS、DAEMON 和独立临时目录 LAB 后执行。历史版本测试只从本地 Git 对象读取第五轮两个 SDK，受控子进程模拟此前已签交易。地址测试在矿池检查完地址时截停，没有开放服务或启动真实封闭链。"
+          ],
+          "after": [
+            "只用已备好的离线依赖、临时钱包与同机回环节点。在仓库根目录设置 NODE_MODULES、XCHAIN_DEPS、DAEMON 和独立临时目录 LAB 后执行。[同网历史格式复验](../round7/legacy.md)先将临时旧生成器指向 v4，再签合成样本。真实旧网签名另做拒绝测试，不能拿到新网使用。地址测试在矿池检查完地址时截停，没有开放服务或启动真实封闭链。"
+          ]
+        },
+        {
+          "location": "-43 +43",
+          "before": [
+            "python3 -B -m xchain.round6.sdk_versions --daemon \"$DAEMON\" --scratch \"$LAB\""
+          ],
+          "after": [
+            "python3 -B -m xchain.round7.legacy versions --daemon \"$DAEMON\" --scratch \"$LAB\""
+          ]
+        }
+      ]
+    },
+    {
+      "file": "xchain/round6/sdk_networks.py",
+      "status": "M",
+      "blob": "ecd43e7e03ea5f9d7b2c839468eef26dc72712a8",
+      "hunks": [
+        {
+          "location": "-10 +10",
+          "before": [
+            "NAMES = {'xchain-pq-v3':'xccl', 'xchain-pq-fast-v3':'xcft', 'xchain-pq-load-v3':'xcld'}"
+          ],
+          "after": [
+            "NAMES = {'xchain-pq-v4':'xccl', 'xchain-pq-fast-v4':'xcft', 'xchain-pq-load-v4':'xcld'}"
+          ]
+        },
+        {
+          "location": "-47 +47",
+          "before": [
+            "    field = sdk.network == 'xchain-pq-v3'"
+          ],
+          "after": [
+            "    field = sdk.network == 'xchain-pq-v4'"
+          ]
+        },
+        {
+          "location": "-95 +95",
+          "before": [
+            "        if network=='xchain-pq-v3':"
+          ],
+          "after": [
+            "        if network=='xchain-pq-v4':"
+          ]
+        },
+        {
+          "location": "-97 +97",
+          "before": [
+            "        if network=='xchain-pq-load-v3':"
+          ],
+          "after": [
+            "        if network=='xchain-pq-load-v4':"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "xchain/round6/sdk_versions.py",
+      "status": "M",
+      "blob": "39af734ce732ec1bb7b04d52de0a91eb4acb6f87",
+      "hunks": [
+        {
+          "location": "-98 +98",
+          "before": [
+            "    assert sdk.network=='xchain-pq-fast-v3'"
+          ],
+          "after": [
+            "    assert sdk.network=='xchain-pq-fast-v4'"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "xchain/round6/time_auth.py",
+      "status": "M",
+      "blob": "e772d6b920bd9a25e05a05a41e8e4c860b1bcfb2",
+      "hunks": [
+        {
+          "location": "-12 +12",
+          "before": [
+            "METHOD = 'xchain-pq-v3/clock/hmac-sha256/v1'"
+          ],
+          "after": [
+            "METHOD = 'xchain-pq-v4/clock/hmac-sha256/v1'"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "xchain/round6/verify.md",
+      "status": "M",
+      "blob": "ef9281ff156d30f11c7313f51d2846f6d1456092",
+      "hunks": [
+        {
+          "location": "-21,2 +21,2",
+          "before": [
+            "  XCHAIN_BENCH8336=\"$mode\" python3 -B -m xchain.round6.verify_bench \\",
+            "    --before \"$BASELINE\" --after \"$BUILD\" --scratch \"$LAB\" > \"$LAB/check-$mode.jsonl\""
+          ],
+          "after": [
+            "  XCHAIN_BENCH8336=\"$mode\" python3 -B -m xchain.round7.regress direct before --build \"$BASELINE\" > \"$LAB/check-$mode-before.jsonl\"",
+            "  XCHAIN_BENCH8336=\"$mode\" python3 -B -m xchain.round7.regress direct after --build \"$BUILD\" > \"$LAB/check-$mode-after.jsonl\""
+          ]
+        },
+        {
+          "location": "-26 +26",
+          "before": [
+            "[测试入口](verify_bench.py)对两版使用相同交易和块体。每档产生一条满额依赖链和相同笔数的互不依赖交易，全部使用单签。满额块直接提交，无事先入池，另有单笔交易实际经过交易池与入块。依赖样本仅用于测试节点验证顺序，不是钱包业务流程。末笔签名被改动的块必须被拒绝，原链尖不变。"
+          ],
+          "after": [
+            "[测试入口](verify_bench.py)在第六轮对两版使用相同交易和块体。第七轮改用[分网入口](../round7/regress.py)，两版在各自的签名域构造相同结构的交易，不跨网复用已签字节。每档产生一条满额依赖链和相同笔数的互不依赖交易，全部使用单签。满额块直接提交，无事先入池，另有单笔交易实际经过交易池与入块。依赖样本仅用于测试节点验证顺序，不是钱包业务流程。末笔签名被改动的块必须被拒绝，原链尖不变。"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "xchain/round6/verify.py",
+      "status": "M",
+      "blob": "e1e0e8b3521f58fce0f16168c447b0feb90fc9f5",
+      "hunks": [
+        {
+          "location": "-203 +203",
+          "before": [
+            "        require(summarize(E/'bench',Path(tmp))==bench,'block limits')"
+          ],
+          "after": [
+            "        require(summarize(E/'bench',Path(tmp),network_version='v3')==bench,'block limits')"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "xchain/round7/derive.py",
+      "status": "A",
+      "blob": "dfa8100c85dcdfaa6a2ee90a7bf05ca5a1aa94ad",
+      "before": null,
+      "after": "测试创世独立推导和魔数生成"
+    },
+    {
+      "file": "xchain/round7/identity.cpp",
+      "status": "A",
+      "blob": "08582cdf2c07a5d436f4e52f1158ebf3de405d9c",
+      "before": null,
+      "after": "正式构建参数与未封印区块头提取"
+    },
+    {
+      "file": "xchain/round7/identity.py",
+      "status": "A",
+      "blob": "6162112dcc899b6d62b12493253b4bebbed9646d",
+      "before": null,
+      "after": "三网参数、创世比对及历史查重"
+    },
+    {
+      "file": "xchain/round7/legacy.md",
+      "status": "A",
+      "blob": "63a4fea8b14d4b288f2e7fd4eb6bc60402694d9b",
+      "before": null,
+      "after": "跨版本钱包、交易复测说明"
+    },
+    {
+      "file": "xchain/round7/legacy.py",
+      "status": "A",
+      "blob": "dd4a816326dd7ff7e1291303b280f15f00b0610f",
+      "before": null,
+      "after": "历史签名拒绝和同网旧格式复验"
+    },
+    {
+      "file": "xchain/round7/legacy_domains.mjs",
+      "status": "A",
+      "blob": "9e00d1f41d758b8a7331e57119edbd62ffb07c22",
+      "before": null,
+      "after": "旧网交易、网页和业务信封签名样本"
+    },
+    {
+      "file": "xchain/round7/peers.md",
+      "status": "A",
+      "blob": "006c288b180ab5cfd33d174291075bcaff1e6ea4",
+      "before": null,
+      "after": "跨版握手和目录复测说明"
+    },
+    {
+      "file": "xchain/round7/peers.py",
+      "status": "A",
+      "blob": "3a5f76bdda6d65d10f4bfffd3fe016003a1d5cea",
+      "before": null,
+      "after": "新旧握手、旧目录和无证明启动互验"
+    },
+    {
+      "file": "xchain/round7/pool.md",
+      "status": "A",
+      "blob": "51e0f5831a379f657d60a18f7891d02ebe63d6c0",
+      "before": null,
+      "after": "先入池计时说明"
+    },
+    {
+      "file": "xchain/round7/pool_bench.py",
+      "status": "A",
+      "blob": "a8cccc2946888f3b529555056f6c9e1147fdf116",
+      "before": null,
+      "after": "独立交易逐笔入池及双节点确认"
+    },
+    {
+      "file": "xchain/round7/pool_summary.py",
+      "status": "A",
+      "blob": "6fb2bce0efea1936b1b7c5c9974304bc84ee0423",
+      "before": null,
+      "after": "原始计时检查和统计复算"
+    },
+    {
+      "file": "xchain/round7/regress.py",
+      "status": "A",
+      "blob": "6ec2d9a72f60ec9a96422e2761526033f26eb1c1",
+      "before": null,
+      "after": "分网调用第六轮验签、脚本和本机接收测试"
+    },
+    {
+      "file": "xchain/round7/verify.py",
+      "status": "A",
+      "blob": "d91fba1ef0c95e34d980f26fe31d02dc733cf8aa",
+      "before": null,
+      "after": "第七轮证据只读复验"
+    }
+  ]
+}

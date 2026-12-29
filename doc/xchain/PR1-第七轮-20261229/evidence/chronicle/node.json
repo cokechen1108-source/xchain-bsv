@@ -1,0 +1,31 @@
+{
+  "daemon_sha256": "2cd254f8bf681171d3590d788db1535995220fcac6f0849b38552a833e97ffd2",
+  "network": "xchain-pq-fast-v4",
+  "empty_pool_peers": 2,
+  "mempool_at_height_0": 0,
+  "mempool_at_height_1": 0,
+  "clearing_observed": null,
+  "parent_pool_rejection": "64: pq-nonstandard-output",
+  "parent_txid": "0846160edf6464a7bab0d149446f5ad53e428bc4848c5b299edb71393b8b1dbb",
+  "parent_height": 505,
+  "tip": "06d77533389ab18a19f0340b8225829f8845138a350bc0fb8b4a0346e0438e37",
+  "outputs": [
+    {
+      "lock_hex": "51",
+      "created_in_block": true,
+      "peers": 2,
+      "pool_spend": "16: pq-key-lock",
+      "block_spend": "pq-key-lock",
+      "unchanged_tip": true
+    },
+    {
+      "lock_hex": "538d5687",
+      "created_in_block": true,
+      "peers": 2,
+      "pool_spend": "16: pq-key-lock",
+      "block_spend": "pq-key-lock",
+      "unchanged_tip": true
+    }
+  ],
+  "passed": true
+}

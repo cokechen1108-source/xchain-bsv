@@ -1,0 +1,38 @@
+[
+  {
+    "stage": "shared listener after v3 packet",
+    "diagnostic": "TimeoutError: valid peers not connected",
+    "handling": "new test listener only for v3 case, same assertions and same arguments on rerun",
+    "rerun_passed": true
+  },
+  {
+    "stage": "supplemental credit sync",
+    "diagnostic": "OSError: [Errno 49] Can't assign requested address",
+    "handling": "fresh isolated sample after concurrent load ended",
+    "rerun_passed": true
+  },
+  {
+    "stage": "initial test browser launch",
+    "diagnostic": "playwright._impl._errors.TargetClosedError: BrowserType.launch_persistent_context: Target page, context or browser has been closed",
+    "handling": "separate temporary profile with permission for local Chrome",
+    "rerun_passed": true
+  },
+  {
+    "stage": "fresh-order R8 after rejecting damaged package",
+    "diagnostic": "playwright._impl._errors.TimeoutError: Page.wait_for_selector: Timeout 45000ms exceeded.",
+    "handling": "stopped before payment, kept log, did not retry that order, reran on new synthetic profiles and a different package",
+    "rerun_passed": true
+  },
+  {
+    "stage": "early v3 frame collection",
+    "diagnostic": "third round process did not exit within 30 seconds on SIGTERM",
+    "handling": "wait for local readiness and ask the disposable node to stop normally via RPC",
+    "rerun_passed": true
+  },
+  {
+    "stage": "offline registry parser",
+    "diagnostic": "first pass counted four-byte extended address prefixes",
+    "handling": "only extract netMagic and diskMagic assignments",
+    "rerun_passed": true
+  }
+]

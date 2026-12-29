@@ -1,0 +1,9 @@
+{"network": "xchain-pq-fast-v3", "event": "build", "side": "before", "daemon": "e49c5f91d05aa646325086c170f08ede6cf44deef09ef3afcd363589caef2267", "counted": "894a2f70572b43b9af2e26d232fb7974a232e4ddbc0e7105f23cbf2cdc553d3b"}
+{"network": "xchain-pq-fast-v3", "event": "rejected", "side": "before", "counted": false, "reason": "pq-signature", "unchanged": true}
+{"network": "xchain-pq-fast-v3", "event": "full-block-time", "side": "before", "kind": "dependent", "inputs": 1024, "block": "0002a5406aecfaec3933a66bad6b264e7a92c889e555e917deb6d22f4beaf718", "bytes": 3931352, "connect_total_ms": 100.73, "submit_rpc_ms": 225.336}
+{"network": "xchain-pq-fast-v3", "event": "full-block-time", "side": "before", "kind": "independent", "inputs": 1024, "block": "161988a66d39af35b62e2d908fcc37409800a0dab7ee946080aefffdffc7ea60", "bytes": 3931352, "connect_total_ms": 32.75, "submit_rpc_ms": 127.531}
+{"network": "xchain-pq-fast-v3", "event": "pool-through-block", "side": "before", "pool": {"flags": [869935, 870399], "evp": 2, "threads": 1, "hit": 0, "miss": 0}, "block": {"flags": [869935], "evp": 1, "threads": 1, "hit": 0, "miss": 0}, "total": 3}
+{"network": "xchain-pq-fast-v3", "event": "rejected", "side": "before", "counted": true, "reason": "pq-signature", "unchanged": true}
+{"network": "xchain-pq-fast-v3", "event": "full-block-counts", "side": "before", "kind": "dependent", "inputs": 1024, "block": "0002a5406aecfaec3933a66bad6b264e7a92c889e555e917deb6d22f4beaf718", "bytes": 3931352, "flags": [869935], "evp": 1024, "threads": 1, "hit": 0, "miss": 0}
+{"network": "xchain-pq-fast-v3", "event": "full-block-counts", "side": "before", "kind": "independent", "inputs": 1024, "block": "161988a66d39af35b62e2d908fcc37409800a0dab7ee946080aefffdffc7ea60", "bytes": 3931352, "flags": [869935], "evp": 1024, "threads": 10, "hit": 0, "miss": 0}
+{"network": "xchain-pq-fast-v3", "event": "complete", "side": "before", "passed": true}

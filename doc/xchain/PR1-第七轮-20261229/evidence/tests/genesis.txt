@@ -1,0 +1,16 @@
+test_bad_seal_encoding_rejected (xchain.round3.test_genesis.GenesisOffline) ... ok
+test_forged_hash_rejected (xchain.round3.test_genesis.GenesisOffline) ... ok
+test_insufficient_share_never_writes_a_seal (xchain.round3.test_genesis.GenesisOffline) ... ok
+test_invalid_lan_stops_before_credentials_or_bind (xchain.round3.test_genesis.GenesisOffline) ... ok
+test_job_reconstructs_fixed_header (xchain.round3.test_genesis.GenesisOffline) ... ok
+test_malformed_requests_rejected (xchain.round3.test_genesis.GenesisOffline) ... ok
+test_matching_hash_without_work_rejected (xchain.round3.test_genesis.GenesisOffline) ... ok
+test_one_second_in_future_never_writes_a_seal (xchain.round3.test_genesis.GenesisOffline) ... ok
+test_serialized_template_and_merkle_root (xchain.round3.test_genesis.GenesisOffline) ... ok
+test_stale_task_or_invalid_time (xchain.round3.test_genesis.GenesisOffline) ... ok
+test_unauthorized_submit_and_wrong_worker_receive_no_job (xchain.round3.test_genesis.GenesisOffline) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.025s
+
+OK

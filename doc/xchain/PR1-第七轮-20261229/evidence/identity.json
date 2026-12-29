@@ -1,0 +1,144 @@
+{
+  "daemon": "2cd254f8bf681171d3590d788db1535995220fcac6f0849b38552a833e97ffd2",
+  "networks": {
+    "closed": {
+      "network": "xchain-pq-v4",
+      "label": "xChain PQ V4 | closed | 2026-12-29",
+      "net": "2d99c4ad",
+      "disk": "37fc152b",
+      "bits": "1a0290ef",
+      "nonce": null,
+      "genesis": null,
+      "unsealed_header": "010000000000000000000000000000000000000000000000000000000000000000000000fc7b76e6f9b39106bb01e8e23adc3faa4fe44fc00088f3e1865690c6282b46b400000000ef90021a00000000",
+      "default_directory": "xchain-pq-v4",
+      "p2p": 39663,
+      "rpc": 39662,
+      "node_header": "010000000000000000000000000000000000000000000000000000000000000000000000fc7b76e6f9b39106bb01e8e23adc3faa4fe44fc00088f3e1865690c6282b46b400000000ef90021a00000000",
+      "node_hash": null,
+      "matched": true,
+      "chronicle": 1,
+      "maturity": 500,
+      "spacing": 120,
+      "daa_height": 147
+    },
+    "fast": {
+      "network": "xchain-pq-fast-v4",
+      "label": "xChain PQ V4 | fast | 2026-12-29",
+      "net": "87b28d6c",
+      "disk": "03906aac",
+      "bits": "201fffff",
+      "stamp": 1780272000,
+      "nonce": 11,
+      "genesis": "071a2aca7be97cc7ac37533d3640a72d4acd9362d34a45cf5ce9a362d04b0908",
+      "header": "010000000000000000000000000000000000000000000000000000000000000000000000c5c8c39e59a5d1665ccba4268b7eed277024b4f4fdb1cb1a55691e53dea6828380cb1c6affff1f200b000000",
+      "default_directory": "xchain-pq-fast-v4",
+      "p2p": 39673,
+      "rpc": 39672,
+      "node_header": "010000000000000000000000000000000000000000000000000000000000000000000000c5c8c39e59a5d1665ccba4268b7eed277024b4f4fdb1cb1a55691e53dea6828380cb1c6affff1f200b000000",
+      "node_hash": "071a2aca7be97cc7ac37533d3640a72d4acd9362d34a45cf5ce9a362d04b0908",
+      "matched": true,
+      "chronicle": 1,
+      "maturity": 500,
+      "spacing": 120,
+      "daa_height": 147
+    },
+    "load": {
+      "network": "xchain-pq-load-v4",
+      "label": "xChain PQ V4 | load | 2026-12-29",
+      "net": "f2f93b1d",
+      "disk": "1d235cde",
+      "bits": "201fffff",
+      "stamp": 1780272000,
+      "nonce": 2,
+      "genesis": "069d1ee389cd4a120b49c675a45eec7d5f6bd250aa3ebc01392cca8cf11441bd",
+      "header": "010000000000000000000000000000000000000000000000000000000000000000000000980ca26f78c97875323ffbc7665b0ca988a4e822a8dee67d696d649af297a48880cb1c6affff1f2002000000",
+      "default_directory": "xchain-pq-load-v4",
+      "p2p": 39683,
+      "rpc": 39682,
+      "node_header": "010000000000000000000000000000000000000000000000000000000000000000000000980ca26f78c97875323ffbc7665b0ca988a4e822a8dee67d696d649af297a48880cb1c6affff1f2002000000",
+      "node_hash": "069d1ee389cd4a120b49c675a45eec7d5f6bd250aa3ebc01392cca8cf11441bd",
+      "matched": true,
+      "chronicle": 1,
+      "maturity": 500,
+      "spacing": 120,
+      "daa_height": 147
+    }
+  },
+  "history": [
+    {
+      "revision": "0b0bc2eb0554f953aaade611cb7e0c1820b8785a",
+      "network": "main",
+      "net": "e3e1f3e8",
+      "disk": "f9beb4d9"
+    },
+    {
+      "revision": "0b0bc2eb0554f953aaade611cb7e0c1820b8785a",
+      "network": "stn",
+      "net": "fbcec4f9",
+      "disk": "fbcec4f9"
+    },
+    {
+      "revision": "0b0bc2eb0554f953aaade611cb7e0c1820b8785a",
+      "network": "test",
+      "net": "f4e5f3f4",
+      "disk": "0b110907"
+    },
+    {
+      "revision": "0b0bc2eb0554f953aaade611cb7e0c1820b8785a",
+      "network": "regtest",
+      "net": "dab5bffa",
+      "disk": "fabfb5da"
+    },
+    {
+      "revision": "60ec8bf13ca12a1a9045217dd76c14254dc1374e",
+      "network": "xchain-lab-v1",
+      "net": "152fc93a",
+      "disk": "9874052b"
+    },
+    {
+      "revision": "60ec8bf13ca12a1a9045217dd76c14254dc1374e",
+      "network": "xchain-local-v2",
+      "net": "9f1d3a25",
+      "disk": "3ee1216b"
+    },
+    {
+      "revision": "91d69a8eded55805dd82f173aeeb2d5f4bc71b68",
+      "network": "xchain-pq-m1",
+      "net": "58de9474",
+      "disk": "07e00a01"
+    },
+    {
+      "revision": "9301b8b2d6f5252bb212c96d5463fe62bf59b1fa",
+      "network": "xchain-pq-v2",
+      "net": "c3b8da62",
+      "disk": "ca62ad29"
+    },
+    {
+      "revision": "9301b8b2d6f5252bb212c96d5463fe62bf59b1fa",
+      "network": "xchain-pq-fast-v2",
+      "net": "b6c2a375",
+      "disk": "bc95aa69"
+    },
+    {
+      "revision": "f0a33d0613256e688f3005f8f5ed41aafcba2e51",
+      "network": "xchain-pq-v3",
+      "net": "d7513ae6",
+      "disk": "b76d19f1"
+    },
+    {
+      "revision": "f0a33d0613256e688f3005f8f5ed41aafcba2e51",
+      "network": "xchain-pq-fast-v3",
+      "net": "91b44d63",
+      "disk": "4bfb8c37"
+    },
+    {
+      "revision": "f0a33d0613256e688f3005f8f5ed41aafcba2e51",
+      "network": "xchain-pq-load-v3",
+      "net": "835cb1f3",
+      "disk": "8fc30274"
+    }
+  ],
+  "disjoint": true,
+  "unique": 6,
+  "real_closed_genesis": null
+}
