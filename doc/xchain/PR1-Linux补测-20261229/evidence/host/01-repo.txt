@@ -1,0 +1,11 @@
+Cloning into '../xchain-linux-retest'...
+From https://github.com/cokechen1108-source/xchain-bsv
+ * branch            dev/minimal-pq-bsv -> FETCH_HEAD
+f715499 PR #1 Linux 回归：记录 ARM64 节点编译失败、独立测试与隔离证据
+6cd103e PR #1 第四轮验收：记录 macOS 回归、34 份证据及 Linux 离线环境缺口
+91e121b PR #1 第四轮：核对创世时间与身份，拒绝缺失签字历史的旧备份
+e7afdba PR #1 第三轮：按 234 TH/s 定标起链难度，隔离压测并补齐本机验收与联调材料
+9301b8b 完成 PR #1 六项修复及封闭本机验收，保留私链验收门槛
+f715499ff297f220fbf7c0a8d87fdc240f61ca62
+0b0bc2eb0554f953aaade611cb7e0c1820b8785a
+{"branch":"dev/minimal-pq-bsv","draft":true,"head":"f715499ff297f220fbf7c0a8d87fdc240f61ca62","merged":false,"state":"open","title":"【私链未验收，禁止合并】xChain 极简抗量子版 M0–M4 源码与本机验收报告"}

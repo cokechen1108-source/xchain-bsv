@@ -1,0 +1,20 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/tester/v4/xchain/m4/r8/browser_qa.py", line 590, in <module>
+    run(parser.parse_args())
+  File "/home/tester/v4/xchain/m4/r8/browser_qa.py", line 568, in run
+    with start(args.daemon.resolve(),chain,args.web.resolve(),seller.ext) as market:
+  File "/usr/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/home/tester/v4/xchain/m4/r8/session.py", line 374, in start
+    http=ThreadingHTTPServer((HOST,port),handler(market,who,web))
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/socketserver.py", line 457, in __init__
+    self.server_bind()
+  File "/usr/lib/python3.12/http/server.py", line 136, in server_bind
+    socketserver.TCPServer.server_bind(self)
+  File "/usr/lib/python3.12/socketserver.py", line 473, in server_bind
+    self.socket.bind(self.server_address)
+OSError: [Errno 98] Address already in use

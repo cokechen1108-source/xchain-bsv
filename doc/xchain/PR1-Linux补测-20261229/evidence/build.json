@@ -1,0 +1,279 @@
+{
+  "A-v4": {
+    "phase": "A",
+    "revision": "v4",
+    "commit": "91e121b0e06275af5bcf8bd5b3a6cd1af1e0a28f",
+    "invocation": "+ cmake -S . -B /home/tester/xc-A-v4 -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_PREFIX_PATH=/home/tester/xc-deps -DOPENSSL_ROOT_DIR=/home/tester/xc-deps '-DCMAKE_C_FLAGS_RELEASE=-O2 -g0' '-DCMAKE_CXX_FLAGS_RELEASE=-O2 -g0' -DBUILD_BITCOIN_WALLET=OFF -DBUILD_BITCOIN_ZMQ=OFF -DBUILD_BITCOIN_UPNP=OFF -DBUILD_BITCOIN_BENCH=OFF -DENABLE_TCMALLOC=OFF -DUSE_HARDENING=ON -Denable_debug=OFF",
+    "compiler": "-- The CXX compiler identification is Clang 18.1.3",
+    "success": false,
+    "errors": [
+      "FAILED: src/CMakeFiles/util.dir/sync.cpp.o ",
+      "/home/tester/v4/src/sync.h:413:41: error: attribute 'acquire_capability' does not support argument pack expansion",
+      "FAILED: src/CMakeFiles/util.dir/logging.cpp.o ",
+      "/home/tester/v4/src/sync.h:413:41: error: attribute 'acquire_capability' does not support argument pack expansion",
+      "FAILED: src/CMakeFiles/util.dir/logging_impl.cpp.o ",
+      "/home/tester/v4/src/sync.h:413:41: error: attribute 'acquire_capability' does not support argument pack expansion",
+      "FAILED: src/CMakeFiles/util.dir/rpc/protocol.cpp.o ",
+      "/home/tester/v4/src/sync.h:413:41: error: attribute 'acquire_capability' does not support argument pack expansion",
+      "FAILED: src/CMakeFiles/util.dir/net/netbase.cpp.o ",
+      "/home/tester/v4/src/sync.h:413:41: error: attribute 'acquire_capability' does not support argument pack expansion",
+      "FAILED: src/CMakeFiles/common.dir/chainparams.cpp.o ",
+      "/home/tester/v4/src/sync.h:413:41: error: attribute 'acquire_capability' does not support argument pack expansion",
+      "FAILED: src/CMakeFiles/util.dir/util.cpp.o ",
+      "/home/tester/v4/src/sync.h:413:41: error: attribute 'acquire_capability' does not support argument pack expansion",
+      "FAILED: src/CMakeFiles/common.dir/core_write.cpp.o ",
+      "/home/tester/v4/src/sync.h:413:41: error: attribute 'acquire_capability' does not support argument pack expansion",
+      "FAILED: src/CMakeFiles/common.dir/coins.cpp.o ",
+      "/home/tester/v4/src/sync.h:413:41: error: attribute 'acquire_capability' does not support argument pack expansion",
+      "FAILED: src/CMakeFiles/common.dir/config.cpp.o ",
+      "/home/tester/v4/src/sync.h:413:41: error: attribute 'acquire_capability' does not support argument pack expansion"
+    ],
+    "warnings": [
+      "/home/tester/v4/src/random.cpp:107:32: warning: unused parameter 'ent32' [-Wunused-parameter]",
+      "/home/tester/v4/src/sync.h:318:31: warning: unknown attribute 'reentrant_capability' ignored [-Wunknown-attributes]",
+      "/home/tester/v4/src/sync.h:318:31: warning: unknown attribute 'reentrant_capability' ignored [-Wunknown-attributes]",
+      "/home/tester/v4/src/sync.h:318:31: warning: unknown attribute 'reentrant_capability' ignored [-Wunknown-attributes]",
+      "/home/tester/v4/src/sync.h:318:31: warning: unknown attribute 'reentrant_capability' ignored [-Wunknown-attributes]",
+      "/home/tester/v4/src/sync.h:318:31: warning: unknown attribute 'reentrant_capability' ignored [-Wunknown-attributes]",
+      "/home/tester/v4/src/sync.h:318:31: warning: unknown attribute 'reentrant_capability' ignored [-Wunknown-attributes]",
+      "/home/tester/v4/src/sync.h:318:31: warning: unknown attribute 'reentrant_capability' ignored [-Wunknown-attributes]",
+      "/home/tester/v4/src/sync.h:318:31: warning: unknown attribute 'reentrant_capability' ignored [-Wunknown-attributes]"
+    ],
+    "scope": {
+      "mode": "A",
+      "total": 440,
+      "counts": {
+        "other_count": 436,
+        "crc32c_count": 4,
+        "crc32c_Werror": 4
+      },
+      "werror_files": [
+        "/home/tester/v4/src/leveldb/crc32c/src/crc32c.cc",
+        "/home/tester/v4/src/leveldb/crc32c/src/crc32c_arm64.cc",
+        "/home/tester/v4/src/leveldb/crc32c/src/crc32c_portable.cc",
+        "/home/tester/v4/src/leveldb/crc32c/src/crc32c_sse42.cc"
+      ]
+    }
+  },
+  "B-v2": {
+    "phase": "B",
+    "revision": "v2",
+    "commit": "9301b8b2d6f5252bb212c96d5463fe62bf59b1fa",
+    "invocation": "+ cmake -S . -B /home/tester/xc-B-v2 -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=/home/tester/xc-deps -DOPENSSL_ROOT_DIR=/home/tester/xc-deps '-DCMAKE_C_FLAGS_RELEASE=-O2 -g0 -Wno-error=address' '-DCMAKE_CXX_FLAGS_RELEASE=-O2 -g0 -Wno-error=address' -DBUILD_BITCOIN_WALLET=OFF -DBUILD_BITCOIN_ZMQ=OFF -DBUILD_BITCOIN_UPNP=OFF -DBUILD_BITCOIN_BENCH=OFF -DENABLE_TCMALLOC=OFF -DUSE_HARDENING=ON -Denable_debug=OFF",
+    "compiler": "-- The CXX compiler identification is GNU 13.3.0",
+    "success": true,
+    "errors": [],
+    "warnings": [
+      "/home/tester/v2/src/random.cpp:107:32: warning: unused parameter ‘ent32’ [-Wunused-parameter]",
+      "/home/tester/v2/src/rpc/misc.cpp:308:52: warning: unused parameter ‘pwallet’ [-Wunused-parameter]",
+      "/home/tester/v2/src/crypto/sha256_dispatch.cpp:99:13: warning: ‘bool SelfTestD64(sha256_dispatch::DBlock2wayType)’ defined but not used [-Wunused-function]",
+      "/home/tester/v2/src/leveldb/crc32c/src/./crc32c_arm64_check.h:43:37: warning: the address of ‘long unsigned int getauxval(long unsigned int)’ will never be NULL [-Waddress]"
+    ],
+    "scope": {
+      "mode": "B",
+      "total": 440,
+      "counts": {
+        "other_count": 436,
+        "other_exception": 436,
+        "crc32c_count": 4,
+        "crc32c_Werror": 4,
+        "crc32c_exception": 4,
+        "crc32c_effective": 4
+      },
+      "werror_files": [
+        "/home/tester/v2/src/leveldb/crc32c/src/crc32c.cc",
+        "/home/tester/v2/src/leveldb/crc32c/src/crc32c_arm64.cc",
+        "/home/tester/v2/src/leveldb/crc32c/src/crc32c_portable.cc",
+        "/home/tester/v2/src/leveldb/crc32c/src/crc32c_sse42.cc"
+      ]
+    },
+    "programs": {
+      "bitcoind": {
+        "sha256": "f5aed710f0cac05df7e3cb9ed3a783fb3a0187f671e14df07bf45eeb8b8940de",
+        "macros": {
+          "__OPTIMIZE__": "1",
+          "__USE_FORTIFY_LEVEL": "3",
+          "_FORTIFY_SOURCE": "3",
+          "__SSP_ALL__": "2"
+        },
+        "stack_protection": true,
+        "pie": true,
+        "optimized": true
+      },
+      "bitcoin-cli": {
+        "sha256": "240d66ebf914f8085bea6a6700b4e062859182c64a47dbc7afe1bcb5c4426319",
+        "macros": {
+          "__USE_FORTIFY_LEVEL": "3",
+          "_FORTIFY_SOURCE": "3",
+          "__OPTIMIZE__": "1",
+          "__SSP_ALL__": "2"
+        },
+        "stack_protection": true,
+        "pie": true,
+        "optimized": true
+      }
+    },
+    "source_flags": [
+      "1607:        fDefaultConsistencyChecks = true;",
+      "1611:        fTestBlockCandidateValidity = true;"
+    ]
+  },
+  "B-v3": {
+    "phase": "B",
+    "revision": "v3",
+    "commit": "e7afdba7bcc4a82c9e4db4e7dba98ed071fa5c31",
+    "invocation": "+ cmake -S . -B /home/tester/xc-B-v3 -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=/home/tester/xc-deps -DOPENSSL_ROOT_DIR=/home/tester/xc-deps '-DCMAKE_C_FLAGS_RELEASE=-O2 -g0 -Wno-error=address' '-DCMAKE_CXX_FLAGS_RELEASE=-O2 -g0 -Wno-error=address' -DBUILD_BITCOIN_WALLET=OFF -DBUILD_BITCOIN_ZMQ=OFF -DBUILD_BITCOIN_UPNP=OFF -DBUILD_BITCOIN_BENCH=OFF -DENABLE_TCMALLOC=OFF -DUSE_HARDENING=ON -Denable_debug=OFF",
+    "compiler": "-- The CXX compiler identification is GNU 13.3.0",
+    "success": true,
+    "errors": [],
+    "warnings": [
+      "/home/tester/v3/src/random.cpp:107:32: warning: unused parameter ‘ent32’ [-Wunused-parameter]",
+      "/home/tester/v3/src/rpc/misc.cpp:308:52: warning: unused parameter ‘pwallet’ [-Wunused-parameter]",
+      "/home/tester/v3/src/crypto/sha256_dispatch.cpp:99:13: warning: ‘bool SelfTestD64(sha256_dispatch::DBlock2wayType)’ defined but not used [-Wunused-function]",
+      "/home/tester/v3/src/leveldb/crc32c/src/./crc32c_arm64_check.h:43:37: warning: the address of ‘long unsigned int getauxval(long unsigned int)’ will never be NULL [-Waddress]"
+    ],
+    "scope": {
+      "mode": "B",
+      "total": 440,
+      "counts": {
+        "other_count": 436,
+        "other_exception": 436,
+        "crc32c_count": 4,
+        "crc32c_Werror": 4,
+        "crc32c_exception": 4,
+        "crc32c_effective": 4
+      },
+      "werror_files": [
+        "/home/tester/v3/src/leveldb/crc32c/src/crc32c.cc",
+        "/home/tester/v3/src/leveldb/crc32c/src/crc32c_arm64.cc",
+        "/home/tester/v3/src/leveldb/crc32c/src/crc32c_portable.cc",
+        "/home/tester/v3/src/leveldb/crc32c/src/crc32c_sse42.cc"
+      ]
+    },
+    "programs": {
+      "bitcoind": {
+        "sha256": "0243063cf50fd0106c1b51ac7f576b0f02a3964d27bfe3c6055bf87b612c8a35",
+        "macros": {
+          "__OPTIMIZE__": "1",
+          "__USE_FORTIFY_LEVEL": "3",
+          "_FORTIFY_SOURCE": "3",
+          "__SSP_ALL__": "2"
+        },
+        "stack_protection": true,
+        "pie": true,
+        "optimized": true
+      },
+      "bitcoin-cli": {
+        "sha256": "d88f3b2eae7c38dc5782cf84aa00a0ce69c0fcab8827b25ddf8dfc0e7f32791d",
+        "macros": {
+          "__USE_FORTIFY_LEVEL": "3",
+          "_FORTIFY_SOURCE": "3",
+          "__OPTIMIZE__": "1",
+          "__SSP_ALL__": "2"
+        },
+        "stack_protection": true,
+        "pie": true,
+        "optimized": true
+      }
+    },
+    "source_flags": [
+      "1635:        fDefaultConsistencyChecks = false;",
+      "1641:        fTestBlockCandidateValidity = false;"
+    ]
+  },
+  "B-v4": {
+    "phase": "B",
+    "revision": "v4",
+    "commit": "91e121b0e06275af5bcf8bd5b3a6cd1af1e0a28f",
+    "invocation": "+ cmake -S . -B /home/tester/xc-B-v4 -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=/home/tester/xc-deps -DOPENSSL_ROOT_DIR=/home/tester/xc-deps '-DCMAKE_C_FLAGS_RELEASE=-O2 -g0 -Wno-error=address' '-DCMAKE_CXX_FLAGS_RELEASE=-O2 -g0 -Wno-error=address' -DBUILD_BITCOIN_WALLET=OFF -DBUILD_BITCOIN_ZMQ=OFF -DBUILD_BITCOIN_UPNP=OFF -DBUILD_BITCOIN_BENCH=OFF -DENABLE_TCMALLOC=OFF -DUSE_HARDENING=ON -Denable_debug=OFF",
+    "compiler": "-- The CXX compiler identification is GNU 13.3.0",
+    "success": true,
+    "errors": [],
+    "warnings": [
+      "/home/tester/v4/src/random.cpp:107:32: warning: unused parameter ‘ent32’ [-Wunused-parameter]",
+      "/home/tester/v4/src/rpc/misc.cpp:308:52: warning: unused parameter ‘pwallet’ [-Wunused-parameter]",
+      "/home/tester/v4/src/crypto/sha256_dispatch.cpp:99:13: warning: ‘bool SelfTestD64(sha256_dispatch::DBlock2wayType)’ defined but not used [-Wunused-function]",
+      "/home/tester/v4/src/leveldb/crc32c/src/./crc32c_arm64_check.h:43:37: warning: the address of ‘long unsigned int getauxval(long unsigned int)’ will never be NULL [-Waddress]"
+    ],
+    "scope": {
+      "mode": "B",
+      "total": 440,
+      "counts": {
+        "other_count": 436,
+        "other_exception": 436,
+        "crc32c_count": 4,
+        "crc32c_Werror": 4,
+        "crc32c_exception": 4,
+        "crc32c_effective": 4
+      },
+      "werror_files": [
+        "/home/tester/v4/src/leveldb/crc32c/src/crc32c.cc",
+        "/home/tester/v4/src/leveldb/crc32c/src/crc32c_arm64.cc",
+        "/home/tester/v4/src/leveldb/crc32c/src/crc32c_portable.cc",
+        "/home/tester/v4/src/leveldb/crc32c/src/crc32c_sse42.cc"
+      ]
+    },
+    "programs": {
+      "bitcoind": {
+        "sha256": "cdd354d6940f8aa8054bb144220514c84abb7842d583f9ead4c8fdb0a2323cfc",
+        "macros": {
+          "__OPTIMIZE__": "1",
+          "__USE_FORTIFY_LEVEL": "3",
+          "_FORTIFY_SOURCE": "3",
+          "__SSP_ALL__": "2"
+        },
+        "stack_protection": true,
+        "pie": true,
+        "optimized": true
+      },
+      "bitcoin-cli": {
+        "sha256": "79a48d95abb417d52b4e87cab92c3145705db63d3aa8d44fb53c7504b29456a3",
+        "macros": {
+          "__USE_FORTIFY_LEVEL": "3",
+          "_FORTIFY_SOURCE": "3",
+          "__OPTIMIZE__": "1",
+          "__SSP_ALL__": "2"
+        },
+        "stack_protection": true,
+        "pie": true,
+        "optimized": true
+      }
+    },
+    "source_flags": [
+      "1635:        fDefaultConsistencyChecks = false;",
+      "1641:        fTestBlockCandidateValidity = false;"
+    ]
+  },
+  "baseline-v4": {
+    "phase": "baseline",
+    "revision": "v4",
+    "commit": "91e121b0e06275af5bcf8bd5b3a6cd1af1e0a28f",
+    "invocation": "+ cmake -S . -B /home/tester/xc-baseline-v4 -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=/home/tester/xc-deps -DOPENSSL_ROOT_DIR=/home/tester/xc-deps '-DCMAKE_C_FLAGS_RELEASE=-O2 -g0' '-DCMAKE_CXX_FLAGS_RELEASE=-O2 -g0' -DBUILD_BITCOIN_WALLET=OFF -DBUILD_BITCOIN_ZMQ=OFF -DBUILD_BITCOIN_UPNP=OFF -DBUILD_BITCOIN_BENCH=OFF -DENABLE_TCMALLOC=OFF -DUSE_HARDENING=ON -Denable_debug=OFF",
+    "compiler": "-- The CXX compiler identification is GNU 13.3.0",
+    "success": false,
+    "errors": [
+      "FAILED: src/leveldb/crc32c/CMakeFiles/crc32c.dir/src/crc32c.cc.o ",
+      "/home/tester/v4/src/leveldb/crc32c/src/./crc32c_arm64_check.h:43:37: error: the address of ‘long unsigned int getauxval(long unsigned int)’ will never be NULL [-Werror=address]"
+    ],
+    "warnings": [
+      "/home/tester/v4/src/random.cpp:107:32: warning: unused parameter ‘ent32’ [-Wunused-parameter]",
+      "/home/tester/v4/src/rpc/misc.cpp:308:52: warning: unused parameter ‘pwallet’ [-Wunused-parameter]",
+      "/home/tester/v4/src/crypto/sha256_dispatch.cpp:99:13: warning: ‘bool SelfTestD64(sha256_dispatch::DBlock2wayType)’ defined but not used [-Wunused-function]"
+    ],
+    "scope": {
+      "mode": "baseline",
+      "total": 440,
+      "counts": {
+        "other_count": 436,
+        "crc32c_count": 4,
+        "crc32c_Werror": 4
+      },
+      "werror_files": [
+        "/home/tester/v4/src/leveldb/crc32c/src/crc32c.cc",
+        "/home/tester/v4/src/leveldb/crc32c/src/crc32c_arm64.cc",
+        "/home/tester/v4/src/leveldb/crc32c/src/crc32c_portable.cc",
+        "/home/tester/v4/src/leveldb/crc32c/src/crc32c_sse42.cc"
+      ]
+    }
+  }
+}

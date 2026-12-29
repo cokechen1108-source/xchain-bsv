@@ -1,0 +1,274 @@
+Ubuntu clang version 18.1.3 (1ubuntu1)
+Target: aarch64-unknown-linux-gnu
+Thread model: posix
+InstalledDir: /usr/bin
+Ubuntu clang version 18.1.3 (1ubuntu1)
+Target: aarch64-unknown-linux-gnu
+Thread model: posix
+InstalledDir: /usr/bin
+g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
+Copyright (C) 2023 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+uid=501(tester) gid=1000(tester) groups=1000(tester)
++ date -u
+Tue Dec 29 07:38:42 UTC 2026
++ ip -br address
+lo               UNKNOWN        127.0.0.1/8 ::1/128
+eth0             UP             192.168.5.15/24 metric 200 fe80::5055:55ff:fe60:a01d/64
+Lima SSH peer and local address
+192.168.5.2 58419 192.168.5.15 22
++ echo 'Lima SSH peer and local address'
++ echo '192.168.5.2 58419 192.168.5.15 22'
++ peer=192.168.5.2
++ [[ 192.168.5.2 == 192.168.5.* ]]
++ sudo nft -f -
++ sudo ip netns add xconly
++ sudo ip netns exec xconly ip link set lo up
++ sudo nft list table inet xchain_isolated
+table inet xchain_isolated {
+	chain output {
+		type filter hook output priority -50; policy drop;
+		oifname "lo" accept
+		ip daddr 192.168.5.2 tcp sport 22 ct state established accept
+		counter packets 0 bytes 0 reject with icmpx admin-prohibited
+	}
+
+	chain input {
+		type filter hook input priority -50; policy drop;
+		iifname "lo" accept
+		ip saddr 192.168.5.2 tcp dport 22 accept
+	}
+
+	chain forward {
+		type filter hook forward priority -50; policy drop;
+	}
+}
++ sudo ip netns exec xconly ip -br address
+lo               UNKNOWN        127.0.0.1/8 ::1/128
++ sudo ip netns exec xconly ip route show table all
+local 127.0.0.0/8 dev lo table local proto kernel scope host src 127.0.0.1
+local 127.0.0.1 dev lo table local proto kernel scope host src 127.0.0.1
+broadcast 127.255.255.255 dev lo table local proto kernel scope link src 127.0.0.1
+local ::1 dev lo table local proto kernel metric 0 pref medium
++ curl --noproxy '*' --connect-timeout 3 --max-time 5 -IsS https://1.1.1.1/
+curl: (7) Failed to connect to 1.1.1.1 port 443 after 0 ms: Couldn't connect to server
+guest blocked curl status=7
++ echo 'guest blocked curl status=7'
++ sudo ip netns exec xconly curl --noproxy '*' --connect-timeout 3 --max-time 5 -IsS https://1.1.1.1/
+curl: (7) Failed to connect to 1.1.1.1 port 443 after 0 ms: Couldn't connect to server
+xconly blocked curl status=7
++ echo 'xconly blocked curl status=7'
++ sudo nft list table inet xchain_isolated
+table inet xchain_isolated {
+	chain output {
+		type filter hook output priority -50; policy drop;
+		oifname "lo" accept
+		ip daddr 192.168.5.2 tcp sport 22 ct state established accept
+		counter packets 1 bytes 60 reject with icmpx admin-prohibited
+	}
+
+	chain input {
+		type filter hook input priority -50; policy drop;
+		iifname "lo" accept
+		ip saddr 192.168.5.2 tcp dport 22 accept
+	}
+
+	chain forward {
+		type filter hook forward priority -50; policy drop;
+	}
+}
++ date -u
+Tue Dec 29 07:38:42 UTC 2026
+table inet xchain_isolated {
+	chain output {
+		type filter hook output priority -50; policy drop;
+		oifname "lo" accept
+		ip daddr 192.168.5.2 tcp sport 22 ct state established accept
+		counter packets 1 bytes 60 reject with icmpx admin-prohibited
+	}
+
+	chain input {
+		type filter hook input priority -50; policy drop;
+		iifname "lo" accept
+		ip saddr 192.168.5.2 tcp dport 22 accept
+	}
+
+	chain forward {
+		type filter hook forward priority -50; policy drop;
+	}
+}
++ date -u
+Tue Dec 29 07:38:43 UTC 2026
++ sudo nft list table inet xchain_isolated
+table inet xchain_isolated {
+	chain output {
+		type filter hook output priority -50; policy drop;
+		oifname "lo" accept
+		ip daddr 192.168.5.2 tcp sport 22 ct state established accept
+		counter packets 1 bytes 60 reject with icmpx admin-prohibited
+	}
+
+	chain input {
+		type filter hook input priority -50; policy drop;
+		iifname "lo" accept
+		ip saddr 192.168.5.2 tcp dport 22 accept
+	}
+
+	chain forward {
+		type filter hook forward priority -50; policy drop;
+	}
+}
++ sudo ip netns exec xconly ip -br address
+lo               UNKNOWN        127.0.0.1/8 ::1/128
++ sudo ip netns exec xconly ip route show table all
+local 127.0.0.0/8 dev lo table local proto kernel scope host src 127.0.0.1
+local 127.0.0.1 dev lo table local proto kernel scope host src 127.0.0.1
+broadcast 127.255.255.255 dev lo table local proto kernel scope link src 127.0.0.1
+local ::1 dev lo table local proto kernel metric 0 pref medium
++ curl --noproxy '*' --connect-timeout 3 --max-time 5 -IsS https://1.1.1.1/
+curl: (7) Failed to connect to 1.1.1.1 port 443 after 0 ms: Couldn't connect to server
+guest blocked curl status=7
++ echo 'guest blocked curl status=7'
++ sudo ip netns exec xconly curl --noproxy '*' --connect-timeout 3 --max-time 5 -IsS https://1.1.1.1/
+curl: (7) Failed to connect to 1.1.1.1 port 443 after 0 ms: Couldn't connect to server
+xconly blocked curl status=7
++ echo 'xconly blocked curl status=7'
++ sudo nft list table inet xchain_isolated
+table inet xchain_isolated {
+	chain output {
+		type filter hook output priority -50; policy drop;
+		oifname "lo" accept
+		ip daddr 192.168.5.2 tcp sport 22 ct state established accept
+		counter packets 2 bytes 120 reject with icmpx admin-prohibited
+	}
+
+	chain input {
+		type filter hook input priority -50; policy drop;
+		iifname "lo" accept
+		ip saddr 192.168.5.2 tcp dport 22 accept
+	}
+
+	chain forward {
+		type filter hook forward priority -50; policy drop;
+	}
+}
++ date -u
+Tue Dec 29 07:38:43 UTC 2026
+uid=501(tester) gid=1000(tester) groups=1000(tester)
+lo               UNKNOWN        127.0.0.1/8 ::1/128
++ cd /home/tester
++ umask 077
++ ip -br a
+lo               UNKNOWN        127.0.0.1/8 ::1/128
++ sha256sum -c host/archives.sha256
+v2.tar: OK
+v3.tar: OK
+v4.tar: OK
+baseline.tar: OK
++ for tree in v4 v3 v2 baseline
++ git get-tar-commit-id
+91e121b0e06275af5bcf8bd5b3a6cd1af1e0a28f
++ tar xf v4.tar
++ for tree in v4 v3 v2 baseline
++ git get-tar-commit-id
+e7afdba7bcc4a82c9e4db4e7dba98ed071fa5c31
++ tar xf v3.tar
++ for tree in v4 v3 v2 baseline
++ git get-tar-commit-id
+9301b8b2d6f5252bb212c96d5463fe62bf59b1fa
++ tar xf v2.tar
++ for tree in v4 v3 v2 baseline
++ git get-tar-commit-id
+6cd103e596d3a676d16094fd018c6d1b0ba4251a
++ tar xf baseline.tar
++ for tree in v4 v3 v2
++ cd v4
++ find . -type f -print0
++ sort -z
++ xargs -0 sha256sum
++ for tree in v4 v3 v2
++ cd v3
++ find . -type f -print0
++ sort -z
++ xargs -0 sha256sum
++ for tree in v4 v3 v2
++ cd v2
++ find . -type f -print0
++ sort -z
++ xargs -0 sha256sum
++ cd baseline
++ cd doc/xchain/PR1-第四轮-20261229
++ sha256sum -c SHA256SUMS
+evidence/bench/samples.jsonl: OK
+evidence/bench/summary.json: OK
+evidence/bench/xchain-pq-fast-v3.jsonl: OK
+evidence/bench/xchain-pq-load-v3.jsonl: OK
+evidence/build.json: OK
+evidence/chain/accept.jsonl: OK
+evidence/chain/authorization.jsonl: OK
+evidence/chain/budget.jsonl: OK
+evidence/chain/check_pool.jsonl: OK
+evidence/chain/identity.jsonl: OK
+evidence/chain/isolation.jsonl: OK
+evidence/chain/peers.jsonl: OK
+evidence/chain/policy.jsonl: OK
+evidence/linux-inventory.json: OK
+evidence/r8/browser.json: OK
+evidence/r8/launch-attempt.jsonl: OK
+evidence/r8/recovery.json: OK
+evidence/r8/transfer.json: OK
+evidence/round4-src.tsv: OK
+evidence/sim/compare.json: OK
+evidence/sim/rewards.json: OK
+evidence/sim/series.txt: OK
+evidence/sim/summary.json: OK
+evidence/tests/backup.txt: OK
+evidence/tests/compactsize.txt: OK
+evidence/tests/genesis.txt: OK
+evidence/tests/pool.txt: OK
+evidence/tests/time_identity.txt: OK
+evidence/upstream-src.tsv: OK
+evidence/wallet/capacity.json: OK
+evidence/wallet/full-import.json: OK
+evidence/wallet/previous-v3.json: OK
+evidence/wallet/wallet.json: OK
+evidence/wallet/worker.json: OK
++ /home/tester/py/bin/python3 -B -m xchain.round4.verify
+{"cases": 4, "matched_bits": 4800, "proof_of_work": false, "source": "synthetic node timestamp series"}
+{"evidence_verified": 34, "macos": true, "linux": null, "real_genesis": null, "time_cases": 8, "transactions": 21060, "restored_steps": 5}
++ umask 077
++ cd /home/tester
++ mkdir -p evidence/build
++ ip -br address
+lo               UNKNOWN        127.0.0.1/8 ::1/128
+++ ls /sys/class/net
+++ wc -l
++ test 1 -ge 1
+++ ip -o link show
+++ wc -l
++ test 1 = 1
+++ ip route
++ test -z ''
++ tar xzf deps/openssl-3.6.5.tar.gz
++ cd openssl-3.6.5
++ ./Configure linux-aarch64 --prefix=/home/tester/xc-deps --openssldir=/home/tester/xc-deps/ssl --libdir=lib shared no-tests -Wl,-rpath,/home/tester/xc-deps/lib
++ make -j16
++ make install_sw
++ /home/tester/xc-deps/bin/openssl version -a
+OpenSSL 3.6.5 29 Sep 2026 (Library: OpenSSL 3.6.5 29 Sep 2026)
+built on: Tue Dec 29 07:38:51 2026 UTC
+platform: linux-aarch64
+options:  bn(64,64)
+compiler: gcc -fPIC -pthread -Wa,--noexecstack -Wall -O3 -DOPENSSL_USE_NODELETE -DOPENSSL_PIC -DOPENSSL_BUILDING_OPENSSL -DNDEBUG
+OPENSSLDIR: "/home/tester/xc-deps/ssl"
+ENGINESDIR: "/home/tester/xc-deps/lib/engines-3"
+MODULESDIR: "/home/tester/xc-deps/lib/ossl-modules"
+Seeding source: os-specific
+CPUINFO: OPENSSL_armcap=0x8fd
++ /home/tester/xc-deps/bin/openssl list -signature-algorithms
++ grep ML-DSA-44
+  { 2.16.840.1.101.3.4.3.17, id-ml-dsa-44, ML-DSA-44, MLDSA44 } @ default
++ sha256sum /home/tester/xc-deps/lib/libcrypto.so.3
+214270afbe525d70bda23fde901d37a3fa50a44d6ac49445c041bdc3b3604081  /home/tester/xc-deps/lib/libcrypto.so.3

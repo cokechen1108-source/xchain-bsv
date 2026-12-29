@@ -1,0 +1,143 @@
+versions
+clicked connect seller
+approval connect seller
+action connect seller
+clicked connect buyer
+approval connect buyer
+action connect buyer
+funding
+clicked identity seller
+approval identity seller
+action identity seller
+clicked identity buyer
+approval identity buyer
+action identity buyer
+clicked catalog seller
+approval catalog seller
+action catalog seller
+listing
+clicked promise seller
+approval promise seller
+action promise seller
+clicked verify buyer
+action verify buyer
+negative-package
+clicked verify buyer
+action verify buyer
+clicked pay buyer
+approval pay buyer
+action pay buyer
+deliberate-interruption pay
+reopened pay-recovery buyer
+pending-vault pay buyer
+rejected-recovery pay
+clicked recover buyer
+approval pay buyer
+action recover buyer
+pending-vault pay buyer
+record-restored pay
+refreshed after-payment buyer
+vault  buyer
+duplicate-tab  buyer
+clicked paid buyer
+approval paid buyer
+action paid buyer
+deliberate-interruption paid
+refreshed paid-recovery buyer
+pending-vault paid buyer
+rejected-recovery paid
+clicked recover buyer
+approval paid buyer
+action recover buyer
+pending-vault paid buyer
+record-restored paid
+reopened before-delivery seller
+vault  seller
+clicked deliver seller
+approval deliver seller
+action deliver seller
+deliberate-interruption deliver
+refreshed deliver-recovery seller
+pending-vault deliver seller
+rejected-recovery deliver
+clicked recover seller
+approval deliver seller
+action recover seller
+pending-vault deliver seller
+record-restored deliver
+vault  seller
+reopened after-delivery buyer
+vault  buyer
+clicked decrypt buyer
+action decrypt buyer
+refreshed before-saving buyer
+clicked decrypt buyer
+action decrypt buyer
+download
+clicked saved buyer
+action saved buyer
+vault  buyer
+refreshed after-saving buyer
+clicked honest buyer
+approval honest buyer
+action honest buyer
+deliberate-interruption honest
+refreshed honest-recovery buyer
+pending-vault honest buyer
+rejected-recovery honest
+clicked recover buyer
+approval honest buyer
+action recover buyer
+pending-vault honest buyer
+record-restored honest
+vault  buyer
+vault  seller
+clicked next seller
+action next seller
+clicked connect seller
+approval connect seller
+action connect seller
+clicked connect buyer
+approval connect buyer
+action connect buyer
+clicked identity seller
+approval identity seller
+action identity seller
+clicked identity buyer
+approval identity buyer
+action identity buyer
+fresh-order-key
+clicked catalog seller
+approval catalog seller
+action catalog seller
+listing
+clicked promise seller
+approval promise seller
+action promise seller
+clicked verify buyer
+action verify buyer
+clicked pay buyer
+approval pay buyer
+action pay buyer
+clicked paid buyer
+approval paid buyer
+action paid buyer
+clicked fraud buyer
+approval fraud buyer
+action fraud buyer
+deliberate-interruption fraud
+reopened fraud-recovery buyer
+pending-vault fraud buyer
+rejected-recovery fraud
+clicked recover buyer
+approval fraud buyer
+action recover buyer
+pending-vault fraud buyer
+record-restored fraud
+vault  buyer
+vault  seller
+final
+halted  seller
+halted  buyer
+rollback
+complete

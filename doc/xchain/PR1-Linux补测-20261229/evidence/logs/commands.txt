@@ -1,0 +1,29 @@
+python3 -B -m unittest -v xchain.round3.test_genesis
+env XCHAIN_FIELD_GENESIS=0000000000000000000000000000000000000000000000000000000000000001 python3 -B -m unittest -v xchain.round4.field_tests
+env XCHAIN_FIELD_GENESIS=0000000000000000000000000000000000000000000000000000000000000001 python3 -B -m unittest -v xchain.round3.field.test_field
+env XCHAIN_FIELD_GENESIS=0000000000000000000000000000000000000000000000000000000000000001 python3 -B -m unittest -v xchain.round4.backup_test
+python3 -B -m unittest -v xchain.m3.tests.test_index xchain.m3.tests.test_credit xchain.m3.tests.test_envelope xchain.m3.tests.test_incremental xchain.m3.tests.test_compactsize
+node /home/tester/lab/test_worker.mjs /home/tester/lab/extension
+node /home/tester/lab/test-previous.mjs /home/tester/lab/third-writer.mjs
+node /home/tester/lab/test_transfer.mjs
+node /home/tester/lab/test_recovery.mjs
+python3 -B xchain/round3/wallet/capacity.py --chrome /home/tester/.cache/ms-playwright/chromium-1223/chrome-linux/chrome --scratch /home/tester/lab
+python3 -B xchain/round3/wallet/capacity.py --restore-form --chrome /home/tester/.cache/ms-playwright/chromium-1223/chrome-linux/chrome --scratch /home/tester/lab
+python3 -B -m xchain.round4.identity --daemon /home/tester/xc-B-v4/src/bitcoind --previous /home/tester/xc-B-v3/src/bitcoind
+python3 -B -m xchain.round3.isolation --daemon /home/tester/xc-B-v4/src/bitcoind --v2 /home/tester/xc-B-v2/src/bitcoind
+python3 -B xchain/round3/difficulty.py --build /home/tester/xc-B-v4 --th 234 --out /home/tester/lab/daa
+python3 -B -m xchain.round3.check_series /home/tester/lab/daa
+python3 -B xchain/pr1/subsidy/check.py --build /home/tester/xc-B-v4 --scratch /home/tester/lab
+python3 -B xchain/m1/isolation.py --daemon /home/tester/xc-B-v4/src/bitcoind --scratch /home/tester/lab
+python3 -B xchain/m1/accept.py --daemon /home/tester/xc-B-v4/src/bitcoind --scratch /home/tester/lab
+python3 -B xchain/m1/authorization.py --daemon /home/tester/xc-B-v4/src/bitcoind --scratch /home/tester/lab
+python3 -B xchain/m1/policy.py --daemon /home/tester/xc-B-v4/src/bitcoind --scratch /home/tester/lab
+python3 -B xchain/m1/budget.py --daemon /home/tester/xc-B-v4/src/bitcoind --scratch /home/tester/lab
+python3 -B xchain/m2/mining/check_pool.py --daemon /home/tester/xc-B-v4/src/bitcoind --scratch /home/tester/lab
+python3 -B xchain/m2/wallet/browser_qa.py --chrome /home/tester/.cache/ms-playwright/chromium-1223/chrome-linux/chrome --extension /home/tester/lab/m2 --daemon /home/tester/xc-B-v4/src/bitcoind --scratch /home/tester/lab --out /home/tester/lab/m2-check
+python3 -B -m xchain.m4.r8.browser_qa --daemon /home/tester/xc-B-v4/src/bitcoind --web /home/tester/lab/web --extension /home/tester/lab/extension --chrome /home/tester/.cache/ms-playwright/chromium-1223/chrome-linux/chrome --scratch /home/tester/lab --out /home/tester/lab/r8-check
+env XCHAIN_BENCH8336=0 python3 -B -m xchain.round3.bench --daemon /home/tester/xc-B-v4/src/bitcoind --lab /home/tester/lab/limits --blocks 1
+env XCHAIN_BENCH8336=1 python3 -B -m xchain.round3.bench --daemon /home/tester/xc-B-v4/src/bitcoind --lab /home/tester/lab/limits --blocks 1
+python3 -B -m xchain.round3.summarize --lab /home/tester/lab/limits --out /home/tester/evidence/bench
+python3 -B xchain/round3/difficulty.py --build /home/tester/xc-B-v3 --th 234 --out /home/tester/lab/daa-v3
+python3 -B -m xchain.m4.r8.browser_qa --daemon /home/tester/xc-B-v4/src/bitcoind --web /home/tester/lab/web --extension /home/tester/lab/extension --chrome /home/tester/.cache/ms-playwright/chromium-1223/chrome-linux/chrome --scratch /home/tester/lab/r8-fresh --out /home/tester/lab/r8-fresh-out

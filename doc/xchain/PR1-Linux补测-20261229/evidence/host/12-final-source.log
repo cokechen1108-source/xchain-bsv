@@ -1,0 +1,37 @@
+Tue Dec 29 07:45:38 UTC 2026
+lo               UNKNOWN        127.0.0.1/8 ::1/128
+local 127.0.0.0/8 dev lo table local proto kernel scope host src 127.0.0.1
+local 127.0.0.1 dev lo table local proto kernel scope host src 127.0.0.1
+broadcast 127.255.255.255 dev lo table local proto kernel scope link src 127.0.0.1
+local ::1 dev lo table local proto kernel metric 0 pref medium
+v4 original tracked regular file count 2274
+v4 all original regular file SHA-256 values match
+new CMake helper links (guest work copy)
+   572860      0 lrwxrwxrwx   1 tester   tester         26 Dec 29 07:39 ./src/test/.gdbinit -> ../../contrib/gdb/.gdbinit
+   572859      0 lrwxrwxrwx   1 tester   tester         23 Dec 29 07:39 ./src/.gdbinit -> ../contrib/gdb/.gdbinit
+   572858      0 lrwxrwxrwx   1 tester   tester         20 Dec 29 07:39 ./.gdbinit -> contrib/gdb/.gdbinit
+archive compare (ignore directory metadata)
+source files and symlinks unchanged 2274 extra entries ['v4/.gdbinit', 'v4/src/.gdbinit', 'v4/src/test/.gdbinit']
+src/bitcoind: OK
+src/bitcoin-cli: OK
+v3 original tracked regular file count 2267
+v3 all original regular file SHA-256 values match
+new CMake helper links (guest work copy)
+   572863      0 lrwxrwxrwx   1 tester   tester         26 Dec 29 07:40 ./src/test/.gdbinit -> ../../contrib/gdb/.gdbinit
+   572862      0 lrwxrwxrwx   1 tester   tester         23 Dec 29 07:40 ./src/.gdbinit -> ../contrib/gdb/.gdbinit
+   572861      0 lrwxrwxrwx   1 tester   tester         20 Dec 29 07:40 ./.gdbinit -> contrib/gdb/.gdbinit
+archive compare (ignore directory metadata)
+source files and symlinks unchanged 2267 extra entries ['v3/.gdbinit', 'v3/src/.gdbinit', 'v3/src/test/.gdbinit']
+src/bitcoind: OK
+src/bitcoin-cli: OK
+v2 original tracked regular file count 2210
+v2 all original regular file SHA-256 values match
+new CMake helper links (guest work copy)
+   572866      0 lrwxrwxrwx   1 tester   tester         26 Dec 29 07:41 ./src/test/.gdbinit -> ../../contrib/gdb/.gdbinit
+   572865      0 lrwxrwxrwx   1 tester   tester         23 Dec 29 07:41 ./src/.gdbinit -> ../contrib/gdb/.gdbinit
+   572864      0 lrwxrwxrwx   1 tester   tester         20 Dec 29 07:41 ./.gdbinit -> contrib/gdb/.gdbinit
+archive compare (ignore directory metadata)
+source files and symlinks unchanged 2210 extra entries ['v2/.gdbinit', 'v2/src/.gdbinit', 'v2/src/test/.gdbinit']
+src/bitcoind: OK
+src/bitcoin-cli: OK
+Tue Dec 29 07:45:39 UTC 2026

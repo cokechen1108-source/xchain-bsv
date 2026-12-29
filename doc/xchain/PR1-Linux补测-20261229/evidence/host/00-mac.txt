@@ -1,0 +1,14 @@
+Darwin arm64
+Apple M3 Ultra
+549755813888
+32
+ProductName:		macOS
+ProductVersion:		26.3.1
+ProductVersionExtra:	(a)
+BuildVersion:		25D771280a
+Filesystem   1024-blocks       Used  Available Capacity iused       ifree %iused  Mounted on
+/dev/disk3s5  7811085600  916679188 5811337324    14% 1529412 58113373240    0%   /System/Volumes/Data
+limactl version 2.2.0
+time="2026-12-29T15:33:54+08:00" level=warning msg="No instance found. Run `limactl create` to create an instance."
+kern.hv_support: 1
+Tue Dec 29 07:33:54 UTC 2026

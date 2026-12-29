@@ -1,0 +1,242 @@
+# --- run-tests.sh ---
+set -euo pipefail
+umask 077
+. ./env.sh
+for i in {1..90}; do
+ if grep -q '^B-v2 status=' host/08-build.log; then break; fi
+ sleep 2
+done
+grep -q '^B-v2 status=' host/08-build.log
+guest bash -s < scripts/verify-offline.sh >host/09-before-tests.log 2>&1
+tar --no-xattrs -cf - scripts/drive-tests.sh | offline tar xf -
+offline bash scripts/drive-tests.sh 2>&1 | tee host/10-regression.log
+
+# --- drive-tests.sh ---
+set -euo pipefail
+umask 077
+cd "$HOME"
+test -x "xc-$(cat selected)-v4/src/bitcoind"
+test ! -e lab
+date -u
+ip -br address
+ip route show table all
+for suite in independent nodes browser limits; do
+ echo "Suite $suite starting $(date -u)"
+ code=0
+ bash "scripts/test-$suite.sh" || code=$?
+ echo "Suite $suite orchestration exit=$code $(date -u)"
+done
+if test -x "xc-$(cat selected)-v3/src/bitcoind"; then
+ . "$HOME/scripts/regression-env.sh"
+ cd "$HOME/v3"
+ run_case logs/v3-probe.txt python3 -B xchain/round3/difficulty.py --build "$HOME/xc-$mode-v3" --th 234 --out "$LAB/daa-v3"
+fi
+date -u
+ip -br address
+ip route show table all
+
+# --- separate-r8.sh ---
+. "$HOME/scripts/regression-env.sh"
+date -u
+test ! -e "$LAB/r8-fresh"
+test ! -e "$LAB/r8-fresh-out"
+python3 - <<'PY'
+import json
+from pathlib import Path
+a=[json.loads(l) for l in Path('/home/tester/lab/r8-check/events.jsonl').read_text().splitlines()]
+assert [x['event'] for x in a]==['versions','stopped'] and a[1]['step']=='launch' and not a[1]['automatic_retry']
+print('First run ended before exercise. Events:',[x['event'] for x in a])
+PY
+for i in {1..60}; do
+ if ! ss -tanH | grep -qE ':(39566|39567|39568)\b'; then break; fi
+ sleep 2
+done
+ss -tan
+if ss -tanH | grep -E ':(39566|39567|39568)\b'; then exit 9; fi
+mv "$E/r8/events.jsonl" "$E/r8/launch-attempt.jsonl"
+mkdir -m 700 "$LAB/r8-fresh"
+export TMPDIR="$LAB/r8-fresh"
+run_case logs/r8-separate.log python3 -B -m xchain.m4.r8.browser_qa --daemon "$DAEMON" --web "$LAB/web" --extension "$LAB/extension" --chrome "$CHROME" --scratch "$LAB/r8-fresh" --out "$LAB/r8-fresh-out"
+for f in browser.json events.jsonl; do
+ if test -f "$LAB/r8-fresh-out/$f"; then cp "$LAB/r8-fresh-out/$f" "$E/r8/"; fi
+done
+date -u
+
+# --- regression-env.sh ---
+set -euo pipefail
+umask 077
+export XCHAIN_DEPS="$HOME/xc-deps"
+export PATH="$XCHAIN_DEPS/bin:$HOME/py/bin:$HOME/node-v22.23.2-linux-arm64/bin:$PATH"
+export CPATH="$XCHAIN_DEPS/include"
+export NODE_MODULES="$HOME/js/node_modules"
+export NODE_PATH="$NODE_MODULES"
+export CHROME="$(cat "$HOME/chrome-path")"
+mode=$(cat "$HOME/selected")
+export BUILD="$HOME/xc-$mode-v4"
+export DAEMON="$BUILD/src/bitcoind" PREVIOUS="$HOME/xc-$mode-v3/src/bitcoind" V2="$HOME/xc-$mode-v2/src/bitcoind"
+export LAB="$HOME/lab"
+export TMPDIR="$LAB" PYTHONDONTWRITEBYTECODE=1
+unset XCHAIN_BENCH8336 XCHAIN_FIELD_GENESIS
+E="$HOME/evidence"
+cd "$HOME/v4"
+mkdir -p "$LAB" "$E"/{tests,chain,wallet,r8,sim,logs}
+test "$(ip -o link show | wc -l)" = 1
+test -z "$(ip route)"
+ip -br address
+run_case() {
+  local dst=$1 name status=0
+  shift
+  name=${dst##*/}
+  echo "begin $(date -u +%FT%TZ) $name"
+  printf '%q ' "$@" >> "$E/logs/commands.txt"
+  printf '\n' >> "$E/logs/commands.txt"
+  if [[ $dst == tests/* ]]; then
+    "$@" > "$E/$dst" 2>&1 || status=$?
+  else
+    "$@" > "$E/$dst" 2> "$E/logs/$name.stderr" || status=$?
+  fi
+  printf '%s\t%s\t%s\n' "$(date -u +%FT%TZ)" "$dst" "$status" | tee -a "$E/logs/status.tsv"
+  if ((status)); then
+    tail -12 "$E/logs/$name.stderr" 2>/dev/null || tail -14 "$E/$dst"
+  fi
+  return 0
+}
+
+# --- test-independent.sh ---
+. "$HOME/scripts/regression-env.sh"
+run_case tests/genesis.txt python3 -B -m unittest -v xchain.round3.test_genesis
+mock="$(printf '%064d' 1)"
+run_case tests/time_identity.txt env XCHAIN_FIELD_GENESIS="$mock" python3 -B -m unittest -v xchain.round4.field_tests
+run_case tests/pool.txt env XCHAIN_FIELD_GENESIS="$mock" python3 -B -m unittest -v xchain.round3.field.test_field
+run_case tests/backup.txt env XCHAIN_FIELD_GENESIS="$mock" python3 -B -m unittest -v xchain.round4.backup_test
+run_case tests/compactsize.txt python3 -B -m unittest -v xchain.m3.tests.test_index xchain.m3.tests.test_credit xchain.m3.tests.test_envelope xchain.m3.tests.test_incremental xchain.m3.tests.test_compactsize
+esbuild="$NODE_MODULES/esbuild/bin/esbuild"
+{
+  set -x
+  node xchain/m4/r8/build.mjs "$NODE_MODULES" "$LAB/web"
+  node xchain/m4/wallet/build.mjs "$NODE_MODULES" "$LAB/extension"
+  node xchain/m2/wallet/build.mjs "$NODE_MODULES" "$LAB/m2"
+  "$esbuild" xchain/m4/r8/test_transfer.mjs --bundle --format=esm --platform=node --outfile="$LAB/test_transfer.mjs"
+  "$esbuild" xchain/round3/r8/test_recovery.mjs --bundle --format=esm --platform=node --outfile="$LAB/test_recovery.mjs"
+  "$esbuild" xchain/m4/wallet/test_worker.mjs --bundle --format=esm --platform=node --outfile="$LAB/test_worker.mjs"
+  cp "$HOME/v3/xchain/pr1/wallet/journal.mjs" "$LAB/third-journal.mjs"
+  sha256sum "$LAB/third-journal.mjs"
+  (cd xchain/pr1/wallet && "$esbuild" --bundle --format=esm --platform=node --log-level=error --outfile="$LAB/third-writer.mjs" < "$LAB/third-journal.mjs")
+  "$esbuild" xchain/pr1/wallet/test_previous.mjs --bundle --format=esm --platform=node --log-level=error --outfile="$LAB/test-previous.mjs"
+  set +x
+} > "$E/logs/packages.log" 2>&1
+run_case wallet/worker.json node "$LAB/test_worker.mjs" "$LAB/extension"
+run_case wallet/previous-v3.json node "$LAB/test-previous.mjs" "$LAB/third-writer.mjs"
+run_case r8/transfer.json node "$LAB/test_transfer.mjs"
+run_case r8/recovery.json node "$LAB/test_recovery.mjs"
+run_case wallet/capacity.json python3 -B xchain/round3/wallet/capacity.py --chrome "$CHROME" --scratch "$LAB"
+run_case wallet/full-import.json python3 -B xchain/round3/wallet/capacity.py --restore-form --chrome "$CHROME" --scratch "$LAB"
+
+# --- test-nodes.sh ---
+. "$HOME/scripts/regression-env.sh"
+test -x "$DAEMON"
+if test -x "$PREVIOUS"; then
+ run_case chain/identity.jsonl python3 -B -m xchain.round4.identity --daemon "$DAEMON" --previous "$PREVIOUS"
+else
+ run_case chain/identity.jsonl python3 -B -m xchain.round4.identity --daemon "$DAEMON"
+fi
+if test -x "$V2"; then
+ run_case chain/peers.jsonl python3 -B -m xchain.round3.isolation --daemon "$DAEMON" --v2 "$V2"
+fi
+run_case logs/difficulty.txt python3 -B xchain/round3/difficulty.py --build "$BUILD" --th 234 --out "$LAB/daa"
+if test -f "$LAB/daa/summary.json"; then
+ cp "$LAB/daa/"{series.txt,summary.json} "$E/sim/"
+ run_case sim/compare.json python3 -B -m xchain.round3.check_series "$LAB/daa"
+fi
+run_case sim/rewards.json python3 -B xchain/pr1/subsidy/check.py --build "$BUILD" --scratch "$LAB"
+for test in xchain/m1/{isolation,accept,authorization,policy,budget}.py xchain/m2/mining/check_pool.py; do
+ name=$(basename "$test" .py)
+ run_case "chain/$name.jsonl" python3 -B "$test" --daemon "$DAEMON" --scratch "$LAB"
+done
+
+# --- test-browser.sh ---
+. "$HOME/scripts/regression-env.sh"
+test -x "$DAEMON"
+run_case logs/m2-browser.log python3 -B xchain/m2/wallet/browser_qa.py --chrome "$CHROME" --extension "$LAB/m2" --daemon "$DAEMON" --scratch "$LAB" --out "$LAB/m2-check"
+if test -f "$LAB/m2-check/wallet.json"; then cp "$LAB/m2-check/wallet.json" "$E/wallet/"; fi
+run_case logs/r8-browser.log python3 -B -m xchain.m4.r8.browser_qa --daemon "$DAEMON" --web "$LAB/web" --extension "$LAB/extension" --chrome "$CHROME" --scratch "$LAB" --out "$LAB/r8-check"
+for f in browser.json events.jsonl; do
+ if test -f "$LAB/r8-check/$f"; then cp "$LAB/r8-check/$f" "$E/r8/"; fi
+done
+
+# --- test-limits.sh ---
+. "$HOME/scripts/regression-env.sh"
+test -x "$DAEMON"
+mkdir -m 700 "$LAB/limits" "$E/bench-raw"
+python3 -B xchain/round3/sample.py "$LAB/limits" > "$E/logs/sampler.txt" 2>&1 &
+sampler=$!
+trap 'touch "$LAB/limits/stop"' EXIT
+for flag in 0 1; do
+ run_case "logs/bench-$flag.log" env XCHAIN_BENCH8336="$flag" python3 -B -m xchain.round3.bench --daemon "$DAEMON" --lab "$LAB/limits" --blocks 1
+done
+touch "$LAB/limits/stop"
+wait "$sampler" || echo "sampler exit $?"
+trap - EXIT
+cp "$LAB/limits/"*.jsonl "$E/bench-raw/"
+run_case logs/summarize.log python3 -B -m xchain.round3.summarize --lab "$LAB/limits" --out "$E/bench"
+
+# --- after.sh ---
+set -euo pipefail
+umask 077
+cd "$HOME"
+date -u
+ip -br address
+ip route show table all
+for tree in v4 v3 v2; do
+  (
+   cd "$tree"
+   echo "$tree original tracked regular file count $(wc -l < "$HOME/$tree.sha256")"
+   sha256sum --check --quiet "$HOME/$tree.sha256"
+   echo "$tree all original regular file SHA-256 values match"
+   find . -type f -print0 | sort -z | xargs -0 sha256sum > "$HOME/$tree.after"
+   diff -u "$HOME/$tree.sha256" "$HOME/$tree.after" || true
+   echo "new CMake helper links (guest work copy)"
+   find . -name .gdbinit -type l -ls
+   echo "archive compare (ignore directory metadata)"
+   cd "$HOME"
+   python3 - "$tree" <<'PY'
+import tarfile,sys,os,hashlib
+from pathlib import Path
+v=sys.argv[1]
+with tarfile.open(v+'.tar') as ar:
+    prev=set()
+    for f in ar:
+        p=Path(f.name)
+        if f.isfile():
+            assert p.is_file() and not p.is_symlink() and p.read_bytes()==ar.extractfile(f).read(),p
+        elif f.issym():
+            assert p.is_symlink() and os.readlink(p)==f.linkname,p
+        else: continue
+        prev.add(p)
+    new={p for p in Path(v).rglob('*') if p.is_file() or p.is_symlink()}-prev
+    print('source files and symlinks unchanged',len(prev),'extra entries',sorted(map(str,new)))
+    assert all(p.name=='.gdbinit' and p.is_symlink() for p in new)
+PY
+   if test -s selected; then
+    mode=$(cat selected)
+    if [ -s "evidence/build/$mode-$tree/programs.sha256" ]; then
+     (cd "xc-$mode-$tree" && sha256sum -c "$HOME/evidence/build/$mode-$tree/programs.sha256")
+    fi
+   fi
+  )
+done
+date -u
+
+# --- export.sh ---
+set -euo pipefail
+umask 077
+. ./env.sh
+offline bash scripts/after.sh >host/12-final-source.log 2>&1
+guest bash -s <scripts/verify-offline.sh >host/13-final-net.log 2>&1
+guest 'set -e; cd evidence; find . -type f -print0 | sort -z | xargs -0 sha256sum' > guest.sha256
+mkdir -p export
+guest 'cd evidence; tar cf - .' | tar xf - -C export
+(cd export; shasum -a 256 -c ../guest.sha256) > host/14-export-check.txt
+wc -l guest.sha256 host/14-export-check.txt
+tail -10 host/12-final-source.log
+tail -6 host/14-export-check.txt

@@ -1,0 +1,234 @@
++ cmake --build /home/tester/xc-A-v4 --target bitcoind --target bitcoin-cli --parallel 16
+[1/267] Building CXX object src/CMakeFiles/util.dir/compat/strnlen.cpp.o
+[2/267] Building CXX object src/CMakeFiles/util.dir/support/cleanse.cpp.o
+[3/267] Building CXX object src/CMakeFiles/util.dir/compat/glibc_sanity.cpp.o
+[4/267] Building CXX object src/CMakeFiles/util.dir/compat/glibcxx_sanity.cpp.o
+[5/267] Building CXX object src/CMakeFiles/util.dir/cfile_util.cpp.o
+[6/267] Building CXX object src/CMakeFiles/util.dir/binary_counter.cpp.o
+[7/267] Building CXX object src/CMakeFiles/util.dir/rpc/text_writer.cpp.o
+[8/267] Building CXX object src/CMakeFiles/util.dir/clientversion.cpp.o
+[9/267] Building CXX object src/CMakeFiles/util.dir/chainparamsbase.cpp.o
+[10/267] Building CXX object src/CMakeFiles/util.dir/support/lockedpool.cpp.o
+[11/267] Building CXX object src/CMakeFiles/util.dir/fs.cpp.o
+[12/267] Building CXX object src/CMakeFiles/util.dir/threadpriority.cpp.o
+[13/267] Building CXX object src/CMakeFiles/util.dir/threadinterrupt.cpp.o
+[14/267] Building CXX object src/CMakeFiles/util.dir/uint256.cpp.o
+[15/267] Building CXX object src/CMakeFiles/util.dir/net/netaddress.cpp.o
+[16/267] Building CXX object src/CMakeFiles/util.dir/utilmoneystr.cpp.o
+[17/267] Building CXX object src/CMakeFiles/common.dir/amount.cpp.o
+[18/267] Building CXX object src/CMakeFiles/util.dir/random.cpp.o
+/home/tester/v4/src/random.cpp:107:32: warning: unused parameter 'ent32' [-Wunused-parameter]
+  107 | static bool GetHWRand(uint8_t* ent32)
+      |                                ^
+1 warning generated.
+[19/267] Building CXX object src/CMakeFiles/util.dir/utilstrencodings.cpp.o
+[20/267] Building CXX object src/CMakeFiles/util.dir/sync.cpp.o
+FAILED: src/CMakeFiles/util.dir/sync.cpp.o
+/usr/bin/clang++ -DBOOST_AC_USE_STD_ATOMIC -DBOOST_ATOMIC_DYN_LINK -DBOOST_ATOMIC_NO_LIB -DBOOST_CHRONO_DYN_LINK -DBOOST_CHRONO_NO_LIB -DBOOST_FILESYSTEM_DYN_LINK -DBOOST_FILESYSTEM_NO_LIB -DBOOST_PROGRAM_OPTIONS_DYN_LINK -DBOOST_PROGRAM_OPTIONS_NO_LIB -DBOOST_SP_USE_STD_ATOMIC -DBOOST_THREAD_DYN_LINK -DBOOST_THREAD_NO_LIB -DHAVE_CONFIG_H -I/home/tester/xc-A-v4/src/crypto/.. -isystem /home/tester/v4/src/univalue/include -isystem /home/tester/v4/src -isystem /home/tester/xc-A-v4/src -O2 -g0 -std=gnu++20 -fvisibility=hidden   -UNDEBUG -Wall -Wcast-align -Wextra -Wformat -Wformat-security -Wshadow -Wvla -Wsuggest-override -Wno-deprecated-declarations -Wstack-protector -fstack-protector-all -fwrapv -MD -MT src/CMakeFiles/util.dir/sync.cpp.o -MF src/CMakeFiles/util.dir/sync.cpp.o.d -o src/CMakeFiles/util.dir/sync.cpp.o -c /home/tester/v4/src/sync.cpp
+In file included from /home/tester/v4/src/sync.cpp:5:
+/home/tester/v4/src/sync.h:318:31: warning: unknown attribute 'reentrant_capability' ignored [-Wunknown-attributes]
+  318 |     class CAPABILITY("mutex") REENTRANT_CAPABILITY recursive_mutex
+      |                               ^~~~~~~~~~~~~~~~~~~~
+/home/tester/v4/src/threadsafety.h:48:45: note: expanded from macro 'REENTRANT_CAPABILITY'
+   48 | #define REENTRANT_CAPABILITY __attribute__((reentrant_capability))
+      |                                             ^~~~~~~~~~~~~~~~~~~~
+In file included from /home/tester/v4/src/sync.cpp:5:
+/home/tester/v4/src/sync.h:413:41: error: attribute 'acquire_capability' does not support argument pack expansion
+  413 |         explicit scoped_lock(Ms&... ms) ACQUIRE(ms...) : guard_{ms...} {}
+      |                                         ^
+/home/tester/v4/src/threadsafety.h:32:67: note: expanded from macro 'ACQUIRE'
+   32 | #define ACQUIRE(...) __attribute__((acquire_capability(__VA_ARGS__)))
+      |                                                                   ^
+1 warning and 1 error generated.
+[21/267] Building CXX object src/CMakeFiles/util.dir/logging.cpp.o
+FAILED: src/CMakeFiles/util.dir/logging.cpp.o
+/usr/bin/clang++ -DBOOST_AC_USE_STD_ATOMIC -DBOOST_ATOMIC_DYN_LINK -DBOOST_ATOMIC_NO_LIB -DBOOST_CHRONO_DYN_LINK -DBOOST_CHRONO_NO_LIB -DBOOST_FILESYSTEM_DYN_LINK -DBOOST_FILESYSTEM_NO_LIB -DBOOST_PROGRAM_OPTIONS_DYN_LINK -DBOOST_PROGRAM_OPTIONS_NO_LIB -DBOOST_SP_USE_STD_ATOMIC -DBOOST_THREAD_DYN_LINK -DBOOST_THREAD_NO_LIB -DHAVE_CONFIG_H -I/home/tester/xc-A-v4/src/crypto/.. -isystem /home/tester/v4/src/univalue/include -isystem /home/tester/v4/src -isystem /home/tester/xc-A-v4/src -O2 -g0 -std=gnu++20 -fvisibility=hidden   -UNDEBUG -Wall -Wcast-align -Wextra -Wformat -Wformat-security -Wshadow -Wvla -Wsuggest-override -Wno-deprecated-declarations -Wstack-protector -fstack-protector-all -fwrapv -MD -MT src/CMakeFiles/util.dir/logging.cpp.o -MF src/CMakeFiles/util.dir/logging.cpp.o.d -o src/CMakeFiles/util.dir/logging.cpp.o -c /home/tester/v4/src/logging.cpp
+In file included from /home/tester/v4/src/logging.cpp:10:
+In file included from /home/tester/v4/src/util.h:20:
+/home/tester/v4/src/sync.h:318:31: warning: unknown attribute 'reentrant_capability' ignored [-Wunknown-attributes]
+  318 |     class CAPABILITY("mutex") REENTRANT_CAPABILITY recursive_mutex
+      |                               ^~~~~~~~~~~~~~~~~~~~
+/home/tester/v4/src/threadsafety.h:48:45: note: expanded from macro 'REENTRANT_CAPABILITY'
+   48 | #define REENTRANT_CAPABILITY __attribute__((reentrant_capability))
+      |                                             ^~~~~~~~~~~~~~~~~~~~
+In file included from /home/tester/v4/src/logging.cpp:10:
+In file included from /home/tester/v4/src/util.h:20:
+/home/tester/v4/src/sync.h:413:41: error: attribute 'acquire_capability' does not support argument pack expansion
+  413 |         explicit scoped_lock(Ms&... ms) ACQUIRE(ms...) : guard_{ms...} {}
+      |                                         ^
+/home/tester/v4/src/threadsafety.h:32:67: note: expanded from macro 'ACQUIRE'
+   32 | #define ACQUIRE(...) __attribute__((acquire_capability(__VA_ARGS__)))
+      |                                                                   ^
+1 warning and 1 error generated.
+[22/267] Building CXX object src/CMakeFiles/util.dir/logging_impl.cpp.o
+FAILED: src/CMakeFiles/util.dir/logging_impl.cpp.o
+/usr/bin/clang++ -DBOOST_AC_USE_STD_ATOMIC -DBOOST_ATOMIC_DYN_LINK -DBOOST_ATOMIC_NO_LIB -DBOOST_CHRONO_DYN_LINK -DBOOST_CHRONO_NO_LIB -DBOOST_FILESYSTEM_DYN_LINK -DBOOST_FILESYSTEM_NO_LIB -DBOOST_PROGRAM_OPTIONS_DYN_LINK -DBOOST_PROGRAM_OPTIONS_NO_LIB -DBOOST_SP_USE_STD_ATOMIC -DBOOST_THREAD_DYN_LINK -DBOOST_THREAD_NO_LIB -DHAVE_CONFIG_H -I/home/tester/xc-A-v4/src/crypto/.. -isystem /home/tester/v4/src/univalue/include -isystem /home/tester/v4/src -isystem /home/tester/xc-A-v4/src -O2 -g0 -std=gnu++20 -fvisibility=hidden   -UNDEBUG -Wall -Wcast-align -Wextra -Wformat -Wformat-security -Wshadow -Wvla -Wsuggest-override -Wno-deprecated-declarations -Wstack-protector -fstack-protector-all -fwrapv -MD -MT src/CMakeFiles/util.dir/logging_impl.cpp.o -MF src/CMakeFiles/util.dir/logging_impl.cpp.o.d -o src/CMakeFiles/util.dir/logging_impl.cpp.o -c /home/tester/v4/src/logging_impl.cpp
+In file included from /home/tester/v4/src/logging_impl.cpp:14:
+In file included from /home/tester/v4/src/util.h:20:
+/home/tester/v4/src/sync.h:318:31: warning: unknown attribute 'reentrant_capability' ignored [-Wunknown-attributes]
+  318 |     class CAPABILITY("mutex") REENTRANT_CAPABILITY recursive_mutex
+      |                               ^~~~~~~~~~~~~~~~~~~~
+/home/tester/v4/src/threadsafety.h:48:45: note: expanded from macro 'REENTRANT_CAPABILITY'
+   48 | #define REENTRANT_CAPABILITY __attribute__((reentrant_capability))
+      |                                             ^~~~~~~~~~~~~~~~~~~~
+In file included from /home/tester/v4/src/logging_impl.cpp:14:
+In file included from /home/tester/v4/src/util.h:20:
+/home/tester/v4/src/sync.h:413:41: error: attribute 'acquire_capability' does not support argument pack expansion
+  413 |         explicit scoped_lock(Ms&... ms) ACQUIRE(ms...) : guard_{ms...} {}
+      |                                         ^
+/home/tester/v4/src/threadsafety.h:32:67: note: expanded from macro 'ACQUIRE'
+   32 | #define ACQUIRE(...) __attribute__((acquire_capability(__VA_ARGS__)))
+      |                                                                   ^
+1 warning and 1 error generated.
+[23/267] Building CXX object src/CMakeFiles/util.dir/rpc/protocol.cpp.o
+FAILED: src/CMakeFiles/util.dir/rpc/protocol.cpp.o
+/usr/bin/clang++ -DBOOST_AC_USE_STD_ATOMIC -DBOOST_ATOMIC_DYN_LINK -DBOOST_ATOMIC_NO_LIB -DBOOST_CHRONO_DYN_LINK -DBOOST_CHRONO_NO_LIB -DBOOST_FILESYSTEM_DYN_LINK -DBOOST_FILESYSTEM_NO_LIB -DBOOST_PROGRAM_OPTIONS_DYN_LINK -DBOOST_PROGRAM_OPTIONS_NO_LIB -DBOOST_SP_USE_STD_ATOMIC -DBOOST_THREAD_DYN_LINK -DBOOST_THREAD_NO_LIB -DHAVE_CONFIG_H -I/home/tester/xc-A-v4/src/crypto/.. -isystem /home/tester/v4/src/univalue/include -isystem /home/tester/v4/src -isystem /home/tester/xc-A-v4/src -O2 -g0 -std=gnu++20 -fvisibility=hidden   -UNDEBUG -Wall -Wcast-align -Wextra -Wformat -Wformat-security -Wshadow -Wvla -Wsuggest-override -Wno-deprecated-declarations -Wstack-protector -fstack-protector-all -fwrapv -MD -MT src/CMakeFiles/util.dir/rpc/protocol.cpp.o -MF src/CMakeFiles/util.dir/rpc/protocol.cpp.o.d -o src/CMakeFiles/util.dir/rpc/protocol.cpp.o -c /home/tester/v4/src/rpc/protocol.cpp
+In file included from /home/tester/v4/src/rpc/protocol.cpp:9:
+In file included from /home/tester/v4/src/util.h:20:
+/home/tester/v4/src/sync.h:413:41: error: attribute 'acquire_capability' does not support argument pack expansion
+  413 |         explicit scoped_lock(Ms&... ms) ACQUIRE(ms...) : guard_{ms...} {}
+      |                                         ^
+/home/tester/v4/src/threadsafety.h:32:67: note: expanded from macro 'ACQUIRE'
+   32 | #define ACQUIRE(...) __attribute__((acquire_capability(__VA_ARGS__)))
+      |                                                                   ^
+1 error generated.
+[24/267] Building CXX object src/CMakeFiles/common.dir/compressor.cpp.o
+[25/267] Building CXX object src/CMakeFiles/util.dir/net/netbase.cpp.o
+FAILED: src/CMakeFiles/util.dir/net/netbase.cpp.o
+/usr/bin/clang++ -DBOOST_AC_USE_STD_ATOMIC -DBOOST_ATOMIC_DYN_LINK -DBOOST_ATOMIC_NO_LIB -DBOOST_CHRONO_DYN_LINK -DBOOST_CHRONO_NO_LIB -DBOOST_FILESYSTEM_DYN_LINK -DBOOST_FILESYSTEM_NO_LIB -DBOOST_PROGRAM_OPTIONS_DYN_LINK -DBOOST_PROGRAM_OPTIONS_NO_LIB -DBOOST_SP_USE_STD_ATOMIC -DBOOST_THREAD_DYN_LINK -DBOOST_THREAD_NO_LIB -DHAVE_CONFIG_H -I/home/tester/xc-A-v4/src/crypto/.. -isystem /home/tester/v4/src/univalue/include -isystem /home/tester/v4/src -isystem /home/tester/xc-A-v4/src -O2 -g0 -std=gnu++20 -fvisibility=hidden   -UNDEBUG -Wall -Wcast-align -Wextra -Wformat -Wformat-security -Wshadow -Wvla -Wsuggest-override -Wno-deprecated-declarations -Wstack-protector -fstack-protector-all -fwrapv -MD -MT src/CMakeFiles/util.dir/net/netbase.cpp.o -MF src/CMakeFiles/util.dir/net/netbase.cpp.o.d -o src/CMakeFiles/util.dir/net/netbase.cpp.o -c /home/tester/v4/src/net/netbase.cpp
+In file included from /home/tester/v4/src/net/netbase.cpp:13:
+/home/tester/v4/src/sync.h:413:41: error: attribute 'acquire_capability' does not support argument pack expansion
+  413 |         explicit scoped_lock(Ms&... ms) ACQUIRE(ms...) : guard_{ms...} {}
+      |                                         ^
+/home/tester/v4/src/threadsafety.h:32:67: note: expanded from macro 'ACQUIRE'
+   32 | #define ACQUIRE(...) __attribute__((acquire_capability(__VA_ARGS__)))
+      |                                                                   ^
+1 error generated.
+[26/267] Building CXX object src/CMakeFiles/common.dir/base58.cpp.o
+[27/267] Building CXX object src/CMakeFiles/common.dir/consensus/merkle.cpp.o
+[28/267] Building CXX object src/CMakeFiles/common.dir/configscriptpolicy.cpp.o
+[29/267] Building CXX object src/CMakeFiles/common.dir/chainparams.cpp.o
+FAILED: src/CMakeFiles/common.dir/chainparams.cpp.o
+/usr/bin/clang++ -DBOOST_AC_USE_STD_ATOMIC -DBOOST_ATOMIC_DYN_LINK -DBOOST_ATOMIC_NO_LIB -DBOOST_CHRONO_DYN_LINK -DBOOST_CHRONO_NO_LIB -DBOOST_FILESYSTEM_DYN_LINK -DBOOST_FILESYSTEM_NO_LIB -DBOOST_PROGRAM_OPTIONS_DYN_LINK -DBOOST_PROGRAM_OPTIONS_NO_LIB -DBOOST_SP_USE_STD_ATOMIC -DBOOST_THREAD_DYN_LINK -DBOOST_THREAD_NO_LIB -DHAVE_CONFIG_H -I/home/tester/xc-A-v4/src/crypto/.. -isystem /home/tester/v4/src/secp256k1/include -isystem /home/tester/v4/src/univalue/include -isystem /home/tester/v4/src -O2 -g0 -std=gnu++20 -fvisibility=hidden   -UNDEBUG -Wall -Wcast-align -Wextra -Wformat -Wformat-security -Wshadow -Wvla -Wsuggest-override -Wno-deprecated-declarations -Wstack-protector -fstack-protector-all -fwrapv -MD -MT src/CMakeFiles/common.dir/chainparams.cpp.o -MF src/CMakeFiles/common.dir/chainparams.cpp.o.d -o src/CMakeFiles/common.dir/chainparams.cpp.o -c /home/tester/v4/src/chainparams.cpp
+In file included from /home/tester/v4/src/chainparams.cpp:9:
+In file included from /home/tester/v4/src/util.h:20:
+/home/tester/v4/src/sync.h:318:31: warning: unknown attribute 'reentrant_capability' ignored [-Wunknown-attributes]
+  318 |     class CAPABILITY("mutex") REENTRANT_CAPABILITY recursive_mutex
+      |                               ^~~~~~~~~~~~~~~~~~~~
+/home/tester/v4/src/threadsafety.h:48:45: note: expanded from macro 'REENTRANT_CAPABILITY'
+   48 | #define REENTRANT_CAPABILITY __attribute__((reentrant_capability))
+      |                                             ^~~~~~~~~~~~~~~~~~~~
+In file included from /home/tester/v4/src/chainparams.cpp:9:
+In file included from /home/tester/v4/src/util.h:20:
+/home/tester/v4/src/sync.h:413:41: error: attribute 'acquire_capability' does not support argument pack expansion
+  413 |         explicit scoped_lock(Ms&... ms) ACQUIRE(ms...) : guard_{ms...} {}
+      |                                         ^
+/home/tester/v4/src/threadsafety.h:32:67: note: expanded from macro 'ACQUIRE'
+   32 | #define ACQUIRE(...) __attribute__((acquire_capability(__VA_ARGS__)))
+      |                                                                   ^
+1 warning and 1 error generated.
+[30/267] Building CXX object src/CMakeFiles/util.dir/util.cpp.o
+FAILED: src/CMakeFiles/util.dir/util.cpp.o
+/usr/bin/clang++ -DBOOST_AC_USE_STD_ATOMIC -DBOOST_ATOMIC_DYN_LINK -DBOOST_ATOMIC_NO_LIB -DBOOST_CHRONO_DYN_LINK -DBOOST_CHRONO_NO_LIB -DBOOST_FILESYSTEM_DYN_LINK -DBOOST_FILESYSTEM_NO_LIB -DBOOST_PROGRAM_OPTIONS_DYN_LINK -DBOOST_PROGRAM_OPTIONS_NO_LIB -DBOOST_SP_USE_STD_ATOMIC -DBOOST_THREAD_DYN_LINK -DBOOST_THREAD_NO_LIB -DHAVE_CONFIG_H -I/home/tester/xc-A-v4/src/crypto/.. -isystem /home/tester/v4/src/univalue/include -isystem /home/tester/v4/src -isystem /home/tester/xc-A-v4/src -O2 -g0 -std=gnu++20 -fvisibility=hidden   -UNDEBUG -Wall -Wcast-align -Wextra -Wformat -Wformat-security -Wshadow -Wvla -Wsuggest-override -Wno-deprecated-declarations -Wstack-protector -fstack-protector-all -fwrapv -MD -MT src/CMakeFiles/util.dir/util.cpp.o -MF src/CMakeFiles/util.dir/util.cpp.o.d -o src/CMakeFiles/util.dir/util.cpp.o -c /home/tester/v4/src/util.cpp
+In file included from /home/tester/v4/src/util.cpp:10:
+In file included from /home/tester/v4/src/util.h:20:
+/home/tester/v4/src/sync.h:318:31: warning: unknown attribute 'reentrant_capability' ignored [-Wunknown-attributes]
+  318 |     class CAPABILITY("mutex") REENTRANT_CAPABILITY recursive_mutex
+      |                               ^~~~~~~~~~~~~~~~~~~~
+/home/tester/v4/src/threadsafety.h:48:45: note: expanded from macro 'REENTRANT_CAPABILITY'
+   48 | #define REENTRANT_CAPABILITY __attribute__((reentrant_capability))
+      |                                             ^~~~~~~~~~~~~~~~~~~~
+In file included from /home/tester/v4/src/util.cpp:10:
+In file included from /home/tester/v4/src/util.h:20:
+/home/tester/v4/src/sync.h:413:41: error: attribute 'acquire_capability' does not support argument pack expansion
+  413 |         explicit scoped_lock(Ms&... ms) ACQUIRE(ms...) : guard_{ms...} {}
+      |                                         ^
+/home/tester/v4/src/threadsafety.h:32:67: note: expanded from macro 'ACQUIRE'
+   32 | #define ACQUIRE(...) __attribute__((acquire_capability(__VA_ARGS__)))
+      |                                                                   ^
+1 warning and 1 error generated.
+[31/267] Building CXX object src/CMakeFiles/common.dir/core_read.cpp.o
+[32/267] Building CXX object src/CMakeFiles/util.dir/utiltime.cpp.o
+[33/267] Building CXX object src/CMakeFiles/common.dir/core_write.cpp.o
+FAILED: src/CMakeFiles/common.dir/core_write.cpp.o
+/usr/bin/clang++ -DBOOST_AC_USE_STD_ATOMIC -DBOOST_ATOMIC_DYN_LINK -DBOOST_ATOMIC_NO_LIB -DBOOST_CHRONO_DYN_LINK -DBOOST_CHRONO_NO_LIB -DBOOST_FILESYSTEM_DYN_LINK -DBOOST_FILESYSTEM_NO_LIB -DBOOST_PROGRAM_OPTIONS_DYN_LINK -DBOOST_PROGRAM_OPTIONS_NO_LIB -DBOOST_SP_USE_STD_ATOMIC -DBOOST_THREAD_DYN_LINK -DBOOST_THREAD_NO_LIB -DHAVE_CONFIG_H -I/home/tester/xc-A-v4/src/crypto/.. -isystem /home/tester/v4/src/secp256k1/include -isystem /home/tester/v4/src/univalue/include -isystem /home/tester/v4/src -O2 -g0 -std=gnu++20 -fvisibility=hidden   -UNDEBUG -Wall -Wcast-align -Wextra -Wformat -Wformat-security -Wshadow -Wvla -Wsuggest-override -Wno-deprecated-declarations -Wstack-protector -fstack-protector-all -fwrapv -MD -MT src/CMakeFiles/common.dir/core_write.cpp.o -MF src/CMakeFiles/common.dir/core_write.cpp.o.d -o src/CMakeFiles/common.dir/core_write.cpp.o -c /home/tester/v4/src/core_write.cpp
+In file included from /home/tester/v4/src/core_write.cpp:13:
+In file included from /home/tester/v4/src/util.h:20:
+/home/tester/v4/src/sync.h:318:31: warning: unknown attribute 'reentrant_capability' ignored [-Wunknown-attributes]
+  318 |     class CAPABILITY("mutex") REENTRANT_CAPABILITY recursive_mutex
+      |                               ^~~~~~~~~~~~~~~~~~~~
+/home/tester/v4/src/threadsafety.h:48:45: note: expanded from macro 'REENTRANT_CAPABILITY'
+   48 | #define REENTRANT_CAPABILITY __attribute__((reentrant_capability))
+      |                                             ^~~~~~~~~~~~~~~~~~~~
+In file included from /home/tester/v4/src/core_write.cpp:13:
+In file included from /home/tester/v4/src/util.h:20:
+/home/tester/v4/src/sync.h:413:41: error: attribute 'acquire_capability' does not support argument pack expansion
+  413 |         explicit scoped_lock(Ms&... ms) ACQUIRE(ms...) : guard_{ms...} {}
+      |                                         ^
+/home/tester/v4/src/threadsafety.h:32:67: note: expanded from macro 'ACQUIRE'
+   32 | #define ACQUIRE(...) __attribute__((acquire_capability(__VA_ARGS__)))
+      |                                                                   ^
+1 warning and 1 error generated.
+[34/267] Building CXX object src/CMakeFiles/common.dir/coins.cpp.o
+FAILED: src/CMakeFiles/common.dir/coins.cpp.o
+/usr/bin/clang++ -DBOOST_AC_USE_STD_ATOMIC -DBOOST_ATOMIC_DYN_LINK -DBOOST_ATOMIC_NO_LIB -DBOOST_CHRONO_DYN_LINK -DBOOST_CHRONO_NO_LIB -DBOOST_FILESYSTEM_DYN_LINK -DBOOST_FILESYSTEM_NO_LIB -DBOOST_PROGRAM_OPTIONS_DYN_LINK -DBOOST_PROGRAM_OPTIONS_NO_LIB -DBOOST_SP_USE_STD_ATOMIC -DBOOST_THREAD_DYN_LINK -DBOOST_THREAD_NO_LIB -DHAVE_CONFIG_H -I/home/tester/xc-A-v4/src/crypto/.. -isystem /home/tester/v4/src/secp256k1/include -isystem /home/tester/v4/src/univalue/include -isystem /home/tester/v4/src -O2 -g0 -std=gnu++20 -fvisibility=hidden   -UNDEBUG -Wall -Wcast-align -Wextra -Wformat -Wformat-security -Wshadow -Wvla -Wsuggest-override -Wno-deprecated-declarations -Wstack-protector -fstack-protector-all -fwrapv -MD -MT src/CMakeFiles/common.dir/coins.cpp.o -MF src/CMakeFiles/common.dir/coins.cpp.o.d -o src/CMakeFiles/common.dir/coins.cpp.o -c /home/tester/v4/src/coins.cpp
+In file included from /home/tester/v4/src/coins.cpp:5:
+In file included from /home/tester/v4/src/coins.h:14:
+In file included from /home/tester/v4/src/task_helpers.h:7:
+In file included from /home/tester/v4/src/threadpool.h:12:
+/home/tester/v4/src/sync.h:318:31: warning: unknown attribute 'reentrant_capability' ignored [-Wunknown-attributes]
+  318 |     class CAPABILITY("mutex") REENTRANT_CAPABILITY recursive_mutex
+      |                               ^~~~~~~~~~~~~~~~~~~~
+/home/tester/v4/src/threadsafety.h:48:45: note: expanded from macro 'REENTRANT_CAPABILITY'
+   48 | #define REENTRANT_CAPABILITY __attribute__((reentrant_capability))
+      |                                             ^~~~~~~~~~~~~~~~~~~~
+In file included from /home/tester/v4/src/coins.cpp:5:
+In file included from /home/tester/v4/src/coins.h:14:
+In file included from /home/tester/v4/src/task_helpers.h:7:
+In file included from /home/tester/v4/src/threadpool.h:12:
+/home/tester/v4/src/sync.h:413:41: error: attribute 'acquire_capability' does not support argument pack expansion
+  413 |         explicit scoped_lock(Ms&... ms) ACQUIRE(ms...) : guard_{ms...} {}
+      |                                         ^
+/home/tester/v4/src/threadsafety.h:32:67: note: expanded from macro 'ACQUIRE'
+   32 | #define ACQUIRE(...) __attribute__((acquire_capability(__VA_ARGS__)))
+      |                                                                   ^
+1 warning and 1 error generated.
+[35/267] Building CXX object src/CMakeFiles/common.dir/config.cpp.o
+FAILED: src/CMakeFiles/common.dir/config.cpp.o
+/usr/bin/clang++ -DBOOST_AC_USE_STD_ATOMIC -DBOOST_ATOMIC_DYN_LINK -DBOOST_ATOMIC_NO_LIB -DBOOST_CHRONO_DYN_LINK -DBOOST_CHRONO_NO_LIB -DBOOST_FILESYSTEM_DYN_LINK -DBOOST_FILESYSTEM_NO_LIB -DBOOST_PROGRAM_OPTIONS_DYN_LINK -DBOOST_PROGRAM_OPTIONS_NO_LIB -DBOOST_SP_USE_STD_ATOMIC -DBOOST_THREAD_DYN_LINK -DBOOST_THREAD_NO_LIB -DHAVE_CONFIG_H -I/home/tester/xc-A-v4/src/crypto/.. -isystem /home/tester/v4/src/secp256k1/include -isystem /home/tester/v4/src/univalue/include -isystem /home/tester/v4/src -O2 -g0 -std=gnu++20 -fvisibility=hidden   -UNDEBUG -Wall -Wcast-align -Wextra -Wformat -Wformat-security -Wshadow -Wvla -Wsuggest-override -Wno-deprecated-declarations -Wstack-protector -fstack-protector-all -fwrapv -MD -MT src/CMakeFiles/common.dir/config.cpp.o -MF src/CMakeFiles/common.dir/config.cpp.o.d -o src/CMakeFiles/common.dir/config.cpp.o -c /home/tester/v4/src/config.cpp
+In file included from /home/tester/v4/src/config.cpp:4:
+In file included from /home/tester/v4/src/config.h:10:
+In file included from /home/tester/v4/src/invalid_txn_publisher.h:11:
+In file included from /home/tester/v4/src/validation.h:15:
+In file included from /home/tester/v4/src/blockvalidation.h:14:
+In file included from /home/tester/v4/src/chain.h:9:
+In file included from /home/tester/v4/src/block_index.h:12:
+In file included from /home/tester/v4/src/undo.h:10:
+In file included from /home/tester/v4/src/coins.h:14:
+In file included from /home/tester/v4/src/task_helpers.h:7:
+In file included from /home/tester/v4/src/threadpool.h:12:
+/home/tester/v4/src/sync.h:318:31: warning: unknown attribute 'reentrant_capability' ignored [-Wunknown-attributes]
+  318 |     class CAPABILITY("mutex") REENTRANT_CAPABILITY recursive_mutex
+      |                               ^~~~~~~~~~~~~~~~~~~~
+/home/tester/v4/src/threadsafety.h:48:45: note: expanded from macro 'REENTRANT_CAPABILITY'
+   48 | #define REENTRANT_CAPABILITY __attribute__((reentrant_capability))
+      |                                             ^~~~~~~~~~~~~~~~~~~~
+In file included from /home/tester/v4/src/config.cpp:4:
+In file included from /home/tester/v4/src/config.h:10:
+In file included from /home/tester/v4/src/invalid_txn_publisher.h:11:
+In file included from /home/tester/v4/src/validation.h:15:
+In file included from /home/tester/v4/src/blockvalidation.h:14:
+In file included from /home/tester/v4/src/chain.h:9:
+In file included from /home/tester/v4/src/block_index.h:12:
+In file included from /home/tester/v4/src/undo.h:10:
+In file included from /home/tester/v4/src/coins.h:14:
+In file included from /home/tester/v4/src/task_helpers.h:7:
+In file included from /home/tester/v4/src/threadpool.h:12:
+/home/tester/v4/src/sync.h:413:41: error: attribute 'acquire_capability' does not support argument pack expansion
+  413 |         explicit scoped_lock(Ms&... ms) ACQUIRE(ms...) : guard_{ms...} {}
+      |                                         ^
+/home/tester/v4/src/threadsafety.h:32:67: note: expanded from macro 'ACQUIRE'
+   32 | #define ACQUIRE(...) __attribute__((acquire_capability(__VA_ARGS__)))
+      |                                                                   ^
+1 warning and 1 error generated.
+ninja: build stopped: subcommand failed.

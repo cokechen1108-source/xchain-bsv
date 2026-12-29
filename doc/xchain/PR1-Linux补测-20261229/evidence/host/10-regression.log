@@ -1,0 +1,93 @@
+Tue Dec 29 07:42:16 UTC 2026
+lo               UNKNOWN        127.0.0.1/8 ::1/128
+local 127.0.0.0/8 dev lo table local proto kernel scope host src 127.0.0.1
+local 127.0.0.1 dev lo table local proto kernel scope host src 127.0.0.1
+broadcast 127.255.255.255 dev lo table local proto kernel scope link src 127.0.0.1
+local ::1 dev lo table local proto kernel metric 0 pref medium
+Suite independent starting Tue Dec 29 07:42:16 UTC 2026
+lo               UNKNOWN        127.0.0.1/8 ::1/128
+begin 2026-12-29T07:42:16Z genesis.txt
+2026-12-29T07:42:16Z	tests/genesis.txt	0
+begin 2026-12-29T07:42:16Z time_identity.txt
+2026-12-29T07:42:16Z	tests/time_identity.txt	0
+begin 2026-12-29T07:42:16Z pool.txt
+2026-12-29T07:42:17Z	tests/pool.txt	0
+begin 2026-12-29T07:42:17Z backup.txt
+2026-12-29T07:42:21Z	tests/backup.txt	0
+begin 2026-12-29T07:42:21Z compactsize.txt
+2026-12-29T07:42:21Z	tests/compactsize.txt	0
+begin 2026-12-29T07:42:21Z worker.json
+2026-12-29T07:42:22Z	wallet/worker.json	0
+begin 2026-12-29T07:42:22Z previous-v3.json
+2026-12-29T07:42:22Z	wallet/previous-v3.json	0
+begin 2026-12-29T07:42:22Z transfer.json
+2026-12-29T07:42:23Z	r8/transfer.json	0
+begin 2026-12-29T07:42:23Z recovery.json
+2026-12-29T07:42:23Z	r8/recovery.json	0
+begin 2026-12-29T07:42:23Z capacity.json
+2026-12-29T07:42:36Z	wallet/capacity.json	0
+begin 2026-12-29T07:42:36Z full-import.json
+2026-12-29T07:42:51Z	wallet/full-import.json	0
+Suite independent orchestration exit=0 Tue Dec 29 07:42:51 UTC 2026
+Suite nodes starting Tue Dec 29 07:42:51 UTC 2026
+lo               UNKNOWN        127.0.0.1/8 ::1/128
+begin 2026-12-29T07:42:51Z identity.jsonl
+2026-12-29T07:42:53Z	chain/identity.jsonl	0
+begin 2026-12-29T07:42:53Z peers.jsonl
+2026-12-29T07:42:54Z	chain/peers.jsonl	0
+begin 2026-12-29T07:42:54Z difficulty.txt
+2026-12-29T07:42:58Z	logs/difficulty.txt	0
+begin 2026-12-29T07:42:58Z compare.json
+2026-12-29T07:42:58Z	sim/compare.json	0
+begin 2026-12-29T07:42:58Z rewards.json
+2026-12-29T07:43:01Z	sim/rewards.json	0
+begin 2026-12-29T07:43:01Z isolation.jsonl
+2026-12-29T07:43:02Z	chain/isolation.jsonl	0
+begin 2026-12-29T07:43:02Z accept.jsonl
+2026-12-29T07:43:09Z	chain/accept.jsonl	0
+begin 2026-12-29T07:43:09Z authorization.jsonl
+2026-12-29T07:43:10Z	chain/authorization.jsonl	0
+begin 2026-12-29T07:43:10Z policy.jsonl
+2026-12-29T07:43:11Z	chain/policy.jsonl	0
+begin 2026-12-29T07:43:11Z budget.jsonl
+2026-12-29T07:43:13Z	chain/budget.jsonl	0
+begin 2026-12-29T07:43:13Z check_pool.jsonl
+2026-12-29T07:43:27Z	chain/check_pool.jsonl	0
+Suite nodes orchestration exit=0 Tue Dec 29 07:43:27 UTC 2026
+Suite browser starting Tue Dec 29 07:43:27 UTC 2026
+lo               UNKNOWN        127.0.0.1/8 ::1/128
+begin 2026-12-29T07:43:27Z m2-browser.log
+2026-12-29T07:43:35Z	logs/m2-browser.log	0
+begin 2026-12-29T07:43:35Z r8-browser.log
+2026-12-29T07:43:37Z	logs/r8-browser.log	1
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/home/tester/v4/xchain/m4/r8/session.py", line 374, in start
+    http=ThreadingHTTPServer((HOST,port),handler(market,who,web))
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/socketserver.py", line 457, in __init__
+    self.server_bind()
+  File "/usr/lib/python3.12/http/server.py", line 136, in server_bind
+    socketserver.TCPServer.server_bind(self)
+  File "/usr/lib/python3.12/socketserver.py", line 473, in server_bind
+    self.socket.bind(self.server_address)
+OSError: [Errno 98] Address already in use
+Suite browser orchestration exit=0 Tue Dec 29 07:43:37 UTC 2026
+Suite limits starting Tue Dec 29 07:43:37 UTC 2026
+lo               UNKNOWN        127.0.0.1/8 ::1/128
+begin 2026-12-29T07:43:37Z bench-0.log
+2026-12-29T07:43:42Z	logs/bench-0.log	0
+begin 2026-12-29T07:43:42Z bench-1.log
+2026-12-29T07:44:06Z	logs/bench-1.log	0
+begin 2026-12-29T07:44:07Z summarize.log
+2026-12-29T07:44:07Z	logs/summarize.log	0
+Suite limits orchestration exit=0 Tue Dec 29 07:44:07 UTC 2026
+lo               UNKNOWN        127.0.0.1/8 ::1/128
+begin 2026-12-29T07:44:07Z v3-probe.txt
+2026-12-29T07:44:10Z	logs/v3-probe.txt	0
+Tue Dec 29 07:44:10 UTC 2026
+lo               UNKNOWN        127.0.0.1/8 ::1/128
+local 127.0.0.0/8 dev lo table local proto kernel scope host src 127.0.0.1
+local 127.0.0.1 dev lo table local proto kernel scope host src 127.0.0.1
+broadcast 127.255.255.255 dev lo table local proto kernel scope link src 127.0.0.1
+local ::1 dev lo table local proto kernel metric 0 pref medium

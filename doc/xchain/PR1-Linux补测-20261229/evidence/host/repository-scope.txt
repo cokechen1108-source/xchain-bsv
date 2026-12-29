@@ -1,0 +1,14 @@
+Tue Dec 29 07:46:04 UTC 2026
+git branch --show-current
+dev/minimal-pq-bsv
+git rev-parse HEAD (before this report)
+f715499ff297f220fbf7c0a8d87fdc240f61ca62
+git diff --stat 91e121b HEAD -- . (excluding only the two previous reports)
+status=0
+git diff --exit-code --stat HEAD
+status=0
+git status --porcelain --untracked-files=all -- . ':(exclude)doc/xchain/PR1-Linux补测-20261229'
+status=0
+Only new report root: doc/xchain/PR1-Linux补测-20261229
+Verify after commit: git diff --stat f715499 HEAD
+{"branch":"dev/minimal-pq-bsv","draft":true,"head":"f715499ff297f220fbf7c0a8d87fdc240f61ca62","merged":false,"state":"open","title":"【私链未验收，禁止合并】xChain 极简抗量子版 M0–M4 源码与本机验收报告"}

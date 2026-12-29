@@ -1,0 +1,105 @@
+Starting baseline v4 Tue Dec 29 07:39:02 UTC 2026
+{
+  "mode": "baseline",
+  "total": 440,
+  "counts": {
+    "other_count": 436,
+    "crc32c_count": 4,
+    "crc32c_Werror": 4
+  },
+  "werror_files": [
+    "/home/tester/v4/src/leveldb/crc32c/src/crc32c.cc",
+    "/home/tester/v4/src/leveldb/crc32c/src/crc32c_arm64.cc",
+    "/home/tester/v4/src/leveldb/crc32c/src/crc32c_portable.cc",
+FAILED: src/leveldb/crc32c/CMakeFiles/crc32c.dir/src/crc32c.cc.o
+/home/tester/v4/src/leveldb/crc32c/src/./crc32c_arm64_check.h:43:37: error: the address of ‘long unsigned int getauxval(long unsigned int)’ will never be NULL [-Werror=address]
+ninja: build stopped: subcommand failed.
+baseline-v4 status=12
+Starting A v4 Tue Dec 29 07:39:47 UTC 2026
+{
+  "mode": "A",
+  "total": 440,
+  "counts": {
+    "other_count": 436,
+    "crc32c_count": 4,
+    "crc32c_Werror": 4
+  },
+  "werror_files": [
+    "/home/tester/v4/src/leveldb/crc32c/src/crc32c.cc",
+    "/home/tester/v4/src/leveldb/crc32c/src/crc32c_arm64.cc",
+    "/home/tester/v4/src/leveldb/crc32c/src/crc32c_portable.cc",
+/home/tester/v4/src/sync.h:413:41: error: attribute 'acquire_capability' does not support argument pack expansion
+FAILED: src/CMakeFiles/util.dir/logging.cpp.o
+/home/tester/v4/src/sync.h:413:41: error: attribute 'acquire_capability' does not support argument pack expansion
+FAILED: src/CMakeFiles/util.dir/logging_impl.cpp.o
+/home/tester/v4/src/sync.h:413:41: error: attribute 'acquire_capability' does not support argument pack expansion
+FAILED: src/CMakeFiles/util.dir/rpc/protocol.cpp.o
+/home/tester/v4/src/sync.h:413:41: error: attribute 'acquire_capability' does not support argument pack expansion
+FAILED: src/CMakeFiles/util.dir/net/netbase.cpp.o
+/home/tester/v4/src/sync.h:413:41: error: attribute 'acquire_capability' does not support argument pack expansion
+FAILED: src/CMakeFiles/common.dir/chainparams.cpp.o
+/home/tester/v4/src/sync.h:413:41: error: attribute 'acquire_capability' does not support argument pack expansion
+FAILED: src/CMakeFiles/util.dir/util.cpp.o
+/home/tester/v4/src/sync.h:413:41: error: attribute 'acquire_capability' does not support argument pack expansion
+FAILED: src/CMakeFiles/common.dir/core_write.cpp.o
+/home/tester/v4/src/sync.h:413:41: error: attribute 'acquire_capability' does not support argument pack expansion
+FAILED: src/CMakeFiles/common.dir/coins.cpp.o
+/home/tester/v4/src/sync.h:413:41: error: attribute 'acquire_capability' does not support argument pack expansion
+FAILED: src/CMakeFiles/common.dir/config.cpp.o
+/home/tester/v4/src/sync.h:413:41: error: attribute 'acquire_capability' does not support argument pack expansion
+ninja: build stopped: subcommand failed.
+A-v4 status=12
+Starting B v4 Tue Dec 29 07:39:54 UTC 2026
+{
+  "mode": "B",
+  "total": 440,
+  "counts": {
+    "other_count": 436,
+    "other_exception": 436,
+    "crc32c_count": 4,
+    "crc32c_Werror": 4,
+    "crc32c_exception": 4,
+    "crc32c_effective": 4
+  },
+  "werror_files": [
+compiled B v4 Tue Dec 29 07:40:40 UTC 2026
+cdd354d6940f8aa8054bb144220514c84abb7842d583f9ead4c8fdb0a2323cfc  src/bitcoind
+79a48d95abb417d52b4e87cab92c3145705db63d3aa8d44fb53c7504b29456a3  src/bitcoin-cli
+checked B v4 Tue Dec 29 07:40:40 UTC 2026
+B-v4 status=0
+Starting B v3 Tue Dec 29 07:40:40 UTC 2026
+{
+  "mode": "B",
+  "total": 440,
+  "counts": {
+    "other_count": 436,
+    "other_exception": 436,
+    "crc32c_count": 4,
+    "crc32c_Werror": 4,
+    "crc32c_exception": 4,
+    "crc32c_effective": 4
+  },
+  "werror_files": [
+compiled B v3 Tue Dec 29 07:41:26 UTC 2026
+0243063cf50fd0106c1b51ac7f576b0f02a3964d27bfe3c6055bf87b612c8a35  src/bitcoind
+d88f3b2eae7c38dc5782cf84aa00a0ce69c0fcab8827b25ddf8dfc0e7f32791d  src/bitcoin-cli
+checked B v3 Tue Dec 29 07:41:27 UTC 2026
+B-v3 status=0
+Starting B v2 Tue Dec 29 07:41:27 UTC 2026
+{
+  "mode": "B",
+  "total": 440,
+  "counts": {
+    "other_count": 436,
+    "other_exception": 436,
+    "crc32c_count": 4,
+    "crc32c_Werror": 4,
+    "crc32c_exception": 4,
+    "crc32c_effective": 4
+  },
+  "werror_files": [
+compiled B v2 Tue Dec 29 07:42:13 UTC 2026
+f5aed710f0cac05df7e3cb9ed3a783fb3a0187f671e14df07bf45eeb8b8940de  src/bitcoind
+240d66ebf914f8085bea6a6700b4e062859182c64a47dbc7afe1bcb5c4426319  src/bitcoin-cli
+checked B v2 Tue Dec 29 07:42:14 UTC 2026
+B-v2 status=0

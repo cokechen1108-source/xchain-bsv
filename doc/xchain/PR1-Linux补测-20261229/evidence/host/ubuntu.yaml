@@ -1,0 +1,23 @@
+vmType: vz
+arch: aarch64
+cpus: 16
+memory: 48GiB
+disk: 54GiB
+images:
+  - location: "<RUN>/noble-server-cloudimg-arm64.img"
+    arch: aarch64
+    digest: "sha256:988fa609ca9078ab9374d7574adb0c86ff108340a1afd24e1131018dcf9fb6c5"
+user:
+  name: tester
+  home: /home/tester
+  comment: Linux PR1
+  shell: /bin/bash
+ssh:
+  loadDotSSHPubKeys: false
+  forwardAgent: false
+mounts: []
+plain: true
+propagateProxyEnv: false
+containerd:
+  system: false
+  user: false
