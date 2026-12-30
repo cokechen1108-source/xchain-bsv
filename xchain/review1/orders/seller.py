@@ -4,8 +4,10 @@ from decimal import Decimal
 import time
 
 from xchain.m2 import sdk
+from . import history
 from .ledger import Ledger, require
 from .network import node_identity
+from .window import DEFAULT_PAUSE, require_pause, require_window
 
 NOTICE = '提前发出不等于保证到账'
 WARNING = '已到领款截止高度，尚未确认，可能与退款竞争。' + NOTICE
@@ -22,7 +24,8 @@ def _amount(coin):
 
 def _view(row):
     # Explicit allowlist. Never return the buyer proof, seller proof, or signed claim.
-    return dict(phase=row['phase'], highest=row['best']['plan']['outputs'][0]['value']
+    return dict(phase=row['phase'], pause=row.get('pause', DEFAULT_PAUSE),
+                highest=row['best']['plan']['outputs'][0]['value']
                 if row['best'] else 0, claimId=row['claim']['transaction']['txid']
                 if row['claim'] else None, **row['progress'])
 
@@ -32,13 +35,12 @@ class Seller:
 
     def __init__(self, root, wallet, rpc, pause=30, *, receipt=None):
         node_identity(rpc)
-        require(type(pause) is int and 1 <= pause < 500_000_000, '暂停线错误')
+        require_pause(pause)  # Retained for callers of the old constructor. Orders own the policy.
         self.store = Ledger(root, receipt=receipt)
         self.wallet = None if isinstance(wallet, str) else wallet
         self.owner = wallet if self.wallet is None else wallet.address
         require(len(sdk.members(self.owner)) == 1, '需要卖家单签地址')
         self.rpc = rpc
-        self.pause = pause
 
     def _read(self, source):
         row = self.store.read(source)
@@ -49,12 +51,11 @@ class Seller:
         info = node_identity(self.rpc)
         return info['blocks'], info['bestblockhash']
 
-    def _before_lock(self, lock, plan):
+    def _before_lock(self, lock, plan, pause):
         """Only the unsigned parent intent is shared. Its txid remains untrusted until confirmed."""
         height, block = self._tip()
-        window = sdk.refund_window(plan, height + 1, self.pause)
-        require(self.wallet and plan['expectedHeight'] <= height + 1 and
-                not window['paused'] and window['remaining'] > 6, '退款时间不合适或卖家未解锁')
+        require(self.wallet, '卖家未解锁')
+        require_window(plan, height + 1, pause)
         parent, source = lock['source'], plan['source']
         coin = self.rpc('gettxout', parent['txid'], parent['vout'], True)
         require(coin and coin['bestblock'] == block and
@@ -66,9 +67,10 @@ class Seller:
                 self.rpc('getbestblockhash') == block, '锁款已出现或链头已变，暂停核对')
         return height
 
-    def prepare(self, lock_plan, refund_plan, buyer_share):
+    def prepare(self, lock_plan, refund_plan, buyer_share, *, pause=DEFAULT_PAUSE):
         """Return only the prescribed deferred refund. Never receive the signed parent."""
         self._tip()  # Also pin cached replies to the current node.
+        require_pause(pause)
         lock, plan, share = deepcopy((lock_plan, refund_plan, buyer_share))
         sdk.quote(lock)
         sdk.quote(plan)
@@ -82,16 +84,17 @@ class Seller:
         with self.store.writer():
             existing = self.store.read(source, allow_new=True)
             if existing is not None:
+                require(existing.get('pause', DEFAULT_PAUSE) == pause, '本单暂停线已固定，拒绝更改')
                 cached = existing['refund']
                 require(existing['owner'] == self.owner and existing['lock'] == lock and
                         cached['plan'] == plan and cached['shares'][0] == share and
                         sdk.verify_transaction(plan, cached['shares'], cached['transaction']),
                         '同一锁款的退款已固定')
                 return cached
-            height = self._before_lock(lock, plan)
+            height = self._before_lock(lock, plan, pause)
             shares = [share, sdk.sign_plan(self.wallet, plan)]
             refund = dict(plan=plan, shares=shares, transaction=sdk.combine(plan, shares))
-            row = dict(owner=self.owner, lock=lock, refund=refund, best=None, anchor=None,
+            row = dict(owner=self.owner, pause=pause, lock=lock, refund=refund, best=None, anchor=None,
                        phase='OPEN', claim=None, progress=dict(state='WAIT_LOCK', tip=height,
                        deadline=None, attempts=0, missed=False, notice=NOTICE))
             self.store.save(source, row)
@@ -102,38 +105,31 @@ class Seller:
         tip, block = self._tip()
         coin = self.rpc('gettxout', source['txid'], source['vout'], False)
         progress = row['progress']
+        if progress['state'] == 'CHECK_REQUIRED':
+            return False
         progress['tip'] = tip
         anchor = row['anchor']
-        if anchor:
-            require(tip >= anchor['height'] and
-                    self.rpc('getblockhash', anchor['height']) == anchor['block'],
-                    '原锁款所在块变动，暂停并人工核对')
-        if coin is None:
-            state = 'WAIT_LOCK' if not anchor else 'SPENT_UNKNOWN'
-            for field, outcome in [('claim', 'PAID'), ('refund', 'REFUNDED')]:
-                packet = row[field]
-                if not packet:
-                    continue
-                received = self.rpc('gettxout', packet['transaction']['txid'], 0, False)
-                if received:
-                    out = packet['plan']['outputs'][0]
-                    require(received['bestblock'] == block and received['confirmations'] > 0 and
-                            received['scriptPubKey']['hex'] == sdk.lock_hex(out['address']) and
-                            _amount(received) == out['value'], '到账核对不符')
-                    state = outcome
-                    break
-            # An output might itself have been spent. Locate the original receipt on the active chain.
-            if state == 'SPENT_UNKNOWN' and row['claim']:
-                txids = {row[k]['transaction']['txid']: outcome for k, outcome in
-                         [('claim', 'PAID'), ('refund', 'REFUNDED')]}
-                for h in range(tip, max(anchor['height'], tip - 128), -1):
-                    ids = self.rpc('getblock', self.rpc('getblockhash', h), 1)['tx']
-                    found = txids.keys() & set(ids)
-                    if found:
-                        state = txids[found.pop()]
-                        break
-            progress.update(state=state, paused=True)
-        else:
+        try:
+            if anchor and (tip < anchor['height'] or
+                           self.rpc('getblockhash', anchor['height']) != anchor['block']):
+                raise history.Conflict()
+            if coin is None:
+                history.observe(self.rpc, row, tip, block)
+            elif progress.get('settlement') or progress['state'] in ('PAID', 'REFUNDED'):
+                # Older rows may still lack a block stamp. A live lock is inconsistent
+                # with their previously confirmed result, never an invitation to retry.
+                raise history.Conflict()
+        except history.Conflict:
+            # Never withdraw a receipt on transport failure or a moving snapshot.
+            require(self.rpc('getbestblockhash') == block, '链头变化，请重新核账')
+            if 'settlement' in progress:
+                row['disputed'] = progress.pop('settlement')
+                progress.pop('spentAgain', None)
+            progress.update(state='CHECK_REQUIRED', paused=True,
+                            notice='锁款或结算所在块变动，或证据冲突。撤回原结论，停止重发并人工核对。' + NOTICE)
+            self.store.save(source, row)
+            return False
+        if coin is not None:
             confirmations = coin['confirmations']
             require(coin['bestblock'] == block and confirmations > 0 and not coin['coinbase']
                     and _amount(coin) == source['value'] and
@@ -142,7 +138,7 @@ class Seller:
             observed = dict(height=height, block=self.rpc('getblockhash', height))
             require(not anchor or anchor == observed, '锁款高度变化，人工核对')
             row['anchor'] = observed
-            window = sdk.refund_window(row['refund']['plan'], tip, self.pause)
+            window = sdk.refund_window(row['refund']['plan'], tip, row.get('pause', DEFAULT_PAUSE))
             deadline = min(height + 31, window['earliest'] - 6)
             paused = window['paused'] or confirmations < 6 or tip >= deadline
             progress.update(state='PAUSED' if paused else 'READY', height=height,
@@ -153,9 +149,10 @@ class Seller:
                 progress['state'] != 'PAID':
             progress['missed'] = True
         if progress['state'] == 'PAID':
-            progress['notice'] = '领钱单已进块。' + NOTICE
+            progress['notice'] = '曾经已收款。' + ('已再花出。' if progress['spentAgain'] else '') + NOTICE
         elif progress['state'] == 'REFUNDED':
-            progress['notice'] = '退款已进块，停止重发领钱单。' + NOTICE
+            progress['notice'] = ('曾经已退款，停止重发领钱单。' +
+                                  ('已再花出。' if progress['spentAgain'] else '') + NOTICE)
         elif progress['state'] == 'SPENT_UNKNOWN':
             progress['notice'] = '锁款已不可用，停止重发并人工核对。' + NOTICE
         else:
@@ -242,7 +239,7 @@ class Seller:
                 self._relay(row)
             elif unspent and row['phase'] == 'FROZEN' and not self.wallet:
                 progress['state'] = 'UNLOCK_REQUIRED'
-            if row != before:
+            if row != before and progress['state'] != 'CHECK_REQUIRED':
                 self.store.save(source, row)
             status = _view(row)
         return self.checkout(source) if close else status

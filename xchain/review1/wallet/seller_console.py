@@ -11,6 +11,7 @@ from xchain.m2 import sdk
 from xchain.review1.orders.__main__ import LocalRPC
 from xchain.review1.orders.ledger import Ledger, _exclusive, _private, encoded, require
 from xchain.review1.orders.seller import Seller
+from xchain.review1.orders.window import DEFAULT_PAUSE, NoPaymentWindow
 from xchain.review1.orders.network import FIELD_NAME, check_domain, network_option, node_identity
 
 
@@ -26,9 +27,11 @@ def process(service, action, path=None, output=None):
         return
     packet = load(path)
     if action == 'prepare':
-        require(set(packet) == {'lockPlan','refundPlan','buyerRefundShare'} and output.is_absolute(),
+        require(set(packet) - {'pause'} == {'lockPlan','refundPlan','buyerRefundShare'}
+                and output.is_absolute(),
                 '只接收退款请求，禁止载入锁款原文')
-        receipt = service.prepare(packet['lockPlan'],packet['refundPlan'],packet['buyerRefundShare'])
+        receipt = service.prepare(packet['lockPlan'], packet['refundPlan'], packet['buyerRefundShare'],
+                                  pause=packet.get('pause', DEFAULT_PAUSE))
         _exclusive(output, encoded(receipt))
         return dict(refundSaved=True, lockId=receipt['plan']['source']['txid'])
     require(set(packet) == {'plan','share','transaction'} and packet['transaction'] is None,
@@ -58,7 +61,7 @@ def main():
         cmd=modes.add_parser(mode)
         cmd.add_argument('--data',type=Path,required=True)
         cmd.add_argument('--port',type=int,required=True)
-        cmd.add_argument('--pause',type=int,default=30)
+        cmd.add_argument('--pause',type=int,default=30,help='旧接口保留，实际使用每单暂停线，旧单按 30')
         if mode!='watch':
             cmd.add_argument('--input',type=Path,required=True)
         if mode=='prepare':
@@ -97,5 +100,7 @@ def main():
 if __name__=='__main__':
     try:
         main()
+    except NoPaymentWindow as error:
+        raise SystemExit(str(error)) from None
     except Exception:
         raise SystemExit('停止操作，只读并人工核对最新独立结账回执、账本、结账锁和链上状态，禁止另建副本重签。') from None

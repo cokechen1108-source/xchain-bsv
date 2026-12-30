@@ -6,6 +6,7 @@ from pathlib import Path
 from xchain.m2 import sdk
 from xchain.m3.local import LocalNode
 from xchain.pr1.wallet.guard import lookup
+from xchain.review1.orders.window import DEFAULT_PAUSE, NoPaymentWindow, require_window
 from xchain.review1.orders.network import FIELD_NAME, check_domain, network_option, node_identity
 
 
@@ -22,7 +23,7 @@ def relay(rpc, bundle, action):
         # Verify both signatures and the actual confirmed joint output below.
         receipt = bundle
     else:
-        require(set(bundle) == {'transaction', 'lockShare', 'refund', 'lockPlan', 'pause'})
+        require(set(bundle) - {'pause'} == {'transaction', 'lockShare', 'refund', 'lockPlan'})
         lock, parent = bundle['lockPlan'], bundle['transaction']
         receipt = bundle['refund']
         plan = receipt['plan']
@@ -37,12 +38,11 @@ def relay(rpc, bundle, action):
     require(coin and coin['script'] == sdk.lock_hex(source['address'])
             and coin['value'] == source['value']
             and coin['confirmations'] >= (500 if coin['coinbase'] else 1))
-    window = sdk.refund_window(plan, coin['tip'] + 1, bundle.get('pause',30))
     if action == 'lock':
-        require(not window['paused'] and window['remaining'] > 6)
+        require_window(plan, coin['tip'] + 1, bundle.get('pause', DEFAULT_PAUSE))
         tx = parent
     else:
-        require(window['remaining'] <= 0)
+        require(sdk.refund_window(plan, coin['tip'] + 1)['remaining'] <= 0)
         tx = receipt['transaction']
     require(rpc('sendrawtransaction', tx['hex']) == tx['txid'])
     return tx['txid']
@@ -63,4 +63,7 @@ if __name__ == '__main__':
         rpc = loopback(args.data, args.port, sdk.network, sdk.genesis)
     else:
         rpc = LocalNode(args.data, args.port)
-    print(relay(rpc, json.loads(args.pair.read_text()), args.action))
+    try:
+        print(relay(rpc, json.loads(args.pair.read_text()), args.action))
+    except NoPaymentWindow as error:
+        raise SystemExit(str(error)) from None

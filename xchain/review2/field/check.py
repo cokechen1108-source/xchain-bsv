@@ -55,6 +55,10 @@ class Fixture:
             return self.genesis if not args[0] else f'{args[0]:064x}'
         if method == 'getbestblockhash':
             return block
+        if method == 'getblock':
+            height = int(args[0], 16)
+            return dict(hash=args[0], height=height,
+                        tx=[txid for (txid, _), (_, h) in self.coins.items() if h == height])
         if method == 'gettxout':
             item = self.coins.get(args[:2])
             if item is None:

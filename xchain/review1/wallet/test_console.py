@@ -50,10 +50,20 @@ def execute(root, buyer, binary):
         refund=sdk.refund(child,buyer.address,1000,rpc('getblockcount')+1)
         request=root/'request.json'
         response=root/'response.json'
-        request.write_text(json.dumps(dict(lockPlan=plan,refundPlan=refund,
-                                           buyerRefundShare=sdk.sign_plan(buyer,refund))))
-        lab.check(invoke('prepare','--input',request,'--output',response)['refundSaved'],'seller reply')
-        packet=dict(lockPlan=plan,lockShare=share,transaction=tx,pause=30,refund=json.loads(response.read_bytes()))
+        offer = dict(lockPlan=plan, refundPlan=refund, buyerRefundShare=sdk.sign_plan(buyer, refund),
+                     pause=31)
+        request.write_text(json.dumps(offer))
+        lab.check(invoke('prepare','--pause',20,'--input',request,'--output',response)['refundSaved'],
+                  'seller reply')
+        for changed in (dict(offer, pause=30), {k:v for k,v in offer.items() if k != 'pause'}):
+            request.write_text(json.dumps(changed))
+            try:
+                invoke('prepare','--input',request,'--output',root/'changed')
+            except ValueError as error:
+                lab.check('暂停线' in str(error) and not (root/'changed').exists(),'no changed reply')
+            else:
+                raise AssertionError('changed or stripped pause allowed')
+        packet=dict(lockPlan=plan,lockShare=share,transaction=tx,pause=31,refund=json.loads(response.read_bytes()))
         lab.check(relay(LocalNode(data,port),packet,'lock')==tx['txid'],'local broadcast')
         lab.mine(rpc,script,[bytes.fromhex(tx['hex'])])
         advance(rpc,rpc('getblockcount')+5,script)
@@ -61,7 +71,8 @@ def execute(root, buyer, binary):
             pay=sdk.cumulative(child,address,amount,1000)
             path=root/str(amount)
             path.write_text(json.dumps(dict(plan=pay,share=sdk.sign_plan(buyer,pay),transaction=None)))
-            lab.check(invoke('accept','--input',path)['highest']==amount,'accept buyer')
+            status = invoke('accept','--input',path)
+            lab.check(status['highest']==amount and status['pause']==31,'accept buyer')
         result=invoke('checkout','--input',root/'20000')
         lab.check(result['highest']==50000 and result['claimId'] in rpc('getrawmempool'),'highest only')
         raw=rpc('getrawtransaction',result['claimId'])
@@ -77,7 +88,8 @@ def execute(root, buyer, binary):
             raise AssertionError('second checkout permitted')
         return dict(passAll=True, simulated='terminal prompts',peers=rpc('getconnectioncount'),
                     vault='0600',lowestFileSelected=20000,credited=50000,claim=result['claimId'],
-                    statusRedacted=True,repeatRefused=True,binary=sha256(binary.read_bytes()).hexdigest())
+                    statusRedacted=True,repeatRefused=True,orderPause=31,preparePauseArg=20,
+                    changedOrStrippedPauseRejected=True,binary=sha256(binary.read_bytes()).hexdigest())
 
 
 if __name__=='__main__':

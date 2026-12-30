@@ -55,7 +55,7 @@ def main():
     parser.add_argument('--address', required=True)
     parser.add_argument('--once', action='store_true')
     parser.add_argument('--interval', type=int, default=5)
-    parser.add_argument('--pause', type=int, default=30)
+    parser.add_argument('--pause', type=int, default=30, help='旧接口保留，每单按首次退款请求判断，旧单按 30')
     network_option(parser)
     args = parser.parse_args()
     check_domain(args.network)

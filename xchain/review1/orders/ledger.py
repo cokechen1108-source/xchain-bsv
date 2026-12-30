@@ -140,6 +140,8 @@ class Ledger:
     def _verify(self):
         """Reconstruct only from immutable reservations, never from mutable order progress."""
         _external(self.root, self.receipt)
+        require(not os.path.lexists(self.root/'.migration-pending'),
+                '迁移未完成，只读核对，禁止补签')
         for folder in (self.root, self.guard, self.orders):
             _private(folder, True)
         _private(self.identity)
