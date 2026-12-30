@@ -215,10 +215,15 @@ static void ConfigureIsolatedPQ(int argc, const char* const argv[]) {
     gArgs.ForceSetArg("-rpcallowip", "127.0.0.1");
     gArgs.ForceSetArg("-maxconnections", p2p ? "16" : "0");
     gArgs.ForceSetArg("-maxconnectionsfromaddr", "8");
-    gArgs.ForceSetArg("-excessiveblocksize", "128000000");
-    // Local template and relay policy only. The loopback load fixture
-    // needs room for 8,336 PQ checks plus credit envelopes.
-    gArgs.ForceSetArg("-blockmaxsize", load ? "48000000" : "8000000");
+    // All isolated PQ peers must agree on the decimal byte limit.
+    // The assembler retains its existing 1,000-byte headroom.
+    constexpr auto blockBytes = "1000000000";
+    gArgs.ForceSetArg("-excessiveblocksize", blockBytes);
+    gArgs.ForceSetArg("-blockmaxsize", blockBytes);
+    // Only the loopback load chain can fill this template with standard
+    // transactions. Its output-heavy pool accounts for ~2.23x wire bytes.
+    if (load)
+        gArgs.ForceSetArg("-maxmempool", "2400"); // decimal MB; no disk spill
     gArgs.ForceSetArg("-maxtxsizepolicy", "1000000");
     gArgs.ForceSetArg("-maxstackmemoryusageconsensus", "100000000");
     gArgs.SoftSetArg("-minminingtxfee", "0.00000001");
