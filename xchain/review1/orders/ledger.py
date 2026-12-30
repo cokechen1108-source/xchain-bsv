@@ -1,4 +1,4 @@
-"""Local, private single-writer order store. Keep guard/ independent of order backups."""
+"""Local single-writer order store. Keep the latest checkout receipt outside all ledger backups."""
 from contextlib import contextmanager
 from hashlib import sha256
 import fcntl
@@ -10,6 +10,8 @@ import stat
 
 from xchain.m2 import sdk
 from .network import check_domain
+
+REVIEW = '最新独立结账回执缺失或与账本不符，只读并人工核对，禁止重签'
 
 
 def require(condition, message):
@@ -60,20 +62,48 @@ def key(source):
     return txid + '-0'
 
 
+def _external(root, receipt):
+    require(receipt, REVIEW)
+    path = Path(receipt)
+    require(path.is_absolute() and path.parent.resolve(strict=True) == path.parent
+            and path.name not in ('', '..') and root not in path.parents and path != root,
+            '独立结账回执须用账本外的绝对路径，禁止软链接')
+    _private(path.parent, True)
+    if root.exists():
+        # On case-insensitive volumes the same directory can have different spellings.
+        require(not any(root.samefile(parent) for parent in path.parents), REVIEW)
+    return path
+
+
+def _initial(identity):
+    return dict(identity, format='xchain-checkout-v1', closedCount=0, lockId=None,
+                digest=sha256(encoded(identity)).hexdigest())
+
+
+def _next(previous, txid, stamp):
+    count = previous['closedCount'] + 1
+    digest = sha256(encoded([previous['digest'], count, txid, stamp.hex()])).hexdigest()
+    return dict(previous, closedCount=count, lockId=txid, digest=digest)
+
+
 class Ledger:
     @staticmethod
-    def initialize(root):
+    def initialize(root, *, receipt=None):
         """Never implicitly initialize a missing ledger on restart or restore."""
         check_domain()
         path = Path(root).absolute()
         require(path.parent.resolve(strict=True) == path.parent, '卖家账本禁止软链接')
+        receipt = _external(path, receipt)
+        require(not os.path.lexists(receipt), '禁止覆盖既有独立结账回执')
         path.mkdir(mode=0o700)
         for folder in ('orders', 'guard'):
             (path / folder).mkdir(mode=0o700)
-        _exclusive(path / 'identity', encoded([sdk.network, sdk.genesis]))
+        identity = dict(network=sdk.network, genesis=sdk.genesis, ledgerId=secrets.token_hex(32))
+        _exclusive(path / 'identity', encoded(identity))
         _sync(path.parent)
+        _exclusive(receipt, encoded(_initial(identity)))
 
-    def __init__(self, root):
+    def __init__(self, root, *, receipt=None):
         check_domain()
         self.root = Path(root).absolute()
         self.guard = self.root / 'guard'
@@ -83,13 +113,56 @@ class Ledger:
         for folder in (self.root, self.guard, self.orders):
             _private(folder, True)
         _private(self.identity)
-        require(self.identity.read_bytes() == encoded([sdk.network, sdk.genesis]), '卖家账本网络不匹配')
+        self.domain = json.loads(self.identity.read_bytes())
+        require(type(self.domain) is dict and set(self.domain) == {'network', 'genesis', 'ledgerId'}
+                and type(self.domain['ledgerId']) is str and len(self.domain['ledgerId']) == 64
+                and all(c in '0123456789abcdef' for c in self.domain['ledgerId']),
+                '账本身份缺失或旧版账本，只读并人工核对，禁止重新初始化')
+        require(self.domain['network'] == sdk.network and self.domain['genesis'] == sdk.genesis,
+                '卖家账本网络不匹配')
+        self.receipt = _external(self.root, receipt)
+        with self.writer():
+            pass  # Validate at startup, including when there are no orders.
 
     @contextmanager
     def writer(self):
-        with self.identity.open('rb') as out:
-            fcntl.flock(out, fcntl.LOCK_EX)
-            yield
+        # Lock the stable parent, not a receipt inode replaced at each checkout.
+        parent = os.open(self.receipt.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+        try:
+            fcntl.flock(parent, fcntl.LOCK_EX)
+            with self.identity.open('rb') as out:
+                fcntl.flock(out, fcntl.LOCK_EX)
+                self._verify()
+                yield
+        finally:
+            os.close(parent)
+
+    def _verify(self):
+        """Reconstruct only from immutable reservations, never from mutable order progress."""
+        _external(self.root, self.receipt)
+        for folder in (self.root, self.guard, self.orders):
+            _private(folder, True)
+        _private(self.identity)
+        require(self.identity.read_bytes() == encoded(self.domain), REVIEW)
+        require(os.path.lexists(self.receipt), REVIEW)
+        _private(self.receipt)
+        reservations = []
+        for seal in self.guard.iterdir():
+            if not seal.name.endswith('.sealed'):
+                continue
+            _private(seal)
+            txid = seal.name[:64]
+            require(seal.name == key(dict(txid=txid, vout=0)) + '.sealed', REVIEW)
+            # Fixed-width checkout sequence followed by the original 32-byte order stamp.
+            blob = seal.read_bytes()
+            require(len(blob) == 40, REVIEW)
+            reservations.append((int.from_bytes(blob[:8], 'big'), txid, blob[8:]))
+        latest = _initial(self.domain)
+        for number, txid, stamp in sorted(reservations):
+            require(number == latest['closedCount'] + 1, REVIEW)
+            latest = _next(latest, txid, stamp)
+        require(self.receipt.read_bytes() == encoded(latest), REVIEW)
+        return latest
 
     def _paths(self, source):
         name = key(source)
@@ -108,7 +181,7 @@ class Ledger:
         require(encoded(row['refund']['plan']['source']) == encoded(source), '锁款来源不符')
         if os.path.lexists(seal):
             _private(seal)
-            require(row['phase'] == 'SEALED' and seal.read_bytes() == self._stamp(row),
+            require(row['phase'] == 'SEALED' and seal.read_bytes()[8:] == self._stamp(row),
                     '结账已占用，签字状态不明，只读核对')
         else:
             require(row['phase'] in ('OPEN', 'FROZEN'), '结账锁缺失，只读核对')
@@ -121,7 +194,17 @@ class Ledger:
     def reserve(self, source, row):
         """Permanent even on crash. Never remove, replace, retry signing or reinitialize."""
         require(row['phase'] == 'FROZEN' and row['best'], '未冻结或无付款单')
-        _exclusive(self._paths(source)[2], self._stamp(row))
+        stamp = self._stamp(row)
+        previous = self._verify()
+        latest = _next(previous, source['txid'], stamp)
+        _exclusive(self._paths(source)[2], latest['closedCount'].to_bytes(8, 'big') + stamp)
+        # Count reservations, including interrupted checkouts. Never sign before both writes
+        # have been flushed and read back. An interruption between writes blocks the ledger.
+        require(os.path.lexists(self.receipt), REVIEW)
+        _private(self.receipt)
+        require(self.receipt.read_bytes() == encoded(previous), REVIEW)
+        _replace(self.receipt, encoded(latest))
+        require(self._verify() == latest, REVIEW)
 
     def save(self, source, row):
         data, head, _ = self._paths(source)

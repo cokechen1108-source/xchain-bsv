@@ -30,10 +30,10 @@ def _view(row):
 class Seller:
     initialize = staticmethod(Ledger.initialize)
 
-    def __init__(self, root, wallet, rpc, pause=30):
+    def __init__(self, root, wallet, rpc, pause=30, *, receipt=None):
         node_identity(rpc)
         require(type(pause) is int and 1 <= pause < 500_000_000, '暂停线错误')
-        self.store = Ledger(root)
+        self.store = Ledger(root, receipt=receipt)
         self.wallet = None if isinstance(wallet, str) else wallet
         self.owner = wallet if self.wallet is None else wallet.address
         require(len(sdk.members(self.owner)) == 1, '需要卖家单签地址')
@@ -256,7 +256,11 @@ class Seller:
         """Start with an unlocked test wallet, or an address for tracking and exact retries."""
         require(interval >= 1, '轮询间隔至少一秒')
         while True:
-            for txid in self.store.lock_ids():
+            # A bad independent receipt is a ledger-wide stop, even after restoring an
+            # empty orders directory. Keep individual broken rows isolated below.
+            with self.store.writer():
+                txids = self.store.lock_ids()
+            for txid in txids:
                 try:
                     source = self.store.source_for(txid)
                     status = self.tick(source)

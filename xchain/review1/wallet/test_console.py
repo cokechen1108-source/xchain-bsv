@@ -19,10 +19,12 @@ from .relay import relay
 
 def execute(root, buyer, binary):
     store, data = root/'seller', root/'node'
+    external = root/'independent'/'current.json'
+    external.parent.mkdir(mode=0o700)
     pwd = secrets.token_urlsafe(32)
 
     def invoke(mode, *rest):
-        cmd = ['console','--root',str(store),mode]
+        cmd = ['console','--root',str(store),'--receipt',str(external),mode]
         if mode != 'init':
             cmd.extend(['--data',str(data),'--port',str(port)])
         cmd.extend(map(str,rest))

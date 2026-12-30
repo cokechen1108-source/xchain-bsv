@@ -49,6 +49,7 @@ class LocalRPC:
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root', required=True)
+    parser.add_argument('--receipt', type=Path, required=True, help='卖家另存的最新独立结账回执')
     parser.add_argument('--datadir', required=True)
     parser.add_argument('--port', type=int, required=True)
     parser.add_argument('--address', required=True)
@@ -58,10 +59,14 @@ def main():
     network_option(parser)
     args = parser.parse_args()
     check_domain(args.network)
-    service = Seller(args.root, args.address, LocalRPC(args.datadir, args.port), pause=args.pause)
+    service = Seller(args.root, args.address, LocalRPC(args.datadir, args.port),
+                     pause=args.pause, receipt=args.receipt)
     service.watch(lambda status: print(json.dumps(status, ensure_ascii=False), flush=True),
                   interval=args.interval, once=args.once)
 
 
 if __name__ == '__main__':
-    main()
+    try:
+        main()
+    except Exception:
+        raise SystemExit('停止核账与重发，请人工核对网络、账本和最新独立结账回执，禁止重签。') from None

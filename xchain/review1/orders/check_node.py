@@ -88,7 +88,9 @@ def isolated(binary, datadir):
 
 def exercise(binary, path, buyer, seller):
     root, data = path/'store', path/'node'
-    Seller.initialize(root)
+    external = path/'independent'/'current.json'
+    external.parent.mkdir(mode=0o700)
+    Seller.initialize(root, receipt=external)
     lock = bytes.fromhex(sdk.lock_hex(buyer.address))
     joint = sdk.joint_address(buyer.address, seller.address)
     refunds, sources, funding = {}, {}, []
@@ -103,6 +105,7 @@ def exercise(binary, path, buyer, seller):
 
     def recovered(port):
         result = subprocess.run([sys.executable, '-m', 'xchain.review1.orders', '--root', root,
+                                 '--receipt', external,
                                  '--datadir', data, '--port', str(port), '--address', seller.address,
                                  '--once'], text=True, capture_output=True, check=True, timeout=30)
         records = [safe(json.loads(line)) for line in result.stdout.splitlines()]
@@ -110,7 +113,7 @@ def exercise(binary, path, buyer, seller):
         return {row['lockId']: row for row in records}
 
     with isolated(binary, data) as (rpc, port):
-        backend = Seller(root, seller, rpc)
+        backend = Seller(root, seller, rpc, receipt=external)
         log('identity', network=sdk.network, genesis=sdk.genesis, peers=rpc('getconnectioncount'),
             binarySha256=sha256(binary.read_bytes()).hexdigest(), H=H)
         advance(rpc, H-15, lock)
@@ -187,7 +190,7 @@ def exercise(binary, path, buyer, seller):
 
         barrier = threading.Barrier(2)
         def compete(_):
-            service = Seller(root, seller, rpc)
+            service = Seller(root, seller, rpc, receipt=external)
             barrier.wait(timeout=10)
             try:
                 return safe(service.checkout(sources['normal']))
@@ -222,13 +225,13 @@ def exercise(binary, path, buyer, seller):
                     raise AssertionError('disk fault unexpectedly accepted')
                 assert signer.call_count == expected and not rpc('getrawmempool')
             if expected:
-                denied(Seller(root, seller, rpc).checkout, source)
+                denied(Seller(root, seller, rpc, receipt=external).checkout, source)
             log('disk_fault', stage=method, localSigns=expected, sent=False, returnedSignature=False)
         source = sources['rollback']
         assert safe(backend.checkout(source))['state'] == 'SENT'
         current = order_path.read_bytes()
         order_path.write_bytes(old)
-        stale = Seller(root, seller, rpc)
+        stale = Seller(root, seller, rpc, receipt=external)
         denied(stale.checkout, source)
         denied(stale.freeze, source)
         denied(stale.accept, *bid('rollback', 3_000_000))
@@ -272,9 +275,9 @@ def exercise(binary, path, buyer, seller):
         log('node_and_watcher_restart', emptyPool=True, claimId=claim, sameWire=True,
             wireSha256=sha256(bytes.fromhex(replay)).hexdigest(), attempts=status['attempts'],
             keylessWatcher=True, confirmed=rpc('getblockcount'))
-        backend = Seller(root, seller, rpc)
+        backend = Seller(root, seller, rpc, receipt=external)
         advance(rpc, H+30, lock)
-        locked = safe(Seller(root, seller.address, rpc).tick(sources['automatic']))
+        locked = safe(Seller(root, seller.address, rpc, receipt=external).tick(sources['automatic']))
         assert locked['state'] == 'UNLOCK_REQUIRED'
         auto = safe(backend.tick(sources['automatic']))
         assert auto['state'] == 'SENT' and auto['tip'] == H+30
@@ -283,7 +286,7 @@ def exercise(binary, path, buyer, seller):
         log('auto', sent=auto['tip'], deadline=auto['deadline'], confirmed=rpc('getblockcount'),
             lockedState=locked['state'])
         advance(rpc, H+32, lock)
-        offline = safe(Seller(root, seller, rpc).tick(sources['offline']))
+        offline = safe(Seller(root, seller, rpc, receipt=external).tick(sources['offline']))
         assert offline['state'] == 'SENT' and offline['missed'] and offline['notice'] == WARNING
         lab.mine(rpc, lock, [bytes.fromhex(rpc('getrawtransaction', offline['claimId'], False))])
         assert backend.tick(sources['offline'])['state'] == 'PAID'
@@ -294,7 +297,7 @@ def exercise(binary, path, buyer, seller):
         assert race['claimId'] in rpc('getrawmempool')
     with isolated(binary, data) as (rpc, port):
         assert not rpc('getrawmempool')
-        backend = Seller(root, seller.address, rpc)
+        backend = Seller(root, seller.address, rpc, receipt=external)
         advance(rpc, H+35, lock)
         for i, name in enumerate(('early', 'late')):
             tx = refunds[name]

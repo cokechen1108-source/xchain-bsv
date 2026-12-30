@@ -48,6 +48,7 @@ def main():
     warnings.simplefilter('error', GetPassWarning)
     parser = argparse.ArgumentParser(description='仅限本机快测或封闭网测试币。提前发出不等于保证到账。')
     parser.add_argument('--root',type=Path,required=True)
+    parser.add_argument('--receipt',type=Path,required=True,help='账本外独立结账回执，首次创建，之后必须提供最新文件')
     modes = parser.add_subparsers(dest='action',required=True)
     network_option(parser)
     init=modes.add_parser('init')
@@ -75,17 +76,17 @@ def main():
         owner=sdk.create_wallet()
         try:
             vault=sdk.backup_wallet(owner,password)
-            Seller.initialize(args.root)
+            Seller.initialize(args.root,receipt=args.receipt)
             _exclusive(path,encoded(vault))
             print('卖家测试地址',owner.address)
         finally:
             sdk.destroy_wallet(owner)
         return
-    Ledger(args.root)
+    Ledger(args.root,receipt=args.receipt)
     _private(path)
     owner=sdk.restore_wallet(load(path), getpass('本机卖家测试口令 '))
     try:
-        service=Seller(args.root,owner,LocalRPC(args.data,args.port),pause=args.pause)
+        service=Seller(args.root,owner,LocalRPC(args.data,args.port),pause=args.pause,receipt=args.receipt)
         result=process(service,args.action,getattr(args,'input',None),getattr(args,'output',None))
         if result:
             print(json.dumps(result,ensure_ascii=False))
@@ -97,4 +98,4 @@ if __name__=='__main__':
     try:
         main()
     except Exception:
-        raise SystemExit('核对未完成，停止操作。请保留账本，查验链上状态、结账锁和私有目录，禁止另建副本重签。') from None
+        raise SystemExit('停止操作，只读并人工核对最新独立结账回执、账本、结账锁和链上状态，禁止另建副本重签。') from None

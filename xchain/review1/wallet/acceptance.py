@@ -155,8 +155,11 @@ def run(root,browser,ext,rpc,wallet,control):
     check(delay in (0,1),'fixed delay')
     pwd = secrets.token_hex(24)
     seller=wallet.address
-    Seller.initialize(root/'ledger')
-    service=Seller(root/'ledger',wallet,rpc)
+    independent=root/'independent'
+    independent.mkdir(mode=0o700)
+    receipt_path=independent/'current.json'
+    Seller.initialize(root/'ledger',receipt=receipt_path)
+    service=Seller(root/'ledger',wallet,rpc,receipt=receipt_path)
     with profile(browser,root/'original',ext) as a, qa.guard(rpc,a.ext):
         address=a.setup(pwd)
         script=bytes.fromhex(sdk.lock_hex(address))
