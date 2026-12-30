@@ -59,7 +59,7 @@ def node_command(args):
     pool_account()
     guard()
     verify_clock(args)
-    field.preflight(args.data, args.seal)
+    field.preflight(args.data, args.seal, sync_only=getattr(args, 'join_existing', False))
     private_folder(args.log)
     daemon = args.data.parent/'bin'/'bitcoind'
     check(args.data.resolve(strict=True) == args.data and daemon.resolve(strict=True) == daemon
@@ -74,6 +74,28 @@ def node_command(args):
     if args.role == 'B':
         cmd.append(f'-connect={args.peer}:{P2P}')
     return cmd
+
+
+def sync_existing(args, node, stop, rpc):
+    # Separate mode: local observation only. Never issue node.ready or start
+    # a pool, even while the caller has no headers or sees a reorganization.
+    current = session(args)
+    while not stop.is_set():
+        check(node.poll() is None and session(args) == current, '同步进程或凭据已变更')
+        seen = field.live_identity(rpc, sync_only=True)
+        info = rpc('getblockchaininfo')
+        check(info['chain'] == light.CHAIN, '同步节点网络不符')
+        if (seen['height'] > 0 and seen['height'] == info['blocks'] == info['headers']
+                and rpc('getconnectioncount') > 0):
+            verify_clock(args)
+            confirmed = field.live_identity(rpc)
+            if (confirmed['height'] == seen['height']
+                    and rpc('getbestblockhash') == info['bestblockhash']):
+                print('本机已验证至当前已知区块头，高度', confirmed['height'],
+                      '。同步专用进程将停止。核对双方链头后按正常流程重新启动。', flush=True)
+                return
+        stop.wait(5)
+    raise ValueError('同步已中止，未签发就绪凭据')
 
 
 def supervise(args):
@@ -97,6 +119,8 @@ def supervise(args):
                         raise
                     stop.wait(.2)
             verify_clock(args)
+            if args.join_existing:
+                return sync_existing(args, node, stop, rpc)
             field.live_identity(rpc)  # A reopened directory is never evidence of a first block.
             current = session(args)
             save(args.log/'node.ready', current)
@@ -128,6 +152,8 @@ def main(argv=None):
     node.add_argument('--data', type=Path, required=True)
     node.add_argument('--seal', type=Path, required=True)
     node.add_argument('--log', type=Path, required=True)
+    node.add_argument('--join-existing', action='store_true',
+                      help='仅同步已有链，核对后退出，不允许启动矿池')
     node.set_defaults(rpcport=RPC)
     clock_options(node)
     supervise(parser.parse_args(argv))

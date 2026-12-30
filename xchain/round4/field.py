@@ -14,13 +14,13 @@ FIRST_BLOCK_WINDOW = 86400
 SNAPSHOT_TTL = 1800
 
 
-def check_time(stamp, height):
+def check_time(stamp, height, *, sync_only=False):
     """Use the local UTC clock. This policy only gates operations, never block validity."""
     check(type(stamp) is int and 0 <= stamp <= 0xffffffff and
           type(height) is int and height >= 0, '创世时间或当前高度无效')
     age = int(time.time()) - stamp
     check(age >= 0, f'创世时间在未来，超前 {-age} 秒。请等时钟自然追上，不要改系统时间或证明内容')
-    check(height > 0 or age < FIRST_BLOCK_WINDOW,
+    check(sync_only or height > 0 or age < FIRST_BLOCK_WINDOW,
           f'创世已过 {age} 秒，满 24 小时仍无第 1 块。请停止起链并核实，禁止启动矿池')
     return age
 
@@ -39,19 +39,22 @@ def read_proof(path):
     return int(seal[:8],16), sha256(raw).hexdigest()
 
 
-def preflight(data, seal):
+def preflight(data, seal, *, sync_only=False):
     private_folder(data)
     stamp, digest = read_proof(seal)
     # Never guess that a data directory proves a first block. A restarted node's
     # height is not known until local RPC is ready. The pool always checks it.
-    if (data/light.CHAIN).is_dir() and int(time.time()) - stamp >= FIRST_BLOCK_WINDOW:
+    if sync_only:
+        check_time(stamp, 0, sync_only=True)
+        print('加入已有链，仅允许核对与同步，不签发矿池就绪凭据。')
+    elif (data/light.CHAIN).is_dir() and int(time.time()) - stamp >= FIRST_BLOCK_WINDOW:
         print('创世已满 24 小时。仅允许启动原节点核对高度，未出第 1 块时禁止启动矿池。')
     else:
         check_time(stamp, 0)
     print('独立预期与创世证明一致', light.GENESIS, '文件 SHA-256', digest)
 
 
-def live_identity(rpc):
+def live_identity(rpc, *, sync_only=False):
     guard()
     actual = rpc('getblockhash', 0)
     check(actual == light.GENESIS,
@@ -60,7 +63,7 @@ def live_identity(rpc):
     check(header['height'] == 0 and header['hash'] == actual and
           header['bits'] == f'{light.BITS:08x}', '节点创世头与预期不符')
     height = rpc('getblockcount')
-    check_time(header['time'], height)
+    check_time(header['time'], height, sync_only=sync_only)
     return dict(network=light.CHAIN, genesis=actual, stamp=header['time'], height=height)
 
 
@@ -127,6 +130,7 @@ def main():
     pre = commands.add_parser('preflight')
     pre.add_argument('--data', type=Path, required=True)
     pre.add_argument('--seal', type=Path, required=True)
+    pre.add_argument('--join-existing', action='store_true', help='仅预检加入已有链的同步入口')
     snap = commands.add_parser('snapshot')
     local_args(snap)
     snap.add_argument('--seal', type=Path, required=True)
@@ -137,7 +141,7 @@ def main():
     pair_args(pair)
     args = parser.parse_args()
     if args.action == 'preflight':
-        preflight(args.data,args.seal)
+        preflight(args.data,args.seal,sync_only=args.join_existing)
     elif args.action == 'snapshot':
         snapshot(local_node(args),args.seal,args.role,args.out)
     else:

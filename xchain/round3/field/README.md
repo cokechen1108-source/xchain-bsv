@@ -87,6 +87,8 @@ SEAL="$(cat "$RUN/seal.txt")"
 printf '本机 %s，创世 %s\n' "$ROLE" "$XCHAIN_FIELD_GENESIS"
 ```
 
+加入已经运行的链时，先读[加入与停机恢复清单](../../review1/ops/README.md)。上面的预检和第 3 节的节点启动都要显式加 `--join-existing`，只做同步核对。首次起链和正常重启不加该参数。
+
 若发现第三轮格式的旧钱包目录，禁止覆盖、迁移、删除或修改。发现 `*.reserved` 或 `*.signed` 先停下交人工核对。旧目录不能恢复签字。下列新建命令仅用于确认尚未建钱包的全新目录。
 
 两机人工核对完整创世哈希。首次各自创建一次钱包，按提示输入本机独立强口令并复验。重启禁止再次执行新建命令。只会显示公开单签地址。妥善保管本机钱包和口令，口令不出现在命令行。A 是奖励地址，B 是测试收款人。两人通过可信离线渠道核对公开地址。
@@ -95,6 +97,16 @@ printf '本机 %s，创世 %s\n' "$ROLE" "$XCHAIN_FIELD_GENESIS"
 python3 -B -m xchain.round3.field.wallet new --vault "$RUN/vault" > "$RUN/address"
 cat "$RUN/address"
 ```
+
+**开矿前先做零记录备份复验。** 双方各自用下面的命令导出自己的初始加密备份。独立保存收款地址、序号 0 和历史指纹，口令单独保管。本人在另一台受控隔离机器的全新目录执行下方恢复命令，保持只读，核对双方公开地址，不把钱包或回执交给对方。未核对不得开矿。真实跨机恢复没有数据。
+
+```bash
+python3 -B -m xchain.round3.field.wallet export --vault "$RUN/vault" --backup "$RUN/initial-00.json"
+# 在本人的隔离复验机，使用同一独立核验的网络身份及本人带入的文件
+python3 -B -m xchain.round3.field.wallet restore --vault "$RUN/read-only" --backup "$RUN/initial-00.json"
+```
+
+只读复验不要运行 `confirm-latest`。真正换机前须停用其他可签字实例，核实独立记录的本人地址和最新回执。已有签字时必须使用最新完整备份。丢失独立记录后无法证明零记录备份最新，禁止凭备份自身猜测和激活。
 
 ## 3　两台节点先互联
 
@@ -208,7 +220,7 @@ python3 -B -m xchain.round3.field.wallet pay --vault "$RUN/vault" --data "$DATA"
 
 A 持钥人核对来源、目标、金额、费率和找零后输入 `PAY`。脚本仅向本机节点提交一次，签名前在本机钱包目录独占登记来源。提交结果不明、出现重组或已有登记时停止人工核账，不重复签字，不移除登记。仅把公开凭据 `receipt.json` 离线带到 B 的 `$LOG` 下。请勿复制 `vault`、签字原文、口令、RPC 凭据或数据目录。
 
-每次签字后立即将最新完整记录导出到本人私有的新路径。下例文件名仅使用一次。尚无签字记录时不能导出签字备份。只导出完整的带签字历史的加密备份，不拷贝 `encrypted.json` 代替。旧版仅含种子的文件不允许恢复。密钥和防重签存储需独立专家审查。
+每次签字后立即将最新完整记录导出到本人私有的新路径。下例文件名仅使用一次。未签字时导出带加密认证的零条记录备份。只导出完整的带签字历史的加密备份，不拷贝 `encrypted.json` 代替。旧版仅含种子的文件不允许恢复。密钥和防重签存储需独立专家审查。
 
 ```bash
 python3 -B -m xchain.round3.field.wallet export --vault "$RUN/vault" --backup "$RUN/full-01.json"

@@ -47,15 +47,25 @@ def crypt(key, iv, purpose, data, encrypt):
         evp.cipher_free(ctx)
 
 
-def seal(payload, password, purpose):
+def empty_header():
+    return dict(kind='verified-empty-history', network=sdk.network, genesis=sdk.genesis, count=0)
+
+
+def seal(payload, password, purpose, *, initial=False):
     # Inner SDK seed backup is never exported by itself. The outer authenticated
     # encryption binds it to every record, this genesis and the intended use.
-    if purpose == 'export':
-        check(payload['records'], '尚无签字记录，不能导出现场签字备份。')
+    if initial:
+        # Only the wallet export path may attest an initial, reservation-free
+        # history after checking its local vault and independent checkpoint.
+        check(purpose == 'export' and set(payload) == {'seed','records'}
+              and payload['records'] == {}, INVALID)
+        payload = dict(payload, initial=empty_header())
+    elif purpose == 'export':
+        check(payload['records'], '尚无签字记录，请使用现场钱包的完整导出命令。')
     salt, iv = secrets.token_bytes(16), secrets.token_bytes(12)
     raw = json.dumps(payload, separators=(',', ':')).encode()
     encrypted = crypt(_vault_key(password, salt), iv, purpose, raw, True)
-    return dict(version=3, kind=purpose, salt=salt.hex(), iv=iv.hex(), ciphertext=encrypted.hex())
+    return dict(version=4 if initial else 3, kind=purpose, salt=salt.hex(), iv=iv.hex(), ciphertext=encrypted.hex())
 
 
 def read(path, password, purpose):
@@ -72,13 +82,22 @@ def read(path, password, purpose):
             raise ValueError(LEGACY_FOLDER + (LEGACY_TRACES if traces else ''))
         raise ValueError(LEGACY)
     check(set(obj) == {'version','kind','salt','iv','ciphertext'} and obj['kind'] == purpose
-          and obj['version'] == 3, '请使用本机现场钱包导出的完整备份，不能直接导入内部快照。')
+          and type(obj['version']) is int and obj['version'] in (3, 4), '请使用本机现场钱包导出的完整备份，不能直接导入内部快照。')
     salt, iv, encrypted = (bytes.fromhex(obj[k]) for k in ('salt','iv','ciphertext'))
     check(len(salt) == 16 and len(iv) == 12, INVALID)
     payload = json.loads(crypt(_vault_key(password, salt), iv, purpose, encrypted, False))
-    check(set(payload) == {'seed','records'} and type(payload['records']) is dict, INVALID)
+    check(type(payload) is dict and type(payload.get('records')) is dict, INVALID)
     rows = payload['records']
-    check(purpose != 'export' or rows, LEGACY)
+    if obj['version'] == 4:
+        # The version outside the ciphertext is never sufficient on its own.
+        header = payload.pop('initial', None)
+        check(purpose == 'export' and not rows and header == empty_header()
+              and type(header['count']) is int, INVALID)
+    elif purpose == 'export':
+        check(rows, LEGACY)
+    if 'unverifiedInitial' in payload:
+        check(purpose == 'local' and not rows and payload['unverifiedInitial'] is True, INVALID)
+    check(set(payload) - {'unverifiedInitial'} == {'seed','records'}, INVALID)
     for previous, record in rows.items():
         tx = record['signed']
         raw = bytes.fromhex(tx['hex'])

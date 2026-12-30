@@ -76,14 +76,24 @@ def locked_history(owner, state):
 
         confirmed = bool(current and current['status']=='active' and
                          current['count']==len(state['records']))
-        yield confirmed, write
+        # A zero-history import is read-only even on the original machine.
+        yield confirmed and not state.get('unverifiedInitial'), write
     finally:
         os.close(fd)
 
 
+def receipt(state):
+    if state['records']:
+        return checkpoint(state)
+    # The legacy empty prefix must stay stable for existing local histories.
+    # A portable zero-history receipt, however, must distinguish two wallets.
+    data = ['initial-v1', light.CHAIN, light.GENESIS, state['seed']]
+    return 0, sha256(json.dumps(data, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+
+
 def confirm(state, write):
     """Read independent operator values, not the values from this import."""
-    count, head = checkpoint(state)
+    count, head = receipt(state)
     check(input('从独立留存的最新导出回执输入签字序号 ') == str(count)
           and input('从该回执输入完整历史指纹 ') == head
           and input('已核实最新备份并停用其他副本，输入 LATEST 确认 ') == 'LATEST',
