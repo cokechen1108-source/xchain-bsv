@@ -1,0 +1,152 @@
+{
+  "passed": true,
+  "network": "xchain-pq-fast-v4",
+  "realNode": false,
+  "submitted": 0,
+  "pythonAndJS": {
+    "probes": 418,
+    "signed": 43,
+    "rejected": 375
+  },
+  "exampleGapTested": 55,
+  "cases": [
+    {
+      "value": 10000000,
+      "rate": 1000,
+      "quote": {
+        "withChange": [
+          10,
+          9992365
+        ],
+        "full": 9992421,
+        "gap": [
+          9992366,
+          9992420
+        ]
+      },
+      "accepted": 7,
+      "tested": 67
+    },
+    {
+      "value": 8000,
+      "rate": 1000,
+      "quote": {
+        "withChange": [
+          10,
+          365
+        ],
+        "full": 421,
+        "gap": [
+          366,
+          420
+        ]
+      },
+      "accepted": 6,
+      "tested": 67
+    },
+    {
+      "value": 7589,
+      "rate": 1000,
+      "quote": {
+        "withChange": null,
+        "full": 10,
+        "gap": null
+      },
+      "accepted": 1,
+      "tested": 14
+    },
+    {
+      "value": 7588,
+      "rate": 1000,
+      "quote": {
+        "withChange": null,
+        "full": null,
+        "gap": null
+      },
+      "accepted": 0,
+      "tested": 13
+    },
+    {
+      "value": 7599,
+      "rate": 1000,
+      "quote": {
+        "withChange": null,
+        "full": 20,
+        "gap": [
+          10,
+          19
+        ]
+      },
+      "accepted": 1,
+      "tested": 24
+    },
+    {
+      "value": 800,
+      "rate": 1,
+      "quote": {
+        "withChange": [
+          10,
+          782
+        ],
+        "full": 792,
+        "gap": [
+          783,
+          791
+        ]
+      },
+      "accepted": 7,
+      "tested": 21
+    },
+    {
+      "value": 500000,
+      "rate": 137,
+      "quote": {
+        "withChange": [
+          10,
+          498945
+        ],
+        "full": 498961,
+        "gap": [
+          498946,
+          498960
+        ]
+      },
+      "accepted": 7,
+      "tested": 27
+    },
+    {
+      "value": 500000,
+      "rate": 3200,
+      "quote": {
+        "withChange": [
+          10,
+          475590
+        ],
+        "full": 475747,
+        "gap": [
+          475591,
+          475746
+        ]
+      },
+      "accepted": 7,
+      "tested": 168
+    },
+    {
+      "value": 2100000000000000,
+      "rate": 100000000,
+      "quote": {
+        "withChange": [
+          10,
+          2099999237499990
+        ],
+        "full": 2099999242100000,
+        "gap": [
+          2099999237499991,
+          2099999242099999
+        ]
+      },
+      "accepted": 7,
+      "tested": 17
+    }
+  ]
+}

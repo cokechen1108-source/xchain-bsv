@@ -1,0 +1,3 @@
+Warning: Reducing -maxoutboundconnections from 8 to 0, because of system limitations
+Warning: Reducing -maxoutboundconnections from 8 to 0, because of system limitations
+{"initial": 110, "lag_wait": true, "caught_up": 111, "committed_while_growing": 111, "next_sync": 112, "fresh_equal": true, "same_height_halted": true, "shorter_halted": true, "payment_attempts": 0, "passed": true}

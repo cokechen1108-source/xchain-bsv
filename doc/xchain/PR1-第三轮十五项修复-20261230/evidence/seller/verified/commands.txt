@@ -1,0 +1,39 @@
+python3 -B -m xchain.review3.seller.check_migration > migration.jsonl
+python3 -B -m xchain.review3.seller.check_history > history.jsonl
+python3 -B -m xchain.review1.orders.check_node > regression-node.jsonl
+python3 -B -m xchain.review1.orders.check_node > regression-node-final.jsonl
+python3 -B -m xchain.review2.seller.check_receipt > regression-receipt.jsonl
+python3 -B -m xchain.review1.wallet.test_console > regression-console.jsonl
+python3 -B -m xchain.review2.field.check > regression-field.jsonl
+python3 -B -m xchain.review1.orders.check_node > regression-node-confirm.jsonl
+python3 -B -m xchain.review3.seller.check_migration > migration-final.jsonl
+python3 -B -m xchain.review2.seller.check_receipt > receipt-final.jsonl
+python3 -B -m xchain.review3.seller.check_history > history-latest.jsonl
+python3 -B -m xchain.review1.orders.check_node > node-latest.jsonl
+
+# 复测约定
+# 在链仓库根目录运行，新设空的 S，TMPDIR 指向 S 下独立临时目录，DAEMON 指向已核验的本机快测程序，XCHAIN_DEPS 指向线下依赖。
+# 上面的文件名是各次输出示例，实际均位于本次 seller/verified 下。py 脚本的断言须保持启用。
+# 命令从独立空目录分别运行，不要按顺序不加检查地重放或覆盖既有文件。
+# 首次历史回查额外用例失败留在 ../history.jsonl。history.py 中把 dict_keys 当成集合调用 intersection，导致离线错过退款确认后回查异常。改用 set 后完整回归通过。
+# 本机快测以外的真实封闭网无已核验创世证明，验收结果没有数据。regression-field 里的封闭网流程是模拟。
+
+# 一次不稳定结果。原失败输出见 regression-node.jsonl。
+# 本次首次复测 xchain.review1.orders.check_node 在 check_node.py 第 274 行失败。
+# 原断言为 assert recovered(port)[sources['restart']['txid']]['state'] == 'PAID'
+# 第 273 行对实际到账输出的金额与脚本检查已经通过，第 274 行启动新进程的 watch --once 结果未命中 PAID。
+# 当次测试没有输出具体状态或原始异常。前一条状态 QUEUED 来自保留的磁盘记录，不推断失败瞬间返回的具体值。
+# 在当次隔离测试目录只读复核发生漏报的订单，使用同一节点同一账本，禁止发送、禁止写账，原有内容逐文件复核未变。
+# 以下两条为当次本地诊断命令，S 指向本轮 scratch/seller，W 指向当次链仓库，E 指向本轮 outputs/seller。
+# PYTHONPATH="$W" python3 -B "$S/recheck.py" > "$E/verified/recheck.jsonl"
+# 结果为账本停在 537 块 QUEUED，原领款单确在 538 块，观察结果 PAID，没有再次提交。
+# PYTHONPATH="$W" TRACE_FILE="$E/verified/recovery-errors.jsonl" python3 -B "$S/trace_recovery.py" > "$E/verified/recovery-monitored.jsonl"
+# 含诊断的复测只记录异常类别、位置和错误号。末次轮询 12 笔中有 3 笔 PAID，1 笔 CHECK_REQUIRED。
+# 诊断轮出现的异常对应脚本预设的写盘故障、损坏行和缺失行，未复现首次漏报。原样复测见 regression-node-final.jsonl 和 regression-node-confirm.jsonl。
+# 首次漏报具体原因没有数据。保留故障记录与复验结果。不能把后续成功视为已定位并消除故障。
+
+# 最终复测文件
+# 第 3 项见 migration-final.jsonl 和 receipt-final.jsonl。模拟外置回执文件已可见、写入确认未返回成功，新账本仍保持只读。旧文件完整性、被篡改签字、重复迁移、旧单跟踪和结账、整本回退均核对。
+# 第 4、6 项见 history-latest.jsonl。逐高度提交和收单的卖家及提交工具使用本机真实快测节点，钱包证据另列。卖家收款与买家退款的结算所在块均用隔离测试节点撤销并同高替换，核对撤回和重启状态。
+# 前两轮回归采用 node-latest.jsonl、receipt-final.jsonl、regression-console.jsonl、regression-field.jsonl。node-latest 是又一次不带诊断的完整复跑，通过。
+# 涉及资金、钥匙、签字、脚本和创世身份，需独立专家审查。私链未验收，禁止合并。

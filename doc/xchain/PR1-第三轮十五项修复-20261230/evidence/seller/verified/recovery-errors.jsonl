@@ -1,0 +1,14 @@
+{"file": "seller.py", "line": 46, "method": "_read", "errorClass": "ValueError", "errno": null}
+{"file": "seller.py", "line": 230, "method": "tick", "errorClass": "ValueError", "errno": null}
+{"file": "seller.py", "line": 263, "method": "watch", "errorClass": "ValueError", "errno": null}
+{"file": "seller.py", "line": 262, "method": "watch", "errorClass": "JSONDecodeError", "errno": null}
+{"file": "seller.py", "line": 46, "method": "_read", "errorClass": "ValueError", "errno": null}
+{"file": "seller.py", "line": 230, "method": "tick", "errorClass": "ValueError", "errno": null}
+{"file": "seller.py", "line": 263, "method": "watch", "errorClass": "ValueError", "errno": null}
+{"file": "seller.py", "line": 262, "method": "watch", "errorClass": "FileNotFoundError", "errno": 2}
+{"file": "seller.py", "line": 46, "method": "_read", "errorClass": "ValueError", "errno": null}
+{"file": "seller.py", "line": 230, "method": "tick", "errorClass": "ValueError", "errno": null}
+{"file": "seller.py", "line": 263, "method": "watch", "errorClass": "ValueError", "errno": null}
+{"file": "seller.py", "line": 46, "method": "_read", "errorClass": "ValueError", "errno": null}
+{"file": "seller.py", "line": 230, "method": "tick", "errorClass": "ValueError", "errno": null}
+{"file": "seller.py", "line": 263, "method": "watch", "errorClass": "ValueError", "errno": null}

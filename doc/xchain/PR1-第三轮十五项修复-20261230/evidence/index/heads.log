@@ -1,0 +1,7 @@
+test_lag_and_catchup (xchain.review3.index.test_heads.Heads) ... ok
+test_same_height_and_shorter (xchain.review3.index.test_heads.Heads) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.016s
+
+OK
