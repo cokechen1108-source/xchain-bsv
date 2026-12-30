@@ -262,10 +262,15 @@ def split(source, rate):
                           dict(address=who[1], value=net-first)], rate)
 
 
-def refund(source, buyer, rate, expected_height, margin=6):
+def _refund_locktime(expected_height, margin):
     """Height locks must stay below LOCKTIME_THRESHOLD (timestamp interpretation)."""
     locktime = _number(expected_height, 499_999_999) + _number(margin, 499_999_999, 0) + 36
     _check(locktime < 500_000_000, '退款高度越界')
+    return locktime
+
+
+def refund(source, buyer, rate, expected_height, margin=6):
+    locktime = _refund_locktime(expected_height, margin)
     return dict(release(source, buyer, rate), kind='refund', buyer=buyer,
                 expectedHeight=expected_height, margin=margin, version=1,
                 sequence=0xfffffffe, locktime=locktime)
@@ -294,9 +299,15 @@ def quote(plan):
         _check(plan['kind'] in ('refund', 'cumulative'), '未知交易计划')
         extra = ('buyer', 'expectedHeight', 'margin') if plan['kind'] == 'refund' else ('seller',)
         _fields(plan, *common, 'kind', 'version', 'sequence', 'locktime', *extra)
-        _number(plan['version'], 1)
-        _number(plan['sequence'], 0xffffffff)
-        _number(plan['locktime'], 499_999_999, 0)
+        mismatch = '版本、输入标记或高度不匹配'
+        try:
+            _number(plan['version'], 1)
+            _number(plan['sequence'], 0xffffffff)
+            _number(plan['locktime'], 499_999_999, 0)
+            if plan['kind'] == 'refund':
+                _refund_locktime(plan['expectedHeight'], plan['margin'])
+        except ValueError as error:
+            raise ValueError(mismatch) from error
     else:
         _fields(plan, *common)
     source, outputs, rate = plan['source'], plan['outputs'], plan['rate']
@@ -313,6 +324,8 @@ def quote(plan):
         wanted = payment(source, outputs[0]['address'], outputs[0]['value'], rate)
     else:
         wanted = release(source, outputs[0]['address'], rate) if len(outputs) == 1 else split(source, rate)
+    if 'kind' in plan:
+        _check(all(wanted[k] == plan[k] for k in ('version', 'sequence', 'locktime')), mismatch)
     _check(wanted == plan, '收款、找零或手续费错误')
     return _price(source, [out['address'] for out in outputs], rate)
 
