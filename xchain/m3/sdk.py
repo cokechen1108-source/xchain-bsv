@@ -50,12 +50,14 @@ def quote_record(source, record, rate):
     # Construct a sizing envelope only, never exposed as a signed record.
     envelope = dict(_unsigned(record), auth={'publicKey': '00'*1312, 'signature': '00'*2420})
     _, _, _, size, fee = _format(source, encode_script(envelope), rate)
+    require(source['value']-fee >= 10, 'DUST')
     return dict(bytes=size, fee=fee, rate=rate, change=source['value']-fee)
 
 
 def build_record(wallet, source, record, rate):
     """Sign a new record, returning its complete transaction without broadcasting."""
     source = source.copy()
+    quote_record(source, record, rate)  # Before signing the envelope.
     envelope = seal(wallet, source, record)
     require(verify_record(source, envelope), 'invalid envelope signature')
     message, prefix, suffix, size, fee = _format(source, encode_script(envelope), rate)

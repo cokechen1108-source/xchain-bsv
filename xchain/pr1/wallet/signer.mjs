@@ -241,7 +241,7 @@ export function install(xcai) {
     })()
   }
   function errorCode(error) {
-    return ['LOCKED','BUSY','ALREADY_SIGNED','CLOSED','SPENT','NODE','UNCONFIRMED',
+    return ['DUST','LOCKED','BUSY','ALREADY_SIGNED','CLOSED','SPENT','NODE','UNCONFIRMED',
             'MISMATCH','MISSING','STORAGE','SEED_ONLY','INVALID_TARGET','OLD_BACKUP','UNVERIFIED'].includes(error.message)?error.message:'INVALID'
   }
   chrome.runtime.onMessageExternal.addListener((r,sender,reply)=>{

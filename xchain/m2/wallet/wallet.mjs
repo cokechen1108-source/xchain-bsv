@@ -8,6 +8,7 @@ const rpc=async msg=>{
 }
 let screen='create', signed, exported
 const explain=e=>({
+  DUST:'收款和找零都须至少 10 个最小单位。请调整金额，本次没有签字或增加手续费。',
   UNVERIFIED:'本机无法证明备份最新，保持只读。请核对独立留存的最新签字序号和完整历史指纹。',
   OLD_BACKUP:'备份早于本机记录或签字历史不一致，停止恢复和签字。请保留原件核对。',
   SEED_ONLY:'第 1 版备份只含种子，缺少签字记录，已拒绝恢复和签字。请在空白配置中使用带签字记录的最新第 3 版完整备份。',

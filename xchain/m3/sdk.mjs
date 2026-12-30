@@ -193,9 +193,11 @@ function layout(source, envelope, rate, wireVersion = 1) {
 export function quote(source, record, rate) {
   const auth = { publicKey: '00'.repeat(1312), signature: '00'.repeat(2420) }
   const { bytes, fee } = layout(source, { auth, ...unsigned(record) }, rate)
+  check(source.value - fee >= 10, 'DUST')
   return { bytes, fee, rate, change: source.value - fee }
 }
 export function buildRecord(wallet, source, record, rate) {
+  quote(source, record, rate) // Before signing the envelope.
   const core = unsigned(record)
   const secret = secrets.get(wallet)
   check(secret && source.address === wallet.address, '需要本次测试钱包的单签来源')

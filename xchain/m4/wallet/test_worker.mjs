@@ -112,6 +112,15 @@ globalThis.fetch=async (endpoint,request)=>{
     }})}
 }
 const connect={op:'connect'}
+const fee=xcai.quote(source,record,entry.rate).fee
+for(let change=1;change<=9;change++){
+  const tiny={...source,value:fee+change}
+  await refused(request({...entry,source:tiny}),'DUST')
+  assert.throws(()=>xcai.buildRecord({},tiny,record,entry.rate),/DUST/)
+  await refused(request({...pay,amount:change}),'DUST')
+}
+assert.equal(xcai.quote({...source,value:fee+10},record,entry.rate).change,10)
+assert.equal(state.vault.count,0)
 
 for(const override of [
   {origin:'http://127.0.0.1:39568'},{url:'http://127.0.0.1:39568/'},
