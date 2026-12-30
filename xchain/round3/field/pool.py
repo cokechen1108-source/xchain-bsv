@@ -4,33 +4,48 @@ import getpass
 import json
 import os
 from pathlib import Path
+import socket
 import sys
 
 from ...round5.identity import prompt_pair
 from ...review1.ops.start import clock_options, pool_gate
 from ...round4.field import check_time, compare, live_identity, pair_args
 
-from .common import check, journal, local_args, local_node, stopping
+from .common import BLOCK_METHODS, MINING_TIMEOUT, check, journal, local_args, local_node, stopping
 
 
-def check_start(rpc, args):
+def check_start(rpc, args, *, journal=None):
     current = live_identity(rpc)
     compare(args.identity_a,args.identity_b,current,getattr(args,'expected_pair',None))
     check(rpc('getconnectioncount') >= 1, '等待另一台节点完成连接')
     try:
-        ready = guarded_mining_rpc(rpc, current['stamp'])('getblocktemplate')['height'] == rpc('getblockcount') + 1
+        guarded = guarded_mining_rpc(rpc, current['stamp'], journal=journal)
+        ready = guarded('getblocktemplate')['height'] == rpc('getblockcount') + 1
     except (ValueError, KeyError, OSError) as exc:
         raise ValueError('模板未就绪，请检查创世时间与同步，等待时钟自然追上，不改系统时间或证明') from exc
     check(ready, '模板未就绪，请检查创世时间与同步，等待时钟自然追上，不改系统时间或证明')
     return current['stamp']
 
 
-def guarded_mining_rpc(rpc, stamp):
+def guarded_mining_rpc(rpc, stamp, *, journal=None):
     """Re-read height for every template, proposal and submission, even between pulses."""
     def call(method, *args, **kwargs):
-        if method in ('getblocktemplate', 'submitblock'):
-            check_time(stamp, rpc('getblockcount'))
-        return rpc(method, *args, **kwargs)
+        if method not in BLOCK_METHODS:
+            return rpc(method, *args, **kwargs)
+        check_time(stamp, rpc('getblockcount'))
+        try:
+            return rpc(method, *args, **kwargs)
+        except (TimeoutError, socket.timeout):
+            # Never log RPC arguments or exception text, or retry an uncertain submission.
+            if journal is not None:
+                if method == 'submitblock':
+                    stage, message = 'submit', '正式提交超时，结果未知，未重发'
+                elif args and isinstance(args[0], dict) and args[0].get('mode') == 'proposal':
+                    stage, message = 'proposal', '整块预检查超时'
+                else:
+                    stage, message = 'template', '获取挖矿任务超时'
+                journal('rpc_timeout', stage=stage, timeout_seconds=MINING_TIMEOUT, message=message)
+            raise
     return call
 
 
@@ -53,23 +68,28 @@ def launch(serve, interface, difficulty, argv=None):
     check(sdk.network == light.CHAIN and sdk.genesis == light.GENESIS, 'SDK 网络不符')
     payout = bytes.fromhex(sdk.lock_hex(args.address))
     check(len(payout) == 37, '奖励地址须为单签')
-    rpc = local_node(args)
+    rpc = local_node(args, mining=True)
     check(not interface(args.pqlan).ip.is_loopback and 1024 <= args.port <= 65535,
           '请使用封闭局域网本机地址和非特权端口')
     args.expected_pair = prompt_pair()
     pool_gate(args)
-    check_start(rpc, args)
+    # Preflight runs before the live journal opens. Only create a log here on failure.
+    def startup_timeout(kind, **event):
+        with journal(args.log, 'pool', share_difficulty=difficulty) as log:
+            log(kind, **event)
+
+    check_start(rpc, args, journal=startup_timeout)
     check(sys.stdin.isatty(), '请在本机交互终端输入本次矿机专用口令')
     password = getpass.getpass('矿机一次性口令（16 至 32 个可打印 ASCII 字符） ')
     check(16 <= len(password) <= 32 and all(33 <= ord(c) <= 126 for c in password),
           '矿机测试口令长度或字符无效')
     pool_gate(args)
-    stamp = check_start(rpc, args)  # Input at the password prompt may take time.
+    stamp = check_start(rpc, args, journal=startup_timeout)  # The prompt may take time.
     pool_gate(args)
     check_time(stamp, rpc("getblockcount"))
     stop = stopping()
     with journal(args.log, 'pool', share_difficulty=difficulty) as log:
-        with serve(guarded_mining_rpc(rpc, stamp), payout, args.worker, password, args.port,
+        with serve(guarded_mining_rpc(rpc, stamp, journal=log), payout, args.worker, password, args.port,
                    pqlan=args.pqlan, journal=log) as endpoint:
             print(json.dumps(dict(host=endpoint[0], port=endpoint[1], worker=args.worker,
                                   share_difficulty=difficulty)), flush=True)

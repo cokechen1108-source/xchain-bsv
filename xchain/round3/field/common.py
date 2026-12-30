@@ -86,13 +86,17 @@ def read_cookie(data, chain):
         return value
 
 
-def local_node(args):
+MINING_TIMEOUT = 120
+BLOCK_METHODS = ('getblocktemplate', 'submitblock')
+
+
+def local_node(args, *, mining=False):
     guard()
     pool_account()
-    return loopback(args.data, args.rpcport, light.CHAIN, light.GENESIS)
+    return loopback(args.data, args.rpcport, light.CHAIN, light.GENESIS, mining=mining)
 
 
-def loopback(data, port, chain, genesis):
+def loopback(data, port, chain, genesis, *, mining=False):
     check(1024 <= port <= 65535, 'RPC 端口无效')
 
     original = read_cookie(data, chain)
@@ -101,7 +105,9 @@ def loopback(data, port, chain, genesis):
         # HTTPConnection never follows proxies or redirects. No remote RPC option.
         check(hmac.compare_digest(read_cookie(data, chain), original), '节点凭据已变更，请重新启动本地工具')
         auth = 'Basic ' + base64.b64encode(original).decode('ascii')
-        client = HTTPConnection('127.0.0.1', port, timeout=10)
+        # Only the field pool opts in. Height, identity and ordinary queries stay short.
+        timeout = MINING_TIMEOUT if mining and method in BLOCK_METHODS else 10
+        client = HTTPConnection('127.0.0.1', port, timeout=timeout)
         try:
             client.request('POST', '/', json.dumps(dict(id=1, method=method, params=params)),
                            {'Content-Type':'application/json', 'Authorization':auth})
