@@ -179,13 +179,15 @@ export function install(xcai) {
       current()
       need(!busy && !pending,'BUSY')
       busy=true
-      return checkpoint.confirm(r.serial,r.acknowledged).then(()=>({confirmed:true})).finally(()=>{busy=false})
+      return checkpoint.confirm(r.serial,r.fingerprint,r.acknowledged).then(()=>({confirmed:true})).finally(()=>{busy=false})
     }
     if (r.op==='lock') { need(!busy,'BUSY'); lock(); return {} }
     if (r.op==='backup') {
       current()
       need(!busy && !pending,'BUSY')
-      return checkpoint.writable().then(()=>local.get('vault'))
+      busy=true
+      return checkpoint.receipt().then(async receipt=>({...await local.get('vault'),receipt}))
+        .finally(()=>{busy=false})
     }
     if (r.op==='list') {current();return {items:journal.list()}}
     if (r.op==='retrieve') {

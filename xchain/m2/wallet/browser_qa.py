@@ -310,7 +310,9 @@ def run(args):
                 sdk.destroy_wallet(legacy)
             address = original.setup(password)
             backup = original.download('#backup')
+            receipt = json.loads(original.download('#receipt'))
             empty = json.loads(backup)
+            check(receipt['serial'] == '0' and len(receipt['fingerprint']) == 64, 'independent receipt')
             check(empty['version'] == 3 and empty['count'] == 0 and empty['records'] == [] and
                   empty['proof'] and empty['seed'], 'authenticated new wallet')
             original.page.click('#lock')
@@ -325,10 +327,11 @@ def run(args):
             check(a.page.is_hidden('#payments') and a.page.is_disabled('#backup'), 'first restore is read-only')
             a.immediate(dict(op='signMessage',message='测试'), 'UNVERIFIED')
             a.page.fill('#serial','0')  # independently observed empty history at export
+            a.page.fill('#fingerprint', receipt['fingerprint'])
             a.page.check('#acknowledged')
             a.page.click('#enable')
             a.page.wait_for_selector('#payments')
-            passed('fresh-profile-readonly-before-independent-serial-confirmation')
+            passed('fresh-profile-readonly-before-independent-serial-and-fingerprint')
             check(b.setup(secrets.token_hex(20)) != address, 'independent second profile')
             a.page.screenshot(path=args.out/'wallet.png', full_page=True)
             passed('chrome-authenticated-zero-history-restore-and-independent-profiles')

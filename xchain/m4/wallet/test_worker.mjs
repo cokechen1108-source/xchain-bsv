@@ -230,8 +230,10 @@ advance(300001)
 await refused(request(connect),'LOCKED')
 assert.equal((await internal({op:'unlock',password})).result.address,address)
 await refused(request(other),'ALREADY_SIGNED')
+const {fingerprint}=(await internal({op:'backup'})).result.receipt
 await internal({op:'lock'})
 const backup=await readArchive(local,state.vault)
+assert.equal(fingerprint,createHash('sha256').update(backup.records.at(-1)).digest('hex'))
 assert.equal(backup.version,3)
 assert.equal(backup.records.length,6)
 assert(!JSON.stringify(backup).includes(source.txid))
@@ -278,7 +280,12 @@ assert((await internal({op:'state'})).result.readonly)
 await refused(request(next(7)), 'UNVERIFIED')
 await refused(internal({op:'confirmLatest',serial:'5',acknowledged:true}),'UNVERIFIED')
 await refused(internal({op:'confirmLatest',serial:'6'}),'UNVERIFIED')
-assert((await internal({op:'confirmLatest',serial:'6',acknowledged:true})).ok)
+for(const wrong of [undefined,flip(fingerprint),fingerprint.slice(0,63)]) {
+  await refused(internal({op:'confirmLatest',serial:'6',fingerprint:wrong,acknowledged:true}),'UNVERIFIED')
+}
+await refused(internal({op:'confirmLatest',serial:'5',fingerprint,acknowledged:true}),'UNVERIFIED')
+await refused(internal({op:'confirmLatest',serial:'6',fingerprint,acknowledged:false}),'UNVERIFIED')
+assert((await internal({op:'confirmLatest',serial:'6',fingerprint,acknowledged:true})).ok)
 assert.equal(state[checkpointKey].confirmation.count,6)
 const originalIds=[]
 let hundred

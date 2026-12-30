@@ -6,9 +6,9 @@ const rpc=async msg=>{
   if(!answer?.ok)throw Error(answer?.code)
   return answer.result
 }
-let screen='create', signed
+let screen='create', signed, exported
 const explain=e=>({
-  UNVERIFIED:'本机无法证明备份最新，保持只读。请核对独立留存的最新签字序号。',
+  UNVERIFIED:'本机无法证明备份最新，保持只读。请核对独立留存的最新签字序号和完整历史指纹。',
   OLD_BACKUP:'备份早于本机记录或签字历史不一致，停止恢复和签字。请保留原件核对。',
   SEED_ONLY:'第 1 版备份只含种子，缺少签字记录，已拒绝恢复和签字。请在空白配置中使用带签字记录的最新第 3 版完整备份。',
   ALREADY_SIGNED:'这笔来源已签署，请到下方取回原文，不要重新签署。', DENIED:'已取消签署。',
@@ -23,6 +23,8 @@ function screenFor(mode,address='',readonly=false) {
   el('readonly').hidden=!readonly
   el('payments').hidden=readonly
   el('backup').disabled=readonly
+  exported=undefined
+  el('receipt').disabled=true
   el('confirmLatest').reset()
   screen=mode
   el('login').hidden=!!address
@@ -92,7 +94,7 @@ el('confirmLatest').onsubmit=async event=>{
   event.preventDefault()
   el('enable').disabled=true
   try {
-    await rpc({op:'confirmLatest',serial:el('serial').value,acknowledged:el('acknowledged').checked})
+    await rpc({op:'confirmLatest',serial:el('serial').value,fingerprint:el('fingerprint').value,acknowledged:el('acknowledged').checked})
     await refresh()
     notice('已记录本机人工确认，签字后请立即更新备份。')
   } catch(error) {notice(explain(error))}
@@ -105,10 +107,20 @@ el('backup').onclick=async()=>{
     const {vault}=await rpc({op:'backup'})
     if (!vault) throw Error()
     const archive=await readArchive(chrome.storage.local,vault)
-    const latest=(await rpc({op:'backup'})).vault
+    const {vault:latest,receipt}=await rpc({op:'backup'})
     if (latest.bank!==vault.bank || latest.proof!==vault.proof) throw Error('OLD_BACKUP')
-    save(archive,'xchain-pq-backup-'+vault.count)
-    notice('导出签字序号 '+vault.count+'。请确认下载成功，单独记录该序号，作废旧备份。备份与密码分开保管。')
+    save(archive,'xchain-pq-backup')
+    exported={proof:vault.proof,receipt}
+    el('receipt').disabled=false
+    notice('确认备份下载成功后，请点“另存独立回执”，将回执、密码与备份分开保存，作废旧备份。')
+  } catch(e) {await refresh();notice(explain(e))}
+}
+el('receipt').onclick=async()=>{
+  try {
+    const {vault}=await rpc({op:'backup'})
+    if (!exported || exported.proof!==vault.proof) throw Error('OLD_BACKUP')
+    save(exported.receipt,'xchain-pq-receipt')
+    notice('请核对独立回执已下载，转存至另一处。恢复时需要序号及全部 64 位历史指纹。')
   } catch(e) {await refresh();notice(explain(e))}
 }
 el('history').onclick=async()=>{
@@ -176,7 +188,7 @@ el('send').onsubmit=async e=>{
     el('outcome').textContent=signed.transaction?'已签署，尚未广播':'请将部分签名交给另一方'
     el('transaction').textContent=signed.transaction?.txid||'双方必须核对同一来源、金额、费率和去向。'
     el('result').hidden=false
-    notice('签字已保存，请立即导出最新完整备份，独立保存签字序号并作废旧备份。')
+    notice('签字已保存，请立即导出最新完整备份，另存最新独立回执并作废旧备份。')
   } catch(e) {
     el('feedback').textContent=explain(e)
   } finally { el('review').disabled=false }

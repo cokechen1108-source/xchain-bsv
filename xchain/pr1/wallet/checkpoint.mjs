@@ -32,8 +32,13 @@ export async function activate(local,vault,archive,account,creating) {
 
   return {
     readonly:()=>!row.active,
-    async confirm(serial,acknowledged) {
-      require(!row.active && acknowledged===true && serial===String(row.count),'UNVERIFIED')
+    async receipt(){
+      await this.writable()
+      return {network,genesis,serial:String(row.count),fingerprint:row.head}
+    },
+    async confirm(serial,fingerprint,acknowledged) {
+      require(!row.active && acknowledged===true && serial===String(row.count) &&
+        typeof fingerprint==='string' && fingerprint===row.head,'UNVERIFIED')
       await unchanged()
       const next={...row,active:true,confirmation:{count:row.count,head:row.head,utc:Date.now()}}
       await local.set({[key]:next})
