@@ -1,0 +1,7 @@
+{"mock": true, "age_s": -1, "height": 0, "allowed": false, "forwarded": [], "passed": true}
+{"mock": true, "age_s": 0, "height": 0, "allowed": true, "forwarded": ["getblocktemplate", "getblocktemplate", "submitblock"], "passed": true}
+{"mock": true, "age_s": 86399, "height": 0, "allowed": true, "forwarded": ["getblocktemplate", "getblocktemplate", "submitblock"], "passed": true}
+{"mock": true, "age_s": 86400, "height": 0, "allowed": false, "forwarded": [], "passed": true}
+{"mock": true, "age_s": 86401, "height": 0, "allowed": false, "forwarded": [], "passed": true}
+{"mock": true, "age_s": 86400, "height": 1, "allowed": true, "forwarded": ["getblocktemplate", "getblocktemplate", "submitblock"], "passed": true}
+{"mock": true, "age_s": 172800, "height": 700, "allowed": true, "forwarded": ["getblocktemplate", "getblocktemplate", "submitblock"], "passed": true}

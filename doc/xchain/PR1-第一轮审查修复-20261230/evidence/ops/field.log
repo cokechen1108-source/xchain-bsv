@@ -1,0 +1,39 @@
+test_actual_nonpool_account_denied_on_private_synthetic_cookie (xchain.review1.ops.test_start.Permissions) ... ok
+test_no_broad_files_foreign_owner_or_links (xchain.review1.ops.test_start.Permissions) ... ok
+test_nondedicated_current_account_denied_before_cookie (xchain.review1.ops.test_start.Permissions) ... ok
+test_bad_clock_blocks_node_and_pool_before_any_rpc (xchain.review1.ops.test_start.Startup) ... ok
+test_export_waits_for_both_files (xchain.review1.ops.test_start.Startup) ... ok
+test_pool_requires_same_node_and_private_file (xchain.review1.ops.test_start.Startup) ... ok
+test_pool_window_and_clock_expiry_during_prompt (xchain.review1.ops.test_start.Startup) ... ok
+test_reopened_empty_node_stops_and_live_height_one_runs (xchain.review1.ops.test_start.Startup) ... 当前非矿池账号直接调用 read_cookie 被拒绝，合成凭据 0600，未替换 UID 或账号检查
+{"export": "identity", "mock_proof": true, "elapsed_ns": 4007221708}
+{"export": "proof", "mock_proof": true, "elapsed_ns": 4015572625}
+对时通过，已验证临时报文认证，A UTC 2026-12-28T23:59:59.999999999Z B UTC 2026-12-28T23:59:59.999999999Z  B 减 A +0.000000000 秒，误差界 0.000000002 秒，阈值 2 秒
+对时通过，已验证临时报文认证，A UTC 2026-12-28T23:59:59.999999999Z B UTC 2026-12-28T23:59:59.999999999Z  B 减 A +0.000000000 秒，误差界 0.000000002 秒，阈值 2 秒
+对时通过，已验证临时报文认证，A UTC 2026-12-28T23:59:59.999999999Z B UTC 2026-12-28T23:59:59.999999999Z  B 减 A +0.000000000 秒，误差界 0.000000002 秒，阈值 2 秒
+对时通过，已验证临时报文认证，A UTC 2026-12-28T23:59:59.999999999Z B UTC 2026-12-28T23:59:59.999999999Z  B 减 A +0.000000000 秒，误差界 0.000000002 秒，阈值 2 秒
+对时通过，已验证临时报文认证，A UTC 2026-12-28T23:59:59.999999999Z B UTC 2026-12-28T23:59:59.999999999Z  B 减 A +0.000000000 秒，误差界 0.000000002 秒，阈值 2 秒
+对时通过，已验证临时报文认证，A UTC 2026-12-28T23:59:59.999999999Z B UTC 2026-12-28T23:59:59.999999999Z  B 减 A +0.000000000 秒，误差界 0.000000002 秒，阈值 2 秒
+A、B、本机节点和独立预期创世指纹一致 0000000000000000000000000000000000000000000000000000000000000001 两份证明文件 SHA-256 一致 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 两人最终指纹核对通过 8fe1878ff3581a0b85e1638bf1d0ff6175bed0d907abf0decc84126ec75834d0
+对时通过，已验证临时报文认证，A UTC 2026-12-28T23:59:59.999999999Z B UTC 2026-12-28T23:59:59.999999999Z  B 减 A +0.000000000 秒，误差界 0.000000002 秒，阈值 2 秒
+对时通过，已验证临时报文认证，A UTC 2026-12-28T23:59:59.999999999Z B UTC 2026-12-28T23:59:59.999999999Z  B 减 A +0.000000000 秒，误差界 0.000000002 秒，阈值 2 秒
+A、B、本机节点和独立预期创世指纹一致 0000000000000000000000000000000000000000000000000000000000000001 两份证明文件 SHA-256 一致 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 两人最终指纹核对通过 8fe1878ff3581a0b85e1638bf1d0ff6175bed0d907abf0decc84126ec75834d0
+对时通过，已验证临时报文认证，A UTC 2026-12-28T23:59:59.999999999Z B UTC 2026-12-28T23:59:59.999999999Z  B 减 A +0.000000000 秒，误差界 0.000000002 秒，阈值 2 秒
+A、B、本机节点和独立预期创世指纹一致 0000000000000000000000000000000000000000000000000000000000000001 两份证明文件 SHA-256 一致 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 两人最终指纹核对通过 8fe1878ff3581a0b85e1638bf1d0ff6175bed0d907abf0decc84126ec75834d0
+对时通过，已验证临时报文认证，A UTC 2026-12-28T23:59:59.999999999Z B UTC 2026-12-28T23:59:59.999999999Z  B 减 A +0.000000000 秒，误差界 0.000000002 秒，阈值 2 秒
+模拟创世后 86401 秒，高度 0 拒绝，高度 1 到达矿池监听调用，未连接矿机
+对时通过，已验证临时报文认证，A UTC 2026-12-28T23:59:59.999999999Z B UTC 2026-12-28T23:59:59.999999999Z  B 减 A +0.000000000 秒，误差界 0.000000002 秒，阈值 2 秒
+创世已满 24 小时。仅允许启动原节点核对高度，未出第 1 块时禁止启动矿池。
+独立预期与创世证明一致 0000000000000000000000000000000000000000000000000000000000000001 文件 SHA-256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+对时通过，已验证临时报文认证，A UTC 2026-12-28T23:59:59.999999999Z B UTC 2026-12-28T23:59:59.999999999Z  B 减 A +0.000000000 秒，误差界 0.000000002 秒，阈值 2 秒
+对时通过，已验证临时报文认证，A UTC 2026-12-28T23:59:59.999999999Z B UTC 2026-12-28T23:59:59.999999999Z  B 减 A +0.000000000 秒，误差界 0.000000002 秒，阈值 2 秒
+创世已满 24 小时。仅允许启动原节点核对高度，未出第 1 块时禁止启动矿池。
+独立预期与创世证明一致 0000000000000000000000000000000000000000000000000000000000000001 文件 SHA-256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+对时通过，已验证临时报文认证，A UTC 2026-12-28T23:59:59.999999999Z B UTC 2026-12-28T23:59:59.999999999Z  B 减 A +0.000000000 秒，误差界 0.000000002 秒，阈值 2 秒
+本轮节点与时间检查通过，请核对双机连接并导出身份。
+ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 8.072s
+
+OK

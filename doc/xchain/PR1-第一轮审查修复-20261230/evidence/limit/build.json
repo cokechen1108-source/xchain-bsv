@@ -1,0 +1,58 @@
+{
+  "baseline": "75ed493a89b57b1266d96af2cadf7027b590e618",
+  "baseline_src_diff_from_6249d3a": [],
+  "cmake": "cmake version 3.31.10",
+  "compiler": "Apple clang version 21.0.0 (clang-2100.1.1.101)",
+  "first_link": {
+    "library": "libevent.dylib",
+    "processes_stopped": true,
+    "result": "RPC startup timed out on loopback; discarded from timings",
+    "sha256": "7ab529dc7c4c0cd23ca483b555a3550a6fb6cd977f32417d1d1b9e96e30be203",
+    "timeout_cases": [
+      "after-limits",
+      "smoke"
+    ]
+  },
+  "host": "arm64",
+  "local_only": true,
+  "macOS": "26.5",
+  "median_elapsed_ms": {
+    "after": 71.315,
+    "before": 100.051,
+    "configured": 66.094
+  },
+  "ninja": "1.13.2.git.kitware.jobserver-pipe-1",
+  "ninja_completed_steps": 267,
+  "openssl": "OpenSSL 3.6.5 29 Sep 2026 (Library: OpenSSL 3.6.5 29 Sep 2026)",
+  "python": "3.9.6",
+  "relinked": [
+    "libevent_core.dylib",
+    "libevent_extra.dylib"
+  ],
+  "runtime_cookies_remaining": 0,
+  "sha256": {
+    "after": "08a18eb4dbc38ce06c090452e46f31a40b81f6752ba42aed728d6b70ed548bde",
+    "before": "2cd254f8bf681171d3590d788db1535995220fcac6f0849b38552a833e97ffd2",
+    "incremental_smoke": "48f183c3ab0886caeed8e6e6872c65f4501e35f336d38e9063a834bb74669350"
+  },
+  "source_sha256": {
+    "src/CMakeLists.txt": "ca2d69edb21afb44add90b140de8452c45d47763adfe6b600ac3e3de8226ab85",
+    "src/Makefile.am": "7a718cde8bd1e73a790831870ca2164cd92482992a03b2e077e4aeb825303d39",
+    "src/bitcoind.cpp": "2957705145170dfe2b16160f54d1cb359dd074120f6e09680221abc23282e9fc",
+    "src/policy/pq_peer_checks.h": "f7a51dd91ae357892041bc2a160022c0c0cc0f49ec85a9c01b62cda04fac21ae",
+    "src/script/pq_signature.cpp": "da5eb0136d1e426d41a9453c1bef5e19241e4b3f6422f92436f78f27be5db21b",
+    "src/script/pq_signature.h": "d432c3066448cee722c35c43ba0d0e992dd35a0952fc0a8b1a0ec1d06af74368",
+    "src/validation.cpp": "eb27e3e7ee2fbaf74e56a0ee70c20f4a211cc43391fd56e53311a76651ef234b",
+    "src/validation.h": "3f6b202722d88205d9e9c669a31b7a2b22f175856053eb43d000a1d3688f8899",
+    "xchain/review1/limit/README.md": "5b457c5e7660702b5ac0f69ec8a0bcd26fa4fd0413e1768c3c36db09fd87ae93",
+    "xchain/review1/limit/checks.cpp": "28949a73f3089d7250ec54c61783aae240acfe09ab5cd53faf311baa317c88c5",
+    "xchain/review1/limit/checks.py": "7ce1f1ce12749b4cbcf878d31e4826b3eb7ded57dba385f1bbb686d3e8429538",
+    "xchain/review1/limit/limits.py": "9d1f1b6f721604319cdb89edaa3415271c9d2fd8b5950bc1b066d45433de96b8",
+    "xchain/review1/limit/pressure.py": "1d22be8e2dd922366a4bc58c7b6bf0eb1c7ddae5b27e0624030c811b3f4ef24d"
+  },
+  "warnings": [
+    "sha256_dispatch.cpp: unused function",
+    "random.cpp: unused parameter",
+    "rpc/misc.cpp: unused parameter"
+  ]
+}

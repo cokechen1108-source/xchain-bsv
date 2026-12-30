@@ -1,0 +1,12 @@
+test_member_source_and_forward_target (__main__.Channel) ... sshd -T -C xc-lab-a 192.0.2.41 permitopen 127.0.0.1:39772
+sshd -T -C xc-lab-b 192.0.2.42 permitopen 127.0.0.1:39772
+sshd -T -C xc-lab-a 192.0.2.42 permitopen none
+sshd -T -C xc-lab-a 192.0.2.43 permitopen none
+sshd -T -C xc-lab-other 192.0.2.41 permitopen none
+sshd -T -C xc-lab-b 2001:db8::42 permitopen none
+ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.055s
+
+OK
