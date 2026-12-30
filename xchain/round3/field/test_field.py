@@ -101,6 +101,7 @@ class OfflineTests(unittest.TestCase):
     def test_stratum_loopback_mock_rpc_and_journal(self):
         values = {('getblockchaininfo',):dict(chain=light.CHAIN), ('getblockhash',0):light.GENESIS,
                   ('getbestblockhash',):light.GENESIS, ('getmempoolinfo',):dict(size=0,bytes=0),
+                  ('getinfo',):dict(maxblocksize=1000000000, maxminedblocksize=1000000000),
                   ('getblockheader', light.GENESIS):dict(height=0)}
         values['getblocktemplate',] = dict(height=1, previousblockhash=light.GENESIS,
             curtime=100, mintime=90, bits=f'{light.BITS:08x}',

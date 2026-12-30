@@ -68,6 +68,17 @@ def rpc_state(rpc):
     return rpc('getbestblockhash'), info['size'], info['bytes']
 
 
+def block_limit(rpc):
+    """Match the assembler, not the network default advertised by getblocktemplate."""
+    info = rpc('getinfo')
+    require(isinstance(info, dict), 'missing block limits')
+    receive = info.get('maxblocksize')
+    mine = info.get('maxminedblocksize')
+    require(type(receive) is int and 1000 < receive <= 0xffffffffffffffff and
+            type(mine) is int and 0 < mine <= 0xffffffffffffffff, 'invalid block limits')
+    return min(receive - 1000, mine)
+
+
 @dataclass(frozen=True)
 class Work:
     job_id: str
@@ -102,6 +113,7 @@ class Work:
         stamp = data['curtime']
         require(stamp >= data['mintime'], 'invalid template time')
 
+        limit = block_limit(rpc)
         ids, wires, fees = [], [], 0
         for row in data['transactions']:
             wire = bytes.fromhex(row['data'])
@@ -121,8 +133,9 @@ class Work:
         end = 42 + coinbase[41]
         require(coinbase[end-33] == 32, 'unexpected coinbase format')
         count = encode_count(1 + len(wires))
+        size = 80 + len(count) + len(coinbase) + sum(map(len, wires))
+        require(size <= limit, 'block too large')
         body = b''.join(wires)
-        require(80 + len(count) + len(coinbase) + len(body) <= data['sizelimit'], 'block too large')
         # A just-changed mempool can briefly return a cached template.
         if state[1] != len(wires):
             ttl = min(ttl, 6)
