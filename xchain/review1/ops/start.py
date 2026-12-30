@@ -70,7 +70,7 @@ def node_command(args):
     check(not cookie.exists() and not cookie.is_symlink(), '凭据已存在，请先核实本机节点是否停妥')
     cmd = [str(daemon), '-xchainpq=1', '-pqgenesis='+args.seal.read_text().strip(),
            '-pqexpected='+light.GENESIS, f'-datadir={args.data}', f'-port={P2P}',
-           f'-rpcport={RPC}', '-pqlan='+args.pqlan]
+           f'-rpcport={RPC}', '-pqlan='+args.pqlan, '-pqpeer='+args.peer]
     if args.role == 'B':
         cmd.append(f'-connect={args.peer}:{P2P}')
     return cmd

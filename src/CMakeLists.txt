@@ -229,6 +229,7 @@ add_library(util
 	net/netaddress.h
 	net/netbase.cpp
 	net/netbase.h
+	net/pq_peer_admission.h
 	prevector.h
 	random.cpp
 	random.h

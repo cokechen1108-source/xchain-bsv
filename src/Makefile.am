@@ -202,6 +202,7 @@ BITCOIN_CORE_H = \
   net/net.h \
   net/netaddress.h \
   net/netbase.h \
+  net/pq_peer_admission.h \
   net/net_message.h \
   net/net_processing.h \
   net/net_types.h \

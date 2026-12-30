@@ -18,6 +18,7 @@
 #include "mempool_msg.h"
 #include "miner_id/miner_info_tracker.h"
 #include "net/netbase.h"
+#include "net/pq_peer_admission.h"
 #include "netmessagemaker.h"
 #include "primitives/transaction.h"
 #include "scheduler.h"
@@ -1336,6 +1337,15 @@ void CConnman::AcceptConnection(const ListenSocket& hListenSocket)
         {
             LogPrint(BCLog::NETCONN, "Warning: Unknown socket family\n");
         }
+        if (CBaseChainParams::IsPQ(config_->GetChainParams().NetworkIDString())) {
+            // Immutable command-line policy. Use the accepted socket's source,
+            // before accounting, eviction, version messages or whitelist rules.
+            static const pq::PeerAdmission admission{gArgs};
+            if (!admission.allows(addr)) {
+                CloseSocket(hSocket);
+                return;
+            }
+        }
     }
 
     int nConnectionsFromAddr = 0;
@@ -1375,15 +1385,6 @@ void CConnman::AcceptConnection(const ListenSocket& hListenSocket)
                       NetworkErrorString(nErr));
         }
         return;
-    }
-
-    if (CBaseChainParams::IsPQ(config_->GetChainParams().NetworkIDString())) {
-        CSubNet permitted;
-        const auto cidr = gArgs.GetArg("-pqlan", "127.0.0.1/32");
-        if (!LookupSubNet(cidr.c_str(), permitted) || !permitted.Match(addr)) {
-            CloseSocket(hSocket);
-            return;
-        }
     }
 
     if (!fNetworkActive) {

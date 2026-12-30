@@ -64,9 +64,9 @@ static void ConfigureIsolatedPQ(int argc, const char* const argv[]) {
         if (arg != "-xchainpq=1" && arg != "-pqfast=1" && arg != "-pqbench8336=1" &&
             arg != "-debug=bench" && key != "-pqpeercheckspersecond" &&
             key != "-pqgenesis" && key != "-pqexpected" && key != "-datadir" && key != "-rpcport" &&
-            key != "-pqlan" && key != "-port" && key != "-connect" && key != "-minminingtxfee")
+            key != "-pqlan" && key != "-pqpeer" && key != "-port" && key != "-connect" && key != "-minminingtxfee")
             throw std::runtime_error("Unsupported -xchainpq argument");
-        if (key != "-connect" && !seen.insert(key).second)
+        if (key != "-connect" && key != "-pqpeer" && !seen.insert(key).second)
             throw std::runtime_error("Duplicate -xchainpq argument");
     }
 
@@ -137,6 +137,19 @@ static void ConfigureIsolatedPQ(int argc, const char* const argv[]) {
         if (reserved(address))
             throw std::runtime_error("-pqlan 不能绑定网段首地址或广播地址，请使用主机地址");
     }
+    // The LAN prefix bounds configuration. Only named hosts are peers.
+    std::set<std::string> peers;
+    if (gArgs.IsArgSet("-pqpeer")) {
+        if (!lan)
+            throw std::runtime_error("-pqpeer requires -pqlan");
+        for (const auto& ip : gArgs.GetArgs("-pqpeer")) {
+            const auto peer = LookupNumeric(ip.c_str());
+            if (!peer.IsIPv4() || peer.ToStringIP() != ip || !subnet.Match(peer) ||
+                reserved(peer) || (ip == host && host != "127.0.0.1") ||
+                !peers.insert(ip).second)
+                throw std::runtime_error("Invalid -pqpeer: use distinct IPv4 hosts in the permitted subnet");
+        }
+    }
     if (p2p) {
         const auto port = gArgs.GetArg("-port", "");
         checkPort(port);
@@ -153,6 +166,8 @@ static void ConfigureIsolatedPQ(int argc, const char* const argv[]) {
                 throw std::runtime_error("PQ peer outside permitted subnet");
             if (lan && reserved(dest))
                 throw std::runtime_error("-connect 不能使用网段首地址或广播地址");
+            if (lan && !peers.count(ip))
+                throw std::runtime_error("-connect target must be listed in -pqpeer");
             const auto value = std::string_view{peer}.substr(split + 1);
             // Separate machines may legitimately use the same P2P port.
             if (ip == host)
@@ -167,6 +182,9 @@ static void ConfigureIsolatedPQ(int argc, const char* const argv[]) {
     } else {
         gArgs.ForceSetArg("-connect", "0");
     }
+
+    if (lan && peers.empty())
+        throw std::runtime_error("-pqlan requires at least one explicit -pqpeer");
 
     if (!fast && gArgs.GetArg("-pqgenesis", "").empty())
         throw std::runtime_error("Closed PQ v4 requires a mined -pqgenesis seal");
@@ -284,7 +302,7 @@ bool AppInit(int argc, char *argv[]) {
     try
     {
         const bool pq = gArgs.IsArgSet("-xchainpq");
-        if (!pq && (gArgs.IsArgSet("-pqpeercheckspersecond") || gArgs.IsArgSet("-pqfast") || gArgs.IsArgSet("-pqlan") ||
+        if (!pq && (gArgs.IsArgSet("-pqpeercheckspersecond") || gArgs.IsArgSet("-pqfast") || gArgs.IsArgSet("-pqlan") || gArgs.IsArgSet("-pqpeer") ||
                     gArgs.IsArgSet("-pqbench8336") || gArgs.IsArgSet("-pqexpected") || gArgs.IsArgSet("-pqgenesis"))) {
             std::cerr << "PQ startup rejected: -xchainpq=1 is required\n";
             return false;
@@ -310,7 +328,7 @@ bool AppInit(int argc, char *argv[]) {
         {
             if (!pq) {
                 gArgs.ReadConfigFile(gArgs.GetArg("-conf", BITCOIN_CONF_FILENAME));
-                if (gArgs.IsArgSet("-xchainpq") || gArgs.IsArgSet("-pqpeercheckspersecond") || gArgs.IsArgSet("-pqfast") || gArgs.IsArgSet("-pqlan") ||
+                if (gArgs.IsArgSet("-xchainpq") || gArgs.IsArgSet("-pqpeercheckspersecond") || gArgs.IsArgSet("-pqfast") || gArgs.IsArgSet("-pqlan") || gArgs.IsArgSet("-pqpeer") ||
                     gArgs.IsArgSet("-pqbench8336") || gArgs.IsArgSet("-pqexpected") || gArgs.IsArgSet("-pqgenesis"))
                     throw std::runtime_error("-xchainpq must be specified on the command line");
             }

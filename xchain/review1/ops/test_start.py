@@ -60,6 +60,28 @@ class Startup(unittest.TestCase):
         self.cookie.touch(mode=0o600)
         common.save(self.root/'node.ready', start.session(self.args))
 
+    def test_only_clock_verified_peer_is_passed_to_node(self):
+        self.args.log = self.root
+        self.args.seal.write_text('0'*96)
+        binary = self.root/'bin'/'bitcoind'
+        binary.parent.mkdir()
+        binary.touch(mode=0o700)
+        self.mock(field, 'read_proof', return_value=(field_tests.NOW-30, 'a'*64))
+        closed = self.mock(clock, 'confirm_closed')  # B checks a real NIC on site.
+        for role, lan, peer in [('A', LAN, PEER), ('B', PEER+'/28', LAN.split('/')[0])]:
+            self.args.role, self.args.pqlan, self.args.peer = role, lan, peer
+            record = dict(self.record, role=role, pqlan=lan, peer=peer)
+            self.args.record.write_text(json.dumps(record))
+            with redirect_stdout(io.StringIO()):
+                cmd = start.node_command(self.args)
+            self.assertEqual([arg for arg in cmd if arg.startswith('-pqpeer=')], ['-pqpeer='+peer])
+            self.assertEqual([arg for arg in cmd if arg.startswith('-connect=')],
+                             [] if role == 'A' else [f'-connect={peer}:{start.P2P}'])
+            self.args.peer = '192.168.50.12'
+            with self.assertRaisesRegex(ValueError, '指定对端'):
+                start.node_command(self.args)
+        closed.assert_called_once_with(PEER, clock.PORT)
+
     def test_bad_clock_blocks_node_and_pool_before_any_rpc(self):
         self.receipt()
         popen = self.mock(start.subprocess, 'Popen')
