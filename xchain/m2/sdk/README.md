@@ -8,6 +8,8 @@ Python 在导入 [pq_network.py](../pq_network.py) 时选定网络，默认也�
 
 ## 确认后再签后续交易
 
+唯一例外是买家在同一次确认中签出锁款与预签退款。钱包须先封存锁款原文，再核验并持久保存双方签好的退款。完成前不得发出锁款，重试只用原文。卖家只收锁款计划和退款请求，不收锁款签字或原文。详见[共签订单与卖家后台](../../review1/orders/README.md)。**需独立专家审查。**
+
 新交易使用版本 1。抗量子签名使用随机数，共签一方在确认前重签会改变交易号，Chronicle 还会放宽版本大于 1 的普通脚本防篡改检查。先从可信本机节点确认父交易已上链并达到业务所需确认数，再签引用它的子交易或做不可逆交付。交易池回执不算上链。离线签名接口不会替调用人查确认状态。旧版本 2 的已签交易只能核验并取回原文，不改版本、不换地址、不重新签字。详见[第六轮核对说明](../../round6/sdk.md)。
 
 | 使用网络 | 单签开头 | 双签开头 |
@@ -84,5 +86,10 @@ try {
 - `signMessage(wallet, origin, message)` 和 `verifyMessage(origin, message, proof)` 对应 Python 的 `sign_message`、`verify_message`。网页签名域与交易签名域分开。来源必须取自浏览器实际页面，使用规范小写 HTTPS 来源或本机 localhost、127.0.0.1 的 HTTP 来源，不带路径。消息为 1 至 16384 字节 UTF-8。调用方还要核对 `publicAddress(proof.publicKey)` 与预期地址相同，并自行生成和消费一次性挑战。
 - 交易只接收普通 JSON。来源为单个未花费输出，交易号为显示顺序的小写十六进制，序号从 0 开始，金额用最小单位整数。费率为每 1000 字节的最小单位数，SDK 接受 1 至 100000000 整数，手续费按完整签名后的字节数向上取整。该范围是输入校验，节点接收和矿工打包仍受实际策略影响。
 - `payment(source, to, amount, rate)` 支持支付至单签或双方地址，找零固定回付款地址。恰好付清金额和无找零交易费时省略找零。差额不够含找零交易费就拒绝。`release(source, to, rate)` 付给共签双方之一，`split(source, rate)` 扣费后对半分，余 1 单位时给排序靠后的地址。
+- 所有收款和找零至少 10 个最小单位。金额为 1 到 9 时，计划和签字前检查报 `DUST`，请调整付款金额或选择其他来源。不会自动增加手续费。
+- `refund(source, buyer, rate, expectedHeight, margin=6)` 仅向买家退回扣费后全部锁款。Python 参数名为 `expected_height`。计划固定版本 1、标记 `0xfffffffe` 和写入高度 `expectedHeight + margin + 36`。最早入块高度比写入值高 1。写入值须小于 500000000。调用方必须用原始订单核实买家身份和费率，双签地址本身无法区分买家、卖家。
+- `refundWindow(plan, height, pause=30)` 对应 Python `refund_window`，返回 `earliest`、`remaining` 和 `paused`。先用实际入块高度核算，再按最新有效链高重算。低于暂停线停止新交付，已收单仍须及时结账。余量和暂停线是可配置试用值。
+- `cumulative(source, seller, amount, rate)` 第一笔输出是卖家累计金额，找零只退给另一方。整笔付清时无找零。签字顺序和最高金额由应用层核对。SDK 无状态，不能代替卖家结账锁。
+- `verifyTransaction(plan, shares, transaction)` 对应 Python `verify_transaction`，重建交易、核验双方签字、逐字节比对原文并检查交易号、费用和大小。原始预计高度和余量等业务字段仍需与双方约定核对。
 - `quote(plan)` 完整复算输出和费用。`signPlan` 与 `verifyShare` 对应 Python 的 `sign_plan` 与 `verify_share`。每份签名为 `{publicKey, signature}`，字段均为小写十六进制。`combine(plan, shares)` 复核签名和身份，按锁定脚本顺序的逆序组装，返回 `{hex, txid, bytes, fee}`，无自动广播。
 - 单签锁长 37 字节，双方锁长 74 字节。双签中双方都签完整锁定脚本和同一笔交易，解锁区先放第二人的 3740 字节，再放第一人的 3740 字节。链上要求双方授权。放款对象和对半分规则由本 SDK 审核，双方若都同意可通过其他实现签出不同分配方案。缺少任何一份有效签名时资金继续锁定。
