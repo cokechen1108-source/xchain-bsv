@@ -216,10 +216,16 @@ def _price(source, targets, rate):
     return dict(bytes=size, rate=rate, fee=(size*rate + 999)//1000)
 
 
+def _output_value(value):
+    _number(value)
+    _check(value >= 10, 'DUST')
+    return value
+
+
 def _plan(source, outputs, rate):
     for out in outputs:
         _fields(out, 'address', 'value')
-        _number(out['value'])
+        _output_value(out['value'])
         lock_hex(out['address'])
     return dict(network=network, source=source.copy(), outputs=outputs, rate=rate)
 
@@ -227,12 +233,16 @@ def _plan(source, outputs, rate):
 def payment(source, to, amount, rate):
     _check(len(_input(source)) == 1, '直付必须使用单签来源')
     members(to)
-    outputs = [dict(address=to, value=_number(amount))]
+    return _pay(source, to, amount, rate, source['address'])
+
+
+def _pay(source, to, amount, rate, change_address):
+    outputs = [dict(address=to, value=_output_value(amount))]
     left = source['value'] - amount
     if left != _price(source, [to], rate)['fee']:
-        change = left - _price(source, [to, source['address']], rate)['fee']
+        change = left - _price(source, [to, change_address], rate)['fee']
         _check(change > 0, '余额不足以支付金额及手续费')
-        outputs.append(dict(address=source['address'], value=change))
+        outputs.append(dict(address=change_address, value=change))
     return _plan(source, outputs, rate)
 
 
@@ -252,15 +262,54 @@ def split(source, rate):
                           dict(address=who[1], value=net-first)], rate)
 
 
+def refund(source, buyer, rate, expected_height, margin=6):
+    """Height locks must stay below LOCKTIME_THRESHOLD (timestamp interpretation)."""
+    locktime = _number(expected_height, 499_999_999) + _number(margin, 499_999_999, 0) + 36
+    _check(locktime < 500_000_000, '退款高度越界')
+    return dict(release(source, buyer, rate), kind='refund', buyer=buyer,
+                expectedHeight=expected_height, margin=margin, version=1,
+                sequence=0xfffffffe, locktime=locktime)
+
+
+def cumulative(source, seller, amount, rate):
+    who = _input(source)
+    _check(len(who) == 2 and seller in who, '卖家须为共签双方之一')
+    buyer, = [a for a in who if a != seller]
+    return dict(_pay(source, seller, amount, rate, buyer), kind='cumulative',
+                seller=seller, version=1, sequence=0xffffffff, locktime=0)
+
+
+def refund_window(plan, height, pause=30):
+    quote(plan)
+    _check(plan.get('kind') == 'refund', '需要退款计划')
+    earliest = plan['locktime'] + 1
+    remaining = earliest - _number(height, 0x7fffffff, 0)
+    return dict(earliest=earliest, remaining=remaining, paused=remaining < _number(pause, 499_999_999))
+
+
 def quote(plan):
-    _fields(plan, 'network', 'source', 'outputs', 'rate')
+    common = ('network', 'source', 'outputs', 'rate')
+    _check(type(plan) is dict, '交易格式错误')
+    if 'kind' in plan:
+        _check(plan['kind'] in ('refund', 'cumulative'), '未知交易计划')
+        extra = ('buyer', 'expectedHeight', 'margin') if plan['kind'] == 'refund' else ('seller',)
+        _fields(plan, *common, 'kind', 'version', 'sequence', 'locktime', *extra)
+        _number(plan['version'], 1)
+        _number(plan['sequence'], 0xffffffff)
+        _number(plan['locktime'], 499_999_999, 0)
+    else:
+        _fields(plan, *common)
     source, outputs, rate = plan['source'], plan['outputs'], plan['rate']
     _check(plan['network'] == network and type(outputs) is list and len(outputs) in (1, 2),
            '交易网络或输出数量错误')
     for out in outputs:
         _fields(out, 'address', 'value')
-        _number(out['value'])
-    if len(_input(source)) == 1:
+        _output_value(out['value'])
+    if plan.get('kind') == 'refund':
+        wanted = refund(source, plan['buyer'], rate, plan['expectedHeight'], plan['margin'])
+    elif plan.get('kind') == 'cumulative':
+        wanted = cumulative(source, plan['seller'], outputs[0]['value'], rate)
+    elif len(_input(source)) == 1:
         wanted = payment(source, outputs[0]['address'], outputs[0]['value'], rate)
     else:
         wanted = release(source, outputs[0]['address'], rate) if len(outputs) == 1 else split(source, rate)
@@ -278,7 +327,9 @@ def _tx(plan, unlock=None, *, wire_version=1):
     source, outputs = plan['source'], plan['outputs']
     prev = bytes.fromhex(source['txid'])[::-1] + _u32(source['vout'])
     pay = b''.join(struct.pack('<Q', o['value']) + _var(_script(o['address'])) for o in outputs)
-    version, seq, locktime = _u32(wire_version), _u32(0xffffffff), _u32(0)
+    _check('kind' not in plan or wire_version == 1, '订单仅支持版本 1')
+    version = _u32(wire_version)
+    seq, locktime = _u32(plan.get('sequence', 0xffffffff)), _u32(plan.get('locktime', 0))
     if unlock is not None:
         return version + b'\x01' + prev + _var(unlock) + seq + bytes([len(outputs)]) + pay + locktime
     digest = _double(version + _double(prev) + _double(seq) + prev +
@@ -339,3 +390,14 @@ def combine(plan, shares):
     raw = _tx(plan, b''.join(pairs[account] for account in reversed(who)))
     _check(len(raw) == costs['bytes'], '签名后体积不匹配')
     return dict(hex=raw.hex(), txid=_double(raw)[::-1].hex(), fee=costs['fee'], bytes=len(raw))
+
+
+def verify_transaction(plan, shares, transaction):
+    """Rebuild every wire byte and verify both the signature set and stored receipt."""
+    try:
+        _fields(transaction, 'hex', 'txid', 'fee', 'bytes')
+        _number(transaction['fee'])
+        _number(transaction['bytes'])
+        return transaction == combine(plan, shares)
+    except (TypeError, ValueError, KeyError, RuntimeError):
+        return False

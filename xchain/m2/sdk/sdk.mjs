@@ -177,10 +177,14 @@ function price(source, targets, rate) {
     targets.reduce((n, to) => n + 9 + script(to).length, 0)
   return { bytes: size, rate, fee: Math.ceil(size * rate / 1000) }
 }
+function outputValue(value) {
+  check(digits(value) >= 10, 'DUST')
+  return value
+}
 function planOf(source, outputs, rate) {
   for (const out of outputs) {
     fields(out, ['address', 'value'])
-    digits(out.value)
+    outputValue(out.value)
     // Construct only a canonical native lock; never forward a page-supplied script.
     lockHex(out.address)
   }
@@ -189,13 +193,15 @@ function planOf(source, outputs, rate) {
 export function payment(source, to, amount, rate) {
   check(input(source).length === 1, '直付必须使用单签来源')
   members(to)
-  digits(amount)
-  const outputs = [{ address: to, value: amount }]
+  return pay(source, to, amount, rate, source.address)
+}
+function pay(source, to, amount, rate, changeAddress) {
+  const outputs = [{ address: to, value: outputValue(amount) }]
   const remainder = source.value - amount
   if (remainder !== price(source, [to], rate).fee) {
-    const change = remainder - price(source, [to, source.address], rate).fee
+    const change = remainder - price(source, [to, changeAddress], rate).fee
     check(change > 0, '余额不足以支付金额及手续费')
-    outputs.push({ address: source.address, value: change })
+    outputs.push({ address: changeAddress, value: change })
   }
   return planOf(source, outputs, rate)
 }
@@ -211,15 +217,45 @@ export function split(source, rate) {
   const first = digits(Math.floor(net / 2))
   return planOf(source, [{ address: who[0], value: first }, { address: who[1], value: net - first }], rate)
 }
+export function refund(source, buyer, rate, expectedHeight, margin = 6) {
+  const locktime = digits(expectedHeight, 499999999) + digits(margin, 499999999, 0) + 36
+  check(locktime < 500000000, '退款高度越界')
+  return { ...release(source, buyer, rate), kind: 'refund', buyer, expectedHeight, margin,
+    version: 1, sequence: 0xfffffffe, locktime }
+}
+export function cumulative(source, seller, amount, rate) {
+  const who = input(source)
+  check(who.length === 2 && who.includes(seller), '卖家须为共签双方之一')
+  return { ...pay(source, seller, amount, rate, who.find(a => a !== seller)), kind: 'cumulative',
+    seller, version: 1, sequence: 0xffffffff, locktime: 0 }
+}
+export function refundWindow(plan, height, pause = 30) {
+  quote(plan)
+  check(plan.kind === 'refund', '需要退款计划')
+  const earliest = plan.locktime + 1, remaining = earliest - digits(height, 0x7fffffff, 0)
+  return { earliest, remaining, paused: remaining < digits(pause, 499999999) }
+}
 export function quote(plan) {
-  fields(plan, ['network', 'source', 'outputs', 'rate'])
+  const common = ['network', 'source', 'outputs', 'rate']
+  const kind = plan?.kind
+  if (kind === undefined) fields(plan, common)
+  else {
+    check(['refund', 'cumulative'].includes(kind), '未知交易计划')
+    const extra = kind === 'refund' ? ['buyer', 'expectedHeight', 'margin'] : ['seller']
+    fields(plan, [...common, 'kind', 'version', 'sequence', 'locktime', ...extra])
+  }
   const { source, outputs, rate } = plan
   check(plan.network === network && Array.isArray(outputs) && [1, 2].includes(outputs.length),
     '交易网络或输出数量错误')
-  for (const out of outputs) { fields(out, ['address', 'value']); digits(out.value) }
+  for (const out of outputs) { fields(out, ['address', 'value']); outputValue(out.value) }
   const { address, value } = outputs[0]
-  const wanted = input(source).length === 1 ? payment(source, address, value, rate) :
-    outputs.length === 1 ? release(source, address, rate) : split(source, rate)
+  let wanted
+  if (kind === 'refund') wanted = refund(source, plan.buyer, rate, plan.expectedHeight, plan.margin)
+  else if (kind === 'cumulative') wanted = cumulative(source, plan.seller, value, rate)
+  else if (input(source).length === 1) wanted = payment(source, address, value, rate)
+  else wanted = outputs.length === 1 ? release(source, address, rate) : split(source, rate)
+  if (kind) check(['version', 'sequence', 'locktime'].every(k => wanted[k] === plan[k]) &&
+    (kind !== 'refund' || wanted.margin === plan.margin), '版本、输入标记或高度不匹配')
   check(wanted.outputs.length === outputs.length && wanted.outputs.every((out, i) =>
     out.address === outputs[i].address && out.value === outputs[i].value), '收款、找零或手续费错误')
   return price(source, outputs.map(o => o.address), rate)
@@ -230,7 +266,9 @@ function tx(plan, unlock, wireVersion = 1) {
   const { source, outputs } = plan
   const prev = join(bytes(source.txid, 32).reverse(), u32(source.vout))
   const pay = join(...outputs.map(o => join(u64(o.value), variable(script(o.address)))))
-  const version = u32(wireVersion), seq = u32(0xffffffff), locktime = u32(0)
+  check(!plan.kind || wireVersion === 1, '订单仅支持版本 1')
+  const version = u32(wireVersion), seq = u32(plan.kind ? plan.sequence : 0xffffffff)
+  const locktime = u32(plan.kind ? plan.locktime : 0)
   if (unlock) return join(version, b(1), prev, variable(unlock), seq, b(outputs.length), pay, locktime)
   const digest = twice(join(version, twice(prev), twice(seq), prev, variable(script(source.address)),
     u64(source.value), seq, twice(pay), locktime, u32(0x41)))
@@ -276,4 +314,11 @@ export function combine(plan, shares) {
   const raw = tx(plan, join(...who.reverse().map(a => pairs.get(a))))
   check(raw.length === fees.bytes, '签名后体积不匹配')
   return { hex: hex(raw), txid: hex(twice(raw).reverse()), fee: fees.fee, bytes: raw.length }
+}
+export function verifyTransaction(plan, shares, transaction) {
+  try {
+    const expected = combine(plan, shares)
+    fields(transaction, Object.keys(expected))
+    return Object.keys(expected).every(k => transaction[k] === expected[k])
+  } catch { return false }
 }
