@@ -16,7 +16,13 @@ export function showOrder(d,el,row,fmt) {
   if(outputs.length>1)row('退回本钱包',fmt(outputs[1].value))
   row('每千字节费率',fmt(rate))
   row('合计手续费',fmt(d.quote.fee))
+  const {withChange,full,gap}=d.range
+  const span=r=>r ? r.map(fmt).join(' 至 ') : '无'
+  row('卖家累计净额 · 有找零',span(withChange))
+  row('全额 · 无找零',fmt(full))
+  row('不可签的中间金额',span(gap))
   if(pair){
+    row('按当前链头估计的锁款高度',d.candidate)
     row('预计锁款高度 / 余量 / 暂停线',[d.expectedHeight,d.margin,d.pause].join(' / '))
     row('退款手续费',fmt(d.refundFee))
     row('退回本钱包的净额',fmt(d.refundNet))

@@ -131,13 +131,12 @@ export function install(xcai) {
     need(r && typeof r.op==='string' && r.network===network && typeof r.id==='string' &&
          /^[a-zA-Z0-9_-]{12,64}$/.test(r.id) && JSON.stringify(r).length<=24000)
     const a=current()
-    if (journal.incomplete && !['connect','recover'].includes(r.op))throw Error('INCOMPLETE')
     const details=present(origin,r,a)
     const p={details,request:r,reply,account:a,tabId:sender.tab.id,
              ends:Date.now()+90000,token:crypto.randomUUID()}
     pending=p
     p.timer=setTimeout(()=>finish(p,fail('CLOSED')),90000)
-    launch(p).catch(error=>finish(p,fail(errorCode(error))))
+    launch(p).catch(error=>finish(p,failure(error)))
   }
   function writer(validate) {
     return (d,result)=>journal.save(d,result,async (vault,item)=>{
@@ -197,7 +196,7 @@ export function install(xcai) {
     }
     if (r.op==='backup') {
       download=undefined
-      if (!journal.hasUnsealed())return {vault,receipt,stamp}
+      if (!journal.needsFilter())return {vault,receipt,stamp,withheld:journal.incomplete}
       const token=crypto.randomUUID()
       download={token,stamp,offset:0,pages:journal.filteredBackup(readPages(local,vault))}
       return {token}
@@ -284,7 +283,7 @@ export function install(xcai) {
           identity=await xcai.restoreWallet(log.seedVault,r.password)
           need(identity.publicKey===candidate.publicKey && identity.address===candidate.address)
         }
-        checkpoint=await activate(local,encrypted,archive,candidate,r.op==='create',log.incomplete)
+        checkpoint=await activate(local,encrypted,archive,candidate,r.op==='create')
         account=candidate
         bank=encrypted.bank
         author=identity
@@ -298,8 +297,15 @@ export function install(xcai) {
       }
     })()
   }
+  // Only fixed wallet-generated errors carry a human-readable reason.
+  function failure(error) {
+    const response=fail(errorCode(error))
+    if (['PAUSED','AMOUNT'].includes(response.code) && typeof error.hint==='string')
+      response.hint=error.hint
+    return response
+  }
   function errorCode(error) {
-    return ['ORDER','REFUND','HEIGHT','PAUSED','DUST','LOCKED','BUSY','ALREADY_SIGNED','CLOSED','SPENT','NODE','UNCONFIRMED','INCOMPLETE',
+    return ['ORDER','REFUND','HEIGHT','PAUSED','AMOUNT','DUST','LOCKED','BUSY','ALREADY_SIGNED','CLOSED','SPENT','NODE','UNCONFIRMED','INCOMPLETE',
             'MISMATCH','MISSING','STORAGE','SEED_ONLY','INVALID_TARGET','OLD_BACKUP','UNVERIFIED'].includes(error.message)?error.message:'INVALID'
   }
   chrome.runtime.onMessageExternal.addListener((r,sender,reply)=>{
@@ -316,14 +322,14 @@ export function install(xcai) {
             ['connect','pay','split','release','signMessage']).includes(r?.op))
       start(r,sender,reply,sender.origin)
       return true
-    } catch(e) { reply(fail(errorCode(e))); return false }
+    } catch(e) { reply(failure(e)); return false }
   })
   chrome.runtime.onMessage.addListener((r,sender,reply)=>{
     try {
       need(sender.id===chrome.runtime.id && sender.frameId===0)
       if (sender.url===app) {
         const result=dashboard(r,sender,reply)
-        if (result!==null) Promise.resolve(result).then(v=>reply(ok(v)),e=>reply(fail(errorCode(e))))
+        if (result!==null) Promise.resolve(result).then(v=>reply(ok(v)),e=>reply(failure(e)))
         return true
       }
       const p=pending
@@ -336,10 +342,10 @@ export function install(xcai) {
         finish(p,fail('DENIED'))
         reply(ok({}))
       } else {
-        authorize(p).catch(e=>finish(p,fail(errorCode(e)))).finally(()=>reply(ok({})))
+        authorize(p).catch(e=>finish(p,failure(e))).finally(()=>reply(ok({})))
         return true
       }
-    } catch(e) { reply(fail(errorCode(e))) }
+    } catch(e) { reply(failure(e)) }
     return false
   })
   chrome.windows.onRemoved.addListener(id=>{

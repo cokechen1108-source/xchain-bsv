@@ -1,10 +1,35 @@
 // Only the local wallet page can initiate these operations. A website never
 // receives the parent transaction, its unlocking script, or its signature.
-import {payment, jointAddress, refund, refundWindow, quote, combine, cumulative,
+import {payment, jointAddress, refund, refundWindow, quote, combine, cumulative, cumulativeQuote,
         signPlan, verifyTransaction, verifyShare} from '../../m2/sdk/sdk.mjs'
 import {verifyNode} from './journal.mjs'
 
 const need=(test,code='ORDER')=>{ if(!test)throw Error(code) }
+function pauseOrder(earliest,reason) {
+  throw Object.assign(Error('PAUSED'),{hint:reason+'。最早可退款高度为 '+earliest+'，请暂停交付，保留原单，切勿重签锁款。'})
+}
+// H counts as confirmation one. A payment needs six confirmations and must
+// precede both the seller deadline and the original signed refund.
+export function checkWindow(plan,candidate,pause) {
+  const window=refundWindow(plan,candidate+5,pause)
+  if (window.paused || window.remaining<=6)
+    pauseOrder(window.earliest,'按下一块锁款，满 6 次确认时已无法签累计付款单')
+  return window
+}
+function checkAmount(amount,prior,{withChange,full}) {
+  need(Number.isSafeInteger(amount) && amount>=0)
+  const low=Math.max(10,prior+1), high=withChange?.[1]??0
+  if (amount>=low && (amount<=high || amount===full))return
+  const candidates=[]
+  if (low<=high)candidates.push(Math.max(low,Math.min(high,amount)))
+  if (full!==null && full>=low)candidates.push(full)
+  candidates.sort((a,b)=>Math.abs(a-amount)-Math.abs(b-amount))
+  const reason=amount<=prior?'累计金额须高于上次的 '+prior:
+    amount<10?'卖家收款至少为 10':amount>full?'扣除手续费后余额不足':
+      '找零不足 10 或不足以支付找零手续费，且不是无找零的全额'
+  const advice=candidates.length?'最接近的可签金额为 '+candidates.join(' 或 ')+'，请自行选择':'已经没有更高的可签金额'
+  throw Object.assign(Error('AMOUNT'),{hint:reason+'。'+advice+'。未调整金额，未生成交易。'})
+}
 function child(plan,txid){
   return {...plan.outputs[0],txid,vout:0}
 }
@@ -16,21 +41,23 @@ export function orderDetails(base,r,journal) {
   const {seller,source,amount,rate}=r
   if(op==='pair') {
     need(source.address===address && seller!==address)
+    need(!journal.get(source)?.result.withheld,'INCOMPLETE')
     const plan=payment(source,jointAddress(address,seller),amount,rate)
     const d={...base,plan,seller,expectedHeight:r.expectedHeight,margin:r.margin??6,pause:r.pause??30}
     // The approval shows the exact terms before the randomized parent is signed.
     const preview=refundFor(d,'00'.repeat(32))
-    const window=refundWindow(preview,d.expectedHeight,d.pause)
-    need(!window.paused,'PAUSED')
-    return {...d,quote:quote(plan),refundNet:preview.outputs[0].value,
+    const window=checkWindow(preview,d.expectedHeight,d.pause)
+    return {...d,quote:quote(plan),range:cumulativeQuote(amount,rate),refundNet:preview.outputs[0].value,
       refundFee:quote(preview).fee,earliest:window.earliest}
   }
   const {parent,sealed,amount:prior}=journal.order(source)
   need(sealed && parent.details.address===address && parent.details.seller===seller &&
-    parent.details.plan.rate===rate && amount>prior &&
+    parent.details.plan.rate===rate &&
     sealed.source.value===source.value && sealed.source.address===source.address)
+  const range=cumulativeQuote(source.value,rate)
+  checkAmount(amount,prior,range)
   const plan=cumulative(source,seller,amount,rate)
-  return {...base,plan,seller,prior,quote:quote(plan),earliest:parent.result.refundPlan.locktime+1}
+  return {...base,plan,seller,prior,range,quote:quote(plan),earliest:parent.result.refundPlan.locktime+1}
 }
 
 export async function verifyOrder(d,journal) {
@@ -38,14 +65,17 @@ export async function verifyOrder(d,journal) {
   const {tip,confirmations}=await verifyNode(source,true)
   if(d.op==='pair') {
     need(!journal.get(source) && !journal.order(source).parent,'ALREADY_SIGNED')
-    need(d.expectedHeight===tip+1,'HEIGHT')
+    checkWindow(refundFor(d,'00'.repeat(32)),tip+1,d.pause)
+    need(d.expectedHeight<=tip+1 && (d.candidate===undefined || d.candidate===tip+1),'HEIGHT')
+    d.candidate=tip+1
   } else {
     const {parent,sealed,amount}=journal.order(source)
     need(sealed && amount===d.prior)
     need(confirmations>=6,'UNCONFIRMED')
     const window=refundWindow(parent.result.refundPlan,tip,parent.details.pause)
     // A late inclusion shortens the delivery window. Never move the signed refund.
-    need(!window.paused && confirmations<=31 && window.remaining>6,'PAUSED')
+    if (window.paused || confirmations>31 || window.remaining<=6)
+      pauseOrder(window.earliest,'已低于暂停线或到达领款截止时间')
     d.remaining=window.remaining
     d.height=tip-confirmations+1
   }
@@ -55,7 +85,7 @@ export async function verifyOrder(d,journal) {
 // Called under the same writer lock as normal approvals. Crash between the
 // two appends leaves a non-exportable parent and an authorized refund intent.
 export async function reserve(d,account,journal,save) {
-  need(!journal.incomplete,'INCOMPLETE')
+  need(!journal.get(d.plan.source)?.result.withheld,'INCOMPLETE')
   need(!journal.get(d.plan.source) && !journal.order(d.plan.source).parent,'ALREADY_SIGNED')
   const share=signPlan(account,d.plan)
   const transaction=combine(d.plan,[share])
@@ -65,21 +95,22 @@ export async function reserve(d,account,journal,save) {
 }
 
 export async function resume(parent,account,journal,save) {
-  need(!journal.incomplete && !parent.result.withheld,'INCOMPLETE')
+  need(!parent.result.withheld,'INCOMPLETE')
   const {details:d,result:{refundPlan:plan,transaction}}=parent
   const {offer,sealed}=journal.order(plan.source)
-  if (sealed) return {transaction,lockShare:parent.result.share,refund:sealed.result,lockPlan:d.plan,pause:d.pause}
-  if (offer) return offer.result
+  const pause=d.pause??30
+  if (sealed) return {transaction,lockShare:parent.result.share,refund:sealed.result,lockPlan:d.plan,pause}
+  if (offer) return {...offer.result,pause}
   need(d.address===account.address && plan.source.txid===transaction.txid)
-  const result={lockPlan:d.plan,refundPlan:plan,buyerRefundShare:signPlan(account,plan)}
+  const result={lockPlan:d.plan,refundPlan:plan,pause,buyerRefundShare:signPlan(account,plan)}
   await save({op:'offer',origin:d.origin,plan},result)
   return result
 }
 
 export async function sealRefund(response,account,journal,save) {
-  need(!journal.incomplete,'INCOMPLETE')
   const {plan,shares,transaction}=response
   const {parent,offer,sealed}=journal.order(plan.source)
+  need(!parent?.result.withheld,'INCOMPLETE')
   need(parent && offer && !sealed && parent.details.address===account.address,'REFUND')
   const saved=parent.result.refundPlan
   // Validate both the seller's supplied fields and the original approved terms.
@@ -90,7 +121,7 @@ export async function sealRefund(response,account,journal,save) {
     shares.some(s=>s.publicKey===account.publicKey &&
       s.signature===offer.result.buyerRefundShare.signature && verifyShare(saved,s)),'REFUND')
   const live=await verifyNode(parent.source,true)
-  need(!refundWindow(saved,live.tip+1,parent.details.pause).paused,'PAUSED')
+  checkWindow(saved,live.tip+1,parent.details.pause)
   await save({op:'sealed',origin:parent.origin,plan:saved},{plan:saved,shares,transaction})
   return resume(parent,account,journal,save)
 }

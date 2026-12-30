@@ -3,11 +3,12 @@
 <title>xChain 测试钱包</title><link rel="stylesheet" href="style.css"></head>
 <body><main>
 <header><b><i>✳</i> xChain</b><span class="chip">本机测试链</span></header>
+<small>网络与创世指纹</small><output id="chain"></output>
 <div id="notice" role="status" hidden></div>
 <form id="login" hidden>
   <small>ML-DSA-44</small><h1 id="title">创建测试钱包</h1>
   <p>使用全新的测试密码，至少 12 个字符。只存储加密备份，丢失密码无法找回。</p>
-  <label id="filegroup" hidden>选择带签字记录的最新第 3 版备份。缺少锁款原文的备份只能用于核账。<input type="file" id="file" accept=".json"></label>
+  <label id="filegroup" hidden>选择带签字记录的最新第 3 版备份。核对独立回执后，只有缺少原文的订单受限。<input type="file" id="file" accept=".json"></label>
   <label>测试密码<input id="password" type="password" autocomplete="off" minlength="12" maxlength="256" required></label>
   <label id="again">再次输入<input id="confirm" type="password" autocomplete="off" maxlength="256"></label>
   <div class="actions"><button id="enter" type="submit">创建钱包</button><button type="button" class="quiet" id="restore">从备份恢复</button></div>
@@ -16,21 +17,21 @@
   <section class="account"><small>我的收款地址</small><output id="address"></output>
     <div class="actions"><button id="copy">复制地址</button><button class="muted" id="backup">下载加密备份</button><button class="muted" id="receipt" disabled>另存独立回执</button><button class="muted" id="lock">锁定</button></div>
   </section>
+  <p id="incomplete" class="warning" hidden>缺少锁款原文的订单仍占用原来源，不能取出或重签锁款。请保留原设备，遗失时请人工核对。核对回执后，其他订单和普通余额可照常使用。</p>
   <section id="readonly" hidden>
     <h1>已恢复为只读</h1>
-    <p id="incomplete" class="warning" hidden>这份备份缺少未封存退款对应的锁款原文，只能核账。即使有正确回执也不能启用签字。请保留原设备并人工核对，切勿重新签锁款。</p>
     <form id="confirmLatest">
       <p>本机没有匹配的最新签字历史。请独立核对原设备、最新导出回执和未广播的签署记录，停用其他副本。只看链上余额不能证明备份最新。不能核实就保持只读。</p>
       <label>最新回执的签字序号<input id="serial" type="text" inputmode="numeric" autocomplete="off" required pattern="0|[1-9][0-9]{0,5}"></label>
       <label>最新回执上的完整历史指纹<input id="fingerprint" type="text" required autocomplete="off" pattern="[0-9a-f]{64}" maxlength="64"></label>
       <p>只能从独立保存的最新回执输入，不能从正在恢复的备份读取。备份与回执一起回退时，本机无法识别。</p>
-      <label><input id="acknowledged" type="checkbox" required>已核实这是最新完整备份，并已停用其他可签字副本。</label>
+      <label><input id="acknowledged" type="checkbox" required>已核实这是最新备份，已核对全部签字历史，并已停用其他可签字副本。</label>
       <button id="enable" type="submit">记录人工确认并启用签字</button>
     </form>
   </section>
   <section id="payments">
     <h1>测试转账</h1>
-    <p>每次签字后请下载最新备份，另存含序号和完整历史指纹的回执。退款单保存前，备份不含对应的锁款原文和锁款签字，只能核账。请保留本机资料。</p>
+    <p>每次签字后请下载最新备份，另存含序号和完整历史指纹的回执。退款单保存前，备份不含对应的锁款原文和锁款签字，恢复时仅该单受限。请保留本机资料。</p>
     <p>签字前由钱包独立核账。钱包不广播，签后须在本地节点另行提交。金额均为测试币最小单位。</p>
     <form id="send">
       <label>用途<select id="mode">

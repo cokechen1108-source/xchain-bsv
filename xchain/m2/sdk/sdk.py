@@ -211,8 +211,12 @@ def _script(account):
 
 
 def _price(source, targets, rate):
+    return _cost(len(_input(source)), [len(_script(a)) for a in targets], rate)
+
+
+def _cost(owners, lengths, rate):
     _number(rate, 100_000_000)
-    size = 10 + 36 + 3 + 3740*len(_input(source)) + 4 + sum(9+len(_script(a)) for a in targets)
+    size = 10 + 36 + 3 + 3740*owners + 4 + sum(9+n for n in lengths)
     return dict(bytes=size, rate=rate, fee=(size*rate + 999)//1000)
 
 
@@ -274,6 +278,18 @@ def refund(source, buyer, rate, expected_height, margin=6):
     return dict(release(source, buyer, rate), kind='refund', buyer=buyer,
                 expectedHeight=expected_height, margin=margin, version=1,
                 sequence=0xfffffffe, locktime=locktime)
+
+
+def cumulative_quote(value, rate):
+    """Inclusive seller net ranges for a joint lock. None means no such amount."""
+    _number(value)
+    one = len(_script(_address('00'*32)))
+    full = value - _cost(2, [one], rate)['fee']
+    high = value - _cost(2, [one, one], rate)['fee'] - 10
+    low_gap = max(10, high + 1)
+    return dict(withChange=[10, high] if high >= 10 else None,
+                full=full if full >= 10 else None,
+                gap=[low_gap, full-1] if low_gap < full else None)
 
 
 def cumulative(source, seller, amount, rate):

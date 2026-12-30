@@ -1,20 +1,21 @@
-import { network } from '../sdk/sdk.mjs'
+import { network, genesis } from '../sdk/sdk.mjs'
 import { downloadBackup, stage, discard, maxArchiveBytes } from '../../pr1/wallet/storage.mjs'
 const el=id=>document.getElementById(id)
+el('chain').textContent=network+' · '+genesis
 const rpc=async msg=>{
   const answer=await chrome.runtime.sendMessage(msg)
-  if(!answer?.ok)throw Error(answer?.code)
+  if(!answer?.ok)throw Object.assign(Error(answer?.code),{hint:answer?.hint})
   return answer.result
 }
 let screen='create', signed, exported
-const explain=e=>({
+const explain=e=>e.hint||({
   ORDER:'订单不匹配或付款没有增加。请核对锁款、卖家、费率和上一笔累计金额。',
   HEIGHT:'预计锁款高度已变化。请核对本机当前高度后重新确认。',
   PAUSED:'退款剩余窗口不足或领款已截止，请暂停交付。',
   REFUND:'退款单不匹配、签名错误或该单已保存。请核对原始记录，不要重新签署。',
   DUST:'收款和找零都须至少 10 个最小单位。请调整金额，本次没有签字或增加手续费。',
   UNVERIFIED:'本机无法证明备份最新，保持只读。请核对独立留存的最新签字序号和完整历史指纹。',
-  INCOMPLETE:'备份缺少锁款原文，只能核账。请保留原设备并人工核对，切勿重新签锁款。',
+  INCOMPLETE:'本单缺少锁款原文，已保留原交易号并锁定来源。请保留原设备并人工核对，切勿重新签锁款。',
   OLD_BACKUP:'备份早于本机记录或签字历史不一致，停止恢复和签字。请保留原件核对。',
   SEED_ONLY:'第 1 版备份只含种子，缺少签字记录，已拒绝恢复和签字。请在空白配置中使用带签字记录的最新第 3 版完整备份。',
   ALREADY_SIGNED:'这笔来源已签署，请到下方取回原文，不要重新签署。', DENIED:'已取消签署。',
@@ -28,7 +29,6 @@ const notice=(text='')=>{el('notice').textContent=text;el('notice').hidden=!text
 function screenFor(mode,address='',readonly=false,incomplete=false) {
   el('readonly').hidden=!readonly
   el('incomplete').hidden=!incomplete
-  el('confirmLatest').hidden=incomplete
   el('payments').hidden=readonly
   el('backup').disabled=readonly
   exported=undefined
@@ -121,7 +121,7 @@ el('backup').onclick=async()=>{
     exported={stamp,receipt}
     el('receipt').disabled=false
     el('backup').disabled=false
-    notice(withheld?'有退款单尚未保存。这份备份不含对应的锁款原文和签字，恢复后只能核账。请另存本次回执，保留原设备。退款单保存前不要广播锁款，否则卖家失联时钱可能卡住。':
+    notice(withheld?'这份备份不含未封存订单的锁款原文和签字。核对回执后，只有缺原文的订单受限。请另存本次回执，保留原设备。退款单保存前不要广播锁款，否则卖家失联时钱可能卡住。':
       '确认备份下载成功后，请点“另存独立回执”，将回执、密码与备份分开保存，作废旧备份。')
   } catch(e) {await refresh();notice(explain(e))}
 }
@@ -141,10 +141,10 @@ el('history').onclick=async()=>{
   try {
     const {items}=await rpc({op:'list'})
     const title={pair:'共签锁款或退款请求',sealed:'完整退款单',cumulative:'累计付款单',pay:'付款',record:'公开记录',release:'共同放款',split:'共同平分'}
-    for(const {op,txid,vout,origin,amount} of items.reverse()){
+    for(const {op,txid,vout,origin,amount,withheld} of items.reverse()){
       const option=document.createElement('option')
       option.value=JSON.stringify({txid,vout,amount})
-      option.textContent=title[op]+(op==='cumulative'?' '+amount:'')+' · '+origin+' · '+txid+' #'+vout
+      option.textContent=(withheld?'缺原文，请人工核对 · ':'')+title[op]+(op==='cumulative'?' '+amount:'')+' · '+origin+' · '+txid+' #'+vout
       el('saved').append(option)
     }
     el('journal').hidden=!items.length

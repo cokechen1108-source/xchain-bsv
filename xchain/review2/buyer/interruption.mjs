@@ -79,9 +79,13 @@ try {
     if(snapshot.count>33)assert.deepEqual(copy.get(source(33)),journal.get(source(33)))
     const fresh=storage()
     const backup=await stage(fresh,snapshot)
-    const fence=await activate(fresh,backup,snapshot,owner,false,copy.incomplete)
+    const fence=await activate(fresh,backup,snapshot,owner,false)
     assert(fence.readonly())
-    await assert.rejects(fence.confirm(String(snapshot.count),fingerprint,true),/INCOMPLETE/)
+    await assert.rejects(fence.writable(),/UNVERIFIED/)
+    await assert.rejects(fence.confirm(String(snapshot.count),'00'.repeat(32),true),/UNVERIFIED/)
+    await fence.confirm(String(snapshot.count),fingerprint,true)
+    await fence.writable()
+    assert(!fence.readonly() && !copy.needsFilter())
     await assert.rejects(reserve(details,owner,copy,save),/INCOMPLETE/)
     await assert.rejects(resume(parent,owner,copy,save),/INCOMPLETE/)
     await assert.rejects(copy.save(details,original,()=>assert.fail()),/INCOMPLETE/)
@@ -107,7 +111,7 @@ try {
   assert.equal(second.count,34)
   // A retained local checkpoint must reject an older or substituted suffix.
   for (const archive of [first,second]) {
-    await assert.rejects(activate(local,header,archive,owner,false,true),/OLD_BACKUP/)
+    await assert.rejects(activate(local,header,archive,owner,false),/OLD_BACKUP/)
   }
   journal=await openJournal(await disk(),password)
   failAt=0
@@ -117,7 +121,7 @@ try {
   assert(!journal.hasUnsealed() && journal.count()===35)
   console.log(JSON.stringify({passed:true,node:'fixture',storage:'in-memory',broadcasts:0,
     interruptedAfterParent:true,failedSealStillWithheld:true,pages:[[32],[32,2]],
-    prefixIdentical:31,subsequentPaymentPreserved:true,readonlyAfterMissingParent:true,
+    prefixIdentical:31,subsequentPaymentPreserved:true,readonlyUntilReceipt:true,withheldParentStayedBlocked:true,
     wrongProofCountOrReplacedParentRejected:true,retainedCheckpointRejectedBoth:true,
     finalLocalCount:journal.count(),originalWireAndShareRecovered:true}))
 } finally {

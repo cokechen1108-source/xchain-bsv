@@ -6,7 +6,8 @@ from decimal import Decimal
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from threading import Thread
 
-from xchain.m2.sdk import genesis, network
+from xchain.m2 import sdk
+from xchain.review1.orders.network import check_domain, node_identity
 
 HOST = '127.0.0.1'
 PORT = 39568
@@ -17,9 +18,7 @@ def lookup(rpc, txid, vout):
     if not (type(txid) is str and re.fullmatch('[0-9a-f]{64}', txid)
             and type(vout) is int and 0 <= vout < 0xffffffff):
         raise ValueError('来源编号或序号无效')
-    info = rpc('getblockchaininfo')
-    if rpc('getblockhash', 0) != genesis or info['chain'] != network:
-        raise ValueError('可信节点与钱包网络不一致')
+    info = node_identity(rpc)
     item = rpc('gettxout', txid, vout, True)
     if item is None:
         return None
@@ -34,8 +33,9 @@ def lookup(rpc, txid, vout):
 
 
 @contextmanager
-def guard(rpc, extension):
+def guard(rpc, extension, *, network=None):
     """Bind once per trusted test node. No website-supplied RPC URL or credentials."""
+    check_domain(network)
     if not re.fullmatch('[a-p]{32}', extension):
         raise ValueError('钱包扩展编号无效')
     origin = 'chrome-extension://' + extension
@@ -61,8 +61,8 @@ def guard(rpc, extension):
                         and re.fullmatch('[a-f0-9-]{36}', req['nonce'])):
                     raise ValueError()
                 source = lookup(rpc, req['txid'], req['vout'])
-                data = json.dumps(dict(source=source, nonce=req['nonce'], network=network,
-                                       genesis=genesis)).encode()
+                data = json.dumps(dict(source=source, nonce=req['nonce'], network=sdk.network,
+                                       genesis=sdk.genesis)).encode()
             except (ValueError, TypeError, KeyError):
                 self.send_error(400)
                 return

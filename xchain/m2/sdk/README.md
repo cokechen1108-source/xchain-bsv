@@ -2,9 +2,9 @@
 
 **第七轮 v4。** 只用同版节点和全新目录。地址前缀区分三种用途，不能区分新旧链。付款前另行核对网络名、创世指纹和收款人。旧链备份、已签交易和数据目录原样留存，禁止导入新链或重新广播。
 
-示例与 JS SDK 使用本机快测 A 网 `xchain-pq-fast-v4`。只用全新测试密钥和测试币。资金、密钥、签名、脚本与防堵预算均**需独立专家审查**。
+示例与独立 JS SDK 默认使用本机快测 A 网 `xchain-pq-fast-v4`。只用全新测试密钥和测试币。资金、密钥、签名、脚本与防堵预算均**需独立专家审查**。
 
-Python 在导入 [pq_network.py](../pq_network.py) 时选定网络，默认也是快测 A。`XCHAIN_BENCH8336=1` 只用于回环压测 B 网 `xchain-pq-load-v4`。封闭调难网 `xchain-pq-v4` 由现场人员按[联调手册](../../round3/field/README.md)设置已核实的 `XCHAIN_FIELD_GENESIS`。网络切换须另起进程，禁止混用测试目录、备份和签名。JS SDK 固定使用快测 A，不随 Python 环境变量切换。
+Python 在导入 [pq_network.py](../pq_network.py) 时选定网络，默认也是快测 A。`XCHAIN_BENCH8336=1` 只用于回环压测 B 网 `xchain-pq-load-v4`。封闭调难网 `xchain-pq-v4` 由现场人员按[联调手册](../../round3/field/README.md)设置已核实的 `XCHAIN_FIELD_GENESIS`。网络切换须另起进程，禁止混用测试目录、备份和签名。独立 JS SDK 默认快测 A。M2 和 M4 钱包将选择的网络及创世指纹固定在扩展中，详见[第三轮说明](../../review3/wallet/README.md)。
 
 ## 确认后再签后续交易
 
@@ -88,6 +88,7 @@ try {
 - `payment(source, to, amount, rate)` 支持支付至单签或双方地址，找零固定回付款地址。恰好付清金额和无找零交易费时省略找零。差额不够含找零交易费就拒绝。`release(source, to, rate)` 付给共签双方之一，`split(source, rate)` 扣费后对半分，余 1 单位时给排序靠后的地址。
 - 所有收款和找零至少 10 个最小单位。金额为 1 到 9 时，计划和签字前检查报 `DUST`，请调整付款金额或选择其他来源。不会自动增加手续费。
 - `refund(source, buyer, rate, expectedHeight, margin=6)` 仅向买家退回扣费后全部锁款。Python 参数名为 `expected_height`。计划固定版本 1、标记 `0xfffffffe` 和写入高度 `expectedHeight + margin + 36`。最早入块高度比写入值高 1。写入值须小于 500000000。调用方必须用原始订单核实买家身份和费率，双签地址本身无法区分买家、卖家。
+- `cumulativeQuote(value, rate)` 对应 Python `cumulative_quote(value, rate)`。输入共同锁款金额和每千字节费率，返回有找零时卖家累计净额范围 `withChange`、无找零全额 `full` 和不可签间隙 `gap`。区间包含两端，没有对应金额时为 `null`。旧单还需高于上一笔累计金额并满足时间条件。金额与手续费均不自动调整。
 - `refundWindow(plan, height, pause=30)` 对应 Python `refund_window`，返回 `earliest`、`remaining` 和 `paused`。先用实际入块高度核算，再按最新有效链高重算。低于暂停线停止新交付，已收单仍须及时结账。余量和暂停线是可配置试用值。
 - `cumulative(source, seller, amount, rate)` 第一笔输出是卖家累计金额，找零只退给另一方。整笔付清时无找零。签字顺序和最高金额由应用层核对。SDK 无状态，不能代替卖家结账锁。
 - `verifyTransaction(plan, shares, transaction)` 对应 Python `verify_transaction`，重建交易、核验双方签字、逐字节比对原文并检查交易号、费用和大小。原始预计高度和余量等业务字段仍需与双方约定核对。

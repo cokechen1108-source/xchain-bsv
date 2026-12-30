@@ -108,7 +108,7 @@ export async function openJournal(vault,password) {
       const child=nameOf(result.refundPlan.source)
       if (result.withheld===true) {
         // Keep the original outpoints reserved. Older readers require a
-        // transaction here and must reject this non-signing archive.
+        // transaction here and must reject an archive they cannot handle.
         require(Object.keys(result).sort().join()==='lockId,refundPlan,withheld')
       } else {
         require(result.withheld===undefined && result.transaction.hex && result.share.signature)
@@ -166,7 +166,6 @@ export async function openJournal(vault,password) {
   // preserve its prefix. From the first omitted parent onward every AAD
   // must bind the preceding *downloaded* ciphertext, using fresh IVs.
   async function* filteredBackup(pages) {
-    require(!incomplete,'INCOMPLETE')
     const count=entries.size, original=head
     let prior=link(seed), next=prior, offset=0, filtered=false, bytes=4096
     for await (const page of pages) {
@@ -174,7 +173,7 @@ export async function openJournal(vault,password) {
       for(const item of page) {
         const entry=await open(key,rowDomain(offset,prior),item)
         prior=link(item)
-        if (unsealed(entry)) {
+        if (unsealed(entry) && !entry.result.withheld) {
           const {refundPlan,transaction}=entry.result
           entry.result={withheld:true,lockId:transaction.txid,refundPlan}
           filtered=true
@@ -196,6 +195,7 @@ export async function openJournal(vault,password) {
     seedVault,
     incomplete,
     hasUnsealed:()=>Array.from(parents.values()).some(unsealed),
+    needsFilter:()=>Array.from(parents.values()).some(e=>unsealed(e) && !e.result.withheld),
     filteredBackup,
     count:()=>entries.size,
     get:source=>entries.get(nameOf(source)),
@@ -205,13 +205,14 @@ export async function openJournal(vault,password) {
         amount:last.get(id)??0}
     },
     saved:(source,amount)=>entries.get(nameOf(source)+(amount===undefined?'':'@'+amount)),
-    list:()=>Array.from(entries.values()).filter(e=>e.op!=='offer').map(({op,source,origin,details})=>({
-      op,origin,txid:source.txid,vout:source.vout,
+    list:()=>Array.from(entries.values()).filter(e=>e.op!=='offer').map(({op,source,origin,details,result})=>({
+      op,origin,withheld:result.withheld,txid:source.txid,vout:source.vout,
       amount:op==='cumulative'?details.plan.outputs[0].value:op==='sealed'?'sealed':undefined
     })),
     async save(details,result,persist){
       const {op,origin,plan:{source}}=details
-      require(!incomplete && !result.withheld,'INCOMPLETE')
+      require(!result.withheld && !entries.get(nameOf(source))?.result.withheld &&
+        !parents.get(nameOf(source))?.result.withheld,'INCOMPLETE')
       require(!writing,'BUSY')
       const entry=structuredClone({op,origin,source,result,details})
       const position=index(entry)

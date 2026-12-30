@@ -9,7 +9,7 @@ const headAt=(archive,n)=>digest(n ? archive.records[n-1] : archive.seed)
 
 // openJournal has already checked every encrypted link and authenticated count.
 // Never trust archive metadata or a claimed wallet address before decryption.
-export async function activate(local,vault,archive,account,creating,incomplete=false) {
+export async function activate(local,vault,archive,account,creating) {
   const key='checkpoint:'+digest([network,genesis,account.publicKey].join('/'))
   const previous=(await local.get(key))[key]
   const count=archive.count
@@ -19,7 +19,7 @@ export async function activate(local,vault,archive,account,creating,incomplete=f
       previous.head===headAt(archive,previous.count))
   }
   let row={count,head:headAt(archive,count),
-    active:!incomplete && (creating || !!(previous?.active && previous.count===count)),
+    active:creating || !!(previous?.active && previous.count===count),
     confirmation:previous?.confirmation??null}
   await local.set({vault,[key]:row})
 
@@ -39,7 +39,6 @@ export async function activate(local,vault,archive,account,creating,incomplete=f
       return {network,genesis,serial:String(row.count),fingerprint:row.head}
     },
     async confirm(serial,fingerprint,acknowledged) {
-      require(!incomplete,'INCOMPLETE')
       require(!row.active && acknowledged===true && serial===String(row.count) &&
         typeof fingerprint==='string' && fingerprint===row.head,'UNVERIFIED')
       await unchanged()
@@ -48,7 +47,6 @@ export async function activate(local,vault,archive,account,creating,incomplete=f
       row=next
     },
     async writable(){
-      require(!incomplete,'INCOMPLETE')
       require(row.active,'UNVERIFIED')
       await unchanged()
     },

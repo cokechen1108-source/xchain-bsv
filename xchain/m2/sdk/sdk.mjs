@@ -4,8 +4,10 @@ import { ml_dsa44 as ml } from '@noble/post-quantum/ml-dsa.js'
 import { sha256 as hash } from '@noble/hashes/sha2.js'
 import { bytesToHex as hex, hexToBytes, concatBytes as join } from '@noble/hashes/utils.js'
 
-export const network = 'xchain-pq-fast-v4'
-export const genesis = '071a2aca7be97cc7ac37533d3640a72d4acd9362d34a45cf5ce9a362d04b0908'
+// Only the two wallet builders supply this constant. Standalone SDK defaults to fast.
+const fieldPin = typeof XCHAIN_FIELD_PIN === 'undefined' ? null : XCHAIN_FIELD_PIN
+export const network = fieldPin === null ? 'xchain-pq-fast-v4' : 'xchain-pq-v4'
+export const genesis = fieldPin ?? '071a2aca7be97cc7ac37533d3640a72d4acd9362d34a45cf5ce9a362d04b0908'
 const b = (...args) => Uint8Array.of(...args)
 const utf = text => new TextEncoder().encode(text)
 const twice = data => hash(hash(data))
@@ -172,9 +174,12 @@ function input(source) {
 }
 const script = account => hexToBytes(lockHex(account))
 function price(source, targets, rate) {
+  return cost(input(source).length, targets.map(to => script(to).length), rate)
+}
+function cost(owners, lengths, rate) {
   digits(rate, 100000000)
-  const size = 10 + 36 + 3 + 3740 * input(source).length + 4 +
-    targets.reduce((n, to) => n + 9 + script(to).length, 0)
+  const size = 10 + 36 + 3 + 3740 * owners + 4 +
+    lengths.reduce((n, length) => n + 9 + length, 0)
   return { bytes: size, rate, fee: Math.ceil(size * rate / 1000) }
 }
 function outputValue(value) {
@@ -222,6 +227,17 @@ export function refund(source, buyer, rate, expectedHeight, margin = 6) {
   check(locktime < 500000000, '退款高度越界')
   return { ...release(source, buyer, rate), kind: 'refund', buyer, expectedHeight, margin,
     version: 1, sequence: 0xfffffffe, locktime }
+}
+// Inclusive seller net amounts. Use the same native output lengths and fee
+// rounding as actual plans. A small lock can support only a full settlement.
+export function cumulativeQuote(value, rate) {
+  digits(value)
+  const one = script(address('00'.repeat(32))).length
+  const full = value - cost(2, [one], rate).fee
+  const high = value - cost(2, [one, one], rate).fee - 10
+  const lowGap = Math.max(10, high + 1)
+  return {withChange:high >= 10 ? [10, high] : null, full:full >= 10 ? full : null,
+          gap:lowGap < full ? [lowGap, full - 1] : null}
 }
 export function cumulative(source, seller, amount, rate) {
   const who = input(source)

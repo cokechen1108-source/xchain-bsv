@@ -60,7 +60,7 @@ export async function downloadBackup(rpc,local) {
     stamp=first.stamp
   }
   await rpc({op:'backupStatus',stamp})
-  return {archive,receipt,stamp,withheld:!!first.token}
+  return {archive,receipt,stamp,withheld:!!first.token || !!first.withheld}
 }
 
 export async function append(checkpoint,bank,header,item) {
