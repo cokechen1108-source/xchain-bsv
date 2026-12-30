@@ -1,0 +1,5 @@
+{"module": "review3.seller.check_history", "exit": 0}
+{"module": "review3.seller.check_migration", "exit": 0}
+{"module": "review2.seller.check_receipt", "exit": 0}
+{"module": "review1.wallet.test_console", "exit": 0}
+{"module": "review2.field.check", "exit": 0}

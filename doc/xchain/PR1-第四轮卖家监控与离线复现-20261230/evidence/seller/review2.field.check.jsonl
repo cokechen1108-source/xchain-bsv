@@ -1,0 +1,16 @@
+{"case": "real-field-preflight", "reason": "Closed PQ v4 requires a mined -pqgenesis seal", "endToEnd": "没有数据", "exit": 1}
+{"case": "real-fast-watcher", "bind": 0, "listen": 0, "node": "xchain-pq-fast-v4"}
+{"case": "rejected-domain", "input": "missing"}
+{"case": "rejected-domain", "input": "malformed"}
+{"case": "rejected-domain", "input": "zero"}
+{"case": "rejected-domain", "input": "over-target"}
+{"case": "rejected-domain", "input": "load"}
+{"case": "rejected-domain", "input": "mixed"}
+{"case": "rejected-domain", "input": "other"}
+{"case": "fixture-field-client", "onlyLoopback": true, "refusedChangedCookie": true, "deniedWrongChain": true, "deniedWrongGenesis": true}
+{"case": "fixture-mismatch", "field": "network", "denied": ["seller", "console", "relay"]}
+{"case": "fixture-mismatch", "field": "genesis", "denied": ["seller", "console", "relay"]}
+{"case": "fixture-claim", "consoleInit": true, "lock": true, "refundSigned": true, "highest": 50000, "early": true, "retryIdentical": true, "simulatedReceipt": true}
+{"case": "fixture-refund", "prematureRejected": true, "submittedToFixture": true}
+{"case": "rejected-ledger", "mismatch": "network"}
+{"case": "rejected-ledger", "mismatch": "genesis"}
