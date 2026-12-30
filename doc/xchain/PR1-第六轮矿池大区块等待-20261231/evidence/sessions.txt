@@ -1,0 +1,8 @@
+test_proposal_timeout (xchain.review6.test_sessions.SessionTimeouts) ... ok
+test_submit_timeout (xchain.review6.test_sessions.SessionTimeouts) ... ok
+test_template_timeout (xchain.review6.test_sessions.SessionTimeouts) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 1.120s
+
+OK

@@ -1,0 +1,16 @@
+test_changed_credential_blocks_submit_after_successful_proposal (xchain.review6.test_routes.FieldWaits) ... ok
+test_height_timeout_does_not_masquerade_as_submission (xchain.review6.test_routes.FieldWaits) ... ok
+test_other_field_client_and_credential_change (xchain.review6.test_routes.FieldWaits) ... ok
+test_pool_entry_and_gates (xchain.review6.test_routes.FieldWaits) ... ok
+test_startup_timeout_before_listener (xchain.review6.test_routes.FieldWaits) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.036s
+
+OK
+test_gateway_entry_keeps_default (xchain.review6.test_routes.GatewayWaits) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.003s
+
+OK

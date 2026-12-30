@@ -1,0 +1,8 @@
+test_decimal_limit_changes_per_node (xchain.review5.pool.test_limits.PoolLimits)
+test_exact_serialized_size_with_count_and_reward (xchain.review5.pool.test_limits.PoolLimits)
+test_invalid_template_still_rejected (xchain.review5.pool.test_limits.PoolLimits)
+test_missing_malformed_or_unavailable_limits_stop_job (xchain.review5.pool.test_limits.PoolLimits)
+test_template_default_does_not_set_pool_limit (xchain.review5.pool.test_limits.PoolLimits)
+
+Ran 5 tests in 0.005s
+OK

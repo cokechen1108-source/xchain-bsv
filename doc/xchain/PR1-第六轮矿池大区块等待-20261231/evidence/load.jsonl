@@ -1,0 +1,13 @@
+{"binary": "6d01042f882538bcc97aa8a713d6037c2af1cf51cb8be8d7909651b27db9ca6e", "case": "start", "network": "xchain-pq-load-v4"}
+{"case": "runtime", "chain": "xchain-pq-load-v4", "maxPool": 2400000000, "maxPoolDisk": 0, "mine": 1000000000, "node": "A", "pruned": false, "receive": 1000000000}
+{"case": "funded", "height": 1005, "parent": "0b83ea7530d453c9da887384e066303779c706e08eba22eb3290e8dfa6e065c6", "pool": {"bytes": 0, "maxmempool": 2400000000, "maxmempoolsizedisk": 0, "size": 0, "usage": 0, "usagedisk": 0}, "seconds": 10.135713833999999}
+{"case": "prepared", "checks": 500, "count": 500, "dataScriptBytes": 65536, "inputsPerTx": 1, "ordinary": true, "paidFromHeights": [5, 504], "paymentOutputs": 8999, "paymentScriptBytes": 37, "pool": {"bytes": 241649000, "maxmempool": 2400000000, "maxmempoolsizedisk": 0, "size": 500, "usage": 539118400, "usagedisk": 0}, "seconds": 8.208975582999999, "txBytes": 483298, "wireBytes": 241649000}
+{"case": "runtime", "chain": "xchain-pq-load-v4", "maxPool": 2400000000, "maxPoolDisk": 0, "mine": 1000000000, "node": "B", "pruned": false, "receive": 1000000000}
+{"case": "template", "seconds": 2.4391851660000015, "timeout": 120, "transactions": 500}
+{"accepted": true, "case": "proposal", "seconds": 9.639916833000001, "sha256": "5c1d7e3408c9fef180e399597bd9b9b726b8303288848d5697ce6dac53522589", "size": 241649216, "timeout": 120}
+{"accepted": true, "case": "submit", "seconds": 12.056581375, "sha256": "5c1d7e3408c9fef180e399597bd9b9b726b8303288848d5697ce6dac53522589", "size": 241649216, "timeout": 120}
+{"accepted": 1, "case": "pool", "nextJob": true, "ordinaryCalls": 25, "ordinaryTimeout": 10, "stages": ["template", "proposal", "submit", "template"], "submissions": 1, "ttl": 30}
+{"block": "1da9be800c20251a05dab4811a3906ed887b646d2e9688f9b27dc16ed92c3a7b", "case": "readback", "height": 1006, "node": "A", "sha256": "5c1d7e3408c9fef180e399597bd9b9b726b8303288848d5697ce6dac53522589", "size": 241649216}
+{"block": "1da9be800c20251a05dab4811a3906ed887b646d2e9688f9b27dc16ed92c3a7b", "case": "readback", "height": 1006, "node": "B", "sha256": "5c1d7e3408c9fef180e399597bd9b9b726b8303288848d5697ce6dac53522589", "size": 241649216}
+{"blockMessageBytes": 241649240, "case": "peer", "submittedToB": false}
+{"case": "complete", "passed": true, "stopped": true}

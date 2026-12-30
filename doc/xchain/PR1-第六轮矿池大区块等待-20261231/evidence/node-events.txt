@@ -1,0 +1,8 @@
+## A
+2026-12-30 21:12:29 [worker2-N-HTTPServer] Accepted block hash=1da9be800c20251a05dab4811a3906ed887b646d2e9688f9b27dc16ed92c3a7b, height=1006, size=241649216, num_tx=501, block-time=2026-12-30 21:12:09, file=blk00001.dat
+2026-12-30 21:12:34 [worker2-N-HTTPServer] UpdateTip: new best=1da9be800c20251a05dab4811a3906ed887b646d2e9688f9b27dc16ed92c3a7b height=1006 version=0x20000000 log2_work=12.975848 tx=1507 date='2026-12-30 21:12:09' progress=1.000000 cache=1011.6MiB(4500506txo)
+2026-12-30 21:13:02 [shutoff] Shutdown: done
+## B
+2026-12-30 21:12:40 [msghand] Accepted block hash=1da9be800c20251a05dab4811a3906ed887b646d2e9688f9b27dc16ed92c3a7b, height=1006, size=241649216, num_tx=501, block-time=2026-12-30 21:12:09, file=blk00001.dat
+2026-12-30 21:12:46 [worker2-N-CAsyncTaskPool] UpdateTip: new best=1da9be800c20251a05dab4811a3906ed887b646d2e9688f9b27dc16ed92c3a7b height=1006 version=0x20000000 log2_work=12.975848 tx=1507 date='2026-12-30 21:12:09' progress=1.000000 cache=1011.6MiB(4500506txo)
+2026-12-30 21:12:57 [shutoff] Shutdown: done
