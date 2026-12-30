@@ -15,6 +15,7 @@
 #include "init.h"
 #include "net/netbase.h"
 #include "noui.h"
+#include "policy/pq_peer_checks.h"
 #include "rpc/server.h"
 #include "scheduler.h"
 #include "util.h"
@@ -61,7 +62,7 @@ static void ConfigureIsolatedPQ(int argc, const char* const argv[]) {
         const std::string_view arg{argv[i]};
         const auto key = arg.substr(0, arg.find('='));
         if (arg != "-xchainpq=1" && arg != "-pqfast=1" && arg != "-pqbench8336=1" &&
-            arg != "-debug=bench" &&
+            arg != "-debug=bench" && key != "-pqpeercheckspersecond" &&
             key != "-pqgenesis" && key != "-pqexpected" && key != "-datadir" && key != "-rpcport" &&
             key != "-pqlan" && key != "-port" && key != "-connect" && key != "-minminingtxfee")
             throw std::runtime_error("Unsupported -xchainpq argument");
@@ -69,6 +70,14 @@ static void ConfigureIsolatedPQ(int argc, const char* const argv[]) {
             throw std::runtime_error("Duplicate -xchainpq argument");
     }
 
+    if (gArgs.IsArgSet("-pqpeercheckspersecond")) {
+        const auto text = gArgs.GetArg("-pqpeercheckspersecond", "");
+        unsigned rate{};
+        const auto [end, err] = std::from_chars(text.data(), text.data() + text.size(), rate);
+        if (err != std::errc{} || end != text.data() + text.size() ||
+            rate == 0 || rate > pq::PeerBuckets::maxRate)
+            throw std::runtime_error("Invalid -pqpeercheckspersecond (1..1000000)");
+    }
     const bool fast = gArgs.GetBoolArg("-pqfast", false);
     const bool load = gArgs.GetBoolArg("-pqbench8336", false);
     if (load && (!fast || gArgs.IsArgSet("-pqlan")))
@@ -275,7 +284,7 @@ bool AppInit(int argc, char *argv[]) {
     try
     {
         const bool pq = gArgs.IsArgSet("-xchainpq");
-        if (!pq && (gArgs.IsArgSet("-pqfast") || gArgs.IsArgSet("-pqlan") ||
+        if (!pq && (gArgs.IsArgSet("-pqpeercheckspersecond") || gArgs.IsArgSet("-pqfast") || gArgs.IsArgSet("-pqlan") ||
                     gArgs.IsArgSet("-pqbench8336") || gArgs.IsArgSet("-pqexpected") || gArgs.IsArgSet("-pqgenesis"))) {
             std::cerr << "PQ startup rejected: -xchainpq=1 is required\n";
             return false;
@@ -301,7 +310,7 @@ bool AppInit(int argc, char *argv[]) {
         {
             if (!pq) {
                 gArgs.ReadConfigFile(gArgs.GetArg("-conf", BITCOIN_CONF_FILENAME));
-                if (gArgs.IsArgSet("-xchainpq") || gArgs.IsArgSet("-pqfast") || gArgs.IsArgSet("-pqlan") ||
+                if (gArgs.IsArgSet("-xchainpq") || gArgs.IsArgSet("-pqpeercheckspersecond") || gArgs.IsArgSet("-pqfast") || gArgs.IsArgSet("-pqlan") ||
                     gArgs.IsArgSet("-pqbench8336") || gArgs.IsArgSet("-pqexpected") || gArgs.IsArgSet("-pqgenesis"))
                     throw std::runtime_error("-xchainpq must be specified on the command line");
             }

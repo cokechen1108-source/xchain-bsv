@@ -37,6 +37,7 @@
 
 class CBlockIndex;
 class CBlockTreeDB;
+namespace pq { struct PeerChecks; }
 class CBloomFilter;
 class CChainParams;
 class CConnman;
@@ -908,7 +909,8 @@ std::optional<bool> CheckInputs(
     bool scriptCacheStore,
     const PrecomputedTransactionData& txdata,
     CFrozenTXOCheck& frozenTXOCheck,
-    std::vector<CScriptCheck>* pvChecks = nullptr);
+    std::vector<CScriptCheck>* pvChecks = nullptr,
+    pq::PeerChecks* poolPeer = nullptr);
 
 /** Apply the effects of this transaction on the UTXO set represented by view */
 void UpdateCoins(const CTransaction& tx, ICoinsViewCache& inputs, int32_t nHeight);
@@ -1012,6 +1014,7 @@ public:
     const char* PQRejectReason() const { return pqReject; }
 
     std::optional<bool> operator()(const task::CCancellationToken& token);
+    std::optional<bool> Run(const task::CCancellationToken& token, pq::PeerChecks* poolPeer);
 
     ScriptError GetScriptError() const { return error; }
 

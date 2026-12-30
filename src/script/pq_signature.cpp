@@ -1,4 +1,5 @@
 #include "script/pq_signature.h"
+#include "policy/pq_peer_checks.h"
 
 #include "crypto/common.h"
 #include "hash.h"
@@ -73,18 +74,19 @@ class Checker final : public BaseSignatureChecker
     const uint256& genesis;
     const uint256 context;
     const bool store;
+    PeerChecks* const peer;
     mutable std::array<uint256, 2> pending{};
     mutable size_t count{0};
 
 public:
     Checker(const CTransaction& t, unsigned i, const Amount& a,
             const PrecomputedTransactionData& c, const uint256& g, std::string_view net,
-            uint32_t flags, ProtocolEra outputEra, bool cacheStore)
+            uint32_t flags, ProtocolEra outputEra, bool cacheStore, PeerChecks* meter)
         : tx{t}, index{i}, amount{a}, cache{c}, network{net}, genesis{g},
           context{(CHashWriter(SER_GETHASH, 0) << std::string{"pq-verified-input/v1"}
                    << GetScriptCacheKey(t, flags) << i << static_cast<int>(outputEra)
                    << std::string{net} << g).GetHash()},
-          store{cacheStore} {}
+          store{cacheStore}, peer{meter} {}
 
     void Commit() const
     {
@@ -122,6 +124,9 @@ public:
                             << context << hash << key << sig).GetHash();
         if (IsKeyInScriptCache(entry, !store))
             return true;
+        // Charge actual misses only, including a failed final signature.
+        if (peer && !peer->take())
+            return false;
         Bytes msg(network.size() + sizeof(suffix) + 64);
         auto it = std::copy(network.begin(), network.end(), msg.begin());
         it = std::copy_n(suffix, sizeof(suffix), it);
@@ -198,13 +203,15 @@ std::optional<const char*> VerifyInput(
     const task::CCancellationToken& token, const verify_script_params& params, uint32_t flags,
     const CTransaction& tx, unsigned index, const CScript& lock, const Amount& amount,
     const PrecomputedTransactionData& cache, const uint256& genesis, std::string_view network,
-    ProtocolEra outputEra, bool cacheStore)
+    ProtocolEra outputEra, bool cacheStore, PeerChecks* peer)
 {
     const auto& unlock = tx.vin[index].scriptSig;
     if (const char* reason = CheckForm(lock, unlock))
         return reason;
-    const Checker checker{tx, index, amount, cache, genesis, network, flags, outputEra, cacheStore};
+    const Checker checker{tx, index, amount, cache, genesis, network, flags, outputEra, cacheStore, peer};
     const auto result = VerifyScript(params, token, unlock, lock, flags, checker);
+    if (peer && peer->limited)
+        return PeerChecks::reason;
     if (!result)
         return std::nullopt;
     if (*result != SCRIPT_ERR_OK)

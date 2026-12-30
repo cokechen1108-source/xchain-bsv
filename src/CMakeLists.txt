@@ -493,6 +493,7 @@ add_library(bitcoinconsensus
 	script/instruction_iterator.h
 	script/conditional_tracker.cpp
 	script/interpreter.cpp
+	policy/pq_peer_checks.h
 	script/pq_signature.cpp
 	script/pq_signature.h
 	script/limitedstack.cpp

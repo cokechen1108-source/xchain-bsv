@@ -41,6 +41,7 @@
 #include "processing_block_index.h"
 #include "protocol_era.h"
 #include "script/pq_signature.h"
+#include "policy/pq_peer_checks.h"
 #include "safe_mode.h"
 #include "script/interpreter.h"
 #include "script/script_error.h"
@@ -664,7 +665,8 @@ static std::optional<bool> CheckInputsFromMempoolAndCache(
     const CCoinsViewCache& view,
     const uint32_t flags,
     bool cacheSigStore,
-    PrecomputedTransactionData& txdata) {
+    PrecomputedTransactionData& txdata,
+    pq::PeerChecks* poolPeer) {
 
     assert(!tx.IsCoinBase());
     for (const CTxIn &txin : tx.vin) {
@@ -715,7 +717,7 @@ static std::optional<bool> CheckInputsFromMempoolAndCache(
                 cacheSigStore,  /* sigCacheStore */
                 true,           /* scriptCacheStore */
                 txdata,
-                frozenTXOCheck);
+                frozenTXOCheck, nullptr, poolPeer);
 }
 
 static bool CheckTxOutputs(
@@ -1353,6 +1355,19 @@ CTxnValResult TxnValidation(
     scriptVerifyFlags &= ~pTxInputData->GetSkipScriptFlags();
     // Check against previous transactions. This is done last to help
     // prevent CPU exhaustion denial-of-service attacks.
+    // Meter only remote PQ mempool work. All connections from an IP share
+    // one bucket. If the node went away while a transaction was queued it
+    // still competes for a bounded budget. RPC is bound to loopback only.
+    std::optional<pq::PeerChecks> meter;
+    if (CBaseChainParams::IsPQ(network) && pTxInputData->GetTxSource() == TxSource::p2p)
+    {
+        static pq::PeerBuckets buckets{static_cast<unsigned>(
+            gArgs.GetArg("-pqpeercheckspersecond", pq::PeerBuckets::defaultRate))};
+        const auto node = pTxInputData->GetNodePtr().lock();
+        meter.emplace(pq::PeerChecks{
+            buckets, node ? node->GetAssociation().GetPeerAddr().ToStringIP() : "disconnected"});
+    }
+    auto* poolPeer = meter ? &*meter : nullptr;
     PrecomputedTransactionData txdata(tx);
     auto res =
         CheckInputs(
@@ -1367,8 +1382,9 @@ CTxnValResult TxnValidation(
             true,      /* sigCacheStore */
             false,     /* scriptCacheStore */
             txdata,
-            frozenTXOCheck);
-
+            frozenTXOCheck, nullptr, poolPeer);
+    if (poolPeer && poolPeer->limited)
+        return Result{state, pTxInputData, vCoinsToUncache};
     if (!res.has_value())
     {
         state.SetValidationTimeoutExceeded();
@@ -1400,7 +1416,9 @@ CTxnValResult TxnValidation(
                     true,
                     false,
                     txdata,
-                    frozenTXOCheck);
+                    frozenTXOCheck, nullptr, poolPeer);
+            if (poolPeer && poolPeer->limited)
+                return Result{graceState, pTxInputData, vCoinsToUncache};
             if(status.has_value())
             {
                 // If inverse flags allow checks to pass, or if they change the failure cause
@@ -1443,7 +1461,9 @@ CTxnValResult TxnValidation(
             view,
             currentBlockScriptVerifyFlags,
             true,
-            txdata);
+            txdata, poolPeer);
+    if (poolPeer && poolPeer->limited)
+        return Result{state, pTxInputData, vCoinsToUncache};
     if (!res.has_value())
     {
         state.SetValidationTimeoutExceeded();
@@ -1477,7 +1497,9 @@ CTxnValResult TxnValidation(
                 true,      /* sigCacheStore */
                 false,     /* scriptCacheStore */
                 txdata,
-                frozenTXOCheck);
+                frozenTXOCheck, nullptr, poolPeer);
+        if (poolPeer && poolPeer->limited)
+            return Result{state, pTxInputData, vCoinsToUncache};
         if (!res.has_value())
         {
             state.SetValidationTimeoutExceeded();
@@ -1807,8 +1829,16 @@ void ProcessValidatedTxn(
      */
     // Txn validation has failed.
     if (!state.IsValid()) {
-        // Handle an invalid state for p2p txn.
-        if (TxSource::p2p == source) {
+        // A temporary, source-specific refusal must never poison the global
+        // rejection cache, force-relay an unchecked transaction or score a peer.
+        const bool limited = source == TxSource::p2p &&
+            state.GetRejectReason() == pq::PeerChecks::reason;
+        if (limited) {
+            if (txStatus.mTxInputData->IsOrphanTxn() && handlers.mpOrphanTxns)
+                handlers.mpOrphanTxns->eraseTxn(tx.GetId());
+            CreateTxRejectMsgForP2PTxn(txStatus.mTxInputData,
+                                       state.GetRejectCode(), state.GetRejectReason());
+        } else if (TxSource::p2p == source) {
             const bool fOrphanTxn = txStatus.mTxInputData->IsOrphanTxn();
             if (fOrphanTxn) {
                 HandleInvalidP2POrphanTxn(txStatus, handlers);
@@ -1821,7 +1851,7 @@ void ProcessValidatedTxn(
 
         // Skip publish transactions with rejection reason txn-already-in-mempool
         // or txn-already-known.
-        if (state.GetRejectCode() != REJECT_ALREADY_KNOWN) {
+        if (!limited && state.GetRejectCode() != REJECT_ALREADY_KNOWN) {
             PublishInvalidTransaction(txStatus);
         }
 
@@ -2556,12 +2586,17 @@ CScriptCheck::CScriptCheck(
 
 std::optional<bool> CScriptCheck::operator()(const task::CCancellationToken& token)
 {
+    return Run(token, nullptr);
+}
+
+std::optional<bool> CScriptCheck::Run(const task::CCancellationToken& token, pq::PeerChecks* poolPeer)
+{
     if (pqChain)
     {
         const auto checked = pq::VerifyInput(
             token, params_, nFlags, *ptxTo, nIn, scriptPubKey, amount, txdata,
             pqChain->GetConsensus().hashGenesisBlock, pqChain->NetworkIDString(),
-            pqOutputEra, cacheStore);
+            pqOutputEra, cacheStore, poolPeer);
         if (!checked)
             return std::nullopt;
         pqReject = *checked;
@@ -2896,7 +2931,8 @@ std::optional<bool> CheckInputs(
     bool scriptCacheStore,
     const PrecomputedTransactionData& txdata,
     CFrozenTXOCheck& frozenTXOCheck,
-    std::vector<CScriptCheck>* pvChecks)
+    std::vector<CScriptCheck>* pvChecks,
+    pq::PeerChecks* poolPeer)
 {
     assert(!tx.IsCoinBase());
 
@@ -2940,7 +2976,12 @@ std::optional<bool> CheckInputs(
                 pvChecks->push_back(std::move(check));
                 continue;
             }
-            const auto checked = check(token);
+            const auto checked = check.Run(token, consensus ? nullptr : poolPeer);
+            if (!consensus && poolPeer && poolPeer->limited)
+            {
+                state = CValidationState{};
+                return state.Invalid(false, REJECT_NONSTANDARD, pq::PeerChecks::reason);
+            }
             if (!checked)
                 return std::nullopt;
             if (!*checked)

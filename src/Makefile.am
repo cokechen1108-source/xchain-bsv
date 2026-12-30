@@ -560,6 +560,7 @@ libbitcoin_consensus_a_SOURCES = \
   script/conditional_tracker.h \
   script/interpreter.cpp \
   script/interpreter.h \
+  policy/pq_peer_checks.h \
   script/pq_signature.cpp \
   script/pq_signature.h \
   script/int_serialization.h \

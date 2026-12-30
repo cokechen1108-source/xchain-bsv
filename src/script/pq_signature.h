@@ -15,6 +15,7 @@ struct PrecomputedTransactionData;
 namespace task { class CCancellationToken; }
 
 namespace pq {
+struct PeerChecks;
 // Experimental consensus ceilings, subject to independent review. Count
 // signatures, not inputs. The one- and two-key forms have fixed wire sizes.
 inline constexpr size_t maxTxChecks = 128;
@@ -33,5 +34,5 @@ std::optional<const char*> VerifyInput(
     const task::CCancellationToken&, const verify_script_params&, uint32_t flags,
     const CTransaction&, unsigned index, const CScript& lock, const Amount&,
     const PrecomputedTransactionData&, const uint256& genesis, std::string_view network,
-    ProtocolEra outputEra, bool cacheStore);
+    ProtocolEra outputEra, bool cacheStore, PeerChecks* peer = nullptr);
 } // namespace pq
