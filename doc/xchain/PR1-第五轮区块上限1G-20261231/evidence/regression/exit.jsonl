@@ -1,0 +1,16 @@
+{"test":"policy-0","exit":0}
+{"test":"policy-1","exit":0}
+{"test":"checks","exit":0}
+{"test":"limits-0","exit":0}
+{"test":"limits-1","exit":0}
+{"test":"pressure-1","exit":0}
+{"test":"pressure-2","exit":0}
+{"test":"pressure-3","exit":0}
+{"test":"m1-isolation","exit":0}
+{"test":"m1-accept","exit":0}
+{"test":"m1-budget","exit":0}
+{"test":"m1-policy","exit":0}
+{"test":"m1-authorization","exit":0}
+{"test":"joint_node","exit":0}
+{"test":"check_peer","exit":0}
+{"test":"joint_peer","exit":0}
