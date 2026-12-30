@@ -9,21 +9,29 @@ from pathlib import Path
 from xchain.m2 import sdk
 from .ledger import _private, require
 from .seller import Seller
+from .network import check_domain, network_option, FIELD_NAME
 
 
 class LocalRPC:
     def __init__(self, datadir, port):
+        check_domain()
         directory = Path(datadir).absolute()
         require(directory.resolve(strict=True) == directory and 1024 <= port <= 65535,
                 '只允许隔离节点目录和非特权端口')
         _private(directory, True)
         self.cookie = directory / sdk.network / '.cookie'
         self.port = port
+        self.field_rpc = None
+        if sdk.network == FIELD_NAME:
+            from xchain.round3.field.common import loopback
+            self.field_rpc = loopback(directory, port, sdk.network, sdk.genesis)
 
     def __call__(self, method, *args):
         require(method in ('getblockchaininfo', 'getblockhash', 'getbestblockhash',
                            'getblock', 'gettxout', 'getrawmempool', 'sendrawtransaction'),
                 '卖家后台不允许该操作')
+        if self.field_rpc is not None:
+            return self.field_rpc(method,*args)
         require(self.cookie.resolve(strict=True) == self.cookie, '节点凭据路径错误')
         _private(self.cookie)
         auth = base64.b64encode(self.cookie.read_bytes().strip()).decode()
@@ -47,7 +55,9 @@ def main():
     parser.add_argument('--once', action='store_true')
     parser.add_argument('--interval', type=int, default=5)
     parser.add_argument('--pause', type=int, default=30)
+    network_option(parser)
     args = parser.parse_args()
+    check_domain(args.network)
     service = Seller(args.root, args.address, LocalRPC(args.datadir, args.port), pause=args.pause)
     service.watch(lambda status: print(json.dumps(status, ensure_ascii=False), flush=True),
                   interval=args.interval, once=args.once)

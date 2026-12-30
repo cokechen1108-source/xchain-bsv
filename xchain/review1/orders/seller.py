@@ -1,10 +1,11 @@
-"""Private seller service for the isolated v4 fast network. 需独立专家审查。"""
+"""Private seller service for the isolated v4 fast and field networks. 需独立专家审查。"""
 from copy import deepcopy
 from decimal import Decimal
 import time
 
 from xchain.m2 import sdk
 from .ledger import Ledger, require
+from .network import node_identity
 
 NOTICE = '提前发出不等于保证到账'
 WARNING = '已到领款截止高度，尚未确认，可能与退款竞争。' + NOTICE
@@ -30,7 +31,7 @@ class Seller:
     initialize = staticmethod(Ledger.initialize)
 
     def __init__(self, root, wallet, rpc, pause=30):
-        require(sdk.network == 'xchain-pq-fast-v4', '仅限本机快测网第 4 版')
+        node_identity(rpc)
         require(type(pause) is int and 1 <= pause < 500_000_000, '暂停线错误')
         self.store = Ledger(root)
         self.wallet = None if isinstance(wallet, str) else wallet
@@ -45,9 +46,7 @@ class Seller:
         return row
 
     def _tip(self):
-        info = self.rpc('getblockchaininfo')
-        require(info['chain'] == sdk.network and self.rpc('getblockhash', 0) == sdk.genesis,
-                '节点网络或创世块不符')
+        info = node_identity(self.rpc)
         return info['blocks'], info['bestblockhash']
 
     def _before_lock(self, lock, plan):
@@ -69,6 +68,7 @@ class Seller:
 
     def prepare(self, lock_plan, refund_plan, buyer_share):
         """Return only the prescribed deferred refund. Never receive the signed parent."""
+        self._tip()  # Also pin cached replies to the current node.
         lock, plan, share = deepcopy((lock_plan, refund_plan, buyer_share))
         sdk.quote(lock)
         sdk.quote(plan)

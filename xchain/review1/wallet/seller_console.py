@@ -11,6 +11,7 @@ from xchain.m2 import sdk
 from xchain.review1.orders.__main__ import LocalRPC
 from xchain.review1.orders.ledger import Ledger, _exclusive, _private, encoded, require
 from xchain.review1.orders.seller import Seller
+from xchain.review1.orders.network import FIELD_NAME, check_domain, network_option, node_identity
 
 
 def load(path):
@@ -45,10 +46,13 @@ def process(service, action, path=None, output=None):
 def main():
     os.umask(0o077)
     warnings.simplefilter('error', GetPassWarning)
-    parser = argparse.ArgumentParser(description='仅限本机隔离快测币。提前发出不等于保证到账。')
+    parser = argparse.ArgumentParser(description='仅限本机快测或封闭网测试币。提前发出不等于保证到账。')
     parser.add_argument('--root',type=Path,required=True)
     modes = parser.add_subparsers(dest='action',required=True)
-    modes.add_parser('init')
+    network_option(parser)
+    init=modes.add_parser('init')
+    init.add_argument('--data',type=Path)
+    init.add_argument('--port',type=int)
     for mode in ('prepare','accept','checkout','watch'):
         cmd=modes.add_parser(mode)
         cmd.add_argument('--data',type=Path,required=True)
@@ -59,8 +63,11 @@ def main():
         if mode=='prepare':
             cmd.add_argument('--output',type=Path,required=True)
     args=parser.parse_args()
-    require(sys.stdin.isatty() and args.root.is_absolute() and sdk.network=='xchain-pq-fast-v4',
-            '限本机快测终端和绝对路径')
+    check_domain(args.network)
+    require(sys.stdin.isatty() and args.root.is_absolute(), '限本机终端和绝对路径')
+    if sdk.network==FIELD_NAME or args.data is not None or args.port is not None:
+        require(args.data is not None and args.port is not None, '请提供本机节点目录和端口')
+        node_identity(LocalRPC(args.data,args.port))
     path=args.root/'guard'/'seller.vault'
     if args.action=='init':
         password=getpass('设置独立测试口令，至少 12 字符 ')

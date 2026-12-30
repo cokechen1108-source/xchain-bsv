@@ -9,6 +9,7 @@ import secrets
 import stat
 
 from xchain.m2 import sdk
+from .network import check_domain
 
 
 def require(condition, message):
@@ -63,6 +64,7 @@ class Ledger:
     @staticmethod
     def initialize(root):
         """Never implicitly initialize a missing ledger on restart or restore."""
+        check_domain()
         path = Path(root).absolute()
         require(path.parent.resolve(strict=True) == path.parent, '卖家账本禁止软链接')
         path.mkdir(mode=0o700)
@@ -72,6 +74,7 @@ class Ledger:
         _sync(path.parent)
 
     def __init__(self, root):
+        check_domain()
         self.root = Path(root).absolute()
         self.guard = self.root / 'guard'
         self.orders = self.root / 'orders'
