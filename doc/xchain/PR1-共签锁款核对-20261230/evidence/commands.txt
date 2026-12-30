@@ -1,0 +1,25 @@
+从仓库根目录执行。以下均使用已有离线依赖和新的本机目录。不得指向用户钱包或真实节点。
+DAEMON 指向本仓库已核对的快测 bitcoind 正式构建。XCHAIN_DEPS 指向本地 OpenSSL 依赖。
+NODE_MODULES 指向离线 esbuild 和 noble 依赖。CHROME 指向隔离测试浏览器。
+Python 需要现有 Playwright。运行中若浏览器或签字失败，先停下留证，不自动重发。
+
+set -eu
+umask 077
+unset XCHAIN_FIELD_GENESIS XCHAIN_BENCH8336
+export NODE_PATH="$NODE_MODULES"
+T=xchain/tests/cosign-lock-20261230
+LAB="$(mktemp -d)"
+E="$(mktemp -d)"
+node xchain/m2/wallet/build.mjs "$NODE_MODULES" "$LAB/extension"
+/usr/bin/python3 -B "$T/wallet.py" --daemon "$DAEMON" --chrome "$CHROME" --extension "$LAB/extension" --scratch "$LAB" --out "$E/wallet.jsonl"
+/usr/bin/python3 -B "$T/scenarios.py" --daemon "$DAEMON" --scratch "$LAB" --out "$E/nodes.jsonl"
+/usr/bin/python3 -B "$T/verify.py" "$E" > "$E/verified.json"
+
+只读复查本次留档，无需启动节点或钱包。
+D=doc/xchain/PR1-共签锁款核对-20261230
+(cd "$D" && shasum -a 256 -c SHA256SUMS)
+/usr/bin/python3 -B xchain/tests/cosign-lock-20261230/verify.py "$D/evidence" | diff - "$D/evidence/verified.json"
+
+本次由操作员依次调用钱包、节点、复核入口。快测不做自然等待，候选区块以测试工具指定的单据构造。
+复核器针对本轮实际时序、普通池及未生效池快照，另跑遇到后台检查、不同策略或高度变化应保留差异。
+仅将退出前的测试数据保存在独立留档。节点临时目录和浏览器合成配置由上下文管理器关闭并清理。

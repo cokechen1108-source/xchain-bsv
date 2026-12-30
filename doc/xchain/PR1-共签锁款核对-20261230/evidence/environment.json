@@ -1,0 +1,43 @@
+{
+  "source": "6ee6f5daf79543b62f230d4f897e4bd0bf7be109",
+  "tool_commit": "c79fa557678046225be454be09b655b6337580a4",
+  "branch": "dev/minimal-pq-bsv",
+  "official": "0b0bc2eb0554f953aaade611cb7e0c1820b8785a",
+  "existing_release_checked_against": "6249d3a129601121bb16153b4da0d475ec26291a",
+  "node_source_diff": false,
+  "macOS": "26.5",
+  "arch": "arm64",
+  "python": "3.9.6",
+  "playwright": "1.60.0",
+  "node_js": "v22.23.2",
+  "browser": "148.0.7778.96",
+  "daemon_sha256": "2cd254f8bf681171d3590d788db1535995220fcac6f0849b38552a833e97ffd2",
+  "worker_sha256": "3ac1c6247a26133a3f0c3f293c63ef292bdf7d61b2924594508e190dc282ec87",
+  "utc8": {
+    "A-gate.md": "2026-12-30T12:03:40.507284+08:00",
+    "wallet.jsonl": "2026-12-30T12:04:50.167675+08:00",
+    "nodes.jsonl": "2026-12-30T12:06:32.823493+08:00",
+    "verified.json": "2026-12-30T12:08:15.996183+08:00"
+  },
+  "tools": {
+    "xchain/tests/cosign-lock-20261230/scenarios.py": "7d8d9d391f6aa3f19f0b28d15f44212c5d4f88851f086c0ba57c86468a505f02",
+    "xchain/tests/cosign-lock-20261230/verify.py": "de53b5209cff075798bcac6318d3a7393937905098f90d7c644afd98dba13b2a",
+    "xchain/tests/cosign-lock-20261230/wallet.py": "e1982210fb9c327b3a76538513c822dfc308d5cc1e752b77b456cceb62c81ab2"
+  },
+  "wallet_first_launch": {
+    "status": "Chrome SIGABRT before wallet creation",
+    "exit": 1,
+    "events": 0,
+    "signed": false
+  },
+  "wallet_fresh_profile_exit": 0,
+  "scenarios_exit": 0,
+  "offline_verifier_exit": 0,
+  "intermediate_warning": "Reducing -maxoutboundconnections from 8 to 0, because of system limitations",
+  "peer_count": 0,
+  "public_node_connections": 0,
+  "real_assets": false,
+  "stopped": true,
+  "utc8_note": "local completion times before export; final extra blank lines stripped from A-gate.md and commands.txt only",
+  "gate_original_sha256": "6e1803ff8acdf89aba0d3ecc9bd878c28dc81464a04dc295b9000fb9d4bcb217"
+}
