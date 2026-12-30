@@ -179,7 +179,7 @@ def run(root,browser,ext,rpc,wallet,control):
         source=reward(1)
         h=rpc('getblockcount')+1
         req=buyer_form(a,'pair',source,seller,10000000,h)
-        check(set(req)=={'lockPlan','refundPlan','buyerRefundShare'} and
+        check(set(req)=={'lockPlan','refundPlan','buyerRefundShare','pause'} and req['pause']==30 and
               not rpc('getrawmempool') and count(a.page)==3, 'no broadcast or signed parent')
         a.immediate(dict(op='pay',source=source,to=seller,amount=9999000,rate=2000),'ALREADY_SIGNED')
         a.page.reload()
