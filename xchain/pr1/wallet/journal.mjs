@@ -23,7 +23,7 @@ export function verifyInput(source, live) {
     live.confirmations>=(live.coinbase ? 500 : 1), 'UNCONFIRMED')
 }
 
-export async function verifyNode(source) {
+export async function verifyNode(source,includeTip=false) {
   const nonce=crypto.randomUUID()
   let data
   try {
@@ -39,6 +39,10 @@ export async function verifyNode(source) {
       Object.hasOwn(data,'source'))
   } catch { throw Error('NODE') }
   verifyInput(source,data.source)
+  if (includeTip) {
+    require(Number.isSafeInteger(data.source.tip) && data.source.tip>=0,'NODE')
+    return {confirmations:data.source.confirmations,tip:data.source.tip}
+  }
   return data.source.confirmations
 }
 
@@ -89,7 +93,43 @@ export async function openJournal(vault,password) {
   const seed=vault.seed
   const seedVault=await open(key,'seed',seed)
   require(seedVault.network===network && seedVault.version===1)
-  const entries=new Map()
+  const entries=new Map(), parents=new Map(), last=new Map()
+  // Only an encrypted, wallet-created pair can reserve a second input. Never
+  // key ordinary spends by the request id, payment sequence or origin.
+  function index(entry) {
+    const {op,source,result,details}=entry
+    const id=nameOf(source)
+    require(result && entry.origin && op===details.op && entry.origin===details.origin &&
+      nameOf(details.plan.source)===id)
+    let key=id
+    const parent=parents.get(id)
+    if (op==='pair') {
+      const child=nameOf(result.refundPlan.source)
+      require(!parent && child===result.transaction.txid+':0' &&
+        !parents.has(child) && !entries.has(child))
+      return {key,child}
+    }
+    if (parent) {
+      const ref=parent.result.refundPlan.source
+      require(ref.value===source.value && ref.address===source.address)
+      if(op==='sealed') {
+        require(entries.get(id)?.op==='offer')
+        key+='@sealed'
+      } else if(op==='cumulative') {
+        const {seller,outputs,kind,rate}=details.plan
+        require(entries.has(id+'@sealed') && kind===op && seller===parent.details.seller &&
+          rate===parent.details.plan.rate && outputs[0].address===seller &&
+          Number.isSafeInteger(outputs[0].value) && outputs[0].value>(last.get(id)??0),'ORDER')
+        return {key:id+'@'+outputs[0].value,order:id,amount:outputs[0].value}
+      } else require(op==='offer','ALREADY_SIGNED')
+    } else require(['pay','record','split','release'].includes(op))
+    return {key}
+  }
+  function insert(entry,{key,child,order,amount}) {
+    entries.set(key,entry)
+    if(child)parents.set(child,entry)
+    if(order)last.set(order,amount)
+  }
   let head=link(seed)
   // Reserve space for the encrypted seed and proof. Never grow an archive
   // beyond what the extension can import as a single JSON file.
@@ -100,12 +140,9 @@ export async function openJournal(vault,password) {
     archiveBytes+=item.length+3
     require(archiveBytes<=maxArchiveBytes,'STORAGE')
     const entry=await open(key,rowDomain(entries.size,head),item)
-    const id=nameOf(entry.source)
-    require(!entries.has(id) && entry.result && entry.origin &&
-      ['pay','record','split','release'].includes(entry.op) &&
-      entry.op===entry.details.op && entry.origin===entry.details.origin &&
-      nameOf(entry.details.plan.source)===id)
-    entries.set(id,entry)
+    const position=index(entry)
+    require(!entries.has(position.key))
+    insert(entry,position)
     head=link(item)
   }
   require(head===proof.head)
@@ -114,22 +151,32 @@ export async function openJournal(vault,password) {
     seedVault,
     count:()=>entries.size,
     get:source=>entries.get(nameOf(source)),
-    list:()=>Array.from(entries.values(),({op,source,origin})=>({op,origin,txid:source.txid,vout:source.vout})),
+    order(source) {
+      const id=nameOf(source)
+      return {parent:parents.get(id),offer:entries.get(id),sealed:entries.get(id+'@sealed'),
+        amount:last.get(id)??0}
+    },
+    saved:(source,amount)=>entries.get(nameOf(source)+(amount===undefined?'':'@'+amount)),
+    list:()=>Array.from(entries.values()).filter(e=>e.op!=='offer').map(({op,source,origin,details})=>({
+      op,origin,txid:source.txid,vout:source.vout,
+      amount:op==='cumulative'?details.plan.outputs[0].value:op==='sealed'?'sealed':undefined
+    })),
     async save(details,result,persist){
       const {op,origin,plan:{source}}=details
-      const id=nameOf(source)
       require(!writing,'BUSY')
-      require(!entries.has(id),'ALREADY_SIGNED')
+      const entry=structuredClone({op,origin,source,result,details})
+      const position=index(entry)
+      require(!entries.has(position.key),'ALREADY_SIGNED')
+      require(entries.size<100000,'STORAGE')
       writing=true
       try {
-        const entry=structuredClone({op,origin,source,result,details})
         const item=await seal(key,rowDomain(entries.size,head),entry)
         const nextBytes=archiveBytes+item.length+3
         require(item.length<=256*1024 && nextBytes<=maxArchiveBytes,'STORAGE')
         const count=entries.size+1, next=link(item)
         const proof=await seal(key,'header',{head:next,count})
         await persist({network,version:3,salt:hex(salt),seed,count,proof},item)
-        entries.set(id,entry)
+        insert(entry,position)
         archiveBytes=nextBytes
         head=next
       } finally {writing=false}

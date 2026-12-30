@@ -1,3 +1,4 @@
+import { showOrder } from '../../pr1/wallet/order-popup.mjs'
 const el=id=>document.getElementById(id)
 const token=location.hash.slice(1)
 const send=op=>chrome.runtime.sendMessage({op,token})
@@ -39,6 +40,8 @@ try {
     el('hint').textContent=(claim?'这是你的公开指控，需自行核实证据。':'')+
       '本次签署将花费手续费并授权以你的身份发布。公开后不可撤回，请核实内容和资金来源，勿披露隐私。'
     el('approve').textContent='确认签名并公开'
+  } else if(d.op==='pair'||d.op==='cumulative') {
+    showOrder(d,el,row,fmt)
   } else {
     const {source, outputs}=d.plan
     row('输入 · 测试币最小单位',fmt(source.value))
@@ -51,7 +54,7 @@ try {
       row((i===1&&d.op==='pay'?'退回本钱包':'收款方 '+(i+1))+' · '+fmt(out.value),out.address)
     }
     for (const pair of d.locks) {
-      el('caption').textContent='存入双方共同地址'
+      el('caption').textContent='存入双方共同地址（没有预签退款）'
       row('双方地址',pair.join('\n'))
     }
     row('交易体积与费率',fmt(d.quote.bytes)+' 字节 · 每千字节 '+fmt(d.quote.rate))

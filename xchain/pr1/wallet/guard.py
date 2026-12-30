@@ -17,7 +17,8 @@ def lookup(rpc, txid, vout):
     if not (type(txid) is str and re.fullmatch('[0-9a-f]{64}', txid)
             and type(vout) is int and 0 <= vout < 0xffffffff):
         raise ValueError('来源编号或序号无效')
-    if rpc('getblockhash', 0) != genesis or rpc('getblockchaininfo')['chain'] != network:
+    info = rpc('getblockchaininfo')
+    if rpc('getblockhash', 0) != genesis or info['chain'] != network:
         raise ValueError('可信节点与钱包网络不一致')
     item = rpc('gettxout', txid, vout, True)
     if item is None:
@@ -25,10 +26,11 @@ def lookup(rpc, txid, vout):
     amount = Decimal(str(item['value'])) * 100_000_000
     if not (amount == int(amount) and 0 < amount <= 2_100_000_000_000_000):
         raise ValueError('来源金额无效')
-    if item['bestblock'] != rpc('getbestblockhash'):
+    tip = info['blocks']
+    if not info['bestblockhash'] == item['bestblock'] == rpc('getbestblockhash'):
         raise ValueError('查询时链头已改变，请重新核账')
     return dict(txid=txid, vout=vout, script=item['scriptPubKey']['hex'], value=int(amount),
-                coinbase=item['coinbase'], confirmations=item['confirmations'])
+                coinbase=item['coinbase'], confirmations=item['confirmations'], tip=tip)
 
 
 @contextmanager

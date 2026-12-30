@@ -6,6 +6,7 @@ import {
 } from '../../m2/sdk/sdk.mjs'
 import { createJournal, openJournal, verifyNode } from './journal.mjs'
 import { append, readArchive, stage } from './storage.mjs'
+import { orderDetails, verifyOrder, reserve, resume, sealRefund } from './orders.mjs'
 import { activate } from './checkpoint.mjs'
 
 // Only for reading an authenticated historic journal entry. Never convert
@@ -51,6 +52,8 @@ export function install(xcai) {
   function present(origin, r, account) {
     const {op, source, to, amount, rate} = r
     const keys={connect:[],recover:['source','step'],signMessage:['message'],record:['source','record','rate'],pay:['source','to','amount','rate'],
+                pair:['source','seller','amount','rate','expectedHeight','margin','pause'],
+                cumulative:['source','seller','amount','rate'],
                 release:['source','to','rate','share'],split:['source','rate','share']}
     need(Object.hasOwn(keys,op) && Object.keys(r).every(k=>['id','network','op',...keys[op]].includes(k)))
     const details = {origin, op, address:account.address}
@@ -81,6 +84,7 @@ export function install(xcai) {
       need(!/[\p{Cf}\u2028\u2029]/u.test(JSON.stringify(r.record.content)))
       return {...details,plan:{source,rate},record:r.record,quote:cost}
     }
+    if (op==='pair'||op==='cumulative') return orderDetails(details,r,journal)
     need(['pay','release','split'].includes(op))
     need(Object.keys(source).sort().join() === 'address,txid,value,vout')
     const owners = members(source.address)
@@ -100,9 +104,11 @@ export function install(xcai) {
   }
   async function verify(d) {
     if (d.op==='connect') return
-    if (d.plan) {
+    if (d.op==='pair'||d.op==='cumulative') {
+      d.confirmations=await verifyOrder(d,journal)
+    } else if (d.plan) {
       const source=d.plan.source
-      if (!d.recovery) need(!journal.get(source), 'ALREADY_SIGNED')
+      if (!d.recovery) need(!journal.get(source) && !journal.order(source).parent, 'ALREADY_SIGNED')
       d.confirmations=await verifyNode(d.recovery ? originalSource(source) : source)
     }
     if (!d.recovery) await checkpoint.writable()
@@ -132,6 +138,12 @@ export function install(xcai) {
     p.timer=setTimeout(()=>finish(p,fail('CLOSED')),90000)
     launch(p).catch(error=>finish(p,fail(errorCode(error))))
   }
+  function writer(validate) {
+    return (d,result)=>journal.save(d,result,async (vault,item)=>{
+      validate()
+      try {await append(checkpoint,bank,vault,item)} catch {throw Error('STORAGE')}
+    })
+  }
   async function authorize(p) {
     await verify(p.details)
     ensure(p)
@@ -140,6 +152,11 @@ export function install(xcai) {
     if (d.op==='connect') result={address:p.account.address}
     else if (d.op==='signMessage') result=signMessage(p.account,d.origin,d.message)
     else if (d.recovery) result=journal.get(d.plan.source).result
+    else if (d.op==='pair') {
+      busy=true
+      try { result=await reserve(d,p.account,journal,writer(()=>ensure(p))) }
+      finally { busy=false }
+    }
     else if (d.op==='record') {
       const {source,rate}=d.plan
       need(author?.address===p.account.address)
@@ -154,15 +171,12 @@ export function install(xcai) {
       const transaction=complete ? combine(d.plan,prior?[prior,share]:[share]) : null
       result={share,plan:d.plan,transaction}
     }
-    if (d.plan && !d.recovery) {
+    if (d.plan && !d.recovery && d.op!=='pair') {
       ensure(p)
       // Persist first. Closing the caller before the reply must not lose a half-signature.
       busy=true
       try {
-        await journal.save(d,result,async (vault,item)=>{
-          ensure(p)
-          try {await append(checkpoint,bank,vault,item)} catch {throw Error('STORAGE')}
-        })
+        await writer(()=>ensure(p))(d,result)
       } finally {busy=false}
     }
     ensure(p)
@@ -190,18 +204,31 @@ export function install(xcai) {
         .finally(()=>{busy=false})
     }
     if (r.op==='list') {current();return {items:journal.list()}}
-    if (r.op==='retrieve') {
+    if (r.op==='retrieve'||r.op==='sealRefund') {
       const a=current()
-      const entry=journal.get(r.source)
-      need(entry && !busy && !pending,'MISSING')
-      return verifyNode(originalSource(entry.source)).then(()=>{
-        need(a===current(),'LOCKED')
+      need(!busy && !pending,'BUSY')
+      busy=true
+      const validate=()=>need(a===current(),'LOCKED')
+      return (async()=>{
+        if(r.op==='sealRefund'){
+          need(JSON.stringify(r.response).length<=40000,'REFUND')
+          await checkpoint.writable()
+          return sealRefund(r.response,a,journal,writer(validate))
+        }
+        const entry=journal.saved(r.source,r.amount)
+        need(entry && entry.op!=='offer','MISSING')
+        await verifyNode(originalSource(entry.source))
+        validate()
+        if(entry.op==='pair'){
+          await checkpoint.writable()
+          return resume(entry,a,journal,writer(validate))
+        }
         return entry.result
-      })
+      })().finally(()=>{busy=false})
     }
     if (r.op==='joint') return {address:jointAddress(current().address,r.other)}
     if (r.op==='request') {
-      need(['pay','release','split'].includes(r.request?.op))
+      need(['pay','release','split','pair','cumulative'].includes(r.request?.op))
       start(r.request,sender,reply,'钱包内操作')
       return null
     }
@@ -241,7 +268,7 @@ export function install(xcai) {
     })()
   }
   function errorCode(error) {
-    return ['DUST','LOCKED','BUSY','ALREADY_SIGNED','CLOSED','SPENT','NODE','UNCONFIRMED',
+    return ['ORDER','REFUND','HEIGHT','PAUSED','DUST','LOCKED','BUSY','ALREADY_SIGNED','CLOSED','SPENT','NODE','UNCONFIRMED',
             'MISMATCH','MISSING','STORAGE','SEED_ONLY','INVALID_TARGET','OLD_BACKUP','UNVERIFIED'].includes(error.message)?error.message:'INVALID'
   }
   chrome.runtime.onMessageExternal.addListener((r,sender,reply)=>{

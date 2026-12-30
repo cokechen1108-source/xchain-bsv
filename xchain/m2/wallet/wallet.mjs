@@ -8,6 +8,10 @@ const rpc=async msg=>{
 }
 let screen='create', signed, exported
 const explain=e=>({
+  ORDER:'订单不匹配或付款没有增加。请核对锁款、卖家、费率和上一笔累计金额。',
+  HEIGHT:'预计锁款高度已变化。请核对本机当前高度后重新确认。',
+  PAUSED:'退款剩余窗口不足或领款已截止，请暂停交付。',
+  REFUND:'退款单不匹配、签名错误或该单已保存。请核对原始记录，不要重新签署。',
   DUST:'收款和找零都须至少 10 个最小单位。请调整金额，本次没有签字或增加手续费。',
   UNVERIFIED:'本机无法证明备份最新，保持只读。请核对独立留存的最新签字序号和完整历史指纹。',
   OLD_BACKUP:'备份早于本机记录或签字历史不一致，停止恢复和签字。请保留原件核对。',
@@ -46,6 +50,7 @@ function screenFor(mode,address='',readonly=false) {
     el('journal').hidden=true
     el('logstatus').textContent=''
     el('send').reset()
+    el('refundFile').value=''
     el('result').hidden=true
     el('review').hidden=false
     el('transaction').textContent=el('feedback').textContent=''
@@ -129,11 +134,11 @@ el('history').onclick=async()=>{
   el('journal').hidden=true
   try {
     const {items}=await rpc({op:'list'})
-    const title={pay:'付款',record:'公开记录',release:'共同放款',split:'共同平分'}
-    for(const {op,txid,vout,origin} of items.reverse()){
+    const title={pair:'共签锁款或退款请求',sealed:'完整退款单',cumulative:'累计付款单',pay:'付款',record:'公开记录',release:'共同放款',split:'共同平分'}
+    for(const {op,txid,vout,origin,amount} of items.reverse()){
       const option=document.createElement('option')
-      option.value=JSON.stringify({txid,vout})
-      option.textContent=title[op]+' · '+origin+' · '+txid+' #'+vout
+      option.value=JSON.stringify({txid,vout,amount})
+      option.textContent=title[op]+(op==='cumulative'?' '+amount:'')+' · '+origin+' · '+txid+' #'+vout
       el('saved').append(option)
     }
     el('journal').hidden=!items.length
@@ -143,18 +148,23 @@ el('history').onclick=async()=>{
 el('retrieve').onclick=async()=>{
   el('retrieve').disabled=true
   try {
-    const source=JSON.parse(el('saved').value)
-    const original=await rpc({op:'retrieve',source})
+    const {amount,...source}=JSON.parse(el('saved').value)
+    const original=await rpc({op:'retrieve',source,amount})
     save(original,'xchain-pq-original')
-    el('logstatus').textContent='已导出原始签署结果。未重新签字，未广播。'
+    el('logstatus').textContent=original.buyerRefundShare?'仅导出退款请求。未释放锁款原文。':'已导出原始签署结果。未重新签字，未广播。'
   } catch(e) {el('logstatus').textContent=explain(e)}
   finally {el('retrieve').disabled=false}
 }
 const mode=()=>el('mode').value
 function modeChange(){
-  const funding=['pay','joint'].includes(mode())
+  const funding=['pay','joint','pair','cumulative'].includes(mode())
+  const pair=mode()==='pair'
+  el('terms').hidden=el('terms').disabled=!pair
+  el('warning').textContent=pair?'一次确认两份单据。先交给卖家退款请求，收到有效退款单后才可导出锁款。':
+    mode()==='cumulative'?'输入已确认的共同锁款和累计总额，不能填写本次增量。提前发出不等于保证到账。':
+    '普通共同存款没有预签退款。一方一直不签，资金可能永久锁定。'
   el('peerbox').hidden=el('warning').hidden=mode()==='pay'
-  el('tobox').hidden=['joint','split'].includes(mode())
+  el('tobox').hidden=['joint','split','pair','cumulative'].includes(mode())
   el('amountbox').hidden=!funding
   el('sharebox').hidden=funding
   el('to').required=!el('tobox').hidden
@@ -176,27 +186,45 @@ el('send').onsubmit=async e=>{
     const both=mode()==='pay'?null:(await rpc({op:'joint',other:val('other')})).address
     const op=mode()==='joint'?'pay':mode()
     const source={txid:val('txid'),vout:Number(val('vout')),value:Number(val('value')),
-                  address:op==='pay'?one:both}
+                  address:op==='pay'||op==='pair'?one:both}
     const r={network,op,id:crypto.randomUUID(),source,rate:Number(val('rate'))}
-    if (op!=='split') r.to=mode()==='joint'?both:val('to')
-    if (op==='pay') r.amount=Number(val('amount'))
+    if (['pair','cumulative'].includes(op)) r.seller=val('other')
+    else if (op!=='split') r.to=mode()==='joint'?both:val('to')
+    if (op==='pair') Object.assign(r,{expectedHeight:Number(val('height')),margin:Number(val('margin')),pause:Number(val('pause'))})
+    if (['pay','pair','cumulative'].includes(op)) r.amount=Number(val('amount'))
     else if (val('share')) {
       const part=JSON.parse(val('share'))
       r.share=part.share??part
     }
     signed=await rpc({op:'request',request:r})
     el('review').hidden=true
-    el('outcome').textContent=signed.transaction?'已签署，尚未广播':'请将部分签名交给另一方'
-    el('transaction').textContent=signed.transaction?.txid||'双方必须核对同一来源、金额、费率和去向。'
+    el('outcome').textContent=signed.buyerRefundShare?'锁款原文已封存。仅将退款请求交给卖家':signed.transaction?'已签署，尚未广播':'请将部分签名交给另一方'
+    el('transaction').textContent=signed.transaction?.txid||signed.refundPlan?.source.txid||'双方必须核对同一来源、金额、费率和去向。'
     el('result').hidden=false
     notice('签字已保存，请立即导出最新完整备份，另存最新独立回执并作废旧备份。')
   } catch(e) {
     el('feedback').textContent=explain(e)
   } finally { el('review').disabled=false }
 }
+el('seal').onclick=async()=>{
+  const file=el('refundFile').files[0]
+  el('seal').disabled=true
+  el('feedback').textContent=''
+  el('result').hidden=true
+  signed=undefined
+  try {
+    if(!file || file.size>40000)throw Error('REFUND')
+    signed=await rpc({op:'sealRefund',response:JSON.parse(await file.text())})
+    el('outcome').textContent='退款单已验签、已保存。仅在本机提交原始锁款'
+    el('transaction').textContent=signed.transaction.txid
+    el('result').hidden=false
+    el('feedback').textContent='请先保存最新完整备份及独立回执。原文和退款单仅供自己保管。'
+  } catch(e){el('feedback').textContent=explain(e)}
+  finally {el('seal').disabled=false;el('refundFile').value='';el('review').hidden=false}
+}
 el('download').onclick=()=>{
   if (signed) {
-    save(signed,'xchain-pq-signed')
+    save(signed,signed.buyerRefundShare?'xchain-refund-request':signed.refund?'xchain-sealed-pair':'xchain-pq-signed')
     el('review').hidden=false
   }
 }

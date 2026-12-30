@@ -1,0 +1,62 @@
+# 共签订单的本机操作与复验
+
+**私链未验收，禁止合并。资金、钥匙、签字、脚本、恢复和原文提交均需独立专家审查。** 仅限第 4 版快测网，测试币无价值。买卖双方使用不同的临时身份。普通共同存款没有预签退款，不能替代共签订单。
+
+## 启动和核账
+
+依照 [M2](../../m2/wallet/README.md) 或 [M4](../../m4/wallet/README.md) 构建扩展，在空白浏览器配置加载。仅钱包内页提供订单功能。先核对完全隔离的本机快测节点与创世指纹。以下示例从仓库根目录运行，使用支持 ML-DSA-44 的 OpenSSL。令 DATA 指向仅本账号可读的快测节点绝对目录，PORT 为本机管理端口，EXT_ID 为刚加载的扩展编号。只读代理固定在 127.0.0.1 的 39568 端口，每次仅允许这一个扩展。停止时按 Ctrl+C。
+
+```sh
+umask 077
+python3 -B - "$DATA" "$PORT" "$EXT_ID" <<'PY'
+import signal,sys
+from xchain.m3.local import LocalNode
+from xchain.pr1.wallet.guard import guard
+with guard(LocalNode(sys.argv[1],int(sys.argv[2])),sys.argv[3]):
+    signal.pause()
+PY
+```
+
+## 一份锁款原文，分两次交接
+
+1. 卖家先按[卖家手册](../orders/README.md)初始化私有账本并运行解锁的监控。买家选择「共签订单 · 一起签锁款和退款」，填写已确认的单签来源、卖家地址、总额、费率和当前高度加一。奖励要求 500 次确认。余量默认 6 块，暂停线默认 30 块，双方事先约定同一参数。卖家各命令的 `--pause` 须一致。
+2. 核对独立弹窗中的锁款、手续费、最早可退款块和退回自己的净额。一次确认只授权这组锁款和对应退款。先签锁款并加密落盘，再签固定退款。仅交给卖家 `xchain-refund-request.json`。里面有计划、交易号和买家的退款签字，不含锁款原文或锁款签字。
+3. 卖家运行 `prepare`。买家展开「收到卖家签好的完整退款单」，导入回复并验签。钱包核对锁款引用、签字、退款去向、金额、费率、版本、标记和高度，保存成功才允许导出 `xchain-sealed-pair.json`。这份文件只归买家保管，不能发给卖家。每步更新加密备份和回执。
+4. 买家核对本机状态后用下方 `lock` 命令提交原始锁款。程序只原样发送经双方退款保护的交易。先查是否已进池或进块，若结果未知则停止并核账。锁款块算首次确认，达到 6 次后，选择「新增累计付款单」，来源填共同锁款第 0 个输出，收款人和费率必须相同。填累计总额，每次均需确认。收款和找零至少 10 个最小单位，过小会拒绝，不会自动加费。
+5. 每份累计付款文件仅给卖家运行 `accept`。卖家按实际入块高度更新剩余时间。低于暂停线就停止交付。结账、监控、掉线恢复见卖家手册。卖家已签的旧单不能靠新序号作废。**提前发出不等于保证到账。**
+6. 若锁款仍未花费，最早退款块为预计高度加余量再加 37。程序核验退款单及已确认的共同输出，下一块达到最早高度才允许 `refund`。条件满足也可能有冲突，最终以链上确认和实际收款为准。
+
+```sh
+python3 -B -m xchain.review1.wallet.relay lock "$PAIR" --data "$DATA" --port "$PORT"
+# 只有到期且该锁款仍未花费时才使用。REFUND 可以是钱包取回的完整退款单或本人的订单包
+python3 -B -m xchain.review1.wallet.relay refund "$REFUND" --data "$DATA" --port "$PORT"
+```
+
+## 中断和恢复
+
+- 刷新、超时、重启均从「查看已签记录」取回。锁款已保存但退款请求尚未存好时，仅继续原确认授权的退款步骤。未验收卖家退款时只导出退款请求。双方退款已保存且输入未花费时才取回完整订单包。锁款确认后可凭仍未花费的共同输出，独立取回已签退款单，无须再找卖家或重签。
+- 加费不能改原计划。必须先通过独立核账确认原资金来源已由另一笔有效交易花掉、旧锁款不可能成立，然后使用新的已确认来源成对签署。本工具不提供强行解锁、删除记录或冲突加费操作。若来源无法另行处置，停止并人工复核。
+- 每次更新后下载加密备份，点「另存独立回执」并分开保管。更换设备后，须从独立回执手输最新序号和完整 64 位指纹。不能从正在恢复的备份计算。无法独立确认时保持只读。没有硬件防回滚，备份和回执共同回退仍可能无法识别。旧版扩展不认识新增订单记录，不得降级使用。
+- 卖家账本不能与其他实例共用测试身份。订单原文、签字、备份、凭据和浏览器目录不进入公开日志。
+
+## 复验
+
+在独立目录指定 LAB、TMPDIR、E，分别放测试构建、临时数据与脱敏输出。使用本机依赖 NODE_MODULES、XCHAIN_DEPS、Chrome for Testing 的 CHROME、带 Playwright 的 Python 3 和本轮 DAEMON。两版顺序运行，避免争用端口。下列脚本只用测试身份，终端口令交互与写入故障分别采用模拟输入和故障注入。
+
+```sh
+set -eu
+umask 077
+unset XCHAIN_FIELD_GENESIS XCHAIN_BENCH8336
+export NODE_PATH="$NODE_MODULES" LAB TMPDIR E CHROME DAEMON XCHAIN_DEPS
+for VARIANT in m2 m4; do
+  export VARIANT EXTENSION="$LAB/$VARIANT"
+  node "xchain/$VARIANT/wallet/build.mjs" "$NODE_MODULES" "$EXTENSION"
+  if [ "$VARIANT" = m4 ]; then export DELAY=1; else export DELAY=0; fi
+  python3 -B -m xchain.review1.wallet.acceptance
+done
+python3 -B -m xchain.review1.wallet.test_console
+"$NODE_PATH/esbuild/bin/esbuild" xchain/review1/wallet/faults.mjs --platform=node --bundle --format=esm --outfile="$LAB/faults.mjs"
+node "$LAB/faults.mjs"
+```
+
+另见[原有浏览器回归](../../pr1/wallet/README.md)与[旧备份兼容回归](../../round6/backup.md)。工单中的测试币数量均以最小单位记录。

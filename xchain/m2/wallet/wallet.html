@@ -33,7 +33,9 @@
     <p>签字前由钱包独立核账。钱包不广播，签后须在本地节点另行提交。金额均为测试币最小单位。</p>
     <form id="send">
       <label>用途<select id="mode">
-        <option value="pay">直接付款</option><option value="joint">存入双方共同地址</option>
+        <option value="pay">直接付款</option><option value="pair">共签订单 · 一起签锁款和退款</option>
+        <option value="cumulative">共签订单 · 新增累计付款单</option>
+        <option value="joint">普通共同存款（没有预签退款）</option>
         <option value="release">双方同意放款</option><option value="split">双方同意平分</option>
       </select></label>
       <label>来源交易编号<input id="txid" maxlength="64" pattern="[0-9a-f]{64}" required></label>
@@ -43,10 +45,21 @@
       <label id="tobox">收款地址<input id="to"></label>
       <label id="amountbox">付款金额<input id="amount" type="number" min="1"></label>
       <label>打包费率（每千字节）<input id="rate" type="number" min="1" value="1000" required></label>
+      <fieldset id="terms" hidden disabled>
+        <legend>退款窗口（按块计）</legend>
+        <label>预计锁款高度（本机当前高度加一）<input id="height" type="number" min="1" required></label>
+        <div class="grid"><label>余量<input id="margin" type="number" min="0" value="6" required></label>
+        <label>暂停线<input id="pause" type="number" min="1" value="30" required></label></div>
+      </fieldset>
       <label id="sharebox" hidden>对方的部分签名（可选）<textarea id="share" rows="2" maxlength="12000" placeholder="贴入对方导出的签署结果"></textarea></label>
       <p id="warning" class="warning" hidden>双方都同意才可花费。一方一直不签，资金可能永久锁定。</p>
       <button id="review" type="submit">核对并签署</button>
     </form>
+    <details id="sellerReply"><summary>收到卖家签好的完整退款单</summary>
+      <p>导入对应的退款单，钱包会核对原文、退款高度和双方签字。保存成功后才可导出锁款原文。签后不改费重签。</p>
+      <label>卖家返回的退款文件<input type="file" id="refundFile" accept=".json"></label>
+      <button id="seal">验签并保存退款单</button>
+    </details>
     <div id="result" hidden><h2 id="outcome"></h2><output id="transaction"></output>
       <p class="warning">请保存本次签署结果并更新加密备份。未花费时可从原文记录取回同一份签名，旧备份不含晚于备份的签名。</p>
       <button id="download">保存签署结果</button>

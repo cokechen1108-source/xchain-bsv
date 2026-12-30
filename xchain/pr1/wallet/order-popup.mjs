@@ -1,0 +1,28 @@
+export function showOrder(d,el,row,fmt) {
+  const pair=d.op==='pair'
+  const {source,outputs,rate}=d.plan
+  el('caption').textContent=pair?'一起确认锁款与延时退款':'确认新的累计付款总额'
+  row('资金来源',source.txid+' #'+source.vout)
+  row('输入 · 测试币最小单位',fmt(source.value))
+  row('卖家',d.seller)
+  row('共同地址',pair?outputs[0].address:source.address)
+  if(!pair) {
+    row('锁款所在高度',d.height)
+    row('上次累计金额',fmt(d.prior))
+    row('本次增加',fmt(outputs[0].value-d.prior))
+    row('距最早退款还有',d.remaining+' 块')
+  }
+  row(pair?'锁款金额':'本次累计支付给卖家',fmt(outputs[0].value))
+  if(outputs.length>1)row('退回本钱包',fmt(outputs[1].value))
+  row('每千字节费率',fmt(rate))
+  row('合计手续费',fmt(d.quote.fee))
+  if(pair){
+    row('预计锁款高度 / 余量 / 暂停线',[d.expectedHeight,d.margin,d.pause].join(' / '))
+    row('退款手续费',fmt(d.refundFee))
+    row('退回本钱包的净额',fmt(d.refundNet))
+  }
+  row('最早可退款区块',d.earliest)
+  el('hint').textContent=pair?'先封存锁款，再签退款。只将退款请求发送给卖家。收到完整有效的退款后才能提交原锁款。':
+    '旧付款单不会自动作废。只确认本次累计总额。提前发出不等于保证到账。'
+  el('approve').textContent=pair?'同意一起签署':'同意本笔累计金额'
+}
