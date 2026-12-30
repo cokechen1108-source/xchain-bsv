@@ -55,6 +55,8 @@ export async function verifyOrder(d,journal) {
 // Called under the same writer lock as normal approvals. Crash between the
 // two appends leaves a non-exportable parent and an authorized refund intent.
 export async function reserve(d,account,journal,save) {
+  need(!journal.incomplete,'INCOMPLETE')
+  need(!journal.get(d.plan.source) && !journal.order(d.plan.source).parent,'ALREADY_SIGNED')
   const share=signPlan(account,d.plan)
   const transaction=combine(d.plan,[share])
   const refundPlan=refundFor(d,transaction.txid)
@@ -63,6 +65,7 @@ export async function reserve(d,account,journal,save) {
 }
 
 export async function resume(parent,account,journal,save) {
+  need(!journal.incomplete && !parent.result.withheld,'INCOMPLETE')
   const {details:d,result:{refundPlan:plan,transaction}}=parent
   const {offer,sealed}=journal.order(plan.source)
   if (sealed) return {transaction,lockShare:parent.result.share,refund:sealed.result,lockPlan:d.plan,pause:d.pause}
@@ -74,6 +77,7 @@ export async function resume(parent,account,journal,save) {
 }
 
 export async function sealRefund(response,account,journal,save) {
+  need(!journal.incomplete,'INCOMPLETE')
   const {plan,shares,transaction}=response
   const {parent,offer,sealed}=journal.order(plan.source)
   need(parent && offer && !sealed && parent.details.address===account.address,'REFUND')

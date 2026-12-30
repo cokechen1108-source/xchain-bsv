@@ -5,7 +5,7 @@ import {
   verifyMessage, verifyShare
 } from '../../m2/sdk/sdk.mjs'
 import { createJournal, openJournal, verifyNode } from './journal.mjs'
-import { append, readArchive, stage } from './storage.mjs'
+import { append, readArchive, readPages, stage } from './storage.mjs'
 import { orderDetails, verifyOrder, reserve, resume, sealRefund } from './orders.mjs'
 import { activate } from './checkpoint.mjs'
 
@@ -21,7 +21,7 @@ export function install(xcai) {
   const fail = code => ({ok:false,code})
   const ok = result => ({ok:true,result})
   const need = (v,code='INVALID') => { if (!v) throw new Error(code) }
-  let account, author, journal, bank, checkpoint, pending, deadline=0, busy=false
+  let account, author, journal, bank, checkpoint, pending, download, deadline=0, busy=false
   chrome.action.onClicked.addListener(() => chrome.tabs.create({url:app}))
 
   function finish(p, response) {
@@ -35,7 +35,7 @@ export function install(xcai) {
     if (pending) finish(pending,fail('LOCKED'))
     if (account) destroyWallet(account)
     if (author) xcai.destroyWallet(author)
-    account = author = journal = bank = checkpoint = undefined
+    account = author = journal = bank = checkpoint = download = undefined
   }
   function checkLock() {
     if (account && Date.now() >= deadline) lock()
@@ -131,6 +131,7 @@ export function install(xcai) {
     need(r && typeof r.op==='string' && r.network===network && typeof r.id==='string' &&
          /^[a-zA-Z0-9_-]{12,64}$/.test(r.id) && JSON.stringify(r).length<=24000)
     const a=current()
+    if (journal.incomplete && !['connect','recover'].includes(r.op))throw Error('INCOMPLETE')
     const details=present(origin,r,a)
     const p={details,request:r,reply,account:a,tabId:sender.tab.id,
              ends:Date.now()+90000,token:crypto.randomUUID()}
@@ -141,6 +142,7 @@ export function install(xcai) {
   function writer(validate) {
     return (d,result)=>journal.save(d,result,async (vault,item)=>{
       validate()
+      download=undefined
       try {await append(checkpoint,bank,vault,item)} catch {throw Error('STORAGE')}
     })
   }
@@ -183,11 +185,40 @@ export function install(xcai) {
     renew()
     finish(p,ok(result))
   }
+  async function backup(r) {
+    const owner=current()
+    const receipt=await checkpoint.receipt()
+    const {vault}=await local.get('vault')
+    need(owner===current() && vault.bank===bank && vault.count===journal.count(),'OLD_BACKUP')
+    const stamp=bank+'/'+vault.proof
+    if (r.op==='backupStatus') {
+      need(r.stamp===stamp,'OLD_BACKUP')
+      return {}
+    }
+    if (r.op==='backup') {
+      download=undefined
+      if (!journal.hasUnsealed())return {vault,receipt,stamp}
+      const token=crypto.randomUUID()
+      download={token,stamp,offset:0,pages:journal.filteredBackup(readPages(local,vault))}
+      return {token}
+    }
+    const stream=download
+    need(stream && stream.stamp===stamp && r.token===stream.token &&
+      r.offset===stream.offset,'OLD_BACKUP')
+    const {value,done}=await stream.pages.next()
+    need(owner===current() && stream===download,'OLD_BACKUP')
+    if (!done) {
+      stream.offset+=value.length
+      return {records:value}
+    }
+    download=undefined
+    return {header:value.header,receipt:{...receipt,fingerprint:value.fingerprint},stamp}
+  }
   function dashboard(r, sender, reply) {
     if (r.op==='state') {
       checkLock()
       return local.get('vault').then(({vault})=>({saved:!!vault,address:account?.address,
-        readonly:checkpoint?.readonly()}))
+        readonly:checkpoint?.readonly(),incomplete:journal?.incomplete}))
     }
     if (r.op==='confirmLatest'){
       current()
@@ -196,12 +227,11 @@ export function install(xcai) {
       return checkpoint.confirm(r.serial,r.fingerprint,r.acknowledged).then(()=>({confirmed:true})).finally(()=>{busy=false})
     }
     if (r.op==='lock') { need(!busy,'BUSY'); lock(); return {} }
-    if (r.op==='backup') {
+    if (['backup','backupPage','backupStatus'].includes(r.op)) {
       current()
       need(!busy && !pending,'BUSY')
       busy=true
-      return checkpoint.receipt().then(async receipt=>({...await local.get('vault'),receipt}))
-        .finally(()=>{busy=false})
+      return backup(r).finally(()=>{busy=false})
     }
     if (r.op==='list') {current();return {items:journal.list()}}
     if (r.op==='retrieve'||r.op==='sealRefund') {
@@ -217,6 +247,7 @@ export function install(xcai) {
         }
         const entry=journal.saved(r.source,r.amount)
         need(entry && entry.op!=='offer','MISSING')
+        need(!entry.result.withheld,'INCOMPLETE')
         await verifyNode(originalSource(entry.source))
         validate()
         if(entry.op==='pair'){
@@ -253,13 +284,13 @@ export function install(xcai) {
           identity=await xcai.restoreWallet(log.seedVault,r.password)
           need(identity.publicKey===candidate.publicKey && identity.address===candidate.address)
         }
-        checkpoint=await activate(local,encrypted,archive,candidate,r.op==='create')
+        checkpoint=await activate(local,encrypted,archive,candidate,r.op==='create',log.incomplete)
         account=candidate
         bank=encrypted.bank
         author=identity
         journal=log
         renew()
-        return {address:account.address,readonly:checkpoint.readonly()}
+        return {address:account.address,readonly:checkpoint.readonly(),incomplete:log.incomplete}
       } finally {
         if (candidate && candidate!==account) destroyWallet(candidate)
         if (identity && identity!==author) xcai.destroyWallet(identity)
@@ -268,7 +299,7 @@ export function install(xcai) {
     })()
   }
   function errorCode(error) {
-    return ['ORDER','REFUND','HEIGHT','PAUSED','DUST','LOCKED','BUSY','ALREADY_SIGNED','CLOSED','SPENT','NODE','UNCONFIRMED',
+    return ['ORDER','REFUND','HEIGHT','PAUSED','DUST','LOCKED','BUSY','ALREADY_SIGNED','CLOSED','SPENT','NODE','UNCONFIRMED','INCOMPLETE',
             'MISMATCH','MISSING','STORAGE','SEED_ONLY','INVALID_TARGET','OLD_BACKUP','UNVERIFIED'].includes(error.message)?error.message:'INVALID'
   }
   chrome.runtime.onMessageExternal.addListener((r,sender,reply)=>{

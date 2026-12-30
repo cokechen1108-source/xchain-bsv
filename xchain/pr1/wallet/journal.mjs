@@ -94,6 +94,7 @@ export async function openJournal(vault,password) {
   const seedVault=await open(key,'seed',seed)
   require(seedVault.network===network && seedVault.version===1)
   const entries=new Map(), parents=new Map(), last=new Map()
+  let incomplete=false
   // Only an encrypted, wallet-created pair can reserve a second input. Never
   // key ordinary spends by the request id, payment sequence or origin.
   function index(entry) {
@@ -105,7 +106,15 @@ export async function openJournal(vault,password) {
     const parent=parents.get(id)
     if (op==='pair') {
       const child=nameOf(result.refundPlan.source)
-      require(!parent && child===result.transaction.txid+':0' &&
+      if (result.withheld===true) {
+        // Keep the original outpoints reserved. Older readers require a
+        // transaction here and must reject this non-signing archive.
+        require(Object.keys(result).sort().join()==='lockId,refundPlan,withheld')
+      } else {
+        require(result.withheld===undefined && result.transaction.hex && result.share.signature)
+      }
+      const lockId=result.withheld ? result.lockId : result.transaction.txid
+      require(!parent && child===lockId+':0' &&
         !parents.has(child) && !entries.has(child))
       return {key,child}
     }
@@ -113,7 +122,7 @@ export async function openJournal(vault,password) {
       const ref=parent.result.refundPlan.source
       require(ref.value===source.value && ref.address===source.address)
       if(op==='sealed') {
-        require(entries.get(id)?.op==='offer')
+        require(!parent.result.withheld && entries.get(id)?.op==='offer')
         key+='@sealed'
       } else if(op==='cumulative') {
         const {seller,outputs,kind,rate}=details.plan
@@ -127,7 +136,10 @@ export async function openJournal(vault,password) {
   }
   function insert(entry,{key,child,order,amount}) {
     entries.set(key,entry)
-    if(child)parents.set(child,entry)
+    if(child) {
+      parents.set(child,entry)
+      if(entry.result.withheld)incomplete=true
+    }
     if(order)last.set(order,amount)
   }
   let head=link(seed)
@@ -147,8 +159,44 @@ export async function openJournal(vault,password) {
   }
   require(head===proof.head)
   let writing=false
+
+  const unsealed=entry=>entry.op==='pair' &&
+    !entries.has(nameOf(entry.result.refundPlan.source)+'@sealed')
+  // Never rewrite the active bank. Authenticate the original stream and
+  // preserve its prefix. From the first omitted parent onward every AAD
+  // must bind the preceding *downloaded* ciphertext, using fresh IVs.
+  async function* filteredBackup(pages) {
+    require(!incomplete,'INCOMPLETE')
+    const count=entries.size, original=head
+    let prior=link(seed), next=prior, offset=0, filtered=false, bytes=4096
+    for await (const page of pages) {
+      const records=[]
+      for(const item of page) {
+        const entry=await open(key,rowDomain(offset,prior),item)
+        prior=link(item)
+        if (unsealed(entry)) {
+          const {refundPlan,transaction}=entry.result
+          entry.result={withheld:true,lockId:transaction.txid,refundPlan}
+          filtered=true
+        }
+        const packed=filtered ? await seal(key,rowDomain(offset,next),entry) : item
+        bytes+=packed.length+3
+        require(packed.length<=256*1024 && bytes<=maxArchiveBytes,'STORAGE')
+        records.push(packed)
+        next=link(packed)
+        offset++
+      }
+      yield records
+    }
+    require(filtered && offset===count && prior===original && head===original,'OLD_BACKUP')
+    const proof=await seal(key,'header',{head:next,count})
+    return {header:{network,version:3,salt:hex(salt),seed,count,proof},fingerprint:next}
+  }
   return {
     seedVault,
+    incomplete,
+    hasUnsealed:()=>Array.from(parents.values()).some(unsealed),
+    filteredBackup,
     count:()=>entries.size,
     get:source=>entries.get(nameOf(source)),
     order(source) {
@@ -163,6 +211,7 @@ export async function openJournal(vault,password) {
     })),
     async save(details,result,persist){
       const {op,origin,plan:{source}}=details
+      require(!incomplete && !result.withheld,'INCOMPLETE')
       require(!writing,'BUSY')
       const entry=structuredClone({op,origin,source,result,details})
       const position=index(entry)

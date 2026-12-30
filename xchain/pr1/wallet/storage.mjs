@@ -17,18 +17,50 @@ function* pages(bank,count) {
   for(let start=0;start<count;start+=pageSize)
     yield Array.from({length:Math.min(count-start,pageSize)},(_,i)=>slot(bank,start+i))
 }
-export async function readArchive(local,header) {
+export async function* readPages(local,header) {
   validate(header)
+  for(const names of pages(header.bank,header.count)) {
+    const part=await local.get(names)
+    yield names.map(name=>{
+      check(typeof part[name]==='string' && part[name].length<=256*1024)
+      return part[name]
+    })
+  }
+}
+export async function readArchive(local,header) {
   const {bank,...fields}=header
   const records=[]
-  for(const names of pages(bank,header.count)) {
-    const part=await local.get(names)
-    for(const name of names) {
-      check(typeof part[name]==='string' && part[name].length<=256*1024)
-      records.push(part[name])
-    }
-  }
+  for await (const page of readPages(local,header))records.push(...page)
   return {...fields,records}
+}
+
+// Only the worker may build the filtered stream. Never fall back to reading
+// the active bank if a page fails, the wallet locks or the history changes.
+export async function downloadBackup(rpc,local) {
+  const first=await rpc({op:'backup'})
+  let archive, receipt, stamp
+  if (first.token) {
+    const records=[]
+    for (;;) {
+      const part=await rpc({op:'backupPage',token:first.token,offset:records.length})
+      if (part.records) {
+        check(part.records.length>0 && part.records.length<=pageSize)
+        records.push(...part.records)
+        continue
+      }
+      check(records.length===part.header.count)
+      archive={...part.header,records}
+      receipt=part.receipt
+      stamp=part.stamp
+      break
+    }
+  } else {
+    archive=await readArchive(local,first.vault)
+    receipt=first.receipt
+    stamp=first.stamp
+  }
+  await rpc({op:'backupStatus',stamp})
+  return {archive,receipt,stamp,withheld:!!first.token}
 }
 
 export async function append(checkpoint,bank,header,item) {

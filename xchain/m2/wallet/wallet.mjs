@@ -1,5 +1,5 @@
 import { network } from '../sdk/sdk.mjs'
-import { readArchive, stage, discard, maxArchiveBytes } from '../../pr1/wallet/storage.mjs'
+import { downloadBackup, stage, discard, maxArchiveBytes } from '../../pr1/wallet/storage.mjs'
 const el=id=>document.getElementById(id)
 const rpc=async msg=>{
   const answer=await chrome.runtime.sendMessage(msg)
@@ -14,6 +14,7 @@ const explain=e=>({
   REFUND:'退款单不匹配、签名错误或该单已保存。请核对原始记录，不要重新签署。',
   DUST:'收款和找零都须至少 10 个最小单位。请调整金额，本次没有签字或增加手续费。',
   UNVERIFIED:'本机无法证明备份最新，保持只读。请核对独立留存的最新签字序号和完整历史指纹。',
+  INCOMPLETE:'备份缺少锁款原文，只能核账。请保留原设备并人工核对，切勿重新签锁款。',
   OLD_BACKUP:'备份早于本机记录或签字历史不一致，停止恢复和签字。请保留原件核对。',
   SEED_ONLY:'第 1 版备份只含种子，缺少签字记录，已拒绝恢复和签字。请在空白配置中使用带签字记录的最新第 3 版完整备份。',
   ALREADY_SIGNED:'这笔来源已签署，请到下方取回原文，不要重新签署。', DENIED:'已取消签署。',
@@ -24,8 +25,10 @@ const explain=e=>({
   STORAGE:'加密记录未写入，未返回签名。请核对本机存储。', MISSING:'找不到对应的原始签署记录。'
 })[e.message]||'请检查交易来源、金额、地址和另一方的签名。'
 const notice=(text='')=>{el('notice').textContent=text;el('notice').hidden=!text}
-function screenFor(mode,address='',readonly=false) {
+function screenFor(mode,address='',readonly=false,incomplete=false) {
   el('readonly').hidden=!readonly
+  el('incomplete').hidden=!incomplete
+  el('confirmLatest').hidden=incomplete
   el('payments').hidden=readonly
   el('backup').disabled=readonly
   exported=undefined
@@ -59,7 +62,7 @@ function screenFor(mode,address='',readonly=false) {
 }
 async function refresh(){
   const s=await rpc({op:'state'})
-  if (s.address) screenFor('open',s.address,s.readonly)
+  if (s.address) screenFor('open',s.address,s.readonly,s.incomplete)
   else if(s.saved) screenFor('unlock')
   else screenFor('create')
 }
@@ -84,8 +87,8 @@ el('login').onsubmit=async e=>{
       if (!file || file.size>maxArchiveBytes)throw Error()
       backup=await stage(chrome.storage.local,JSON.parse(await file.text()))
     }
-    const {address,readonly}=await rpc({op:screen,password,backup})
-    screenFor('open',address,readonly)
+    const {address,readonly,incomplete}=await rpc({op:screen,password,backup})
+    screenFor('open',address,readonly,incomplete)
     notice()
   } catch(error) {
     await discard(chrome.storage.local,backup).catch(()=>{})
@@ -109,23 +112,26 @@ el('confirmLatest').onsubmit=async event=>{
 el('copy').onclick=async()=>{await navigator.clipboard.writeText(el('address').textContent);notice('已复制收款地址。')}
 el('lock').onclick=async()=>{await rpc({op:'lock'});notice();await refresh()}
 el('backup').onclick=async()=>{
+  exported=undefined
+  el('receipt').disabled=true
+  el('backup').disabled=true
   try {
-    const {vault}=await rpc({op:'backup'})
-    if (!vault) throw Error()
-    const archive=await readArchive(chrome.storage.local,vault)
-    const {vault:latest,receipt}=await rpc({op:'backup'})
-    if (latest.bank!==vault.bank || latest.proof!==vault.proof) throw Error('OLD_BACKUP')
+    const {archive,receipt,stamp,withheld}=await downloadBackup(rpc,chrome.storage.local)
     save(archive,'xchain-pq-backup')
-    exported={proof:vault.proof,receipt}
+    exported={stamp,receipt}
     el('receipt').disabled=false
-    notice('确认备份下载成功后，请点“另存独立回执”，将回执、密码与备份分开保存，作废旧备份。')
+    el('backup').disabled=false
+    notice(withheld?'有退款单尚未保存。这份备份不含对应的锁款原文和签字，恢复后只能核账。请另存本次回执，保留原设备。退款单保存前不要广播锁款，否则卖家失联时钱可能卡住。':
+      '确认备份下载成功后，请点“另存独立回执”，将回执、密码与备份分开保存，作废旧备份。')
   } catch(e) {await refresh();notice(explain(e))}
 }
 el('receipt').onclick=async()=>{
   try {
-    const {vault}=await rpc({op:'backup'})
-    if (!exported || exported.proof!==vault.proof) throw Error('OLD_BACKUP')
-    save(exported.receipt,'xchain-pq-receipt')
+    const snapshot=exported
+    if (!snapshot) throw Error('OLD_BACKUP')
+    await rpc({op:'backupStatus',stamp:snapshot.stamp})
+    if (snapshot!==exported) throw Error('OLD_BACKUP')
+    save(snapshot.receipt,'xchain-pq-receipt')
     notice('请核对独立回执已下载，转存至另一处。恢复时需要序号及全部 64 位历史指纹。')
   } catch(e) {await refresh();notice(explain(e))}
 }
@@ -160,7 +166,7 @@ function modeChange(){
   const funding=['pay','joint','pair','cumulative'].includes(mode())
   const pair=mode()==='pair'
   el('terms').hidden=el('terms').disabled=!pair
-  el('warning').textContent=pair?'一次确认两份单据。先交给卖家退款请求，收到有效退款单后才可导出锁款。':
+  el('warning').textContent=pair?'一次确认两份单据。先交给卖家退款请求。退款单保存前不要广播锁款，否则卖家失联时钱可能卡住。请保留本机资料。':
     mode()==='cumulative'?'输入已确认的共同锁款和累计总额，不能填写本次增量。提前发出不等于保证到账。':
     '普通共同存款没有预签退款。一方一直不签，资金可能永久锁定。'
   el('peerbox').hidden=el('warning').hidden=mode()==='pay'
@@ -201,7 +207,7 @@ el('send').onsubmit=async e=>{
     el('outcome').textContent=signed.buyerRefundShare?'锁款原文已封存。仅将退款请求交给卖家':signed.transaction?'已签署，尚未广播':'请将部分签名交给另一方'
     el('transaction').textContent=signed.transaction?.txid||signed.refundPlan?.source.txid||'双方必须核对同一来源、金额、费率和去向。'
     el('result').hidden=false
-    notice('签字已保存，请立即导出最新完整备份，另存最新独立回执并作废旧备份。')
+    notice('签字已保存，请立即导出最新备份，另存最新独立回执。退款单保存前请保留本机资料。')
   } catch(e) {
     el('feedback').textContent=explain(e)
   } finally { el('review').disabled=false }
@@ -218,7 +224,7 @@ el('seal').onclick=async()=>{
     el('outcome').textContent='退款单已验签、已保存。仅在本机提交原始锁款'
     el('transaction').textContent=signed.transaction.txid
     el('result').hidden=false
-    el('feedback').textContent='请先保存最新完整备份及独立回执。原文和退款单仅供自己保管。'
+    el('feedback').textContent='请重新保存最新备份及独立回执。原文和退款单仅供自己保管。'
   } catch(e){el('feedback').textContent=explain(e)}
   finally {el('seal').disabled=false;el('refundFile').value='';el('review').hidden=false}
 }

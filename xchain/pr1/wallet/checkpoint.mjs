@@ -9,7 +9,7 @@ const headAt=(archive,n)=>digest(n ? archive.records[n-1] : archive.seed)
 
 // openJournal has already checked every encrypted link and authenticated count.
 // Never trust archive metadata or a claimed wallet address before decryption.
-export async function activate(local,vault,archive,account,creating) {
+export async function activate(local,vault,archive,account,creating,incomplete=false) {
   const key='checkpoint:'+digest([network,genesis,account.publicKey].join('/'))
   const previous=(await local.get(key))[key]
   const count=archive.count
@@ -19,13 +19,15 @@ export async function activate(local,vault,archive,account,creating) {
       previous.head===headAt(archive,previous.count))
   }
   let row={count,head:headAt(archive,count),
-    active:creating || !!(previous?.active && previous.count===count),
+    active:!incomplete && (creating || !!(previous?.active && previous.count===count)),
     confirmation:previous?.confirmation??null}
   await local.set({vault,[key]:row})
 
+  let proof=vault.proof
   async function unchanged(){
     const stored=await local.get([key,'vault'])
     require(stored.vault?.bank===vault.bank && stored.vault.count===row.count &&
+        stored.vault.proof===proof &&
         stored[key]?.count===row.count && stored[key].head===row.head &&
         stored[key].active===row.active)
   }
@@ -37,6 +39,7 @@ export async function activate(local,vault,archive,account,creating) {
       return {network,genesis,serial:String(row.count),fingerprint:row.head}
     },
     async confirm(serial,fingerprint,acknowledged) {
+      require(!incomplete,'INCOMPLETE')
       require(!row.active && acknowledged===true && serial===String(row.count) &&
         typeof fingerprint==='string' && fingerprint===row.head,'UNVERIFIED')
       await unchanged()
@@ -45,6 +48,7 @@ export async function activate(local,vault,archive,account,creating) {
       row=next
     },
     async writable(){
+      require(!incomplete,'INCOMPLETE')
       require(row.active,'UNVERIFIED')
       await unchanged()
     },
@@ -54,6 +58,7 @@ export async function activate(local,vault,archive,account,creating) {
       const next={...row,count:header.count,head:digest(item)}
       // One storage mutation; a failed write releases no signature.
       await local.set({...mutation,[key]:next})
+      proof=header.proof
       row=next
     }
   }
