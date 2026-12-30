@@ -16,7 +16,12 @@
 <div id="form" hidden>
 <label>测试文件<input type="file" id="file"></label>
 <div class="fields"><label>公开目录名称<input id="title" maxlength="72" placeholder="例如 城市能耗样例"></label>
-<label>价格 · 最小单位<input type="number" id="price" value="900001" min="1" max="10000000"></label></div>
+<label>价格 · 最小单位<input type="number" id="price" value="900001" min="10" max="10000000"></label></div>
+</div>
+<div id="feeBox" hidden>
+<label>记录费来源 · 本人已确认交易号<input id="feeTx" maxlength="64" spellcheck="false"></label>
+<label>输出序号<input id="feeN" type="number" min="0" max="4294967294" value="0"></label>
+<small>仅选择下一笔记录的资金。签字前仍须在钱包核对，选择资金不会发出交易。</small>
 </div>
 <div id="evidenceBox" hidden><label>说明具体情况，仅公开证据摘要<textarea id="evidence" rows="2" maxlength="600" placeholder="仅使用合成的测试证据"></textarea></label><small>这是买方署名陈述。平台不裁决，也不会自动退款。</small></div>
 <div id="work" hidden><progress id="meter" max="100"></progress><span id="meterText"></span></div>
@@ -24,6 +29,7 @@
 <button id="connect" hidden>连接本机测试钱包</button><button id="identity" hidden>签署身份声明</button>
 <button id="catalog" hidden>加密并签署目录</button><button id="promise" hidden>签署交付承诺</button>
 <button id="verify" hidden>核对密文包</button><button id="pay" hidden>核对并直接付款</button>
+<button id="fees" hidden>核对并选用记录资金</button>
 <button id="paid" hidden>签署付款凭证</button><button id="deliver" hidden>加密交付密钥并签署履约</button>
 <button id="recover" hidden>取回已签原文并提交</button>
 <button id="decrypt" hidden>解密并核对原件</button><a id="download" hidden download="R8-data.bin">下载已验证文件</a>

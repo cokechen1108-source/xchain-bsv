@@ -3,12 +3,12 @@ import { identity, hex, hash, fingerprint, encrypt, preflight, wrap, decrypt } f
 import { fileProgress } from './file-progress.js'
 import { persist, restore, confirmed, erase, remember, markSigned, readPending, forgetPending } from './vault.js'
 import { checkPending, recoverable, verifyOriginal } from './recovery.js'
-import { network, genesis } from '../../../m2/sdk/sdk.mjs'
+import { network, genesis, payment, quote } from '../../../m2/sdk/sdk.mjs'
 const $ = id => document.getElementById(id)
 const show = (id,on=true) => { $(id).hidden=!on }
 const text = (id,value) => { $(id).textContent=value }
 const assert = (ok,msg='交易信息与当前步骤不符') => { if (!ok) throw Error(msg) }
-const steps = ['connect','identity','catalog','promise','verify','pay','paid','deliver','recover','decrypt','saved','honest','fraud','next']
+const steps = ['connect','identity','catalog','promise','verify','fees','pay','paid','deliver','recover','decrypt','saved','honest','fraud','next']
 const labels = {identity:'身份声明',catalog:'目录存证',promise:'交付承诺',pay:'直接付款',
   paid:'付款凭证',deliver:'履约声明',honest:'履约好评',fraud:'买方曝光'}
 const fmt = n=>n.toLocaleString('en-US')
@@ -32,7 +32,11 @@ async function request(path,payload,kind='application/json') {
   const r=await fetch(path,{method:'POST',headers:{'Content-Type':kind,'X-R8':'local',
       'X-R8-Order':state?.order||''}, keepalive:payload.action==='submit',
     body:kind==='application/json'?JSON.stringify(payload):payload,cache:'no-store',redirect:'error'})
-  assert(r.ok,'本机节点未确认此步骤，请核对记录，勿重复签字')
+  if(!r.ok) {
+    const body=await r.json().catch(()=>({}))
+    throw Object.assign(Error(body.notice || '本机节点未确认此步骤，请核对记录，勿重复签字'),
+      {waiting:body.waiting===true})
+  }
   return path==='/download'?r.blob():r.json()
 }
 const api=(action,args={})=>request('/api',{action,order:state?.order,...args})
@@ -53,7 +57,7 @@ function forget() {
 function clean() {
   forget()
   account=undefined; paidOnce=false; saved=false; pending=undefined
-  for(const field of ['file','title','evidence'])$(field).value=''
+  for(const field of ['file','title','evidence','feeTx'])$(field).value=''
   for(const id of ['work','error'])show(id,false)
   text('status','');text('timing','')
 }
@@ -77,7 +81,17 @@ function render() {
     detail('付款方式','测试币直付 · 无托管或仲裁')
     detail('文件保护','分块加密 · 收件方本地解密')
   }
-  if(t.pay)detail('付款交易号',t.pay,true)
+  if(t.pay){
+    detail('付款状态',state.rollback?'原分支回退，请人工核账':'直付已确认，请勿重复付款')
+    detail('付款交易号',t.pay,true)
+  }
+  if(state.submitting)detail('提交待核账',state.submitting.txid,true)
+  const budget=state.budget
+  if(budget && !t.pay){
+    detail('付款手续费 / 找零',fmt(budget.payment)+' / '+fmt(budget.change))
+    detail('凭证费 / 评价或异议费',fmt(budget.receipt)+' / '+fmt(budget.review))
+    if(state.reserve)detail('另选记录资金',state.reserve.txid+' #'+state.reserve.vout+' · '+fmt(state.reserve.value),true)
+  }
   if(t.deliver)detail('交付声明',short(t.deliver),true)
   text('count',history.length+' 条 · 新到旧')
   $('events').replaceChildren()
@@ -91,7 +105,7 @@ function render() {
     $('events').append(row)
   }
   if(!history.length) text('events','签署后可在这里核对区块高度和交易号。')
-  for(const id of [...steps,'form','evidenceBox','download'])show(id,false)
+  for(const id of [...steps,'form','feeBox','evidenceBox','download'])show(id,false)
   function panel(index,title,desc,...actions) {
     text('stage',title);text('guide',desc)
     document.querySelectorAll('#progress li').forEach((li,i)=>{
@@ -100,7 +114,9 @@ function render() {
     for(const id of actions)show(id)
   }
   if(state.rollback)return panel(-1,'链上记录已回滚，请人工核账','付款或履约依据可能已撤回。已停止签字、付款、交付和下载，不可自动重试。')
-  if(stopped||state.halted) return panel(-1,'本轮已暂停，请人工核账','链状态或操作结果待核实。保留当前窗口和记录，不要重新付款。')
+  if(stopped||state.halted) return panel(-1,t.pay?'直付已确认，后续记录待核账':'本轮已暂停，请人工核账',
+    '链状态或操作结果待核实。保留当前窗口和记录，不要重新付款。')
+  if(state.waiting)return panel(-1,'双节点正在同步','暂缓操作，稍后自动核对链上记录，不会重新发送交易。')
   if(!me)return panel(0,'连接'+label+'钱包','在独立测试窗口创建钱包，确认共享收款地址。两端连接后本机会生成测试币。','connect')
   if(account!==me.address)return panel(0,'测试会话不可恢复','本窗口不持有原会话密钥。请保留已有记录，暂停并人工核账。')
   if(!ready)return panel(0,'等待另一方连接','请在另一个浏览器配置中打开对应的本地页面。')
@@ -113,13 +129,25 @@ function render() {
   if(pending){
     if(pending.txid)detail('待核对交易号',pending.txid,true)
     return panel(({pay:2,paid:2,deliver:3,honest:4,fraud:4})[pending.step],
-      labels[pending.step]+' · 等待核对',
+      labels[pending.step]+(pending.txid?' · 已签待取回':' · 签署结果待核对'),
       '先核对钱包与节点。确认已签但未提交后，取回原文并在钱包确认。不会重新签字。若无对应记录或结果不明，请停止并人工核账。','recover')
   }
   if(!t.pay){
     if(seller)return panel(2,'等待买方核验付款','买方需要先核对密文，买方签字后测试币将直接转入你的钱包。')
     if(verified!==t.catalog)return panel(2,'付款前核验','先取回密文，检查大小与上架时的指纹是否一致。此操作不请求付款。','verify')
-    return panel(2,'密文指纹一致','将直接支付 '+fmt(m.price)+' 个最小单位。验包不证明原件内容或卖方一定交付，付款没有平台退款保障。','pay')
+    if(state.funding_error)return panel(2,'尚未签名',state.funding_error)
+    if(budget.available<budget.need)return panel(2,'尚未签名 · 请另选记录资金',
+      (budget.change?'付款找零不足。':'付款没有找零。')+'写付款凭证至少需要 '+fmt(budget.need)+
+      '，请另选本人已确认的测试币，或放弃付款。','feeBox','fees')
+    const warning=budget.available<budget.need+budget.review?
+      '写凭证后不够再写评价或异议，届时还需另选记录资金。':''
+    return panel(2,'密文指纹一致','将直接支付 '+fmt(m.price)+' 个最小单位。'+warning+
+      '验包不证明原件内容或卖方一定交付，付款没有平台退款保障。','pay')
+  }
+  if(!seller && !t.honest && !t.fraud && budget.available<budget.need){
+    const more=saved?[]:url?['download',...(downloaded?['saved']:[])]:t.deliver?['decrypt']:[]
+    return panel(3,'直付已确认 · 请另选记录资金','请勿再次付款。下一笔记录至少需要 '+
+      fmt(budget.need)+' 个最小单位，含最低找零。','feeBox','fees',...more)
   }
   if(!t.paid)return seller?panel(2,'已收到直付','等待买方将付款交易与本次承诺关联。')
     :panel(2,'直付已确认','公开付款凭证会收取记录费。请核对付款交易号。','paid')
@@ -150,8 +178,15 @@ function pause(next,error) {
   document.querySelectorAll('button').forEach(x=>{x.disabled=true})
 }
 async function live() {
-  const now=await api('state')
-  if(now.halted || !same(now,state)) {
+  let now=await api('state')
+  for(let i=0;now.waiting&&!now.halted&&i<25;i++){
+    await new Promise(resolve=>setTimeout(resolve,200))
+    now=await api('state')
+  }
+  // The coordinator verified the previously confirmed prefix on both nodes.
+  const current={...state,height:now.height,tip:now.tip}
+  if(now.waiting && !now.halted)throw Object.assign(Error('双节点正在同步，稍后核对。'),{waiting:true})
+  if(now.halted || !same(now,current)) {
     pause(now,'链上状态已变更，请暂停并人工核账')
     throw Error('请暂停并人工核账')
   }
@@ -222,7 +257,7 @@ async function sign(step,extra={},wrapped,recover=false) {
   const intent=recover ? pending.intent : await api('intent',{step,...extra})
   assert(same(intent.source,state.source) && intent.source.address===account && intent.rate===137)
   if(step==='pay') {
-    assert(!paidOnce && verified===state.ids.catalog && intent.op==='pay' &&
+    assert((!paidOnce || recover) && verified===state.ids.catalog && intent.op==='pay' &&
       intent.amount===state.listing.price && intent.to===state.people.seller.address)
     paidOnce=true
   } else {
@@ -251,6 +286,7 @@ async function sign(step,extra={},wrapped,recover=false) {
     await markSigned(state,result.transaction.txid)
     await live()
   }
+  phase('submitting')
   const receipt=await api('submit',{step,result,wrap:wrapped,evidence:extra.evidence})
   assert(receipt.txid===result.transaction.txid)
   if(recoverable(step))await forgetPending(state.order)
@@ -275,7 +311,10 @@ async function act(step) {
   } else if(step==='catalog'){
     const title=$('title').value.trim(), price=Number($('price').value)
     assert(/^[\p{L}\p{N}_ .()\-]{1,72}$/u.test(title),'请填写简短的测试名称')
-    assert(Number.isSafeInteger(price)&&price>=1&&price<=10000000,'价格应为 1 到 10,000,000 的整数')
+    assert(Number.isSafeInteger(price)&&price>=10&&price<=10000000,
+      '尚未签名。价格应为 10 到 10,000,000 的整数，最低收款额为 10。')
+    quote(payment({...state.source,address:state.people.buyer.address,value:price+100000},
+      state.people.seller.address,price,137))
     const {meta,packet,secret:material}=await encrypt($('file').files[0],meter)
     secret=material
     const result=await meter.measure('network',()=>request('/cipher',packet,'application/octet-stream'))
@@ -283,6 +322,11 @@ async function act(step) {
     const listing={...meta,title,price,buyer:state.people.buyer.address,recipient:state.people.buyer.identity}
     await persist({...state,listing},secret)
     await sign(step,{listing})
+  } else if(step==='fees'){
+    const txid=$('feeTx').value.trim(), vout=$('feeN').valueAsNumber
+    assert(/^[a-f0-9]{64}$/.test(txid) && Number.isSafeInteger(vout) && vout>=0 && vout<4294967295,
+      '请填写交易号和输出序号')
+    await api('fees',{txid,vout})
   } else if(step==='verify'){
     await verifyPacket()
   } else if(step==='recover'){
@@ -338,16 +382,23 @@ async function run(step) {
     await act(step)
     await refresh()
     if(stopped)return
-    text('status',step==='verify'?'密文核验通过，尚未请求付款。':
+    text('status',step==='fees'?'已选择记录资金，尚未签名。':step==='verify'?'密文核验通过，尚未请求付款。':
       step==='saved'?'已清除本单临时密钥。':step==='decrypt'?'逐块认证通过，原件 SHA-256 一致。':step==='connect'||step==='next'?'':'已在两个本机节点确认。')
     marker(step,'done');phase('idle')
   } catch (e) {
-    if (['approval','confirming'].includes(document.body.dataset.phase)||paidOnce&&step==='pay') pause(state)
+    const current=document.body.dataset.phase
+    // A lagging replica can catch up. Only re-read state here, never sign
+    // or submit in a recovery path without another explicit user action.
+    if (e.waiting && (current==='processing'||recoverable(step)||step==='recover')) {
+      try {await refresh()} catch {pause(state)}
+    } else if (['approval','confirming','submitting'].includes(current)||paidOnce&&step==='pay') pause(state)
     phase('error')
     marker(step,'error')
     const guide=stopped&&(recoverable(step)||step==='recover')&&!state.halted?
       '请先核账。若已签但未提交，请在原配置刷新并选择「取回已签原文并提交」，切勿重新签字。':''
-    text('status','');text('error',(e.message || '处理失败，本次操作已停止')+' '+guide)
+    const outcome=current==='submitting'?'提交结果待核对，切勿重复付款。':
+      current==='confirming'?'已签待取回，请先核账。':current==='approval'?'请先核对钱包签署状态。':''
+    text('status','');text('error',outcome+(e.message || '处理失败，本次操作已停止')+' '+guide)
     show('error');render()
   } finally {
     busy=false;document.body.dataset.busy='0'

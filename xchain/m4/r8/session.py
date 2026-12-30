@@ -1,5 +1,7 @@
 """Single-session R8 demonstrator. All authority to spend stays in the two extensions."""
 import argparse
+from decimal import Decimal
+import time
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager, ExitStack
 from hashlib import sha256
@@ -26,6 +28,10 @@ PORTS = {'seller':39566,'buyer':39567}
 RATE = 137
 MAX_FILE = 64*1024*1024
 PART = 4*1024*1024
+
+
+class Notice(ValueError):
+    """A fixed, public message that never includes an RPC error or signed bytes."""
 
 
 def require(condition):
@@ -75,7 +81,7 @@ class View:
             self.worker.shutdown()
 
     def __getattr__(self,name):
-        if name not in {'sync','source','get','history','reviews','identities','snapshot'}:
+        if name not in {'sync','source','get','lookup','rejected','history','reviews','identities','snapshot'}:
             raise AttributeError(name)
         def invoke(*args,**kwargs):
             return self.worker.submit(getattr(self.client,name),*args,**kwargs).result()
@@ -96,22 +102,80 @@ class Session:
         self.tip = primary('getbestblockhash')
         self.genesis = primary('getblockhash',0)
         self.order = secrets.token_hex(16)
-        self.rollback = False
+        self.rollback = self.waiting = False
+        self.reserve = self.submitting = self.pending = None
         self.height = 0
         self.idx = View(replica,db)
 
+    def _dependencies(self):
+        """Only our own records (including both identities) gate this session."""
+        for role, person in self.people.items():
+            if 'identity' in person:
+                row = self.idx.get(person['identity'])
+                if not row or row['author'] != person['address'] or row['type'] != 'identity':
+                    return False
+        for step, tid in self.ids.items():
+            if step == 'pay':
+                out = self.idx.lookup(tid, 0)
+                if not out or (out['payer'], out['payee'], out['value']) != (
+                        self.people['buyer']['address'], self.people['seller']['address'], self.listing['price']):
+                    return False
+                continue
+            row = self.idx.get(tid)
+            role = 'seller' if step in ('catalog', 'promise', 'deliver') else 'buyer'
+            if not row or row['author'] != self.people[role]['address']:
+                return False
+            expected = record_for(step, self.people[role], self.listing, self.ids,
+                                  self.listing['price'], row['content'].get('evidence_hash'))
+            if canonical({k:row[k] for k in expected}) != canonical(expected):
+                return False
+        return True
+
     def observe(self):
-        """Pause permanently if either node no longer confirms the recorded branch."""
+        """An extension may be in flight. A detached confirmed prefix is terminal."""
         if not self.ready or self.halted:
             return
-        for rpc in (self.primary,self.replica):
-            if rpc('getbestblockhash')!=self.tip:
-                self.rollback = (rpc('getblockcount')<self.height or
-                                 rpc('getblockhash',self.height)!=self.tip)
-                # No automatic advance with external blocks, unsynchronised peers or a fork.
+        self.waiting = True
+        tips = []
+        for rpc in (self.primary, self.replica):
+            info = rpc('getblockchaininfo')
+            if info['chain'] != pay.network or rpc('getblockhash', 0) != self.genesis:
                 self.halted = True
-                if self.rollback:
-                    break
+                return
+            if info['blocks'] < self.height or rpc('getblockhash', self.height) != self.tip:
+                self.rollback = self.halted = True
+                self.idx.sync()
+                return
+            tips.append((info['blocks'], info['bestblockhash']))
+        if tips[0] != tips[1]:
+            return
+        if tips[0] != (self.height, self.tip):
+            try:
+                synced = self.idx.sync()
+            except ValueError:
+                # A branch switch between the two observations is checked
+                # against the old anchor on the next poll. No send in between.
+                if self.replica('getbestblockhash') != tips[0][1]:
+                    return
+                raise
+            if synced['removed']:
+                self.rollback = self.halted = True
+                return
+            if (synced['height'], synced['tip']) != tips[0] or any(
+                    rpc('getbestblockhash') != synced['tip'] for rpc in (self.primary, self.replica)):
+                return
+            self.height, self.tip = tips[0]
+        if not self._dependencies():
+            self.halted = True
+        self.waiting = False
+        if self.pending and not self.halted:
+            self._finish()
+
+    def _active(self):
+        self.observe()
+        if self.waiting and not self.halted:
+            raise Notice('双节点正在同步，请稍后核对。没有重新发送付款。')
+        require(not self.halted)
 
     def connect(self, role, req):
         require(role not in self.people and len(pay.members(req['address']))==1)
@@ -141,8 +205,8 @@ class Session:
             self.ready = True
 
     def allow(self, role, action):
-        self.observe()
-        require(not self.halted and self.ready)
+        self._active()
+        require(self.ready)
         if action == 'identity':
             require('identity' not in self.people[role])
             return
@@ -178,12 +242,87 @@ class Session:
         require(type(meta['title']) is str and re.fullmatch(r'[\w .()\-]{1,72}',meta['title'])
                 and meta['title'].strip()==meta['title'])
         require(type(meta['size']) is int and 0<meta['size']<=MAX_FILE)
-        require(type(meta['price']) is int and 1<=meta['price']<=10_000_000)
+        self._price(meta['price'])
         require(meta['buyer']==self.people['buyer']['address']
                 and meta['recipient']==self.people['buyer']['identity'])
         require(meta['cipher']==digest(self.packet)
                 and len(self.packet)==meta['size']+16*((meta['size']+PART-1)//PART))
         self.listing = meta
+
+    def _price(self, price):
+        if type(price) is not int or not 10 <= price <= 10_000_000:
+            raise Notice('价格须为 10 到 10,000,000 的整数，最低收款额为 10。')
+        # Check the wallet's actual output rules independently of the buyer's
+        # available balance. That balance is checked when preparing payment.
+        sample = dict(self.sources['buyer'], value=price+100_000)
+        pay.quote(pay.payment(sample, self.people['seller']['address'], price, RATE))
+
+    def _payment(self):
+        price = self.listing['price']
+        self._price(price)
+        try:
+            return pay.payment(self.sources['buyer'], self.people['seller']['address'], price, RATE)
+        except ValueError as exc:
+            raise Notice('余额不够支付货款和手续费，或找零低于最低额。请停止本次付款。') from exc
+
+    def budget(self):
+        """Quote exact fixed-width v1 records, including both possible reviews."""
+        src = self.sources['buyer']
+        sample = dict(src, value=1_000_000)
+        placeholder = '00'*32
+        def fee(record):
+            return sdk.quote_record(sample, record, RATE)['fee']
+        receipt = fee(credit.paid(self.ids['promise'], placeholder))
+        review = max(fee(credit.fraud(placeholder, placeholder)), fee(credit.honest(placeholder, placeholder)))
+        if 'pay' in self.ids:
+            return dict(receipt=receipt, review=review, need=(
+                review if 'paid' in self.ids else receipt)+10, available=src['value'])
+        plan = self._payment()
+        change = plan['outputs'][1]['value'] if len(plan['outputs']) == 2 else 0
+        available = self.reserve['value'] if self.reserve else change
+        return dict(payment=pay.quote(plan)['fee'], change=change, receipt=receipt,
+                    review=review, need=receipt+10, available=available)
+
+    def _confirmed(self, tid, n):
+        if valid_hex(tid) and type(n) is int and 0 <= n < 0xffffffff:
+            owner = self.people['buyer']['address']
+            try:
+                src = self.idx.source(owner, tid, n)
+            except ValueError:
+                src = None
+            if src:
+                for rpc in (self.primary, self.replica):
+                    coin = rpc('gettxout', tid, n, True)
+                    if (not coin or coin['bestblock'] != self.tip or
+                            coin['confirmations'] < (500 if coin['coinbase'] else 1) or
+                            coin['scriptPubKey']['hex'] != pay.lock_hex(owner) or
+                            Decimal(str(coin['value'])) * 100_000_000 != src['value']):
+                        break
+                else:
+                    return src
+        raise Notice('请另选买方本人已确认、已成熟、尚未花费的测试币。')
+
+    def select_fees(self, role, tid, n):
+        self._active()
+        require(role == 'buyer' and 'promise' in self.ids and
+                not {'honest', 'fraud'} & self.ids.keys())
+        src = self._confirmed(tid, n)
+        if src == self.sources['buyer']:
+            raise Notice('请另选一笔已确认的测试币，不能重复使用同一笔资金。')
+        if src['value'] < self.budget()['need']:
+            raise Notice('所选资金不足以写下一条记录并留足最低找零。')
+        if 'pay' in self.ids:
+            self.sources['buyer'] = src
+        else:
+            self.reserve = src
+
+    def _check_budget(self):
+        quote = self.budget()
+        if self.reserve and self._confirmed(self.reserve['txid'], self.reserve['vout']) != self.reserve:
+            raise Notice('记录资金已变化，请先核账。')
+        if quote['available'] < quote['need']:
+            raise Notice(('付款没有找零。' if not quote.get('change') else '付款找零不足。') +
+                         '请另选本人已确认的测试币支付记录费，或放弃付款。')
 
     def intent(self,role,step,evidence=None):
         self.allow(role,step)
@@ -192,10 +331,17 @@ class Session:
         s = self.sources[role]
         require(self.idx.source(s['address'],s['txid'],s['vout'])==s)
         price = self.listing['price'] if self.listing else None
+        if step in ('catalog', 'promise'):
+            self._price(price)
         if step=='pay':
+            self._check_budget()
             require(self.round not in self.paid_attempts)
             return dict(op='pay',source=s,to=self.people['seller']['address'],amount=price,rate=RATE)
         rec = record_for(step,self.people[role],self.listing,self.ids,price,evidence)
+        try:
+            sdk.quote_record(s, rec, RATE)
+        except ValueError as exc:
+            raise Notice('记录费用或找零不足，请核对资金。已确认的付款无需再付。') from exc
         return dict(op='record',source=s,record=rec,rate=RATE)
 
     def settle(self,role,request):
@@ -211,13 +357,13 @@ class Session:
             else:
                 expected = pay.combine(plan,[signed['share']])
                 require(expected['hex']==raw and signed['plan']==plan)
-            vout, change = 1, plan['outputs'][1]['value']
+            change = plan['outputs'][1]['value'] if len(plan['outputs']) == 2 else 0
         else:
             rec = intent['record']
             env = signed['transaction']['envelope']
             require(canonical({k:env[k] for k in rec})==canonical(rec))
             require(sdk.verify_transaction(src,env,RATE,raw))
-            vout, change = 0, sdk.quote_record(src,rec,RATE)['change']
+            change = sdk.quote_record(src,rec,RATE)['change']
         if step=='deliver':
             wrap = request['wrap']
             require(set(wrap)=={'kem','iv','cipher'} and valid_hex(wrap['kem'],2176) and
@@ -227,45 +373,84 @@ class Session:
         require(tid==signed['transaction']['txid'])
         # From this point any ambiguous failure stops this session. No implicit retry.
         self.halted = True
+        self.submitting = dict(step=step, txid=tid)
         if step=='pay':
             self.paid_attempts.add(self.round)
         require(self.primary('sendrawtransaction',raw)==tid)
-        require(tid in self.primary('getrawmempool'))
-        self.tip = mine(self.primary,self.locking,[wire])
-        wait_tip((self.replica,),self.tip)
-        info = self.idx.sync()
-        require(info['tip']==self.tip and not info['removed'] and not info['rejected'])
-        self.height = info['height']
+        if tid in self.primary('getrawmempool'):
+            mine(self.primary,self.locking,[wire])
+        # Only poll after sending. Never repeat the send, even when peers lag.
+        self.pending = dict(role=role, step=step, tid=tid, src=src, intent=intent,
+                            wrap=request.get('wrap'), size=len(wire), change=change)
+        self.halted = False
+        for _ in range(100):
+            self.observe()
+            if self.halted or not self.pending:
+                break
+            time.sleep(0.05)
+        if self.pending:
+            raise Notice('提交结果待核实。请等待双节点核账，不要重新付款。')
+        return {'txid':tid}
+
+    def _finish(self):
+        """Resolve an existing send only from indexed history on the agreed branch."""
+        pending = self.pending
+        tid, step, intent = pending['tid'], pending['step'], pending['intent']
+        role, src, change = pending['role'], pending['src'], pending['change']
+        out = self.idx.lookup(tid, 0)
+        if not out:
+            if self.idx.rejected(tid):
+                self.halted = True
+            else:
+                self.waiting = True
+            return
+        self.halted = True
         if step=='pay':
-            out=self.idx.source(intent['to'],tid,0)
-            require(out['value']==intent['amount'])
+            require((out['payer'], out['payee'], out['value']) ==
+                    (src['address'], intent['to'], intent['amount']))
+            if change:
+                back = self.idx.lookup(tid, 1)
+                require(back and back['payee']==src['address'] and back['value']==change)
+            next_source = self.reserve or dict(src, txid=tid, vout=1, value=change)
+            require(next_source['value'] > 0)
+            self.reserve = None
         else:
+            rec = intent['record']
             indexed = self.idx.get(tid)
-            require(indexed and indexed['author']==src['address'] and
-                    canonical({k:indexed[k] for k in rec})==canonical(rec))
-        self.sources[role] = self.idx.source(src['address'],tid,vout)
-        require(self.sources[role]['value']==change)
+            if not indexed or indexed['author'] != src['address'] or (
+                    canonical({k:indexed[k] for k in rec}) != canonical(rec)):
+                return
+            require(out['payee']==src['address'] and out['value']==change)
+            next_source = dict(src, txid=tid, vout=0, value=change)
+        self.sources[role] = next_source
         if step=='identity':
             self.people[role]['identity']=tid
             self.people[role]['profile_hash']=indexed['content']['profile_hash']
         else:
             self.ids[step] = tid
         if step=='deliver':
-            self.wrapped = wrap
-        self.history.append(dict(step=step,role=role,txid=tid,height=self.height,round=self.round,
-                                 bytes=len(wire),fee=src['value']-change-(intent.get('amount',0))))
+            self.wrapped = pending['wrap']
+        self.history.append(dict(step=step,role=role,txid=tid,height=out['position'][0],round=self.round,
+                                 bytes=pending['size'],fee=src['value']-change-intent.get('amount',0)))
+        self.submitting = self.pending = None
         self.halted = False
-        return {'txid':tid}
 
     def state(self,role):
         self.observe()
         public = dict(role=role,people=self.people,listing=self.listing if 'catalog' in self.ids else None,
                       history=self.history,ids=self.ids,height=self.height,tip=self.tip,round=self.round,
                       order=self.order,genesis=self.genesis,rollback=self.rollback,
-                      ready=self.ready,halted=self.halted,extension=self.extension)
+                      ready=self.ready,halted=self.halted,extension=self.extension,
+                      waiting=self.waiting,submitting=self.submitting)
+        if role == 'buyer' and 'promise' in self.ids and not self.halted:
+            public['reserve'] = self.reserve
+            try:
+                public['budget'] = self.budget()
+            except Notice as exc:
+                public['funding_error'] = str(exc)
         if self.ready:
             public['source']=self.sources[role]
-        if not self.halted and role=='buyer' and self.wrapped is not None:
+        if not self.halted and not self.waiting and role=='buyer' and self.wrapped is not None:
             public['wrap']=self.wrapped
         return public
 
@@ -273,10 +458,12 @@ class Session:
         action=q['action']
         if action=='state':
             return self.state(role)
-        self.observe()
-        require(not self.halted and q['order']==self.order)
+        self._active()
+        require(q['order']==self.order)
         if action=='connect':
             self.connect(role,q)
+        elif action=='fees':
+            self.select_fees(role, q['txid'], q['vout'])
         elif action=='intent':
             if q['step']=='catalog' and self.listing is None:
                 self.metadata(role,q['listing'])
@@ -290,6 +477,7 @@ class Session:
             self.people = {}
             self.listing,self.packet,self.wrapped = None,None,None
             self.ids = {}
+            self.reserve = None
         else:
             raise ValueError('unsupported')
         return self.state(role)
@@ -342,7 +530,7 @@ def handler(session, role, web):
                         require(self.headers.get('X-R8-Order')==session.order)
                         reply=session.upload(role,data)
                     elif self.path=='/download' and role=='buyer':
-                        session.observe()
+                        session._active()
                         query=json.loads(data)
                         require(not session.halted and query['order']==session.order and
                                 'promise' in session.ids and query['txid']==session.ids['catalog'])
@@ -351,6 +539,9 @@ def handler(session, role, web):
                         require(self.path=='/api')
                         reply=session.dispatch(role,json.loads(data))
                     buf=reply if isinstance(reply,bytes) else canonical(reply)
+            except Notice as error:
+                self.respond(400,canonical({'notice':str(error),'waiting':session.waiting and not session.halted}))
+                return
             except (ValueError,TypeError,KeyError,ArithmeticError,IndexError,OverflowError,RecursionError):
                 self.respond(400,b'{"error":"check failed"}')
                 return
