@@ -5,6 +5,7 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -12,7 +13,7 @@ import threading
 from unittest.mock import patch
 
 from xchain.m2 import sdk
-from .seller import Seller, WARNING
+from .seller import Seller, WARNING, _WATCH_ERRORS
 from .check_sdk import denied
 
 XCHAIN = Path(__file__).resolve().parents[2]
@@ -59,6 +60,49 @@ def safe(status):
     return status
 
 
+def watch_result(result, stage, expected, faults):
+    """Check one --once invocation without echoing untrusted stdout or stderr."""
+    diagnostics, records = [], {}
+    invalid = False
+    for line in result.stderr.splitlines():
+        try:
+            item = json.loads(line)
+            if (isinstance(item, dict) and set(item) == {'event', 'lockId', 'error', 'file', 'line'}
+                    and item['event'] == 'watch_error' and re.fullmatch('[0-9a-f]{64}', item['lockId'])
+                    and item['error'] in {kind.__name__ for kind in _WATCH_ERRORS}
+                    and re.fullmatch(r'xchain/(?:[a-zA-Z0-9_]+/)*[a-zA-Z0-9_]+\.py', item['file'])
+                    and type(item['line']) is int and item['line'] > 0):
+                diagnostics.append(item)
+                continue
+        except (TypeError, ValueError):
+            pass
+        invalid = True
+    for line in result.stdout.splitlines():
+        try:
+            row = safe(json.loads(line))
+            key = row['lockId']
+            if key in records or not re.fullmatch('[0-9a-f]{64}', key):
+                invalid = True
+            records[key] = row
+        except (AssertionError, KeyError, TypeError, ValueError):
+            invalid = True
+    states = {key: records.get(key, {}).get('state') for key in expected}
+    observed = dict(states)
+    for item in diagnostics:
+        key = item['lockId']
+        observed[key] = records.get(key, {}).get('state')
+    log('watch_sample', stage=stage, states={
+        key: value if value in ('WAIT_LOCK', 'READY', 'PAUSED', 'SENT', 'QUEUED', 'RETRY',
+                                'UNLOCK_REQUIRED', 'CHECK_REQUIRED', 'SPENT_UNKNOWN', 'PAID',
+                                'REFUNDED') else 'MISSING_OR_INVALID' for key, value in observed.items()
+    }, diagnostics=diagnostics, unexpectedOutput=invalid, exitCode=result.returncode)
+    assert not invalid and result.returncode == 0 and len(records) == len(CASES), stage
+    assert states == expected, stage
+    assert len(diagnostics) == len(faults) and {
+        item['lockId']: item['error'] for item in diagnostics} == faults, stage
+    return records
+
+
 class ManualKey:
     """Independent test encoder only. The production SDK must reject this wire plan."""
     def __init__(self, wallet):
@@ -103,14 +147,16 @@ def exercise(binary, path, buyer, seller):
         plan = sdk.cumulative(sources[name], seller.address, amount, rate)
         return plan, sdk.sign_plan(buyer, plan)
 
-    def recovered(port):
+    def recovered(port, stage, expected, faults=None):
         result = subprocess.run([sys.executable, '-m', 'xchain.review1.orders', '--root', root,
                                  '--receipt', external,
                                  '--datadir', data, '--port', str(port), '--address', seller.address,
-                                 '--once'], text=True, capture_output=True, check=True, timeout=30)
-        records = [safe(json.loads(line)) for line in result.stdout.splitlines()]
-        assert not result.stderr and len(records) == len(CASES)
-        return {row['lockId']: row for row in records}
+                                 '--once'], text=True, capture_output=True, timeout=30)
+        # The deliberate failure between signing and saving left an occupied
+        # seal on this specific order. It must remain isolated on every restart.
+        write_id = sources['write']['txid']
+        return watch_result(result, stage, {**expected, write_id: 'CHECK_REQUIRED'},
+                            {**(faults or {}), write_id: 'ValueError'})
 
     with isolated(binary, data) as (rpc, port):
         backend = Seller(root, seller, rpc, receipt=external)
@@ -244,7 +290,8 @@ def exercise(binary, path, buyer, seller):
         pending = safe(backend.checkout(sources['restart']))
         claim = pending['claimId']
         original = rpc('getrawtransaction', claim, False)
-        assert recovered(port)[sources['restart']['txid']]['state'] == 'QUEUED'
+        restart_id = sources['restart']['txid']
+        recovered(port, 'queued', {restart_id: 'QUEUED'})
         assert claim in rpc('getrawmempool')
         log('watcher_only_restart', foundInPool=True, unsignedRecovery=True, safeStatus=True)
     with isolated(binary, data) as (rpc, port):
@@ -253,15 +300,16 @@ def exercise(binary, path, buyer, seller):
         broken = backend.store._paths(sources['rollback'])[0]
         previous = broken.read_bytes()
         broken.write_bytes(b'{')
-        restored = recovered(port)
-        assert restored[sources['rollback']['txid']]['state'] == 'CHECK_REQUIRED'
+        corrupt_id = sources['rollback']['txid']
+        restored = recovered(port, 'corrupt', {corrupt_id: 'CHECK_REQUIRED', restart_id: 'SENT'},
+                             {corrupt_id: 'JSONDecodeError'})
         broken.write_bytes(previous)
         missing = backend.store._paths(sources['normal'])[0]
         held = missing.with_suffix('.held')
         missing.rename(held)
-        restored_again = recovered(port)
-        assert restored_again[sources['normal']['txid']]['state'] == 'CHECK_REQUIRED'
-        assert restored_again[sources['restart']['txid']]['state'] == 'QUEUED'
+        missing_id = sources['normal']['txid']
+        recovered(port, 'missing', {missing_id: 'CHECK_REQUIRED', restart_id: 'QUEUED'},
+                  {missing_id: 'FileNotFoundError'})
         held.rename(missing)
         log('isolation', corrupt='CHECK_REQUIRED', missing='CHECK_REQUIRED',
             unrelatedOrderTracked=True)
@@ -271,7 +319,7 @@ def exercise(binary, path, buyer, seller):
         assert replay == original
         lab.mine(rpc, lock, [bytes.fromhex(replay)])
         check_receipt(rpc, claim, seller.address, 6_000_000)
-        assert recovered(port)[sources['restart']['txid']]['state'] == 'PAID'
+        recovered(port, 'confirmed', {restart_id: 'PAID'})
         log('node_and_watcher_restart', emptyPool=True, claimId=claim, sameWire=True,
             wireSha256=sha256(bytes.fromhex(replay)).hexdigest(), attempts=status['attempts'],
             keylessWatcher=True, confirmed=rpc('getblockcount'))

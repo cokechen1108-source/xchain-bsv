@@ -1,7 +1,11 @@
 """Private seller service for the isolated v4 fast and field networks. 需独立专家审查。"""
 from copy import deepcopy
 from decimal import Decimal
+import json
+from pathlib import Path
+import sys
 import time
+import traceback
 
 from xchain.m2 import sdk
 from . import history
@@ -11,6 +15,32 @@ from .window import DEFAULT_PAUSE, require_pause, require_window
 
 NOTICE = '提前发出不等于保证到账'
 WARNING = '已到领款截止高度，尚未确认，可能与退款竞争。' + NOTICE
+
+
+# Log only a known category, the public lock ID and the innermost application
+# call site. Exception text, arguments, locals and absolute paths may be sensitive.
+_WATCH_ERRORS = (json.JSONDecodeError, FileNotFoundError, PermissionError, TimeoutError,
+                 ConnectionRefusedError, ConnectionResetError, ConnectionError, OSError,
+                 UnicodeError, ValueError, KeyError, IndexError, TypeError, RuntimeError, Exception)
+
+
+def _watch_error(txid, error):
+    try:
+        category = next(kind.__name__ for kind in _WATCH_ERRORS if isinstance(error, kind))
+        if sys.stderr is None:
+            return
+        root = Path(__file__).parents[2]
+        site = dict(file='xchain/review1/orders/seller.py', line=error.__traceback__.tb_lineno)
+        for frame, lineno in traceback.walk_tb(error.__traceback__):
+            path = Path(frame.f_code.co_filename)
+            if path.is_relative_to(root) and frame.f_code.co_name != 'require':
+                site = dict(file=path.relative_to(root.parent).as_posix(), line=lineno)
+        # Ledger.lock_ids has already restricted txid to 64 lowercase hexadecimal characters.
+        print(json.dumps(dict(event='watch_error', lockId=txid, error=category, **site)),
+              file=sys.stderr, flush=True)
+    except Exception:
+        # A closed diagnostic stream must not stop this or the next order.
+        pass
 
 
 def _buyer(plan, proof, buyer):
@@ -261,7 +291,8 @@ class Seller:
                 try:
                     source = self.store.source_for(txid)
                     status = self.tick(source)
-                except Exception:
+                except Exception as error:
+                    _watch_error(txid, error)
                     status = dict(state='CHECK_REQUIRED', notice='未能安全核账，只读核对。' + NOTICE)
                 emit(dict(lockId=txid, **status))
             if once:
