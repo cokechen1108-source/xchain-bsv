@@ -1,0 +1,150 @@
+{
+  "accepted": 3,
+  "rejected": 21,
+  "checks": [
+    {
+      "case": "refund",
+      "python": "OK",
+      "browser": "OK",
+      "before": "OK"
+    },
+    {
+      "case": "zero-margin",
+      "python": "OK",
+      "browser": "OK",
+      "before": "OK"
+    },
+    {
+      "case": "cumulative",
+      "python": "OK",
+      "browser": "OK",
+      "before": "OK"
+    },
+    {
+      "case": "version=2",
+      "python": "版本、输入标记或高度不匹配",
+      "browser": "版本、输入标记或高度不匹配",
+      "before": "数值不在允许范围"
+    },
+    {
+      "case": "version=0",
+      "python": "版本、输入标记或高度不匹配",
+      "browser": "版本、输入标记或高度不匹配",
+      "before": "数值不在允许范围"
+    },
+    {
+      "case": "version=True",
+      "python": "版本、输入标记或高度不匹配",
+      "browser": "版本、输入标记或高度不匹配",
+      "before": "数值不在允许范围"
+    },
+    {
+      "case": "sequence=1",
+      "python": "版本、输入标记或高度不匹配",
+      "browser": "版本、输入标记或高度不匹配",
+      "before": "收款、找零或手续费错误"
+    },
+    {
+      "case": "sequence=0",
+      "python": "版本、输入标记或高度不匹配",
+      "browser": "版本、输入标记或高度不匹配",
+      "before": "数值不在允许范围"
+    },
+    {
+      "case": "sequence=4294967295",
+      "python": "版本、输入标记或高度不匹配",
+      "browser": "版本、输入标记或高度不匹配",
+      "before": "收款、找零或手续费错误"
+    },
+    {
+      "case": "locktime=563",
+      "python": "版本、输入标记或高度不匹配",
+      "browser": "版本、输入标记或高度不匹配",
+      "before": "收款、找零或手续费错误"
+    },
+    {
+      "case": "locktime=0",
+      "python": "版本、输入标记或高度不匹配",
+      "browser": "版本、输入标记或高度不匹配",
+      "before": "收款、找零或手续费错误"
+    },
+    {
+      "case": "locktime=500000000",
+      "python": "版本、输入标记或高度不匹配",
+      "browser": "版本、输入标记或高度不匹配",
+      "before": "数值不在允许范围"
+    },
+    {
+      "case": "expectedHeight=521",
+      "python": "版本、输入标记或高度不匹配",
+      "browser": "版本、输入标记或高度不匹配",
+      "before": "收款、找零或手续费错误"
+    },
+    {
+      "case": "expectedHeight=0",
+      "python": "版本、输入标记或高度不匹配",
+      "browser": "数值不在允许范围",
+      "before": "数值不在允许范围"
+    },
+    {
+      "case": "margin=0",
+      "python": "版本、输入标记或高度不匹配",
+      "browser": "版本、输入标记或高度不匹配",
+      "before": "收款、找零或手续费错误"
+    },
+    {
+      "case": "margin=7",
+      "python": "版本、输入标记或高度不匹配",
+      "browser": "版本、输入标记或高度不匹配",
+      "before": "收款、找零或手续费错误"
+    },
+    {
+      "case": "margin=-1",
+      "python": "版本、输入标记或高度不匹配",
+      "browser": "数值不在允许范围",
+      "before": "数值不在允许范围"
+    },
+    {
+      "case": "margin=500000000",
+      "python": "版本、输入标记或高度不匹配",
+      "browser": "数值不在允许范围",
+      "before": "数值不在允许范围"
+    },
+    {
+      "case": "margin=False",
+      "python": "版本、输入标记或高度不匹配",
+      "browser": "数值不在允许范围",
+      "before": "数值不在允许范围"
+    },
+    {
+      "case": "address",
+      "python": "收款、找零或手续费错误",
+      "browser": "收款、找零或手续费错误",
+      "before": "收款、找零或手续费错误"
+    },
+    {
+      "case": "value",
+      "python": "收款、找零或手续费错误",
+      "browser": "收款、找零或手续费错误",
+      "before": "收款、找零或手续费错误"
+    },
+    {
+      "case": "rate",
+      "python": "收款、找零或手续费错误",
+      "browser": "收款、找零或手续费错误",
+      "before": "收款、找零或手续费错误"
+    },
+    {
+      "case": "cumulative-sequence",
+      "python": "版本、输入标记或高度不匹配",
+      "browser": "版本、输入标记或高度不匹配",
+      "before": "收款、找零或手续费错误"
+    },
+    {
+      "case": "cumulative-boolean",
+      "python": "版本、输入标记或高度不匹配",
+      "browser": "版本、输入标记或高度不匹配",
+      "before": "数值不在允许范围"
+    }
+  ]
+}
