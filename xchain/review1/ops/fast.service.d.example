@@ -1,0 +1,16 @@
+# Offline drop-in design for a dedicated Linux service. Illustrative limits only.
+[Service]
+User=xchain-fast
+Group=xchain-fast
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+ReadWritePaths=/srv/xchain-fast
+CapabilityBoundingSet=
+LimitCORE=0
+LimitNOFILE=4096
+CPUQuota=200%
+MemoryMax=4G
+TasksMax=256

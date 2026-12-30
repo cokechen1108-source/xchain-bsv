@@ -7,6 +7,7 @@ import re
 import time
 
 from ..round5 import identity
+from ..round6.time_wait import completed
 from ..round3.field.common import check, guard, light, local_args, local_node, private_folder, save
 
 FIRST_BLOCK_WINDOW = 86400
@@ -70,6 +71,7 @@ def snapshot(rpc, seal, role, out):
           '本机时间不符或尚未连上另一节点，停止导出')
     record = identity.attach(dict(role=role, **row, seal_sha256=digest, observed=int(time.time())))
     save(out, record)
+    completed()
     print(role, '节点创世指纹', row['genesis'], '文件 SHA-256', digest)
     print(role, '记录 SHA-256', record['record_sha256'])
     return record['record_sha256']

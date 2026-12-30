@@ -1,0 +1,14 @@
+# Offline Linux design only. No apply commands. An input policy change can lock out administrators.
+# TEST-NET addresses stand for two individually approved sources, never a whole subnet.
+table inet xchain_fast_exercise {
+    chain input {
+        type filter hook input priority 0; policy drop;
+        iifname "lo" accept
+        tcp dport { 39672, 39673, 39568, 39772 } drop
+        ct state established,related accept
+        ip saddr { 192.0.2.41, 192.0.2.42 } tcp dport 40222 ct state new accept
+    }
+    chain forward {
+        type filter hook forward priority 0; policy drop;
+    }
+}

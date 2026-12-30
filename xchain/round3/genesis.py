@@ -18,6 +18,8 @@ import time
 from ..m2.mining.light import hash256, require, target
 from ..m2.mining.stratum import interface
 from ..round4.field import check_time
+from ..review1.ops.start import clock_options, verify_clock
+from ..round6.time_wait import completed
 
 BITS = 0x1a0290ef
 DIFFICULTY = 262144
@@ -155,6 +157,7 @@ def serve(options):
             '请使用自己的独立 0700 目录和新的证明文件名')
     password=getpass.getpass('本次创世矿工临时口令，不回显 ')
     require(password.isascii() and password.isprintable() and 16<=len(password)<=128,'临时口令无效')
+    verify_clock(options)
     start=time.monotonic()
     with socket.socket() as listener:
         listener.bind((str(addr.ip),options.port))
@@ -176,7 +179,10 @@ def serve(options):
                 except (OSError,ValueError,TypeError,RecursionError):
                     print('连接中断或提交无效，未更改已有证明',flush=True)
     require(path.is_file(),'未取得目标工作量，请停机检查，禁止启动节点')
-    print(verify(path.read_text().strip()))
+    digest = verify(path.read_text().strip())
+    completed()
+    verify_clock(options)
+    print(digest)
 
 
 if __name__=='__main__':
@@ -187,7 +193,9 @@ if __name__=='__main__':
     check.add_argument('seal',type=Path)
     check.add_argument('--fresh', action='store_true', help='首次起链时检查创世时间窗口')
     start=commands.add_parser('serve')
-    for arg in ('pqlan','miner','worker'):
+    clock_options(start)
+    start.set_defaults(role='A')
+    for arg in ('miner','worker'):
         start.add_argument('--'+arg,required=True)
     start.add_argument('--port',type=int,default=3332)
     start.add_argument('--seconds',type=int,default=1800)

@@ -117,13 +117,14 @@ class IdentityChecks(unittest.TestCase):
             self.update(self.b,True,height=1)
             return 'x'*16
         args = ['pool','--field','--data',str(self.lab.root),'--address','mock','--worker','mock',
-                '--pqlan','mock','--log',str(self.lab.root/'mock.log'),
+                '--pqlan','mock','--record','mock','--peer','mock','--log',str(self.lab.root/'mock.log'),
                 '--identity-a',str(self.a),'--identity-b',str(self.b)]
         interface = Mock(return_value=SimpleNamespace(ip=SimpleNamespace(is_loopback=False)))
         serve = Mock()
         mask = os.umask(0o077)
         self.addCleanup(os.umask,mask)
         with patch.object(sys,'argv',args), patch.object(sys.stdin,'isatty',return_value=True), \
+             patch.object(pool,'pool_gate'), \
              patch.object(pool,'local_node',return_value=self.lab.rpc), \
              patch.object(sdk,'lock_hex',return_value='00'*37), \
              patch.object(identity,'getpass',side_effect=self.args.expected_pair) as manual, \

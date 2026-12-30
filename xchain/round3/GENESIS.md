@@ -6,7 +6,7 @@
 
 ## 1　准备单台矿机与临时端口
 
-先完成[联调手册第 1 节](field/README.md)的离线构建和对时，保留两台机器的全新工作目录，先不要启动节点。以下命令均在仓库根目录用 Bash 执行。示例使用 A 的 `192.168.50.10/28`、B 的 `192.168.50.11/28` 和矿机的 `192.168.50.12/28`。现场应替换为负责人确认的真实地址。
+先完成[联调手册第 1、2 节](field/README.md)的离线构建和对时，在同一终端保留最新的 CLOCK 路径，保留两台机器的全新工作目录，先不要启动节点。以下命令均在仓库根目录用 Bash 执行。示例使用 A 的 `192.168.50.10/28`、B 的 `192.168.50.11/28` 和矿机的 `192.168.50.12/28`。现场应替换为负责人确认的真实地址。
 
 - 仅在创世期间允许这台矿机向 A 的 TCP 3332 发起连接。禁止公网路由、端口映射、第三方矿池和备用外部地址。创世时暂不开正式矿池 3333，也不开放节点 RPC。
 - 只用一台计划算力 234 TH/s 的设备。若台数或实际计划算力更改，停止本流程，先用 `difficulty.py` 复算难度并由团队同步更新网络标识与创世参数。不得在原网络下用不同目标求解。
@@ -21,7 +21,7 @@ export RUN="$HOME/xc-field-01"
 unset XCHAIN_BENCH8336 XCHAIN_FIELD_GENESIS
 [[ -d "$RUN" && ! -L "$RUN" && ! -e "$RUN/seal.txt" && ! -L "$RUN/seal.txt" ]] || exit 1
 python3 -B -m xchain.round3.genesis serve \
-  --pqlan 192.168.50.10/28 --miner 192.168.50.12 \
+  --pqlan 192.168.50.10/28 --peer 192.168.50.11 --record "$CLOCK" --miner 192.168.50.12 \
   --worker lab.genesis01 --port 3332 --seconds 1800 --out "$RUN/seal.txt"
 ```
 
@@ -49,10 +49,9 @@ export RUN="$HOME/xc-field-01"
 unset XCHAIN_BENCH8336 XCHAIN_FIELD_GENESIS
 python3 -B -m xchain.round3.genesis verify --fresh "$RUN/seal.txt"
 shasum -a 256 "$RUN/seal.txt"
-python3 -B -m xchain.round6.time_wait
 ```
 
-核对[对时记录](../round5/CLOCK.md)有效，过期先重测。A 机完成上面的 4 秒自然等待后，用负责人批准的离线介质把这一个 `seal.txt` 原样传递给 B。不要复制钱包、临时口令、节点数据目录或日志。B 不另行挖创世块。以下只读介质路径按现场替换，目标已存在时停止。
+核对[对时记录](../round5/CLOCK.md)有效，过期先重测。A 机创世服务在写完原件后自动等待 4 秒并复查对时记录。服务成功返回且两人完成核验后，用负责人批准的离线介质把这一个 `seal.txt` 原样传递给 B。不要复制钱包、临时口令、节点数据目录或日志。B 不另行挖创世块。以下只读介质路径按现场替换，目标已存在时停止。
 
 ```bash
 set -eu
@@ -65,7 +64,6 @@ python3 -B -m xchain.round3.genesis verify --fresh "$SOURCE"
 ( set -C; cat "$SOURCE" > "$RUN/seal.txt" )
 python3 -B -m xchain.round3.genesis verify --fresh "$RUN/seal.txt"
 shasum -a 256 "$RUN/seal.txt"
-python3 -B -m xchain.round6.time_wait
 ```
 
 两名现场人员逐字核对两台机器的完整创世哈希与原件文件 SHA-256。两项都要相同。将最终创世哈希作为这条链的固定身份，连同文件指纹、时间和两人确认记录离线留存。上面 `--fresh` 按首次起链检查，超前或已满 86,400 秒均停止。已出过第 1 块的原链重启用[联调手册第 2 节](field/README.md)检查现有文件和高度，不重新执行创世流程。

@@ -17,5 +17,9 @@ def wait():
         time.sleep((WAIT_NS-elapsed)/NS)
 
 
-if __name__=='__main__':
+def completed():
     print(f'已自然等待 {wait()/NS:.6f} 秒。请两人确认对时记录有效，再交接原件。')
+
+
+if __name__=='__main__':
+    completed()
