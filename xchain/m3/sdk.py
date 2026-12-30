@@ -151,6 +151,15 @@ class Client:
         require(value == int(value), 'invalid amount')
         return dict(address=address, txid=txid, vout=vout, value=pq._number(int(value)))
 
+    def settlement(self, lock_txid, vout=0):
+        return self._index.settlement(lock_txid, vout)
+
+    def lookup(self, txid, vout):
+        return self._index.lookup(txid, vout)
+
+    def rejected(self, txid):
+        return self._index.rejected(txid)
+
     def get(self, txid):
         return self._index.get(txid)
 

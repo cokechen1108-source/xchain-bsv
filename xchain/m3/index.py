@@ -6,7 +6,7 @@ import sqlite3
 
 from ..m2 import sdk
 from . import credit
-from .chain import classify, read_block
+from .chain import read_block, scan, settlement
 from .envelope import parse_script
 
 
@@ -19,6 +19,16 @@ CREATE TABLE payments (
     PRIMARY KEY (txid, vout)
 );
 CREATE INDEX payments_order ON payments(height, pos, vout);
+CREATE TABLE joint_locks (
+    txid TEXT, vout INTEGER, address TEXT, value INTEGER, buyer TEXT,
+    height INTEGER REFERENCES blocks ON DELETE CASCADE, PRIMARY KEY (txid, vout)
+);
+CREATE TABLE joint_spends (
+    lock_txid TEXT, lock_vout INTEGER, txid TEXT, height INTEGER REFERENCES blocks ON DELETE CASCADE,
+    pos INTEGER, body TEXT NOT NULL, PRIMARY KEY (lock_txid, lock_vout),
+    FOREIGN KEY (lock_txid,lock_vout) REFERENCES joint_locks ON DELETE CASCADE
+);
+CREATE INDEX spend_id ON joint_spends(txid);
 CREATE TABLE records (
     txid TEXT PRIMARY KEY, height INTEGER REFERENCES blocks ON DELETE CASCADE, pos INTEGER,
     namespace TEXT, kind TEXT, ref TEXT, body TEXT NOT NULL, UNIQUE (height, pos)
@@ -60,9 +70,14 @@ class Index:
                     for statement in _SCHEMA.strip().rstrip(";").split(";"):
                         self._db.execute(statement)
                     self._db.execute("INSERT INTO metadata VALUES (?,?,?)", identity)
+                    self._db.execute("PRAGMA user_version=1")
                 verified = self._db.execute("SELECT schema_version,network,genesis FROM metadata").fetchall()
                 if len(verified) != 1 or tuple(verified[0]) != identity:
                     raise ValueError("索引版本或网络不匹配")
+                # Keep the v2 record format. A projection without lock history
+                # cannot answer settlement queries, even after a partial rescan.
+                if self._db.execute("PRAGMA user_version").fetchone()[0] != 1:
+                    raise ValueError("索引缺共签历史，请保留原库，在新路径从完整节点重建")
         except BaseException:
             self.close()
             raise
@@ -97,6 +112,17 @@ class Index:
         return None if not row else dict(payer=row["payer"], payee=row["payee"], value=row["value"],
                                          position=[row["height"], row["pos"]])
 
+    def settlement(self, lock_txid, vout=0):
+        if type(vout) is not int or not 0 <= vout < 0xffffffff or type(lock_txid) is not str:
+            return None
+        row = self._db.execute("SELECT body FROM joint_spends WHERE lock_txid=? AND lock_vout=?",
+                               (lock_txid, vout)).fetchone()
+        return json.loads(row[0]) if row else None
+
+    def rejected(self, txid):
+        row = self._db.execute("SELECT reason FROM rejected WHERE txid=?", (txid,)).fetchone()
+        return row[0] if row else None
+
     def get(self, txid):
         row = self._db.execute("SELECT body FROM records WHERE txid=?", (txid,)).fetchone()
         return json.loads(row[0]) if row else None
@@ -126,6 +152,9 @@ class Index:
             return dict(metadata, height=height, tip=tip,
                         blocks=rows("SELECT * FROM blocks ORDER BY height"),
                         payments=rows("SELECT * FROM payments ORDER BY height,pos,vout"),
+                        joint_locks=rows("SELECT * FROM joint_locks ORDER BY height,txid,vout"),
+                        settlements=[json.loads(r[0]) for r in self._db.execute(
+                            "SELECT body FROM joint_spends ORDER BY height,pos,lock_txid,lock_vout")],
                         records=self.history(),
                         participants=rows("SELECT * FROM participants ORDER BY address,txid"),
                         rejected=rows("SELECT * FROM rejected ORDER BY height,pos"))
@@ -135,6 +164,10 @@ class Index:
         def lookup(txid, vout):
             output = self.lookup(txid, vout)
             if output and output["position"] <= record["position"]:
+                if len(sdk.members(output['payer'])) == 2:
+                    row = self._db.execute("SELECT body FROM joint_spends WHERE txid=?", (txid,)).fetchone()
+                    if row:
+                        output['settlement'] = json.loads(row[0])
                 return output
             return None
 
@@ -182,7 +215,22 @@ class Index:
         self._db.execute("INSERT INTO blocks VALUES(?,?)", (height, block_id))
         accepted = rejected = 0
         for pos, (txid, raw) in enumerate(txs[1:], 1):  # ignore block rewards
-            payments, candidate = classify(raw)
+            (payments, candidate), inputs, outs, locks = scan(raw)
+            self._db.executemany("INSERT INTO joint_locks VALUES(?,?,?,?,?,?)",
+                                 ((txid, *lock, height) for lock in locks))
+            for prev, vout, _ in inputs:
+                lock = self._db.execute("SELECT * FROM joint_locks WHERE txid=? AND vout=?",
+                                        (prev[::-1].hex(), vout)).fetchone()
+                if lock:
+                    fact = dict(settlement(lock, inputs, outs), txid=txid,
+                                height=height, pos=pos, blockhash=block_id)
+                    self._db.execute("INSERT INTO joint_spends VALUES(?,?,?,?,?,?)",
+                                     (lock['txid'], vout, txid, height, pos, _canonical(fact)))
+                    # Keep every output in settlement(). Only the seller's
+                    # payment may fund credit, never change, split or refund.
+                    payments = []
+                    if fact['kind'] in ('full', 'partial'):
+                        payments.append((0, lock['address'], fact['seller'], fact['seller_amount']))
             self._db.executemany("INSERT INTO payments VALUES(?,?,?,?,?,?,?)",
                                  ((txid, *out, height, pos) for out in payments))
             if candidate:
@@ -200,7 +248,7 @@ class Index:
         return self._db.execute("PRAGMA data_version").fetchone()[0], self._db.total_changes
 
     def sync(self, rpc):
-        """Reconcile one branch atomically. Retry after a node error or moving tip."""
+        """Reconcile one branch atomically. Pin the end block, allow a growing tip."""
         # Take exclusive ownership of the mutable projection. Never expose an
         # uncommitted state on a failed RPC, rollback, or failed SQLite commit.
         cache, self._cache = self._cache, None
@@ -233,8 +281,14 @@ class Index:
                 tip, ok, bad = self._insert(rpc, state, h, tip)
                 records += ok
                 rejected += bad
-            if tip != expected or tip != rpc("getbestblockhash"):
-                raise ValueError("同步期间链头变化，本次更新已撤销，请重试")
+            # One RPC snapshot can be overtaken by a new tip. Only commit
+            # when the pinned end block is still on the node's active branch.
+            if tip != rpc("getbestblockhash"):
+                latest = rpc("getblockchaininfo")
+                if latest["chain"] != sdk.network or latest["blocks"] <= target:
+                    raise ValueError("链头不一致，本次更新已撤销，请重试")
+            if tip != expected or tip != rpc("getblockhash", target):
+                raise ValueError("同步期间结束块被替换，本次更新已撤销，请重试")
             revision = self._revision()
         self._cache = target, tip, revision, state, records, rejected
         return dict(height=target, tip=tip, added=target-fork, removed=current-fork,

@@ -76,22 +76,65 @@ def _transaction(raw):
     return inputs, outs
 
 
-def _payer(inputs, outs):
+def _joint_signers(script):
+    if len(script) != 7480:
+        return None
+    high, low = _signer(script[:3740]), _signer(script[3740:])
+    if high and low and high != low:
+        joint = sdk.joint_address(low, high)
+        if sdk.members(joint) == [low, high]:
+            return joint
+
+
+def _recipient(script):
+    if len(script) == 37 and script[:3] == b"\x76\xa8\x20" and script[-2:] == b"\x88\xac":
+        return _address(script[3:35].hex())
+    if len(script) == 74:
+        a, b = script[3:35], script[40:72]
+        if a < b:
+            joint = _address((a+b).hex())
+            if script.hex() == sdk.lock_hex(joint):
+                return joint
+    return None
+
+
+def settlement(lock, inputs, outs):
+    """Use the funding signer to bind roles. Never guess from joint key order."""
+    buyer, joint = lock['buyer'], lock['address']
+    pair = sdk.members(joint)
+    seller = next((a for a in pair if a != buyer), None) if buyer in pair else None
+    recipients = [_recipient(script) for _, script in outs]
+    values = [amount for amount, _ in outs]
+    kind = 'unknown'
+    if (seller and len(inputs) == 1 and _joint_signers(inputs[0][2]) == joint and
+            values and min(values) >= 10 and sum(values) <= lock['value']):
+        if recipients == [seller]:
+            kind = 'full'
+        elif recipients == [buyer]:
+            kind = 'refund'
+        elif recipients == pair and values[1]-values[0] in (0, 1):
+            # sdk.split pays the odd unit to the second ordered member.
+            kind = 'split'
+        elif recipients == [seller, buyer]:
+            kind = 'partial'
+
+    def amount(address):
+        if kind != 'unknown':
+            return sum(v for a, v in zip(recipients, values) if a == address)
+
+    return dict(kind=kind, lock_txid=lock['txid'], lock_vout=lock['vout'],
+                joint_address=joint, buyer=buyer, seller=seller,
+                buyer_amount=amount(buyer), seller_amount=amount(seller),
+                outputs=[dict(address=a, value=v) for a, v in zip(recipients, values)])
+
+
+def _payer(inputs):
     # Native validity (including the signature budget) comes from the trusted
     # full node. A payment is never attributed by input #0 alone.
     owner = None
     for _, _, script in inputs:
-        if len(script) == 7480 and len(inputs) == 1 and len(outs) == 1:
-            # The stack carries the larger digest first. Keep the JOINT payer:
-            # only credit.State can match the buyer and seller in the signed offer.
-            high, low = _signer(script[:3740]), _signer(script[3740:])
-            if not high or not low or high == low:
-                return None
-            joint = sdk.joint_address(low, high)
-            if (sdk.members(joint) != [low, high] or
-                    outs[0][1].hex() not in (sdk.lock_hex(low), sdk.lock_hex(high))):
-                return None
-            return joint
+        if len(script) == 7480 and len(inputs) == 1:
+            return _joint_signers(script)
         signer = _signer(script)
         if not signer or (owner is not None and owner != signer):
             return None
@@ -101,9 +144,28 @@ def _payer(inputs, outs):
 
 def classify(raw):
     """Extract signed payments and candidate scripts from raw bytes, never RPC floats."""
-    payments, candidates = [], []
+    return scan(raw)[0]
+
+
+def scan(raw):
     inputs, outs = _transaction(raw)
-    payer = _payer(inputs, outs)
+    payer = _payer(inputs)
+    locks = []
+    for n, (value, script) in enumerate(outs):
+        if len(script) == 74:
+            joint = _recipient(script)
+            if joint:
+                locks.append((n, joint, value, payer if payer in sdk.members(joint) else None))
+    # Without a funding row preserve only the historical single-output
+    # release. A two-output spend always needs the lock to establish roles.
+    if payer and len(sdk.members(payer)) == 2 and (
+            len(outs) != 1 or _recipient(outs[0][1]) not in sdk.members(payer)):
+        payer = None
+    return _classify(inputs, outs, payer), inputs, outs, locks
+
+
+def _classify(inputs, outs, payer):
+    payments, candidates = [], []
     for n, (amount, script) in enumerate(outs):
         if (payer and amount and len(script) == 37 and
                 script[:3] == b"\x76\xa8\x20" and script[-2:] == b"\x88\xac"):

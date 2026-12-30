@@ -143,9 +143,20 @@ class State:
                      'credit-payment-order')
             joint = out.get('payer') == sdk.joint_address(buyer, seller)
             _require((out.get('payer') == buyer or joint) and out.get('payee') == seller and
-                     type(out.get('value')) is int and out['value'] == facts['amount'],
+                     type(out.get('value')) is int and out['value'] > 0,
                      'credit-payment-mismatch')
             result = dict(facts, paid_txid=txid, **data)
+            settled = out.get('settlement') if joint else None
+            if settled:
+                _require(settled['kind'] in ('full', 'partial') and data['vout'] == 0 and
+                         (settled['buyer'], settled['seller']) == (buyer, seller) and
+                         settled['seller_amount'] == out['value'], 'credit-settlement')
+                result.update(amount=out['value'], promised_amount=facts['amount'],
+                              amount_mismatch=out['value'] != facts['amount'],
+                              settlement_kind=settled['kind'], lock_txid=settled['lock_txid'],
+                              lock_vout=settled['lock_vout'])
+            else:
+                _require(out['value'] == facts['amount'], 'credit-payment-mismatch')
             if joint:
                 result['joint_address'] = out['payer']
             return result, [buyer, seller]
