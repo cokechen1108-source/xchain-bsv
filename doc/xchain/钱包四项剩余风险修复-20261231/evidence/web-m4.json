@@ -1,0 +1,94 @@
+{
+  "network": "xchain-pq-fast-v4",
+  "genesis": "071a2aca7be97cc7ac37533d3640a72d4acd9362d34a45cf5ce9a362d04b0908",
+  "peers": 0,
+  "ratePerKB": 1000,
+  "chrome": "148.0.7778.96",
+  "workerSha256": "040c0c490607fab9f50e9c63de26135186afc7aae128b3abb3c02e2e8e7368fc",
+  "direct": {
+    "tenConfirmed": true,
+    "exactNoChange": true,
+    "refusedDust": [
+      1,
+      9
+    ],
+    "higherFeeDustRejected": true
+  },
+  "blocked": [
+    "wrong origin",
+    "other authorized origin",
+    "missing rate",
+    "version 2",
+    "tampered refund",
+    "low or equal bid",
+    "changed split",
+    "one signature",
+    "duplicate checkout",
+    "past deadline"
+  ],
+  "restoredOriginal": true,
+  "locks": [
+    "0adc2eadc85a43f48c84e731a0ab44669586fdbd77f3af4ae33f9aebc5dc1a19",
+    "fcaf9b6b211fc6c6c8092672f94953e6f89746f58a8ec960abd3c70be8a18d39",
+    "59b64af4721e6c295146432ed1a90d367f3f04c9e099b3cd2b8267fac7c99800",
+    "6a9c38329631ac10e404a0d0e0707985dbeba1b69312f56e87d6067ff035089b",
+    "5739da335f13e551206f3c4e203de75a32658014ddda6ef74da417556b4503a4"
+  ],
+  "H": 512,
+  "deadline": 543,
+  "F": 555,
+  "blockedConfirmations": [
+    0,
+    5
+  ],
+  "approvedConfirmations": 6,
+  "payment": {
+    "txid": "7848873dd85df9ac93005b6818e078ea696df1294a266712b22630dc53ee119d",
+    "highest": 50000
+  },
+  "split": {
+    "txid": "c94157ab7eb4df42915941948f05fd726870a3d8050599d82dcec702e65ac84e",
+    "sellerBps": 3333,
+    "seller": 3330458,
+    "buyer": 6661918,
+    "fee": 7625,
+    "locked": 10000001
+  },
+  "refusedSplitRefund": {
+    "txid": "7f388b003f1eecdbd8a73e3a898735a7c232ef6db2b22e06217a9ce7dac8d42d",
+    "buyer": 9992422
+  },
+  "refundTxids": {
+    "seller": "7f388b003f1eecdbd8a73e3a898735a7c232ef6db2b22e06217a9ce7dac8d42d",
+    "buyer": "1c0d5fe9c11f027214ee663fd989d7786a021355485a2e33611898eec000c29f",
+    "noAck": "846a59477f2e38d54a8471acaa944fc2a851d69090253449cea580af872b243c"
+  },
+  "refundOnlyDashboard": true,
+  "verifiedDevice": 1,
+  "savedStates": [
+    "ack",
+    "split",
+    "agreed",
+    "agreed",
+    "open"
+  ],
+  "higherReconciled": [
+    20000,
+    50000
+  ],
+  "duplicateAckNoWrite": true,
+  "preemptedOpenApproval": true,
+  "automaticFreeze": 538,
+  "readonlyRefunds": 3,
+  "noCheckoutWithoutAck": true,
+  "lateAckAfterRefundBlocked": true,
+  "conflictsStopped": true,
+  "sellerNoticeBeforePool": true,
+  "simulatedFirstSendTimeout": true,
+  "restartedWithoutSigningKey": true,
+  "manualSplitNoDefault": true,
+  "explicitRefundOnly": true,
+  "passed": true,
+  "stopped": true,
+  "daemonSha256": "6d01042f882538bcc97aa8a713d6037c2af1cf51cb8be8d7909651b27db9ca6e"
+}

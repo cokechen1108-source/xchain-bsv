@@ -1,0 +1,595 @@
+{
+  "tests": [
+    {
+      "run": "lab",
+      "name": "archival",
+      "exit": 0,
+      "logSha256": "c2074c481af234971d2be8f4dd85cd1d96b6bd594046dd8f9c30031dbe425954",
+      "errSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "run": "lab",
+      "name": "interop",
+      "exit": 0,
+      "logSha256": "1e223c90203690e59b8a983792f7dd4fc074d20746ae44260d09e7c79e52c3a6",
+      "errSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "run": "lab",
+      "name": "sdk",
+      "exit": 0,
+      "logSha256": "cdbdf580edacb9790c138ef719949de1a21d17203a7050ed49cc6e9c72e73581",
+      "errSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "run": "lab",
+      "name": "proportional",
+      "exit": 0,
+      "logSha256": "2cc4f28dd0a95c5d01cf9ef2f70767e261fc6bbf82ed6b5384557316a8f68677",
+      "errSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "run": "lab",
+      "name": "m3",
+      "exit": 0,
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "errSha256": "b68e11d08f495a82aac4ab0f1f35ca6980643b2e242ad0fb2271e8e10d241bc7"
+    },
+    {
+      "run": "lab",
+      "name": "m3-js",
+      "exit": 0,
+      "logSha256": "e16cb50b136f71e18b08db9d0339d495ef32bd77ea9b328162e317451306578c",
+      "errSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "run": "lab",
+      "name": "joint_node",
+      "exit": 0,
+      "logSha256": "a6bd78c0a16aaa111da2e85ad7e53175fe736fda9ea741387b58e36b81e4a3f7",
+      "errSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "run": "lab",
+      "name": "sdk_node",
+      "exit": 0,
+      "logSha256": "d351694c6741328b16e13ee3634d3525fb6eaee8f8e97b21a8b9e5b5ac486b80",
+      "errSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "run": "lab",
+      "name": "review1.orders.check_node",
+      "exit": 0,
+      "logSha256": "45d534b8f384a8620a6247c6857521453334d394af3d99c13821947167e3fdcb",
+      "errSha256": "7f430246c83da183939604817e79a8fc2b6d2362ea46cc2283c151d087db1ec1"
+    },
+    {
+      "run": "lab",
+      "name": "review2.seller.check_receipt",
+      "exit": 0,
+      "logSha256": "41903e6a716a483df06473ade8965b3f172f5bfdfb6a4e316ee3189629fe2a34",
+      "errSha256": "e788093cfa0631215d3b8c5adf2f968a37bf2e4154a318cc0b7e3f77bce34e7e"
+    },
+    {
+      "run": "lab",
+      "name": "review3.seller.check_history",
+      "exit": 0,
+      "logSha256": "1e5cc7a2038889d68cdd5ec67f29799d416159f44991b6f4565b7a2303af317f",
+      "errSha256": "e788093cfa0631215d3b8c5adf2f968a37bf2e4154a318cc0b7e3f77bce34e7e"
+    },
+    {
+      "run": "lab",
+      "name": "review3.seller.check_migration",
+      "exit": 0,
+      "logSha256": "ae77a4a6ba6be44b8d5c4efcc9cc0bb37ea1387a95acde593235c1da63068438",
+      "errSha256": "4f762ac18ea0a391b30426827c457891167cd865171572afb372ace19b75c410"
+    },
+    {
+      "run": "lab",
+      "name": "review3.wallet.quotes",
+      "exit": 0,
+      "logSha256": "1b3f7d042e8067e3bce9a58439c712f545be10f1b301d1309ca67a1ecf49b7cd",
+      "errSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "run": "lab",
+      "name": "first-review1.wallet.acceptance-m2",
+      "exit": 0,
+      "logSha256": "7d25232a4ea030ea89baa302aff5aef66b0da8024cdc48e9beec0d6d20d72fed",
+      "errSha256": "628600391e7d690eea98577b4c8620da031d8a8ced8386f01df8bf2b1519e03d"
+    },
+    {
+      "run": "lab",
+      "name": "first-review3.wallet.browser-m2",
+      "exit": 0,
+      "logSha256": "5874c0878144dabef4c68a323cd300f6f5cd20249556309e2897e1b04d7d78df",
+      "errSha256": "e788093cfa0631215d3b8c5adf2f968a37bf2e4154a318cc0b7e3f77bce34e7e"
+    },
+    {
+      "run": "lab",
+      "name": "first-review2.buyer.browser-m2",
+      "exit": 0,
+      "logSha256": "d994f8ca41d9cb1b4c7e9ef187516635372bfd3be1765bc6f56c4d9bea8ddb26",
+      "errSha256": "e788093cfa0631215d3b8c5adf2f968a37bf2e4154a318cc0b7e3f77bce34e7e"
+    },
+    {
+      "run": "lab",
+      "name": "first-review1.wallet.acceptance-m4",
+      "exit": 0,
+      "logSha256": "7d25232a4ea030ea89baa302aff5aef66b0da8024cdc48e9beec0d6d20d72fed",
+      "errSha256": "628600391e7d690eea98577b4c8620da031d8a8ced8386f01df8bf2b1519e03d"
+    },
+    {
+      "run": "lab",
+      "name": "first-review3.wallet.browser-m4",
+      "exit": 0,
+      "logSha256": "e44fb733c6706793fc779fdf57de205ea2e6071cfea0ec35446807e0cb89d037",
+      "errSha256": "e788093cfa0631215d3b8c5adf2f968a37bf2e4154a318cc0b7e3f77bce34e7e"
+    },
+    {
+      "run": "lab",
+      "name": "first-review2.buyer.browser-m4",
+      "exit": 0,
+      "logSha256": "3d4140508aac92e13bf41e33c23a341d150b2c1a63c04e276241a39beeaece28",
+      "errSha256": "e788093cfa0631215d3b8c5adf2f968a37bf2e4154a318cc0b7e3f77bce34e7e"
+    },
+    {
+      "run": "lab",
+      "name": "review1.orders.check_agreement",
+      "exit": 0,
+      "logSha256": "59e525d0494a81b3ce035705bb1ea2fee69267efa35b838558edef4ea357894e",
+      "errSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "run": "lab",
+      "name": "review1.orders.check_split",
+      "exit": 0,
+      "logSha256": "e7fe06b68754cf04b1cacde1c0d9516001dd11359e5685ac982d2de0fb6a2ce8",
+      "errSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "run": "lab",
+      "name": "first-review1.wallet.web_orders-m2",
+      "exit": 1,
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "errSha256": "34b036e0278229fcc9f51eb479b4085c1f197ccd3b05755a95827aba1d750dc3",
+      "reason": "测试读取省略的 claimId 字段报错"
+    },
+    {
+      "run": "lab",
+      "name": "review1.wallet.test_console",
+      "exit": 0,
+      "logSha256": "1844c4f3f5be67c906eefc9d940ca80d6bbae9350a90bb0d0346004c76847a9f",
+      "errSha256": "f7efae1ca3b550e6222f406f2c9f458faf933d518cd67c4ea862a9c6b1045aef"
+    },
+    {
+      "run": "lab",
+      "name": "second-review1.wallet.web_orders-m2",
+      "exit": 0,
+      "logSha256": "46947af56722f55c20323dd1e244c93402dd553d91cd5eb88c02bdef9ff7ea3d",
+      "errSha256": "e788093cfa0631215d3b8c5adf2f968a37bf2e4154a318cc0b7e3f77bce34e7e"
+    },
+    {
+      "run": "lab",
+      "name": "cli",
+      "exit": 0,
+      "logSha256": "c6d109b667db2aa8b06c062445330fc8e740a87f70a4abde905e881239363d97",
+      "errSha256": "148ae7840a24354733c90e8db02504e6bccca10c484858f11f2b4f4d7b62ffaf"
+    },
+    {
+      "run": "lab",
+      "name": "legacy-workers",
+      "exit": 0,
+      "logSha256": "9a1c81100d24af041f1e2266a337b2adc23b61e68409f951a119ad157115818b",
+      "errSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "run": "lab",
+      "name": "previous",
+      "exit": 0,
+      "logSha256": "7ebcb95ab7144f1fa9d20e4cea5440f597696fe5e6ce6d9adb6775d75cfc731c",
+      "errSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "run": "lab",
+      "name": "current-review1.orders.check_agreement",
+      "exit": 0,
+      "logSha256": "60756d3b9eaaf22970bba46cf04f0cfda17aadd456d8ef019e7f40c9f4d98b13",
+      "errSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "run": "lab",
+      "name": "current-review1.orders.check_split",
+      "exit": 0,
+      "logSha256": "e7fe06b68754cf04b1cacde1c0d9516001dd11359e5685ac982d2de0fb6a2ce8",
+      "errSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "run": "lab",
+      "name": "current-review1.wallet.test_console",
+      "exit": 0,
+      "logSha256": "24cfb738944f22e641bc6d9c0c696c6bc358bb00826f37fb8208bd8f97ee2c8d",
+      "errSha256": "f7efae1ca3b550e6222f406f2c9f458faf933d518cd67c4ea862a9c6b1045aef"
+    },
+    {
+      "run": "lab",
+      "name": "current-review1.orders.check_node",
+      "exit": 0,
+      "logSha256": "855628ce575e11cedad4ac814f148f8df95cf552a64dc0ebce19e4cb3a252975",
+      "errSha256": "7f430246c83da183939604817e79a8fc2b6d2362ea46cc2283c151d087db1ec1"
+    },
+    {
+      "run": "lab",
+      "name": "current-review2.seller.check_receipt",
+      "exit": 0,
+      "logSha256": "41903e6a716a483df06473ade8965b3f172f5bfdfb6a4e316ee3189629fe2a34",
+      "errSha256": "e788093cfa0631215d3b8c5adf2f968a37bf2e4154a318cc0b7e3f77bce34e7e"
+    },
+    {
+      "run": "lab",
+      "name": "current-review3.seller.check_history",
+      "exit": 0,
+      "logSha256": "d21efd1e13d5c4fc4618349707c16526eb52b1a12f570dc2731a58259d1bf42e",
+      "errSha256": "e788093cfa0631215d3b8c5adf2f968a37bf2e4154a318cc0b7e3f77bce34e7e"
+    },
+    {
+      "run": "lab",
+      "name": "current-review3.seller.check_migration",
+      "exit": 0,
+      "logSha256": "598367441b247fcc7e2bba84746e64e6945732fc585aeec39c3526bc9c34c5ca",
+      "errSha256": "4f762ac18ea0a391b30426827c457891167cd865171572afb372ace19b75c410"
+    },
+    {
+      "run": "lab",
+      "name": "notices",
+      "exit": 0,
+      "logSha256": "2b4ac6f211c59e12b98085565243df9b75d7cdd8d83b3ecd0ff240fda9d5413d",
+      "errSha256": "8beb2f3f896e35e4cbd3e4fcf400a94639e2ecf37305b35ed1303ca4ef388666"
+    },
+    {
+      "run": "final",
+      "name": "faults",
+      "exit": 0,
+      "logSha256": "2c71e34287dfd12e9c0b2640d0e4b59a4366b2e649d65b182a81b88b984c8456",
+      "errSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "run": "final",
+      "name": "final-review1.wallet.web_orders-m2",
+      "exit": 1,
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "errSha256": "ff67435a681095eef389d517d95f4c75510e83d3c7857aa188190f19b138ac8c",
+      "reason": "打开新订单面板超时，初始化时控件尚未挂载"
+    },
+    {
+      "run": "final",
+      "name": "interruption",
+      "exit": 0,
+      "logSha256": "d9955f58ab23c7d2d80ae0ae4e7b0084ef5a7f86a18b0faf54cd877a91981a74",
+      "errSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "run": "final",
+      "name": "worker",
+      "exit": 0,
+      "logSha256": "458861b9bc8dbcdc04b269873e79823ebdd1d5e5e734ecc44a98e638833da2ae",
+      "errSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "run": "final",
+      "name": "handover-m2",
+      "exit": 0,
+      "logSha256": "e7e43ac04c41ef3b23b24f3ecd83f2b05a0796cdd0b90171824fd78f1f472bb6",
+      "errSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "run": "final",
+      "name": "handover-m4",
+      "exit": 0,
+      "logSha256": "a331ee3b55fe6228be1bc924641bac55aaa4d6b6090c0d0df9fa4f04cf468f3a",
+      "errSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "run": "final",
+      "name": "check-audit",
+      "exit": 0,
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "errSha256": "f89356ca849eaf3f1fa1acd21be2f51425cf2c7f95d237d72eb1d9ffea4aaf4c"
+    },
+    {
+      "run": "final",
+      "name": "final-review2.buyer.browser-m2",
+      "exit": 0,
+      "logSha256": "dfa89a002f621b5df210060fa5e576c887b8d33dc4761fb535eddcf143fee204",
+      "errSha256": "e788093cfa0631215d3b8c5adf2f968a37bf2e4154a318cc0b7e3f77bce34e7e"
+    },
+    {
+      "run": "final",
+      "name": "final-review1.wallet.acceptance-m2",
+      "exit": 0,
+      "logSha256": "7d25232a4ea030ea89baa302aff5aef66b0da8024cdc48e9beec0d6d20d72fed",
+      "errSha256": "628600391e7d690eea98577b4c8620da031d8a8ced8386f01df8bf2b1519e03d"
+    },
+    {
+      "run": "final",
+      "name": "final-review3.wallet.browser-m2",
+      "exit": 1,
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "errSha256": "eb98fee8fcf00a5d9d0a298ea03ffab79e421b296727b7918375630194b563c6",
+      "reason": "打开钱包时被动查账追加了观察记录"
+    },
+    {
+      "run": "final",
+      "name": "final-review1.wallet.web_orders-m4",
+      "exit": 1,
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "errSha256": "ff67435a681095eef389d517d95f4c75510e83d3c7857aa188190f19b138ac8c",
+      "reason": "打开新订单面板超时，初始化时控件尚未挂载"
+    },
+    {
+      "run": "final",
+      "name": "final-review2.buyer.browser-m4",
+      "exit": 0,
+      "logSha256": "a583eaf5717e443cd1c2b0d9b783fe46bfa9dd9c8647e7407ff2caa78380b7b9",
+      "errSha256": "e788093cfa0631215d3b8c5adf2f968a37bf2e4154a318cc0b7e3f77bce34e7e"
+    },
+    {
+      "run": "final",
+      "name": "final-review1.wallet.acceptance-m4",
+      "exit": 0,
+      "logSha256": "7d25232a4ea030ea89baa302aff5aef66b0da8024cdc48e9beec0d6d20d72fed",
+      "errSha256": "628600391e7d690eea98577b4c8620da031d8a8ced8386f01df8bf2b1519e03d"
+    },
+    {
+      "run": "final",
+      "name": "final-review3.wallet.browser-m4",
+      "exit": 0,
+      "logSha256": "f6484e86dae7e23b23958a0da0efe1e618cace3500cddd21268ff8c1b66b361c",
+      "errSha256": "e788093cfa0631215d3b8c5adf2f968a37bf2e4154a318cc0b7e3f77bce34e7e"
+    },
+    {
+      "run": "final",
+      "name": "cli",
+      "exit": 0,
+      "logSha256": "c6d109b667db2aa8b06c062445330fc8e740a87f70a4abde905e881239363d97",
+      "errSha256": "321f5f42f0f6fdd69b2031f2f12061d83b73ef319a94b2f2ece3b3c5d5979e1a"
+    },
+    {
+      "run": "final",
+      "name": "browser-qa",
+      "exit": 0,
+      "logSha256": "8f0514c4ec97eaf3b3fa479dadd7afda28ad764ab41bedc93f9976a301615fd8",
+      "errSha256": "e788093cfa0631215d3b8c5adf2f968a37bf2e4154a318cc0b7e3f77bce34e7e"
+    },
+    {
+      "run": "release",
+      "name": "faults",
+      "exit": 0,
+      "logSha256": "2c71e34287dfd12e9c0b2640d0e4b59a4366b2e649d65b182a81b88b984c8456",
+      "errSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "run": "release",
+      "name": "release-review1.wallet.web_orders-m2",
+      "exit": 0,
+      "logSha256": "0db1e084e571a14732b52e3f181f4f990a9004fcd6d9fddbdfc2267fd98897c7",
+      "errSha256": "e788093cfa0631215d3b8c5adf2f968a37bf2e4154a318cc0b7e3f77bce34e7e"
+    },
+    {
+      "run": "release",
+      "name": "interruption",
+      "exit": 0,
+      "logSha256": "d9955f58ab23c7d2d80ae0ae4e7b0084ef5a7f86a18b0faf54cd877a91981a74",
+      "errSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "run": "release",
+      "name": "worker",
+      "exit": 0,
+      "logSha256": "458861b9bc8dbcdc04b269873e79823ebdd1d5e5e734ecc44a98e638833da2ae",
+      "errSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "run": "release",
+      "name": "release-review3.wallet.browser-m2",
+      "exit": 0,
+      "logSha256": "dccc73bb450fe75d995332b46c9b5d8f24b057f33f5e58de6948cb8854d446ef",
+      "errSha256": "e788093cfa0631215d3b8c5adf2f968a37bf2e4154a318cc0b7e3f77bce34e7e"
+    },
+    {
+      "run": "release",
+      "name": "handover-m2",
+      "exit": 0,
+      "logSha256": "870f13762eaa5f50747eefb01ef9d638be9e350b403e397ea75cfece89f3f2bd",
+      "errSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "run": "release",
+      "name": "handover-m4",
+      "exit": 0,
+      "logSha256": "90acff0c1c9df17ab6aa5fa57aedf18ab808dd5af5c6e3a465a24452cd1d792f",
+      "errSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "run": "release",
+      "name": "check-audit",
+      "exit": 0,
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "errSha256": "f89356ca849eaf3f1fa1acd21be2f51425cf2c7f95d237d72eb1d9ffea4aaf4c"
+    },
+    {
+      "run": "release",
+      "name": "release-review1.wallet.acceptance-m2",
+      "exit": 0,
+      "logSha256": "7d25232a4ea030ea89baa302aff5aef66b0da8024cdc48e9beec0d6d20d72fed",
+      "errSha256": "628600391e7d690eea98577b4c8620da031d8a8ced8386f01df8bf2b1519e03d"
+    },
+    {
+      "run": "release",
+      "name": "review1.orders.check_agreement",
+      "exit": 0,
+      "logSha256": "d54985b0cd09b7a10451e1a8b928a7c15bdc4bb3e0714eddcfd5d26d2c0be015",
+      "errSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "run": "release",
+      "name": "review1.orders.check_split",
+      "exit": 0,
+      "logSha256": "e7fe06b68754cf04b1cacde1c0d9516001dd11359e5685ac982d2de0fb6a2ce8",
+      "errSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "run": "release",
+      "name": "review1.wallet.test_console",
+      "exit": 0,
+      "logSha256": "b13da7e42861badda5f44507231dcb937a38a1c38259fa40467c98f5612a4375",
+      "errSha256": "f7efae1ca3b550e6222f406f2c9f458faf933d518cd67c4ea862a9c6b1045aef"
+    },
+    {
+      "run": "release",
+      "name": "review1.orders.check_node",
+      "exit": 0,
+      "logSha256": "76485ff184890ccbf334c9f2b5b14e0deedcd9b419be809ba792a4cfaa90d4a8",
+      "errSha256": "7f430246c83da183939604817e79a8fc2b6d2362ea46cc2283c151d087db1ec1"
+    },
+    {
+      "run": "release",
+      "name": "review2.seller.check_receipt",
+      "exit": 0,
+      "logSha256": "41903e6a716a483df06473ade8965b3f172f5bfdfb6a4e316ee3189629fe2a34",
+      "errSha256": "e788093cfa0631215d3b8c5adf2f968a37bf2e4154a318cc0b7e3f77bce34e7e"
+    },
+    {
+      "run": "release",
+      "name": "release-review2.buyer.browser-m2",
+      "exit": 1,
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "errSha256": "4c9721fcd592f723952f9ce99468ce6a2a9d3ee4110e4e4ebdcb19a751c4aef6",
+      "reason": "换机后取回原包等待下载超过 12 秒，原因未能确定"
+    },
+    {
+      "run": "release",
+      "name": "review3.seller.check_history",
+      "exit": 0,
+      "logSha256": "d74b9138c35b517fb87b4eaf4caa9ec0e947bee8e95e9da8df6fc3e6f4af6cb8",
+      "errSha256": "e788093cfa0631215d3b8c5adf2f968a37bf2e4154a318cc0b7e3f77bce34e7e"
+    },
+    {
+      "run": "release",
+      "name": "release-review1.wallet.web_orders-m4",
+      "exit": 1,
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "errSha256": "e2240d8a599ebf6fe89466b7c2d3153fa7affd47922fe4263b9bf4b29903970f",
+      "reason": "订单封存时本机查账返回 NODE，未能确定底层原因"
+    },
+    {
+      "run": "release",
+      "name": "review3.seller.check_migration",
+      "exit": 0,
+      "logSha256": "86c7f7fd0ab780db635bd2d2f2e3b635f4f0bb084853924211ac8db129d5ef5a",
+      "errSha256": "4f762ac18ea0a391b30426827c457891167cd865171572afb372ace19b75c410"
+    },
+    {
+      "run": "release",
+      "name": "release-review3.wallet.browser-m4",
+      "exit": 0,
+      "logSha256": "488e0183f047e220179e7b842e7d367d49ae9b42b096f15c2e362e19fc2a93ec",
+      "errSha256": "e788093cfa0631215d3b8c5adf2f968a37bf2e4154a318cc0b7e3f77bce34e7e"
+    },
+    {
+      "run": "release",
+      "name": "release-review1.wallet.acceptance-m4",
+      "exit": 0,
+      "logSha256": "7d25232a4ea030ea89baa302aff5aef66b0da8024cdc48e9beec0d6d20d72fed",
+      "errSha256": "628600391e7d690eea98577b4c8620da031d8a8ced8386f01df8bf2b1519e03d"
+    },
+    {
+      "run": "release",
+      "name": "release-review2.buyer.browser-m4",
+      "exit": 0,
+      "logSha256": "67689f0ff31db21e113d15b8685dce60cb23f1d413b7cf5204d48bdbbf6fd480",
+      "errSha256": "e788093cfa0631215d3b8c5adf2f968a37bf2e4154a318cc0b7e3f77bce34e7e"
+    },
+    {
+      "run": "release",
+      "name": "browser-qa",
+      "exit": 0,
+      "logSha256": "8f0514c4ec97eaf3b3fa479dadd7afda28ad764ab41bedc93f9976a301615fd8",
+      "errSha256": "e788093cfa0631215d3b8c5adf2f968a37bf2e4154a318cc0b7e3f77bce34e7e"
+    },
+    {
+      "run": "release",
+      "name": "retry-review2.buyer.browser-m2",
+      "exit": 0,
+      "logSha256": "805fc6ce8e9e502f29bac6c5c25d41b76fe346cd47c164d66930f296b1d6ab49",
+      "errSha256": "e788093cfa0631215d3b8c5adf2f968a37bf2e4154a318cc0b7e3f77bce34e7e"
+    },
+    {
+      "run": "release",
+      "name": "retry-review1.wallet.web_orders-m4",
+      "exit": 0,
+      "logSha256": "c1f42046536219bdcd9bb97a732a9cd7ce8dce9479d30ebde5ab9184a9680357",
+      "errSha256": "e788093cfa0631215d3b8c5adf2f968a37bf2e4154a318cc0b7e3f77bce34e7e"
+    },
+    {
+      "run": "release",
+      "name": "retry-review2.buyer.browser-m4",
+      "exit": 0,
+      "logSha256": "b57004979cc8d18ab12da536429ae6c594e13611fd33675736ed123fa1e27846",
+      "errSha256": "e788093cfa0631215d3b8c5adf2f968a37bf2e4154a318cc0b7e3f77bce34e7e"
+    },
+    {
+      "run": "release",
+      "name": "extra-review3.joint.order-m4",
+      "exit": 0,
+      "logSha256": "37bf66a648dca83219870852349ff92910e80f60b73c75cc2524987b2eb7c978",
+      "errSha256": "e788093cfa0631215d3b8c5adf2f968a37bf2e4154a318cc0b7e3f77bce34e7e"
+    }
+  ],
+  "earlyDiagnostics": {
+    "recovery/transfer-m2.status": "0d1acfdbc60c1ffa7ce6bf2db33479342db1e41b2dba430e90edd7e3e201ef6c",
+    "interrupt/after/interruption.log": "2ce12f1e362706bf7ecfcf1945f1da5f1d08ab99292bc37c74c046c8e40a96d1"
+  },
+  "sources": {
+    "baseline-faults.json": "results/baseline-faults.log",
+    "baseline-interruption.json": "results/baseline-interruption.log",
+    "baseline-split.json": "results/baseline-split.log",
+    "archival.json": "results/archival.log",
+    "interop.json": "results/interop.log",
+    "sdk.json": "results/sdk.log",
+    "proportional.json": "results/proportional.log",
+    "m3-js.json": "results/m3-js.log",
+    "joint_node.jsonl": "results/joint_node.log",
+    "sdk_node.jsonl": "results/sdk_node.log",
+    "legacy-workers.json": "results/legacy-workers.log",
+    "previous.json": "results/previous.log",
+    "notices.json": "results/notices.log",
+    "m3-python.txt": "results/m3.err",
+    "quotes.json": "results/review3.wallet.quotes.log",
+    "cli.jsonl": "results/final/cli.log",
+    "cli-tests.txt": "results/final/cli.err",
+    "direct.json": "release/qa/wallet.json",
+    "agreement.json": "results/release/review1.orders.check_agreement.log",
+    "split.json": "results/release/review1.orders.check_split.log",
+    "console.json": "results/release/review1.wallet.test_console.log",
+    "seller-node.jsonl": "results/release/review1.orders.check_node.log",
+    "seller-receipt.jsonl": "results/release/review2.seller.check_receipt.log",
+    "seller-history.jsonl": "results/release/review3.seller.check_history.log",
+    "migration.jsonl": "results/release/review3.seller.check_migration.log",
+    "faults.json": "results/release/faults.log",
+    "interruption.json": "results/release/interruption.log",
+    "worker.json": "results/release/worker.log",
+    "joint.jsonl": "results/release/extra-review3.joint.order-m4.log",
+    "audit-tests.txt": "results/release/check-audit.err",
+    "acceptance-m2.json": "results/release/orders-chrome.json",
+    "web-m2.json": "results/release/release-review1.wallet.web_orders-m2.log",
+    "restore-m2.json": "results/release/retry-review2.buyer.browser-m2.log",
+    "browser-m2.json": "results/release/release-review3.wallet.browser-m2.log",
+    "handover-m2.json": "results/release/handover-m2.log",
+    "acceptance-m4.json": "results/release/orders-m4.json",
+    "web-m4.json": "results/release/retry-review1.wallet.web_orders-m4.log",
+    "restore-m4.json": "results/release/retry-review2.buyer.browser-m4.log",
+    "browser-m4.json": "results/release/release-review3.wallet.browser-m4.log",
+    "handover-m4.json": "results/release/handover-m4.log"
+  }
+}

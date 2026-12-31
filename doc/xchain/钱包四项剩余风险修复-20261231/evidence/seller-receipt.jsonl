@@ -1,0 +1,9 @@
+{"event": "init", "identitiesDistinct": true, "internalPathRejected": true, "legacyRejected": true, "overwriteRejected": true, "private": true, "symlinkRejected": true, "zero": true}
+{"binarySha256": "6d01042f882538bcc97aa8a713d6037c2af1cf51cb8be8d7909651b27db9ca6e", "event": "4.1", "highest": 50000, "isolatedPeers": 0, "receiptBeforeSignature": true, "restart": "QUEUED", "signed": 1}
+{"event": "4.2", "signatures": 0, "staleRowAndHeadRejected": true, "staleRowRejected": true}
+{"automaticCheckoutBlocked": true, "event": "4.3", "newerReceiptRejected": true, "restartRefused": true, "restoredWholeLedger": true, "runningWriterRefused": true, "signatures": 0, "watcherStopped": true}
+{"bothRolledBackDetected": false, "checkOnly": true, "event": "4.5", "oldAmountVisible": 20000, "signatures": 0}
+{"absentRejected": true, "alteredRejected": true, "changedDuringCheckoutRejected": true, "event": "4.4", "oldRejected": true, "omittedRejected": true, "signatures": 0}
+{"earlierStampDamageRejected": true, "event": "chain", "reservations": 2, "restart": "QUEUED"}
+{"event": "interrupted", "fault": "receipt replace", "newBroadcasts": 0, "restartRefused": true, "retryRefused": true, "sealRetained": true, "signatures": 0}
+{"checksPassed": true, "event": "complete", "keysInMemoryOnly": true, "stopped": true}

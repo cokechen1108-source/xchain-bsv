@@ -1,0 +1,9 @@
+{"commit": "fbb1a415a004788fd7bb80fa9aef4b8decfd9376", "event": "original", "sha256": {"m2/pq_network.py": "386bcd6be3b2719b8a93c4766d8a43b121e8cf71a3f2bc350ce469e9e703af0c", "m2/sdk/__init__.py": "097475c6fa0dbde07d2aa31d66235a4af70af9c855c72bbe2f8a88911d46a943", "m2/sdk/_openssl.py": "43ac9e9605bfa4f0aa6eb93f5c5cbca7af3e17df306b69f3cb6f21cba17b7ef3", "m2/sdk/sdk.py": "ea1731347b96368e328284fba8918cfb628e016150a7a2e937879a9d5ad49345", "review1/orders/ledger.py": "19b6ce68bd9f2e85d5d252ee36645699a772b7fe551ba2b338a36341bf05066a", "review1/orders/seller.py": "898017df42ea5532dff52c80a11c7ae98ce7801cb399d1e372a0e1284f97210f"}}
+{"event": "activationInterrupted", "ledgerBlocked": true, "receiptVisible": true, "secondMigrationBlocked": true, "signatures": 0}
+{"binarySha256": "6d01042f882538bcc97aa8a713d6037c2af1cf51cb8be8d7909651b27db9ca6e", "event": "environment", "network": "xchain-pq-fast-v4", "peers": 0}
+{"badDigest": true, "created": false, "data": true, "event": "damage", "forgedClaimWithHead": true, "head": true, "missingSeal": true, "receiptInsideOriginal": true, "seal": true, "signatures": 0, "wrongAddress": true}
+{"event": "migrated", "lockIdOrder": true, "orders": 4, "originalUnchanged": true, "originalVaultMatched": true, "repeatedMigrationBlocked": true, "reservations": 2, "signatures": 0}
+{"claim": "ebc5e76ce3b344ac74d31a280313ce5accadb820cab9f29d4e2f2e5272e200b1", "defaultPause": 30, "event": "recovery", "oldPaid": "PAID", "replayWireIdentical": true, "signatures": 0}
+{"event": "continue", "frozenHighest": 20000, "newSignatures": 2, "openHighest": 50000, "repeatCheckoutBlocked": true, "reservations": 4, "totalPaid": 4}
+{"event": "rollback", "originalUnchanged": true, "receiptReservations": 4, "restoredReservations": 2, "signatures": 0, "startDenied": true}
+{"event": "complete", "passed": true, "stopped": true, "temporaryEncryptedVaultRemoved": true}

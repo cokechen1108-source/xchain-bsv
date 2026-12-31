@@ -1,0 +1,1 @@
+{"kinds": ["freeze", "higher", "payment", "ack", "split", "refund-request", "device", "refund-ack", "refund-only"], "implementations": ["M2", "M3"], "bothDirections": true, "changedFieldsRejected": true, "fees": [7625, 15250], "passed": true}

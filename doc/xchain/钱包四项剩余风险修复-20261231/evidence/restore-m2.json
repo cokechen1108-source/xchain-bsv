@@ -1,0 +1,33 @@
+{
+  "passed": true,
+  "network": "xchain-pq-fast-v4",
+  "peers": 0,
+  "variant": "m2",
+  "binaries": {
+    "daemon": "6d01042f882538bcc97aa8a713d6037c2af1cf51cb8be8d7909651b27db9ca6e",
+    "baseline": "98d9dbb9f6f0517547553c520c55691e989c26b4ca9f443d7ca66811e3de7353",
+    "worker": "9520fa36a89b63b2382da711f467f03fcd9cc5a657158538e8bfbaa30de6f784",
+    "wallet": "c91f535f0d9d20b6ad6601e55bb058c9c8fb0cadbea317c1294b03facbe55edb"
+  },
+  "chrome": "148.0.7778.96",
+  "baselineUnsealedExportContainsLock": true,
+  "legacyFileReadonly": true,
+  "simulatedOriginalProfileUpgrade": true,
+  "wrongSerialAndFingerprintRejected": true,
+  "decodedAndAuthenticated": true,
+  "everyReceiptMatchesDownloadedBytes": true,
+  "restoredOriginalOffer": true,
+  "simulatedInterruptionAfterParent": true,
+  "originalLockUnchanged": true,
+  "mixedSealedUnbroadcastPackageSubmitted": true,
+  "independentPaymentVerified": true,
+  "publicRecordSigned": null,
+  "newOrderSealedAndRestored": true,
+  "mixedConfirmedLockRefundRecoveredExactly": true,
+  "renewedCount": 22,
+  "waitingPoolObserved": true,
+  "confirmedStateObserved": true,
+  "submittedLock": "08a2f5109368ccda5ffbc25c081af81566609a06e7e18cfcc3f24c793d8971b0",
+  "confirmedJointOutput": true,
+  "height": 510
+}

@@ -1,0 +1,9 @@
+test_active_funding_membership_required (xchain.review2.buyer.test_reconcile.Reconciliation) ... ok
+test_no_guessing_and_pool_exclusion (xchain.review2.buyer.test_reconcile.Reconciliation) ... ok
+test_query_wire_limit_and_types (xchain.review2.buyer.test_reconcile.Reconciliation) ... ok
+test_signed_lock_or_replacement (xchain.review2.buyer.test_reconcile.Reconciliation) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.002s
+
+OK
