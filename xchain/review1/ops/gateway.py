@@ -49,6 +49,8 @@ def signed(raw):
             check(tx[i:i+3] == b'\x4d\x75\x09' and tx[i+2423:i+2428] == b'\x41\x4d\x21\x05\x01',
                   '签名格式不符')
         pos += size + 4
+    from xchain.m2.mining.standard import check_outputs
+    check_outputs(tx)
     return light.txid(tx)
 
 

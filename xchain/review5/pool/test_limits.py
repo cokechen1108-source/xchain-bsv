@@ -58,7 +58,7 @@ class PoolLimits(TestCase):
             self.info.update(maxblocksize=1_000_000_000, maxminedblocksize=1_000_000_000)
             self.template['transactions'] = [
                 dict(data=b.hex(), txid=stratum.txid(b), fee=0, depends=[])
-                for b in (i.to_bytes(8, 'little') for i in range(n))]
+                for b in (stratum.make_coinbase(i+1, self.payout, 10, b'size') for i in range(n))]
             job = self.build()
             header, coinbase = job.assemble(bytes(8), 0)
             self.assertEqual(len(job.count), 1 if n == 251 else 3)

@@ -69,8 +69,7 @@ def _progress(row):
         _check(p['deadline'] == min(anchor['height'] + 31, row['refund']['plan']['locktime'] - 5))
 
 
-def _order(row, name, owner):
-    _check(set(row) == {'owner', 'lock', 'refund', 'best', 'anchor', 'phase', 'claim', 'progress'})
+def _verify_packets(row, name, owner):
     _check(row['owner'] == owner and row['phase'] in ('OPEN', 'FROZEN', 'SEALED'))
     lock, refund = row['lock'], row['refund']['plan']
     sdk.quote(lock)
@@ -95,6 +94,11 @@ def _order(row, name, owner):
         _packet(claim, buyer)
     else:
         _check(claim is None)
+
+
+def _order(row, name, owner):
+    _check(set(row) == {'owner', 'lock', 'refund', 'best', 'anchor', 'phase', 'claim', 'progress'})
+    _verify_packets(row, name, owner)
     _progress(row)
 
 
@@ -197,12 +201,14 @@ def migrate(legacy, address, *, password=None, root=None, receipt=None, confirm=
         _check(not os.path.lexists(root/'.migration-complete'))
         os.rename(pending, root/'.migration-complete')
         _sync(root)
-        ledger = Ledger(root, receipt=receipt)
-        with ledger.writer():
+        # Stage v1 only. No live writer until the operator has separately verified the chain.
+        ledger = Ledger.__new__(Ledger)
+        ledger._load(root, receipt)
+        with ledger._lock():
             _check(ledger.lock_ids() == [r['lockId'] for r in report['orders']])
             for item in report['orders']:
                 ledger.read(ledger.source_for(item['lockId']))
-        return dict(report, migrated=True)
+        return dict(report, migrated=True, journalUpgradeRequired=True)
 
 
 def main():

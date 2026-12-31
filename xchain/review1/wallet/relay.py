@@ -44,6 +44,8 @@ def relay(rpc, bundle, action):
     else:
         require(sdk.refund_window(plan, coin['tip'] + 1)['remaining'] <= 0)
         tx = receipt['transaction']
+    from xchain.m2.mining.standard import check_outputs
+    check_outputs(bytes.fromhex(tx['hex']))
     require(rpc('sendrawtransaction', tx['hex']) == tx['txid'])
     return tx['txid']
 

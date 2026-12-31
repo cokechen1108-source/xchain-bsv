@@ -8,7 +8,11 @@ import json
 import os
 from pathlib import Path
 import secrets
+import signal
 import sys
+from functools import wraps
+import traceback
+from ...m2.mining.standard import check_outputs
 
 from .common import check, guard, light, local_args, local_node, private_folder, save
 from ...m2 import sdk
@@ -39,6 +43,34 @@ def load(folder, password):
     return state
 
 
+def terminal_input(prompt, seconds=600):
+    # Only arm a process-local timer while waiting for a person, never across file writes.
+    def expire(*_):
+        raise TimeoutError('等候确认超时，钱包已锁定，请重新解锁。')
+    if not sys.stdin.isatty():
+        return input(prompt)
+    previous = signal.signal(signal.SIGALRM, expire)
+    try:
+        signal.setitimer(signal.ITIMER_REAL, seconds)
+        return input(prompt)
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, 0)
+        signal.signal(signal.SIGALRM, previous)
+
+
+def private_command(func):
+    # A one-shot command has no unlocked session. Do not retain frame locals in failures.
+    @wraps(func)
+    def run(*args, **kwargs):
+        try:
+            return func(*args, **kwargs)
+        except BaseException as exc:
+            traceback.clear_frames(exc.__traceback__)
+            raise
+    return run
+
+
+@private_command
 def open_vault(folder):
     with locked(folder):
         password = getpass('本机测试钱包口令 ')
@@ -53,6 +85,7 @@ def open_vault(folder):
             raise
 
 
+@private_command
 def create(folder):
     folder.mkdir(mode=0o700)
     password = getpass('全新隔离测试钱包口令（至少 12 位） ')
@@ -67,6 +100,7 @@ def create(folder):
         print(wallet.address)
 
 
+@private_command
 def export_full(folder, path):
     with locked(folder):
         password = getpass('本机测试钱包口令 ')
@@ -83,6 +117,7 @@ def export_full(folder, path):
             print('请独立留存本回执并作废旧备份，不得从待恢复文件反推序号。')
 
 
+@private_command
 def restore_full(folder, path):
     password = getpass('完整备份口令 ')
     state = backup.read(path, password, 'export')
@@ -115,6 +150,7 @@ def restore_full(folder, path):
         print(owner.address)
 
 
+@private_command
 def confirm_latest(folder):
     with locked(folder) as fd:
         password = getpass('本机测试钱包口令 ')
@@ -123,9 +159,9 @@ def confirm_latest(folder):
              history.locked_history(owner,state) as (confirmed,write):
             check(not confirmed, '本机已确认该记录，无需再次确认。')
             if state.get('unverifiedInitial'):
-                check(input('请从独立记录输入本钱包的完整收款地址 ') == owner.address,
+                check(terminal_input('请从独立记录输入本钱包的完整收款地址 ') == owner.address,
                       '地址核对不符，保持只读。')
-            history.confirm(state, write)
+            history.confirm(state, write, read=terminal_input)
             if state.pop('unverifiedInitial', False):
                 temp = folder/('pending-' + secrets.token_hex(16))
                 save(temp, backup.seal(state, password, 'local'))
@@ -153,6 +189,7 @@ def funding(rpc, height, owner):
     return dict(address=owner, txid=reward, vout=0, value=units(out))
 
 
+@private_command
 def pay(rpc, folder, height, to, amount, rate, receipt):
     check(not receipt.exists(), '请为凭据选择新文件')
     private_folder(receipt.parent)
@@ -187,7 +224,12 @@ def sign_reward(rpc, folder, height, to, amount, rate, fd, state, wallet, write)
     quote = dict(source=source, height=height, outputs=plan['outputs'], **price)
     print('单位为最小单位，费率按每 1000 字节计。请逐项确认来源、收款、找零和费用。')
     print(json.dumps(quote, indent=2))
-    check(input('输入 PAY 确认本次测试支出 ') == 'PAY', '已取消')
+    minimum = sdk.node_rate(rpc)
+    cost = sdk.fee_check(price['bytes'], price['fee'], minimum)
+    print(cost['message'])
+    prompt = '输入 PAY 接受未必打包的风险并继续，其余取消 ' if cost['low'] else '输入 PAY 确认本次测试支出 '
+    check(terminal_input(prompt) == 'PAY', '已取消')
+    check(sdk.node_rate(rpc) == minimum, '打包门槛发生变化，请重新核对')
     check(funding(rpc, height, wallet.address) == source, '签字前来源发生变化')
     # Exclusive durable reservation survives a lost RPC response. Never retry
     # by signing again. Keep this directory private, including signed bytes.
@@ -196,6 +238,7 @@ def sign_reward(rpc, folder, height, to, amount, rate, fd, state, wallet, write)
     save(reservation, dict(reserved=True))
     os.fsync(fd)
     tx = sdk.combine(plan, [sdk.sign_plan(wallet, plan)])
+    check_outputs(bytes.fromhex(tx['hex']))
     state['records'][source['txid']] = dict(quote=quote, signed=tx)
     return quote, tx
 

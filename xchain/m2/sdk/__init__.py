@@ -1,4 +1,5 @@
 """xChain M2 本地 SDK。"""
+from .fees import fee_check, node_rate
 from .sdk import (
     backup_wallet, combine, create_wallet, destroy_wallet, genesis,
     cumulative, cumulative_quote, refund, refund_window, verify_transaction,

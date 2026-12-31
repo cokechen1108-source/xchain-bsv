@@ -27,16 +27,20 @@
 
 使用 macOS、Python 3.9 或更新版本、支持 ML-DSA-44 的 OpenSSL 3.5 以上版本，以及本分支构建的节点。演示和浏览器钱包使用本机快测 A 网 `xchain-pq-fast-v4`。源码构建另需要 Node 22、esbuild 0.28.2、@noble/post-quantum 0.8.1 和 @noble/hashes 2.5.1。浏览器自动验收另依赖 Playwright Python 与 Chrome for Testing。路径用绝对路径。临时目录须为新建私有目录。生产节点、原来的 RC2 和历史数据目录均不得使用。
 
-**手工演示**在本分支仓库根目录使用下列命令。将环境变量 DAEMON 和 XCHAIN_DEPS 分别指向本分支节点可执行文件和含 libcrypto 的本机安装前缀。WEB 指向下方源码构建所得的 web 目录，EXTENSION_ID 填两端相同的测试扩展 ID。不要混用旧版体验包。
+**手工演示**在本分支仓库根目录使用下列命令。将环境变量 DAEMON 和 XCHAIN_DEPS 分别指向本分支节点可执行文件和含 libcrypto 的本机安装前缀。WEB 和 EXTENSION 指向下方源码构建所得的网页和 M4 扩展目录。使用装有 Playwright 的 Python。CHROME 指向 Chrome for Testing 可执行文件，PROFILE 指向演示专用新目录，LAB 为本次私有工作目录。均用绝对路径。不要混用旧版体验包。
 
 ```sh
 set -eu
 umask 077
-: "${DAEMON:?}" "${XCHAIN_DEPS:?}" "${EXTENSION_ID:?}" "${WEB:?}"
+unset XCHAIN_FIELD_GENESIS XCHAIN_BENCH8336
+: "${DAEMON:?}" "${XCHAIN_DEPS:?}" "${EXTENSION:?}" "${WEB:?}" "${CHROME:?}" "${PROFILE:?}" "${LAB:?}"
 export XCHAIN_DEPS
-LAB=$(mktemp -d)
-TMPDIR="$LAB" python3 -B -m xchain.m4.r8.session --daemon "$DAEMON" --web "$WEB" --extension-id "$EXTENSION_ID" --scratch "$LAB"
+TMPDIR="$LAB" python3 -B -m xchain.review8.wall.launch demo \
+  --daemon "$DAEMON" --web "$WEB" --scratch "$LAB" --chrome "$CHROME" \
+  --extension "$EXTENSION" --profile "$PROFILE"
 ```
+
+程序在本机启动新演示和买卖双方的专用浏览器，核对两端扩展与创世身份并分别配对。核对扩展页指纹后只用测试身份，卖家页端口 39566，买家页端口 39567。演示费率保持每千字节 137，普通矿工可能一直不打包。先锁定两端，再按 Ctrl+C 停止演示。查账服务重启后必须重新配对。此入口每次开新的演示链，勿把重启当作续做上一单。详见[隔离启动说明](../review8/wall/README.md)。
 
 **从完整源码复测**时在仓库根目录执行。NODE_MODULES 指向已有的 JS 依赖。此次复测会自己创建两个临时配置和新节点，不依赖手工创建的钱包。先关闭本项目此前的演示，释放回环端口 39566、39567 和钱包独立查账端口 39568。
 

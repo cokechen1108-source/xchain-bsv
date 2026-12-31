@@ -109,6 +109,8 @@ def publish(rpc, wallet, source, record, rate):
     require(coin is not None and coin['scriptPubKey']['hex'] == pq.lock_hex(wallet.address)
             and Decimal(str(coin['value']))*100_000_000 == source['value'], 'source mismatch')
     tx = build_record(wallet, source, record, rate)
+    from ..m2.mining.standard import check_outputs
+    check_outputs(bytes.fromhex(tx['hex']))
     require(rpc('sendrawtransaction', tx['hex']) == tx['txid'], 'unexpected transaction id')
     return tx
 

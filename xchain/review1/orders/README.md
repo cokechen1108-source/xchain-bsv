@@ -10,30 +10,34 @@
 
 `RECEIPT` 是卖家**另行保管的最新结账回执文件**的绝对路径。提前在账本目录及其备份范围以外准备一个本账号独占的目录，权限 0700，建议放在独立本地盘。文件首次创建时须不存在，后续始终传入同一份最新文件，权限 0600，不用软链接或硬链接。该盘须支持文件锁、原子改名和文件及目录同步。不能确认哪一份最新时，停止运行并人工核对，不要从账本补造回执。
 
+`JOURNAL` 是**第三处独立保存的防回退记录文件**绝对路径。和外置回执分不同目录，目录权限 0700，不经过链接，二者都放在账本与账本备份范围之外。现场须分开保管，尽量使用不同本地介质。每次开单、收单、冻结、结账和进度变化都追加前后相连的指纹，回读核对成功才报告保存。独立记录只有公开标识、步骤和指纹，不保存口令、钥匙、签字或交易原文。旧接口仅为新建本机测试数据提供回执旁的独立子目录，旧账本缺记录时一律停用。现场按下文显式指定。
+
 默认快测网使用 `xchain-pq-fast-v4`，不设置 `XCHAIN_FIELD_GENESIS`。封闭网须以专用低权限账号 `xchain-pool` 操作，按创世准备手册将独立核实的创世指纹设置为 `XCHAIN_FIELD_GENESIS`，并在下列命令的 `--root` 前加 `--network xchain-pq-v4`。封闭网初始化时也要在 `init` 后加 `--data "$DATA" --port "$PORT"`。程序核对网络名和创世块。禁止跨链复用账本，压测网和未知网络不支持。
 
 1. 首次使用[卖家控制台](../wallet/seller_console.py)创建测试身份、私有账本和零次结账的独立回执，记录地址。已有身份须使用唯一原账本和最新回执，禁止为重试重新初始化。第一轮旧账本缺少独立身份和回执，须按下文单独迁移，禁止运行 `init`。
 2. 买家一次确认锁款与退款。卖家只获得 `REQUEST`，内容为锁款计划、退款计划、买家退款签字和本单暂停线。不要接收买家的锁款原文或锁款签字。卖家核对原始资金、共签地址、费率和有效窗口，输出双方签好的退款 `REPLY`。买家本机验签并保存后才发出原始锁款。
 3. 本机只保留一个可签字的卖家实例。单独运行 `watch`，保持卖家解锁和节点在线。需要执行其他签字命令时，先停下该实例，完成后立即恢复监控。每张 `BID` 只包含买家的累计付款计划和签字，完整交易字段为空。每次收到后运行 `accept`。至少六次确认，金额须严格大于上一张。交付中不会给付款单补签。
-4. 结账时使用 `checkout`。输入文件只指定锁款。后台冻结后只选账本已验收的最高金额，准备一次签字并立即尝试发出。若未手工结账，在线且已解锁的后台将尝试提前自动结账。已经冻结的单由 `watch` 继续处理。
+4. 结账时使用 `checkout`。输入文件只指定锁款。后台冻结后只选账本已验收的最高金额，准备一次签字并立即尝试发出。若未手工结账，在线且已解锁的后台从最终截止前 **5 块**起提示结账高度和剩余区块，从截止前 **3 块**起尝试冻结并只给最高付款单补签一次。已经冻结的单由 `watch` 继续处理。
 
 ```sh
 umask 077
-python3 -m xchain.review1.wallet.seller_console --root "$ROOT" --receipt "$RECEIPT" init
-python3 -m xchain.review1.wallet.seller_console --root "$ROOT" --receipt "$RECEIPT" prepare --data "$DATA" --port "$PORT" --input "$REQUEST" --output "$REPLY"
-python3 -m xchain.review1.wallet.seller_console --root "$ROOT" --receipt "$RECEIPT" watch --data "$DATA" --port "$PORT"
+python3 -B -m xchain.review8.wall.launch seller --root "$ROOT" --receipt "$RECEIPT" --journal "$JOURNAL" init
+python3 -B -m xchain.review8.wall.launch seller --root "$ROOT" --receipt "$RECEIPT" --journal "$JOURNAL" prepare --data "$DATA" --port "$PORT" --input "$REQUEST" --output "$REPLY"
+python3 -B -m xchain.review8.wall.launch seller --root "$ROOT" --receipt "$RECEIPT" --journal "$JOURNAL" watch --data "$DATA" --port "$PORT"
 # 停止上述解锁监控，再按实际业务顺序执行。每次操作后恢复监控
-python3 -m xchain.review1.wallet.seller_console --root "$ROOT" --receipt "$RECEIPT" accept --data "$DATA" --port "$PORT" --input "$BID"
-python3 -m xchain.review1.wallet.seller_console --root "$ROOT" --receipt "$RECEIPT" checkout --data "$DATA" --port "$PORT" --input "$BID"
+python3 -B -m xchain.review8.wall.launch seller --root "$ROOT" --receipt "$RECEIPT" --journal "$JOURNAL" accept --data "$DATA" --port "$PORT" --input "$BID"
+python3 -B -m xchain.review8.wall.launch seller --root "$ROOT" --receipt "$RECEIPT" --journal "$JOURNAL" checkout --data "$DATA" --port "$PORT" --input "$BID"
 ```
+
+签字监控连续 10 分钟没有补签就自动锁定，普通查账不延长计时。程序在轮询和补签前检查，正在进行的查询可能延后锁定。提示 `LOCKED` 后仍会查账和重发原文，待补签时提示 `UNLOCK_REQUIRED`。卖家须留意监控状态，到结账提醒时确认仍已解锁。重新解锁请先停原签字监控，再从同一账本运行上面的 `watch` 并输入口令。一次性命令结束时销毁本次钱包引用。程序无法保证口令或临时明文从内存彻底消失。
 
 无需再次签字时，可以只用本机卖家公开地址 `SELLER` 启动查链与原文重发。去掉 `--once` 会每隔 5 秒轮询一次。到期尚未签字时会显示 `UNLOCK_REQUIRED`，须用原账本在卖家控制台解锁。重启后先核查链上锁款和收款状态，池中已有原单则等待，缺失则重发原文。手工重试也使用相同入口。不要从正在运行的另一份副本签字。
 
 ```sh
-python3 -m xchain.review1.orders --root "$ROOT" --receipt "$RECEIPT" --datadir "$DATA" --port "$PORT" --address "$SELLER" --once
+python3 -m xchain.review1.orders --root "$ROOT" --receipt "$RECEIPT" --journal "$JOURNAL" --datadir "$DATA" --port "$PORT" --address "$SELLER" --once
 ```
 
-Python 集成首次初始化使用 `Seller.initialize(root, receipt=receipt)`，每次打开使用 `Seller(root, wallet, rpc, pause=30, receipt=receipt)`。调用 `prepare(lock_plan, refund_plan, buyer_share, pause=30)` 获得退款包，暂停线须取自本单退款请求，`accept(plan, buyer_share)` 验收付款单，`freeze(source)` 冻结，`checkout(source)` 结账，`tick(source)` 核账并在需要时重发，`watch(emit)` 持续处理全部订单。`status(source)` 只读上次记录。`source` 是原共签输出，固定第 0 项。库不托管资金，生产环境不得直接使用此试验程序。
+Python 集成首次初始化使用 `Seller.initialize(root, receipt=receipt, journal=journal)`，每次打开使用 `Seller(root, wallet, rpc, pause=30, receipt=receipt, journal=journal)`。调用 `prepare(lock_plan, refund_plan, buyer_share, pause=30)` 获得退款包，暂停线须取自本单退款请求，`accept(plan, buyer_share)` 验收付款单，`freeze(source)` 冻结，`checkout(source)` 结账，`tick(source)` 核账并在需要时重发，`watch(emit)` 持续处理全部订单。`status(source)` 只读上次记录。`source` 是原共签输出，固定第 0 项。库不托管资金，生产环境不得直接使用此试验程序。
 
 ## 第一轮卖家旧账本只迁移一次
 
@@ -51,24 +55,40 @@ python3 -m xchain.review1.orders.migrate --legacy "$LEGACY" --address "$SELLER" 
 
 程序在旧写锁内复核文件权限、网络、摘要、签字、交易原文和结账锁，再为新账本生成独立身份。旧锁未记录先后时间，按锁款交易号从小到大编号，保留每个原始锁指纹并按此顺序计入回执。这个编号只用于复算摘要，实际历史先后没有数据。新结账从已有次数往后追加。
 
-先用上面的公开地址命令运行一次 `--once`。它可以按原文重发已签但未到账且已离开交易池的领款单。已结账订单不能再签。开放订单继续验收，已冻结未签订单核对无误后恢复解锁监控。原本由程序在内存管理钥匙、没有加密钱包文件的卖家，继续使用原签字程序和原身份。
+第一轮迁移只生成带独立回执的待升级账本。按下文先核链升级、导出并离线保存指纹，再用上面的公开地址命令运行一次 `--once`。它可以按原文重发已签但未到账且已离开交易池的领款单。已结账订单不能再签。开放订单继续验收，已冻结未签订单核对无误后恢复解锁监控。原本由程序在内存管理钥匙、没有加密钱包文件的卖家，继续使用原签字程序和原身份。
 
 缺件、签字不符、已有迁移标记、原件变化或中断时，保留原目录、标记、新目录以及可能已写出的回执，只读人工核对。不要删除标记、补造回执、重跑迁移或在旧版继续签字。标记仅约束同一路径，无法防止人为复制或搬走整套旧账本。
+
+## 核链升级、现场检查和备份恢复
+
+停止旧进程，保留原件。在终端定义本机检查命令。只在已选定的隔离测试环境使用。
+
+```sh
+seller_checkpoint() {
+  python3 -B -m xchain.review1.orders.checkpoint --root "$ROOT" --receipt "$RECEIPT" --journal "$JOURNAL" "$@"
+}
+```
+
+1. **只有原账本和外置回执、从未启用防回退记录的旧测试账本**，先逐单核对原始记录和最高金额。确认这就是唯一最新原件，才可明确执行一次 `seller_checkpoint upgrade --address "$SELLER" --datadir "$DATA" --port "$PORT" --confirmed-v1`。程序在原锁内核对回执、订单、签字、锁款和链上状态。无法确认锁款或结算的单会阻断升级。失败保留现场，只读人工核对。已启用后缺件不能借升级补造，禁止重建或删标记。第一轮无回执的旧账本先做上一节迁移。
+2. **检查三处位置**，运行 `seller_checkpoint check`。`separate` 表示目录分开，`consistent` 表示三份状态核对一致，`sameDevice` 与 `distinctDevices` 来自操作系统卷设备号。同卷须视作同一故障范围。不同卷也可能在同一块物理盘上，实际物理盘关系要现场核实。
+3. **保存最新指纹**，每次账本变化后，用 `seller_checkpoint export` 将完整 64 位指纹另存到不会随账本恢复的独立离线介质。不要将指纹印在现场日志里。运行 `seller_checkpoint verify`，按提示输入离线原件核对。不能使用恢复后临时算出的指纹替代先前的独立证明。
+4. **创建备份**，暂停写入，核对最新指纹，运行 `seller_checkpoint backup --to "$BACKUP"`。目标是尚不存在的绝对路径，私有父目录权限 0700。备份仅收账本内部原件，含本地签字原文和已有的加密卖家钱包，须妥善保管。不打包外置回执或防回退记录，禁止另用上级目录整体打包。
+5. **恢复**，先停全部卖家进程。只用有恢复标记的完整账本副本，保留原件和全部隐藏文件。将 `ROOT` 指到恢复副本，继续使用分别独立保管的最新 `RECEIPT` 和 `JOURNAL`。普通启动、导出和签字都被拒绝。执行 `seller_checkpoint restore`，按提示从独立离线介质输入最新完整指纹。账本、回执、日志和指纹须同时匹配。过期备份不能直接恢复到更新的记录上。成功会追加恢复记录并停用原副本，立即重新导出、离线保存和核对新指纹，再继续查链监控。
+6. **边界**，本机分目录只能降低误恢复概率。普通覆盖独立记录会改变文件的状态变更时间，后台将停用并要求人工核对。该时间只用于发现异常。整机原地回滚可能保留原位置、文件身份和变更时间，软件无法自行证明这是最新状态。恢复必须走上述独立核对流程。如果连离线指纹也被一起回退，或操作员错误确认，软件仍无法识别。没有硬件防回退保证，硬件、真实断电和真实封闭网结果均为「没有数据」。
 
 ## 执行规则和恢复边界
 
 - 最早退款块 F 等于预计入块高度加余量再加 37，输入标记固定为 `0xfffffffe`，写入 F−1。余量默认 6。卖家首次签退款和买家提交锁款时，都按下一块 H 算到 H+5。若那时距离 F 少于本单暂停线，或只剩 6 块及以下，立即停止并显示最早退款高度。已经签过的同一请求只能取回原退款。
 - 买家在新请求顶层传入 `pause`，卖家首次签退款时将其记入本单，后续变更被拒绝。旧请求和旧账本没有此项时一律按 30。启动参数 `--pause` 仅为兼容保留，不覆盖每单设置。暂停线是订单约定，未写入链上交易签字，首次交换时双方应核对原请求。余量和暂停线都可配置，6 和 30 是暂定值。
 - 预计第 508 块进块、余量 6、暂停线 30 时，最早退款块是 551。若预计下一块是 516，满六次确认时在第 521 块，还可签一次。到了 517 就不能新签退款或提交锁款。已提交但实际进块太晚时，停止收新付款单，继续跟踪原锁款，保留原退款单到期提交。不得重签锁款移动退款高度。
-- 锁款首次入块 H 即第一次确认。最早 H+5 验收累计付款。领取截止取 H+31 和 F−6 的较早者。自动结账提前一块尝试，离线恢复时尽快补发，逾期保留 `missed` 记录。真实机器排队与掉线耗时没有数据。
+- 锁款首次入块 H 即第一次确认。最早 H+5 验收累计付款。领取截止取 H+31 和 F−6 的较早者。从截止前 5 块提醒，截止前 3 块尝试自动结账。已有订单同样生效，原退款单、截止和手续费保持不变。未满六次确认或无付款单不自动结账。短窗口首张有效付款单到达时若已进入提前时间，下次检查即尝试结账。进入提前时间且已有付款单不再追加，最终截止后停止交付。离线恢复时尽快核对并按原文重发，逾期保留 `missed` 记录。真实机器排队与掉线耗时没有数据。
 - `SENT`、`QUEUED` 都是等待确认。`PAID` 表示卖家领款已进块，`REFUNDED` 表示退款已进块。`RETRY` 等待下次按原文重发。遇到 `SPENT_UNKNOWN` 或 `CHECK_REQUIRED` 必须停止该单交付，核对原锁款、双方回执和有效链。历史到账和当前是否仍可用分开显示。
 - 首次确认时核对双方签字和交易所在块，保存 `settlement` 中的交易号、高度和区块指纹。后续核对原块仍在当前主链，输出再次花出后仍显示曾经已收款或曾经已退款，并另标 `spentAgain`。这项只看领款或退款的第一个收款输出，按已进块交易判断。错过首次确认时，即使没有领钱单也会从最早可能的高度开始分批回查，每次最多 128 块，后续从上次位置继续，要求本机节点仍保留对应区块。查不到证据时不声称到账。
 - 锁款、结算所在块被撤销或证据矛盾时撤回历史结论，持久保留 `CHECK_REQUIRED`，暂停重发和补签，需人工核对。查询中链头变化或节点暂时不可用时，保留上次持久记录，待重新核账。
 - 本机进程共享一个排他文件锁。`orders/` 存放私有订单与签字原文，仅卖家本人可读。`guard/` 单独保留每单最新摘要和不可重复创建的结账锁。签字前先独占创建锁文件，刷新文件和目录并回读。签后保存完整原文，回读成功才能送往节点。公开状态只含交易号、金额与进度，不返回领款签字或完整付款单。交易广播后链上信息公开。
 - 每次占用结账锁后、补签前，后台更新外置回执并回读。它包含随机账本身份、网络、创世指纹、最近锁款标识、已占用结账次数和累计摘要。次数包含中断的结账，不能证明签字完成、已发送或到账。卖家自行保管，平台不留存。
-- 启动、恢复、每次取写锁和结账前，按顺序从所有结账锁重算摘要并核对回执。回执缺失、过旧、超前或不匹配，均拒绝运行，保留现场只读核对。锁已写入而回执未完成时整本停用。回执已写好但签字或保存中断时，该笔订单停止，禁止补签。单笔订单记录损坏且全局结账锁仍完整时，其他可核账订单可继续重发。
-- 卖家只保留一份活动账本，不允许用订单备份覆盖 `guard/`。禁止删除结账锁、回退整个账本、复制出两个可签字实例。状态不明时核对原始文件、最新独立回执和链上结果，禁止试签。独立回执只覆盖结账锁，尚未结账的收单进度须另行核对。
-- **回执和账本同时退回相同旧状态，软件仍无法识别。** 同权限恶意改写、另开独立账本或绕开程序直接使用私钥也无法防御。没有多机一致性保证，涉及真实资金前须评估硬件防回滚。突然断电、真实磁盘故障和现场重组没有数据。这里的签字前后故障为本机故障注入。
+- 每次启动、收单、冻结、补签和重发前，核对账本、外置回执和独立防回退记录。预约补签时先落结账锁，再写回执和防回退记录，回读成功才补签。完整签字原文必须先保存并核对才可尝试广播。记录缺失、回退或写入中断时整本拒绝签字与发送。不得删除标记、覆盖 `guard/`、复制出另一份可签字实例或重试补签。
+- 同权限恶意改写、另开独立账本、绕开程序直接使用私钥均超出本机保护能力。只追加是程序的写入规则，文件系统没有硬件防篡改保证。多机一致性、现场重组、真实磁盘故障均为「没有数据」。
 
 ## 监控异常怎么查
 
@@ -76,20 +96,12 @@ python3 -m xchain.review1.orders.migrate --legacy "$LEGACY" --address "$SELLER" 
 
 遇到状态不符，保留当次状态、同一锁款编号的诊断和准确代码版本，在本机核对原交易、所在块和活动链。诊断只说明异常发生位置，不能证明已经到账或未到账。状态变化不一定伴随异常，日志缺失也不能推定原因。不要据此补签、手工重发或恢复旧账本。独立回执或整本校验失败仍按原规则停止。只在本机保留必要信息，日志按私有文件保管，不向网页转发。
 
-第一轮订单回归在断言前输出 `watch_sample`，按锁款编号查看该次实际状态与已过滤的错误记录。测试故意造成的写盘中断、订单损坏、订单缺失会留下独立诊断，不能混作重启订单漏报。[第四轮复测方法](../../review4/README.md)
+监控仍逐笔记录单项链上查询异常。整本核对失败时进程先停止，可能没有逐单诊断，不能据此推断订单状态。
 
 ## 本机复测
 
-沿用项目既有的 `XCHAIN_DEPS`、`NODE_MODULES`，`S` 指向本次独立临时目录，`DAEMON` 指向已核验的本机快测节点程序。旧账本回归需本地 Git 已有第一轮提交 `fbb1a415`。不要关闭 Python 断言。节点测试使用随机回环端口、内存临时钥匙、空目录和测试币，结束时关闭进程。命令仅在标准输出写入脱敏摘要，临时节点和私有订单只留在 `S` 下，不进入交付包。
+沿用已核验的 `XCHAIN_DEPS` 和本机快测节点 `DAEMON`，`S` 取新的本机私有目录绝对路径，目录权限 0700。保持 Python 断言开启，使用临时内存钥匙、测试币和回环端口。验收入口保留早期测试的原件，当前适配副本按整本停止、提前三块、重启拒绝旧付款单核验。
 
 ```sh
-export PYTHONDONTWRITEBYTECODE=1
-python3 xchain/m2/sdk/check_interop.py --scratch "$S"
-python3 -m xchain.review1.orders.check_sdk
-python3 -m xchain.review1.orders.check_node
-python3 -m xchain.review2.seller.check_receipt
-python3 -m xchain.review1.wallet.test_console
-python3 -m xchain.review2.field.check
-python3 -m xchain.review3.seller.check_migration
-python3 -m xchain.review3.seller.check_history
+python3 -B -m xchain.review8.regress --scratch "$S" --groups seller
 ```

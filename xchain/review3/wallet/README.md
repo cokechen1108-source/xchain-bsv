@@ -22,7 +22,7 @@
 
 快测默认使用 `xchain-pq-fast-v4`。封闭网 `xchain-pq-v4` 必须按[现场手册](../../round3/field/README.md)另行核实创世证明，不能信任单个节点自报的哈希。无证明时不要运行下列封闭网操作。两版扩展均在构建时固定网络和创世指纹。缺少、格式错误、全零、超过封闭网目标或与压测配置混用均拒绝。构建检查不能代替独立核实证明。
 
-在仓库根目录，先把已核实的封闭网指纹设为环境变量。用全新目录和浏览器资料，核对钱包页顶端完整指纹。禁止把快测钱包用于封闭网，也不要跨网使用交易包、目录及备份。只读代理必须使用同一身份配置，并由现场专用低权限账号运行。下例中的 DATA 为专用节点数据目录的绝对路径，PORT 为本机管理端口，EXT_ID 为加载的扩展编号。
+在仓库根目录，先把已核实的封闭网指纹设为环境变量。用全新目录和浏览器资料，核对钱包页顶端完整指纹。禁止把快测钱包用于封闭网，也不要跨网使用交易包、目录及备份。只读代理必须使用同一身份配置，并由现场专用低权限账号运行。下例中的 DATA 为专用节点数据目录的绝对路径，PORT 为本机管理端口，CHROME 为 Chrome for Testing 可执行文件，PROFILE 为新的私有专用目录，v 选 m2 或 m4。所有路径用绝对路径。已构建时只需执行最后一条启动命令，重复使用同一扩展路径和专用目录，不能混用日常资料。
 
 ```sh
 set -eu
@@ -33,19 +33,12 @@ export XCHAIN_FIELD_GENESIS
 for v in m2 m4; do
   node "xchain/$v/wallet/build.mjs" "$NODE_MODULES" "$LAB/$v-closed" --network xchain-pq-v4
 done
-python3 -B - "$DATA" "$PORT" "$EXT_ID" <<'PY'
-import signal, sys
-from pathlib import Path
-from xchain.m2 import sdk
-from xchain.pr1.wallet.guard import guard
-from xchain.review1.orders.network import check_domain
-from xchain.round3.field.common import loopback
-check_domain('xchain-pq-v4')
-rpc = loopback(Path(sys.argv[1]), int(sys.argv[2]), sdk.network, sdk.genesis)
-with guard(rpc, sys.argv[3], network='xchain-pq-v4'):
-    signal.pause()
-PY
+v=m2
+python3 -B -m xchain.review8.wall.launch browser --network xchain-pq-v4 \
+  --data "$DATA" --port "$PORT" --chrome "$CHROME" --extension "$LAB/$v-closed" --profile "$PROFILE"
 ```
+
+启动后自动核对节点身份、打开浏览器并向指定扩展配对。人工核对页顶指纹后继续。先锁定再按 Ctrl+C 退出。查账服务每次重启都要重新配对，重新执行启动命令即可。详见[隔离启动手册](../../review8/wall/README.md)。
 
 切回快测前须停止代理，取消两个环境变量，重新选择快测扩展和它的独立目录。网页不能指定节点或创世身份。订单仅在钱包内页发起。卖家和提交工具见[共签流程](../../review1/wallet/README.md)。
 

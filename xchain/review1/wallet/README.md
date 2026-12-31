@@ -12,18 +12,16 @@
 
 ## 启动和核账
 
-依照 [M2](../../m2/wallet/README.md) 或 [M4](../../m4/wallet/README.md) 构建扩展，在空白浏览器配置加载。仅钱包内页提供订单功能。先核对完全隔离的本机快测节点与创世指纹。以下示例从仓库根目录运行，使用支持 ML-DSA-44 的 OpenSSL。令 DATA 指向仅本账号可读的快测节点绝对目录，PORT 为本机管理端口，EXT_ID 为刚加载的扩展编号。只读代理固定在 127.0.0.1 的 39568 端口，每次仅允许这一个扩展。停止时按 Ctrl+C。
+从仓库根运行。先按 [M2](../../m2/wallet/README.md) 或 [M4](../../m4/wallet/README.md) 构建测试扩展，使用支持 ML-DSA-44 的 OpenSSL 和装有 Playwright 的 Python。先核对隔离快测节点与创世指纹，`DATA` 指向本账号独占的快测节点根目录，`PORT` 为本机管理端口。将 `CHROME` 指向 Chrome for Testing 可执行文件，`EXTENSION` 指向刚构建并核对的扩展目录，`PROFILE` 指向新的专用目录，不与日常浏览器混用。路径均为绝对路径，目录权限为 0700。
 
 ```sh
 umask 077
-python3 -B - "$DATA" "$PORT" "$EXT_ID" <<'PY'
-import signal,sys
-from xchain.m3.local import LocalNode
-from xchain.pr1.wallet.guard import guard
-with guard(LocalNode(sys.argv[1],int(sys.argv[2])),sys.argv[3]):
-    signal.pause()
-PY
+unset XCHAIN_BENCH8336 XCHAIN_FIELD_GENESIS
+python3 -B -m xchain.review8.wall.launch browser --network xchain-pq-fast-v4 \
+  --data "$DATA" --port "$PORT" --chrome "$CHROME" --extension "$EXTENSION" --profile "$PROFILE"
 ```
+
+启动程序检查本机节点后打开专用浏览器，在扩展页自动配对并核对只读查账。核对页面所示完整指纹，只在钱包内页发起订单。关闭时先锁定再按 Ctrl+C。查账服务每次重启都要重新配对，重新运行同一命令即可。不要将查账口令交给普通网页。详见[隔离启动、备份和手工核对](../../review8/wall/README.md)。
 
 ## 一份锁款原文，分两次交接
 

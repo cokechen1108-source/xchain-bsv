@@ -1,7 +1,6 @@
 """M1-only node acceptance. Loopback peers, generated test keys, virtual coins."""
 import argparse
-import base64
-import errno
+from local_http import Loopback
 from contextlib import contextmanager, ExitStack
 from hashlib import sha256
 import http.client
@@ -164,33 +163,19 @@ def node(daemon, data, p2p=None, peer=None, *, minfee='0.00000001', lan=None, fa
     proc = subprocess.Popen(cmd, cwd=data, env=env, stdin=subprocess.DEVNULL,
                             stdout=subprocess.DEVNULL, stderr=profile)
 
+    # This fixture owns the process. Startup below checks the exact chain and genesis.
+    transport = Loopback(http.client.HTTPConnection, port,
+                         lambda: (data / chain / '.cookie').read_bytes().strip(), None)
+
     def rpc(method, *params, reject=False):
         check(proc.poll() is None, (data.name, 'daemon exited', proc.returncode))
-        auth = base64.b64encode((data / chain / '.cookie').read_bytes().strip()).decode()
-        headers = {'Authorization': 'Basic ' + auth, 'Content-Type': 'application/json'}
         batch = isinstance(method, list)
         if batch:
             check(0 < len(method) <= 128 and not params, 'batch size')
             body = [dict(method='sendrawtransaction', params=[wire], id=i) for i,wire in enumerate(method)]
         else:
             body = dict(method=method, params=params, id=1)
-        conn = http.client.HTTPConnection(HOST, port, timeout=120)
-        try:
-            # Long 500-block fixtures can exhaust macOS ephemeral ports.
-            # Retry connect only, strictly before the first RPC byte is sent.
-            deadline = time.monotonic() + 75
-            while True:
-                try:
-                    conn.connect()
-                    break
-                except OSError as exc:
-                    if exc.errno != errno.EADDRNOTAVAIL or time.monotonic() >= deadline:
-                        raise
-                    time.sleep(.25)
-            conn.request('POST', '/', json.dumps(body), headers)
-            reply = json.loads(conn.getresponse().read())
-        finally:
-            conn.close()
+        reply = transport.exchange(body, 120, allow_error=True)
         if batch:
             check(sorted(r['id'] for r in reply) == list(range(len(body))), 'batch identifiers')
             return sorted(reply, key=lambda r:r['id'])
@@ -214,6 +199,7 @@ def node(daemon, data, p2p=None, peer=None, *, minfee='0.00000001', lan=None, fa
         rpc('stop')
         check(proc.wait(timeout=30) == 0, 'unclean shutdown')
     finally:
+        transport.close()
         if proc.poll() is None:
             proc.terminate()
             try:

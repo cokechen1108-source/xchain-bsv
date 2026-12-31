@@ -8,6 +8,8 @@ from unittest.mock import Mock, patch
 from xchain.m2.mining.stratum_miner import Miner, Solution, digest
 from xchain.m3.chain import read_block
 from xchain.m3.local import LocalNode
+from xchain.m2 import sdk
+from xchain.m1.local_http import Loopback
 from xchain.review1.orders.__main__ import LocalRPC
 from xchain.round3.field import common, wallet
 from xchain.round3.field.blocks import FieldBlocks
@@ -71,34 +73,49 @@ class Bulk(unittest.TestCase):
             with self.subTest(index=index), self.assertRaises(ValueError):
                 read_block(sample, 7, '00'*32)
 
-    def test_bulk_and_ordinary_waits(self):
+    def responses(self, http, value):
+        conn = http.return_value
+        response = conn.getresponse.return_value
+        response.status = 200
+
+        def answer():
+            req = json.loads(conn.request.call_args.args[2])
+            result = value
+            if req['method'] == 'getblockchaininfo':
+                result = dict(chain=sdk.network)
+            if req['method'] == 'getblockhash' and req['params'] == [0]:
+                result = sdk.genesis
+            return json.dumps(dict(id=1, result=result))
+        response.read.side_effect = answer
+
+    @patch('xchain.m1.local_http.select.select', return_value=([],[],[]))
+    def test_bulk_and_ordinary_waits(self, ready):
         folder = Path.cwd().resolve()
         with patch('xchain.m3.local.HTTPConnection') as http, \
                 patch.object(common, 'read_cookie', return_value=b'synthetic') as cookie:
-            reply = http.return_value.getresponse.return_value
-            reply.status = 200
-            reply.read.return_value = json.dumps(dict(id=1, result='ok'))
+            self.responses(http, 'ok')
             index = LocalNode(folder, 39012)
             with patch.object(index, '_credentials', return_value=b'synthetic'):
                 for method, wait in [('getblock', 240), ('getblockhash', 60)]:
                     self.assertEqual(index(method), 'ok')
-                    http.assert_called_with('127.0.0.1', 39012, timeout=wait)
+                    http.return_value.sock.settimeout.assert_called_with(wait)
+            http.assert_called_once_with('127.0.0.1', 39012, timeout=240)
             ordinary = Mock(return_value=7)
             field = FieldBlocks(folder, 39012, lambda: ordinary)
             self.assertEqual(field('getblock', 'id', 1), 'ok')
-            http.assert_called_with('127.0.0.1', 39012, timeout=240)
+            http.return_value.sock.settimeout.assert_called_with(240)
             self.assertEqual(field('getblockcount'), 7)
             ordinary.assert_called_once_with('getblockcount')
             cookie.return_value = b'changed'
             with self.assertRaisesRegex(ValueError, '凭据已变更'):
                 field('getblock', 'id', 0)
-            self.assertEqual(http.call_count, 3)
+            self.assertEqual(http.call_count, 2)
 
     def test_port_pressure_only_before_bulk_send(self):
-        reader = LocalNode(Path.cwd().resolve(), 39015)
         with patch('xchain.m3.local.HTTPConnection') as http, \
-                patch.object(reader, '_credentials', return_value=b'synthetic'), \
-                patch('xchain.m3.local.time.sleep') as sleep:
+                patch.object(LocalNode, '_credentials', return_value=b'synthetic'), \
+                patch('xchain.m1.local_http.time.sleep') as sleep:
+            reader = LocalNode(Path.cwd().resolve(), 39015)
             conn = http.return_value
             unavailable = OSError(errno.EADDRNOTAVAIL, 'local address unavailable')
             conn.connect.side_effect = [unavailable, None]
@@ -109,18 +126,19 @@ class Bulk(unittest.TestCase):
             sleep.assert_called_once_with(0.25)
             conn.request.assert_called_once()
             conn.connect.side_effect = unavailable
-            with patch('xchain.m3.local.time.monotonic', side_effect=[0, 75]), self.assertRaises(OSError):
+            with patch('xchain.m1.local_http.time.monotonic', side_effect=[0, 75]), self.assertRaises(OSError):
                 reader('getblock', 'id', 1)
             conn.request.assert_called_once()
             sleep.assert_called_once()
+            conn.connect.side_effect = None
             conn.request.side_effect = unavailable
             with self.assertRaises(OSError):
                 reader('sendrawtransaction', 'synthetic')
             self.assertEqual(conn.request.call_count, 2)
-            self.assertEqual(conn.connect.call_count, 3)
+            self.assertEqual(conn.connect.call_count, 4)
 
-    def test_order_reader(self):
-        # Use a stub path so the test cannot access private files.
+    @patch('xchain.m1.local_http.select.select', return_value=([],[],[]))
+    def test_order_reader(self, ready):
         client = object.__new__(LocalRPC)
         client.port = 39015
         client.cookie = Mock()
@@ -129,10 +147,12 @@ class Bulk(unittest.TestCase):
         client.field_rpc = None
         with patch('xchain.review1.orders.__main__._private'), \
                 patch('http.client.HTTPConnection') as http:
-            http.return_value.getresponse.return_value.read.return_value = json.dumps(dict(id=1, result=True))
+            self.responses(http, True)
+            client._transport = Loopback(http, client.port, client._credentials, (sdk.network, sdk.genesis))
             for method, wait in [('getblock', 240), ('getblockhash', 10)]:
                 self.assertTrue(client(method))
-                http.assert_called_with('127.0.0.1', 39015, timeout=wait)
+                http.return_value.sock.settimeout.assert_called_with(wait)
+            http.assert_called_once()
 
     def test_no_retry_and_reset_after_failure(self):
         with patch('socket.create_connection') as connect, Miner(39016) as worker:

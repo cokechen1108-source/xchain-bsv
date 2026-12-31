@@ -103,11 +103,11 @@ def field_client(data):
         denied(lambda: LocalRPC(data, 39100), '指定测试网不一致')
         denied(lambda: LocalRPC(data, 39100), '本机创世指纹')
         client = LocalRPC(data, 39100)
-        assert connection.call_count == 5
+        assert connection.call_count == 3
         assert all(call.args == ('127.0.0.1', 39100) for call in connection.call_args_list)
         credentials.return_value = secrets.token_bytes(32)
         denied(lambda: client('getblockchaininfo'), '凭据已变更')
-        assert connection.call_count == 5
+        assert connection.call_count == 3
         log('fixture-field-client', onlyLoopback=True, refusedChangedCookie=True,
             deniedWrongChain=True, deniedWrongGenesis=True)
 

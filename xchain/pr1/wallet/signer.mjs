@@ -7,6 +7,7 @@ import {
 import { createJournal, openJournal, verifyNode } from './journal.mjs'
 import { append, readArchive, readPages, stage } from './storage.mjs'
 import { orderDetails, verifyOrder, reserve, resume, sealRefund } from './orders.mjs'
+import { feeNotice } from '../../review8/wall/notice.mjs'
 import { activate } from './checkpoint.mjs'
 
 // Only for reading an authenticated historic journal entry. Never convert
@@ -103,21 +104,24 @@ export function install(xcai) {
             locks:plan.outputs.filter(o=>members(o.address).length===2).map(o=>members(o.address))}
   }
   async function verify(d) {
-    if (d.op==='connect') return
+    if (d.op==='connect') return []
+    let minimum
+    const noteRate=value=>{ minimum=value }
     if (d.op==='pair'||d.op==='cumulative') {
-      d.confirmations=await verifyOrder(d,journal)
+      d.confirmations=await verifyOrder(d,journal,noteRate)
     } else if (d.plan) {
       const source=d.plan.source
       if (!d.recovery) need(!journal.get(source) && !journal.order(source).parent, 'ALREADY_SIGNED')
-      d.confirmations=await verifyNode(d.recovery ? originalSource(source) : source)
+      d.confirmations=await verifyNode(d.recovery ? originalSource(source) : source,false,noteRate)
     }
     if (!d.recovery) await checkpoint.writable()
+    return feeNotice(d,minimum)
   }
   function ensure(p) {
     need(pending===p && p.account===current() && p.ends>Date.now(), 'CLOSED')
   }
   async function launch(p) {
-    await verify(p.details)
+    p.fees=await verify(p.details)
     ensure(p)
     const tab = await chrome.tabs.get(p.tabId)
     need(tab && !tab.discarded)
@@ -146,7 +150,8 @@ export function install(xcai) {
     })
   }
   async function authorize(p) {
-    await verify(p.details)
+    const fresh=await verify(p.details)
+    need(JSON.stringify(p.fees)===JSON.stringify(fresh),'NODE')
     ensure(p)
     const d=p.details
     let result
@@ -247,10 +252,20 @@ export function install(xcai) {
         const entry=journal.saved(r.source,r.amount)
         need(entry && entry.op!=='offer','MISSING')
         need(!entry.result.withheld,'INCOMPLETE')
-        await verifyNode(originalSource(entry.source))
+        let minimum
+        await verifyNode(originalSource(entry.source),false,value=>{minimum=value})
         validate()
         if(entry.op==='pair'){
           await checkpoint.writable()
+          // A power loss can leave an approved parent without a signed refund.
+          // Returning an existing document never signs or requests a fee change.
+          const plan=entry.result.refundPlan
+          const {offer,sealed}=journal.order(plan.source)
+          if (!offer && !sealed) {
+            const [fee]=feeNotice({plan,quote:quote(plan)},minimum)
+            if (fee.low && r.acceptFee!==fee.message)
+              throw Object.assign(Error('FEE'),{hint:fee.message})
+          }
           return resume(entry,a,journal,writer(validate))
         }
         return entry.result
@@ -291,6 +306,7 @@ export function install(xcai) {
         renew()
         return {address:account.address,readonly:checkpoint.readonly(),incomplete:log.incomplete}
       } finally {
+        r.password=undefined
         if (candidate && candidate!==account) destroyWallet(candidate)
         if (identity && identity!==author) xcai.destroyWallet(identity)
         busy=false
@@ -300,12 +316,12 @@ export function install(xcai) {
   // Only fixed wallet-generated errors carry a human-readable reason.
   function failure(error) {
     const response=fail(errorCode(error))
-    if (['PAUSED','AMOUNT'].includes(response.code) && typeof error.hint==='string')
+    if (['PAUSED','AMOUNT','FEE'].includes(response.code) && typeof error.hint==='string')
       response.hint=error.hint
     return response
   }
   function errorCode(error) {
-    return ['ORDER','REFUND','HEIGHT','PAUSED','AMOUNT','DUST','LOCKED','BUSY','ALREADY_SIGNED','CLOSED','SPENT','NODE','UNCONFIRMED','INCOMPLETE',
+    return ['ORDER','FEE','REFUND','HEIGHT','PAUSED','AMOUNT','DUST','LOCKED','BUSY','ALREADY_SIGNED','CLOSED','SPENT','NODE','UNCONFIRMED','INCOMPLETE',
             'MISMATCH','MISSING','STORAGE','SEED_ONLY','INVALID_TARGET','OLD_BACKUP','UNVERIFIED'].includes(error.message)?error.message:'INVALID'
   }
   chrome.runtime.onMessageExternal.addListener((r,sender,reply)=>{
@@ -335,7 +351,7 @@ export function install(xcai) {
       const p=pending
       need(p && sender.url===popup+'#'+p.token && r.token===p.token && !p.consumed)
       ensure(p)
-      if (r.op==='view') {reply(ok(p.details));return false}
+      if (r.op==='view') {reply(ok({...p.details,fees:p.fees}));return false}
       need(r.op==='approve'||r.op==='reject')
       p.consumed=true
       if (r.op==='reject') {

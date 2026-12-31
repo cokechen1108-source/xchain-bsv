@@ -91,11 +91,12 @@ def receipt(state):
     return 0, sha256(json.dumps(data, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
 
 
-def confirm(state, write):
+def confirm(state, write, *, read=None):
     """Read independent operator values, not the values from this import."""
     count, head = receipt(state)
-    check(input('从独立留存的最新导出回执输入签字序号 ') == str(count)
-          and input('从该回执输入完整历史指纹 ') == head
-          and input('已核实最新备份并停用其他副本，输入 LATEST 确认 ') == 'LATEST',
+    read = read or input
+    check(read('从独立留存的最新导出回执输入签字序号 ') == str(count)
+          and read('从该回执输入完整历史指纹 ') == head
+          and read('已核实最新备份并停用其他副本，输入 LATEST 确认 ') == 'LATEST',
           '独立记录不符或未确认，保持只读。')
     write('active', dict(confirmed_utc=int(time.time()), count=count, head=head))

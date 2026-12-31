@@ -22,14 +22,17 @@ def main():
     sent = threading.Event()
     times = {}
 
-    class Measured(HTTPConnection):
-        def request(self, *args, **kwargs):
-            super().request(*args, **kwargs)
+    request = HTTPConnection.request
+
+    def measured(connection, *args, **kwargs):
+        request(connection, *args, **kwargs)
+        # The producer on B uses the same HTTP class. Its RPCs must not reset the timer.
+        if connection.port == port and not sent.is_set():
             times['sent'] = time.monotonic()
             sent.set()
 
     def wait_for_tip(rpc, watch):
-        with patch.object(common, 'HTTPConnection', Measured):
+        with patch.object(HTTPConnection, 'request', measured):
             result = rpc('getblocktemplate', {'longpollid': watch})
             times['received'] = time.monotonic()
             return result['previousblockhash']

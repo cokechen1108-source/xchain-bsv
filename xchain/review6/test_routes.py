@@ -23,6 +23,13 @@ def node_spy(test, reply):
         def __init__(self, host, port, *, timeout):
             test.assertEqual(host, '127.0.0.1')
             self.timeout = timeout
+            self.phase = 0
+
+        def connect(self):
+            self.sock = self
+
+        def settimeout(self, timeout):
+            self.timeout = timeout
 
         def request(self, verb, path, body, headers):
             test.assertEqual((verb, path), ('POST', '/'))
@@ -31,7 +38,14 @@ def node_spy(test, reply):
             label = method
             if method == 'getblocktemplate':
                 label = 'proposal' if params else 'template'
-            calls.append((label, self.timeout))
+            # Each business request follows two independent short identity reads.
+            if len(calls) >= 2 and self.phase < 2:
+                test.assertEqual((label, params, self.timeout),
+                                 [('getblockchaininfo', [], 10), ('getblockhash', [0], 10)][self.phase])
+                self.phase += 1
+            else:
+                calls.append((label, self.timeout))
+                self.phase = 0
             self.answer = reply(method, *params)
 
         def getresponse(self):
@@ -45,7 +59,8 @@ def node_spy(test, reply):
 
     with patch.object(common, 'read_cookie', return_value=secrets.token_bytes(32)) as read, \
             patch.object(common, 'HTTPConnection', Client):
-        yield calls, read
+        with patch('xchain.m1.local_http.select.select', return_value=([],[],[])):
+            yield calls, read
 
 
 def exercise(rpc):
@@ -96,7 +111,7 @@ class FieldWaits(unittest.TestCase):
             else:
                 self.assertEqual(item[1], 10)
         self.assertIn(('getinfo', 10), calls)
-        self.assertEqual(credential.call_count, 1+len(calls))
+        self.assertEqual(credential.call_count, 3+4*(len(calls)-2))
 
     def test_other_field_client_and_credential_change(self):
         with node_spy(self, self.answer) as (calls, credential):
@@ -130,7 +145,7 @@ class FieldWaits(unittest.TestCase):
             rpc = common.local_node(self.setup.args, mining=True)
             guarded = pool.guarded_mining_rpc(rpc, test_start.field_tests.NOW-30)
             guarded('getblocktemplate', {'mode': 'proposal', 'data': 'fixture'})
-            credential.side_effect = [credential.return_value, b'changed']
+            credential.side_effect = [credential.return_value]*4 + [b'changed']
             with self.assertRaisesRegex(ValueError, '凭据已变更'):
                 guarded('submitblock', 'fixture')
             self.assertEqual(calls[-2:], [('proposal', 120), ('getblockcount', 10)])
@@ -176,4 +191,4 @@ class GatewayWaits(unittest.TestCase):
             gateway.main()
         self.assertEqual(calls[-2:], [('gettxout', 10), ('sendrawtransaction', 10)])
         self.assertEqual([t for m, t in calls], [10]*6)
-        self.assertEqual(credential.call_count, len(calls)+1)
+        self.assertEqual(credential.call_count, 3+4*(len(calls)-2))

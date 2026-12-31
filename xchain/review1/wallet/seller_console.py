@@ -10,7 +10,7 @@ import warnings
 from xchain.m2 import sdk
 from xchain.review1.orders.__main__ import LocalRPC
 from xchain.review1.orders.ledger import Ledger, _exclusive, _private, encoded, require
-from xchain.review1.orders.seller import Seller
+from xchain.review1.orders.seller import Seller, TERMS
 from xchain.review1.orders.window import DEFAULT_PAUSE, NoPaymentWindow
 from xchain.review1.orders.network import FIELD_NAME, check_domain, network_option, node_identity
 
@@ -23,7 +23,7 @@ def load(path):
 
 def process(service, action, path=None, output=None):
     if action == 'watch':
-        service.watch(lambda state: print(json.dumps(state, ensure_ascii=False), flush=True))
+        service.watch(lambda state: print(json.dumps(state, ensure_ascii=False), flush=True), idle_lock=True)
         return
     packet = load(path)
     if action == 'prepare':
@@ -51,6 +51,7 @@ def main():
     warnings.simplefilter('error', GetPassWarning)
     parser = argparse.ArgumentParser(description='仅限本机快测或封闭网测试币。提前发出不等于保证到账。')
     parser.add_argument('--root',type=Path,required=True)
+    parser.add_argument('--journal',type=Path,help='另存的独立防回退记录绝对路径')
     parser.add_argument('--receipt',type=Path,required=True,help='账本外独立结账回执，首次创建，之后必须提供最新文件')
     modes = parser.add_subparsers(dest='action',required=True)
     network_option(parser)
@@ -75,21 +76,31 @@ def main():
     path=args.root/'guard'/'seller.vault'
     if args.action=='init':
         password=getpass('设置独立测试口令，至少 12 字符 ')
-        require(password==getpass('重新输入 '),'口令不一致')
-        owner=sdk.create_wallet()
+        owner=None
         try:
+            require(password==getpass('重新输入 '),'口令不一致')
+            owner=sdk.create_wallet()
             vault=sdk.backup_wallet(owner,password)
-            Seller.initialize(args.root,receipt=args.receipt)
+            password=None
+            Seller.initialize(args.root,receipt=args.receipt,journal=args.journal)
             _exclusive(path,encoded(vault))
             print('卖家测试地址',owner.address)
         finally:
-            sdk.destroy_wallet(owner)
+            password=None
+            if owner is not None:
+                sdk.destroy_wallet(owner)
         return
-    Ledger(args.root,receipt=args.receipt)
+    Ledger(args.root,receipt=args.receipt,journal=args.journal)
     _private(path)
-    owner=sdk.restore_wallet(load(path), getpass('本机卖家测试口令 '))
+    if args.action == 'prepare':
+        print('新订单确认。' + TERMS, file=sys.stderr)
+    password=getpass('本机卖家测试口令 ')
     try:
-        service=Seller(args.root,owner,LocalRPC(args.data,args.port),pause=args.pause,receipt=args.receipt)
+        owner=sdk.restore_wallet(load(path), password)
+    finally:
+        password=None
+    try:
+        service=Seller(args.root,owner,LocalRPC(args.data,args.port),pause=args.pause,receipt=args.receipt,journal=args.journal)
         result=process(service,args.action,getattr(args,'input',None),getattr(args,'output',None))
         if result:
             print(json.dumps(result,ensure_ascii=False))

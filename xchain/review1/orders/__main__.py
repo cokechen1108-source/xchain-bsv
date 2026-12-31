@@ -1,6 +1,6 @@
 """Public-address-only recovery loop. Use Seller.watch with an in-memory wallet for signing."""
 import argparse
-import base64
+from xchain.m1.local_http import Loopback
 from decimal import Decimal
 import http.client
 import json
@@ -22,6 +22,8 @@ class LocalRPC:
         self.cookie = directory / sdk.network / '.cookie'
         self.port = port
         self.field_rpc = None
+        self._transport = Loopback(http.client.HTTPConnection, self.port, self._credentials,
+                                   (sdk.network, sdk.genesis))
         if sdk.network == FIELD_NAME:
             from xchain.round3.field.common import loopback
             from xchain.round3.field.blocks import FieldBlocks
@@ -34,23 +36,24 @@ class LocalRPC:
                 '卖家后台不允许该操作')
         if self.field_rpc is not None:
             return self.field_rpc(method,*args)
+        return self._transport.call(method, args, 240 if method == 'getblock' else 10, decimal=Decimal)
+
+    def _credentials(self):
         require(self.cookie.resolve(strict=True) == self.cookie, '节点凭据路径错误')
         _private(self.cookie)
-        auth = base64.b64encode(self.cookie.read_bytes().strip()).decode()
-        conn = http.client.HTTPConnection('127.0.0.1', self.port, timeout=240 if method == 'getblock' else 10)
-        try:
-            conn.request('POST', '/', json.dumps(dict(method=method, params=args, id=1)),
-                         {'Authorization': 'Basic ' + auth, 'Content-Type': 'application/json'})
-            reply = json.loads(conn.getresponse().read(), parse_float=Decimal)
-            require(reply.get('id') == 1 and not reply.get('error'), '本机节点未能完成操作')
-            return reply['result']
-        finally:
-            conn.close()
+        return self.cookie.read_bytes().strip()
+
+    def close(self):
+        if self.field_rpc is not None:
+            self.field_rpc.close()
+        if hasattr(self, '_transport'):
+            self._transport.close()
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root', required=True)
+    parser.add_argument('--journal', type=Path, help='另存的独立防回退记录绝对路径')
     parser.add_argument('--receipt', type=Path, required=True, help='卖家另存的最新独立结账回执')
     parser.add_argument('--datadir', required=True)
     parser.add_argument('--port', type=int, required=True)
@@ -62,7 +65,7 @@ def main():
     args = parser.parse_args()
     check_domain(args.network)
     service = Seller(args.root, args.address, LocalRPC(args.datadir, args.port),
-                     pause=args.pause, receipt=args.receipt)
+                     pause=args.pause, receipt=args.receipt, journal=args.journal)
     service.watch(lambda status: print(json.dumps(status, ensure_ascii=False), flush=True),
                   interval=args.interval, once=args.once)
 

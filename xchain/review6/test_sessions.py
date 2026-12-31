@@ -32,6 +32,7 @@ def mock_node(fail, auth, calls, bodies, disconnected):
                                          coinbasevalue=0, transactions=[], sizelimit=128_000_000))
 
     class Node(BaseHTTPRequestHandler):
+        protocol_version = 'HTTP/1.1'
         def log_message(self, *args):
             pass
 
@@ -87,9 +88,13 @@ class SessionTimeouts(unittest.TestCase):
         data = Path(tempfile.mkdtemp()).resolve()
         path = data / 'pool.jsonl'
 
-        def shortened(host, port, *, timeout):
-            timeouts.append(timeout)
-            return HTTPConnection(host, port, timeout=0.25 if timeout == 120 else timeout)
+        class shortened(HTTPConnection):
+            def request(self, *args, **kwargs):
+                timeout = self.sock.gettimeout()
+                timeouts.append(timeout)
+                if timeout == 120:
+                    self.sock.settimeout(.25)
+                return super().request(*args, **kwargs)
 
         # The mock credential stays in memory, and the HTTP endpoint verifies it.
         with mock_node(stage, auth, calls, bodies, disconnected) as rpc_port, \
@@ -116,6 +121,7 @@ class SessionTimeouts(unittest.TestCase):
                 with Miner(port, worker) as fresh:
                     fresh.login(password)
                     self.assertTrue(fresh.job)
+            rpc.close()
 
         self.assertEqual(calls, expected + ['template'])
         self.assertEqual(timeouts.count(120), len(calls))

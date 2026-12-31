@@ -50,7 +50,7 @@ def profile(browser, folder, ext):
         ctx.route(re.compile(r'^https?://'), lambda r: (
             r.continue_() if r.request.url == 'http://127.0.0.1:39568/source'
             else r.fulfill(status=200, content_type='text/html', body='<body>Local test</body>')))
-        yield qa.Profile(ctx, folder)
+        yield qa.Profile(ctx, folder, ext)
     finally:
         ctx.close()
 

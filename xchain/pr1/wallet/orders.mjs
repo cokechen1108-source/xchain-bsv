@@ -48,7 +48,7 @@ export function orderDetails(base,r,journal) {
     const preview=refundFor(d,'00'.repeat(32))
     const window=checkWindow(preview,d.expectedHeight,d.pause)
     return {...d,quote:quote(plan),range:cumulativeQuote(amount,rate),refundNet:preview.outputs[0].value,
-      refundFee:quote(preview).fee,earliest:window.earliest}
+      refundFee:quote(preview).fee,refundBytes:quote(preview).bytes,earliest:window.earliest}
   }
   const {parent,sealed,amount:prior}=journal.order(source)
   need(sealed && parent.details.address===address && parent.details.seller===seller &&
@@ -60,9 +60,9 @@ export function orderDetails(base,r,journal) {
   return {...base,plan,seller,prior,range,quote:quote(plan),earliest:parent.result.refundPlan.locktime+1}
 }
 
-export async function verifyOrder(d,journal) {
+export async function verifyOrder(d,journal,noteRate) {
   const source=d.plan.source
-  const {tip,confirmations}=await verifyNode(source,true)
+  const {tip,confirmations}=await verifyNode(source,true,noteRate)
   if(d.op==='pair') {
     need(!journal.get(source) && !journal.order(source).parent,'ALREADY_SIGNED')
     checkWindow(refundFor(d,'00'.repeat(32)),tip+1,d.pause)

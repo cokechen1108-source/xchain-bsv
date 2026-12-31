@@ -8,6 +8,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from threading import Thread
 
 from xchain.m2 import sdk
+from xchain.m2.sdk.fees import node_rate
 from xchain.review1.orders.network import check_domain, node_identity
 
 HOST = '127.0.0.1'
@@ -98,8 +99,11 @@ def guard(rpc, extension, *, network=None):
                         and re.fullmatch('[a-f0-9-]{36}', req['nonce'])):
                     raise ValueError()
                 source = lookup(rpc, req['txid'], req['vout'])
-                data = json.dumps(dict(source=source, nonce=req['nonce'], network=sdk.network,
-                                       genesis=sdk.genesis)).encode()
+                reply = dict(source=source, nonce=req['nonce'], network=sdk.network, genesis=sdk.genesis)
+                if source is not None:
+                    # Never expose raw settings or accept a caller-supplied RPC method.
+                    reply['minimum'] = node_rate(rpc)
+                data = json.dumps(reply).encode()
             except (ValueError, TypeError, KeyError):
                 self.send_error(400)
                 return

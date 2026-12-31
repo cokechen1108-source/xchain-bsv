@@ -20,6 +20,8 @@ from limits import (CHAIN, FIELD, GENESIS, HOST, LOAD, Key, digest, funding,
                     keylock, node, ports, txid, warmup)
 from pressure import collect, frame, message
 
+from local_http import before_send
+
 
 def version(port):
     addr = pack('<Q', 1) + bytes(10) + bytes.fromhex('ffff7f000001') + pack('>H', port)
@@ -51,7 +53,7 @@ def exercise(probe, rpc, port, raw, named):
         listener.bind((HOST, 0))
         listener.listen(1)
         listener.settimeout(5)
-        with socket.create_connection(listener.getsockname(), timeout=8) as client:
+        with before_send(lambda: socket.create_connection(listener.getsockname(), timeout=8)) as client:
             front, source = listener.accept()
             with front:
                 front.settimeout(8)
@@ -61,7 +63,7 @@ def exercise(probe, rpc, port, raw, named):
                 allow = admitted(probe, front, peers)
                 check(allow == named, 'admission verdict')
                 if allow:
-                    with socket.create_connection((HOST, port), timeout=8) as back:
+                    with before_send(lambda: socket.create_connection((HOST, port), timeout=8)) as back:
                         with ThreadPoolExecutor(max_workers=1) as worker:
                             done = threading.Event()
                             task = worker.submit(relay, front, back, done)

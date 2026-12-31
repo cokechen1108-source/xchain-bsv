@@ -1,6 +1,5 @@
 """Strictly local RPC and secret-free event records for the operator's closed lab."""
-import base64
-import hmac
+from ...m1.local_http import Loopback
 import pwd
 import stat
 from contextlib import contextmanager, ExitStack
@@ -99,29 +98,14 @@ def local_node(args, *, mining=False):
 def loopback(data, port, chain, genesis, *, mining=False):
     check(1024 <= port <= 65535, 'RPC 端口无效')
 
-    original = read_cookie(data, chain)
+    transport = Loopback(HTTPConnection, port, lambda: read_cookie(data, chain), (chain, genesis))
+    transport.exchange(None, 10)
 
     def call(method, *params):
-        # HTTPConnection never follows proxies or redirects. No remote RPC option.
-        check(hmac.compare_digest(read_cookie(data, chain), original), '节点凭据已变更，请重新启动本地工具')
-        auth = 'Basic ' + base64.b64encode(original).decode('ascii')
-        # Only the field pool opts in. Height, identity and ordinary queries stay short.
         timeout = MINING_TIMEOUT if mining and method in BLOCK_METHODS else 10
-        client = HTTPConnection('127.0.0.1', port, timeout=timeout)
-        try:
-            client.request('POST', '/', json.dumps(dict(id=1, method=method, params=params)),
-                           {'Content-Type':'application/json', 'Authorization':auth})
-            response = client.getresponse()
-            check(response.status == 200, '本机 RPC 调用失败，核对节点及同步状态')
-            reply = json.loads(response.read())
-            check(reply.get('id') == 1 and not reply.get('error'), '本机 RPC 返回异常')
-            return reply['result']
-        finally:
-            client.close()
+        return transport.call(method, params, timeout)
 
-    check(call('getblockchaininfo')['chain'] == chain, '节点与指定测试网不一致')
-    actual = call('getblockhash', 0)
-    check(actual == genesis, f'本机创世指纹 {actual} 与独立预期 {genesis} 不一致，停止')
+    call.close = transport.close
     return call
 
 

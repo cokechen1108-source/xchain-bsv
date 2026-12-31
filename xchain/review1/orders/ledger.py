@@ -88,13 +88,16 @@ def _next(previous, txid, stamp):
 
 class Ledger:
     @staticmethod
-    def initialize(root, *, receipt=None):
+    def initialize(root, *, receipt=None, journal=None):
         """Never implicitly initialize a missing ledger on restart or restore."""
         check_domain()
         path = Path(root).absolute()
         require(path.parent.resolve(strict=True) == path.parent, '卖家账本禁止软链接')
         receipt = _external(path, receipt)
         require(not os.path.lexists(receipt), '禁止覆盖既有独立结账回执')
+        from .journal import location
+        journal = location(path, receipt, journal, create=True)
+        require(not os.path.lexists(journal), '禁止覆盖独立防回退记录')
         path.mkdir(mode=0o700)
         for folder in ('orders', 'guard'):
             (path / folder).mkdir(mode=0o700)
@@ -102,8 +105,25 @@ class Ledger:
         _exclusive(path / 'identity', encoded(identity))
         _sync(path.parent)
         _exclusive(receipt, encoded(_initial(identity)))
+        store = Ledger._open(path, receipt, journal)
+        with store._lock():
+            store.journal.initialize('initialize')
 
-    def __init__(self, root, *, receipt=None):
+    def __init__(self, root, *, receipt=None, journal=None):
+        self._load(root, receipt)
+        self._attach(journal)
+        with self.writer():
+            pass  # Validate all three stores at startup, including when there are no orders.
+
+    @classmethod
+    def _open(cls, root, receipt, journal):
+        # For offline inspection / explicit provisioning. All mutations still require a journal.
+        store = cls.__new__(cls)
+        store._load(root, receipt)
+        store._attach(journal)
+        return store
+
+    def _load(self, root, receipt):
         check_domain()
         self.root = Path(root).absolute()
         self.guard = self.root / 'guard'
@@ -121,11 +141,23 @@ class Ledger:
         require(self.domain['network'] == sdk.network and self.domain['genesis'] == sdk.genesis,
                 '卖家账本网络不匹配')
         self.receipt = _external(self.root, receipt)
-        with self.writer():
-            pass  # Validate at startup, including when there are no orders.
+
+    def _attach(self, journal):
+        from .journal import Journal, location
+        self.journal = Journal(self, location(self.root, self.receipt, journal))
 
     @contextmanager
     def writer(self):
+        with self._lock():
+            self.journal.verify()
+            yield
+
+    def confirm(self, *, reserved=False):
+        self._verify()
+        return self.journal.verify(reserved=reserved)
+
+    @contextmanager
+    def _lock(self):
         # Lock the stable parent, not a receipt inode replaced at each checkout.
         parent = os.open(self.receipt.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
         try:
@@ -198,6 +230,7 @@ class Ledger:
         require(row['phase'] == 'FROZEN' and row['best'], '未冻结或无付款单')
         stamp = self._stamp(row)
         previous = self._verify()
+        self.journal.verify()
         latest = _next(previous, source['txid'], stamp)
         _exclusive(self._paths(source)[2], latest['closedCount'].to_bytes(8, 'big') + stamp)
         # Count reservations, including interrupted checkouts. Never sign before both writes
@@ -207,14 +240,18 @@ class Ledger:
         require(self.receipt.read_bytes() == encoded(previous), REVIEW)
         _replace(self.receipt, encoded(latest))
         require(self._verify() == latest, REVIEW)
+        self.journal.append('reserve', source)
 
     def save(self, source, row):
         data, head, _ = self._paths(source)
+        self.confirm(reserved=row['phase'] == 'SEALED')
         body = encoded(row)
         # Any interruption between writes is a read-only incident, never an invitation to sign.
         _replace(data, body)
         _replace(head, sha256(body).digest())
         require(self.read(source) == row, '卖家记录不一致，只读核对')
+        self._verify()
+        self.journal.append(row['phase'], source)
 
     def lock_ids(self):
         # Include orphan witnesses when an order is missing after recovery. Never print arbitrary

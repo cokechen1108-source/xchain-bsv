@@ -111,10 +111,11 @@ function wellFormed(s) {
   return typeof s === 'string' && !/[\ud800-\udfff]/u.test(s)
 }
 export async function vaultKey(password, salt) {
-  check(wellFormed(password) && Array.from(password).length >= 12 && utf(password).length <= 1024,
+  check(wellFormed(password) && Array.from(password).length >= 12,
     '备份口令至少 12 个字符，且不超过 1024 字节')
   const passwordBytes = utf(password)
   try {
+    check(passwordBytes.length <= 1024, '备份口令至少 12 个字符，且不超过 1024 字节')
     const material = await crypto.subtle.importKey('raw', passwordBytes, 'PBKDF2', false, ['deriveKey'])
     return await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: 600000 },
       material, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt'])
@@ -339,3 +340,5 @@ export function verifyTransaction(plan, shares, transaction) {
     return Object.keys(expected).every(k => transaction[k] === expected[k])
   } catch { return false }
 }
+
+export { feeCheck } from './fees.mjs'

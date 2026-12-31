@@ -27,6 +27,14 @@ export function showOrder(d,el,row,fmt) {
     row('退款手续费',fmt(d.refundFee))
     row('退回本钱包的净额',fmt(d.refundNet))
   }
+  const height=pair?d.candidate:d.height
+  const tip=pair?height-1:d.earliest-d.remaining
+  const deadline=Math.min(height+31,d.earliest-6)
+  const ahead=deadline-3
+  row('卖家最终截止'+(pair?'（预计）':''),deadline)
+  row(tip>=deadline-5?'临近截止 · 提前结账':'提前结账',
+    '第 '+ahead+' 块，'+(tip>=ahead?'已到时间':'还剩 '+(ahead-tip)+' 块')+
+    '。截止前 5 块提醒，前 3 块有付款单且满 6 次确认时按最高金额自动结账，提前发出也不保证先上链。')
   row('最早可退款区块',d.earliest)
   el('hint').textContent=pair?'先封存锁款，再签退款。只将退款请求发送给卖家。收到完整有效的退款后才能提交原锁款。':
     '旧付款单不会自动作废。只确认本次累计总额。提前发出不等于保证到账。'

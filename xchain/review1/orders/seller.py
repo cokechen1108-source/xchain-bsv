@@ -14,6 +14,10 @@ from .network import node_identity
 from .window import DEFAULT_PAUSE, require_pause, require_window
 
 NOTICE = '提前发出不等于保证到账'
+EARLY = 3
+REMIND = 5
+IDLE_SECONDS = 600
+TERMS = '锁款满六次确认并已收单时，卖家将在最终截止前 3 块尝试自动结账，提前 5 块提醒。短窗口首单在下次检查结账。' + NOTICE
 WARNING = '已到领款截止高度，尚未确认，可能与退款竞争。' + NOTICE
 
 
@@ -54,27 +58,43 @@ def _amount(coin):
 
 def _view(row):
     # Explicit allowlist. Never return the buyer proof, seller proof, or signed claim.
+    progress = dict(row['progress'])
+    deadline = progress['deadline']
+    if deadline is not None:
+        left = deadline - progress['tip']
+        progress.update(autoCloseHeight=deadline - EARLY, blocksToDeadline=max(0, left),
+                        blocksToClose=max(0, left - EARLY))
+        if left <= REMIND and progress['state'] not in ('PAID', 'REFUNDED', 'CHECK_REQUIRED', 'SPENT_UNKNOWN'):
+            progress['notice'] = (f'自动结账高度 {deadline-EARLY}，距提前结账还剩 {max(0, left-EARLY)} 块，'
+                                  f'距最终截止还剩 {max(0, left)} 块。' + progress['notice'])
+    if progress['state'] == 'UNLOCK_REQUIRED':
+        progress['notice'] = '请解锁卖家钱包。' + progress['notice']
     return dict(phase=row['phase'], pause=row.get('pause', DEFAULT_PAUSE),
                 highest=row['best']['plan']['outputs'][0]['value']
                 if row['best'] else 0, claimId=row['claim']['transaction']['txid']
-                if row['claim'] else None, **row['progress'])
+                if row['claim'] else None, **progress)
 
 
 class Seller:
     initialize = staticmethod(Ledger.initialize)
 
-    def __init__(self, root, wallet, rpc, pause=30, *, receipt=None):
+    def __init__(self, root, wallet, rpc, pause=30, *, receipt=None, journal=None):
         node_identity(rpc)
         require_pause(pause)  # Retained for callers of the old constructor. Orders own the policy.
-        self.store = Ledger(root, receipt=receipt)
+        self.store = Ledger(root, receipt=receipt, journal=journal)
         self.wallet = None if isinstance(wallet, str) else wallet
         self.owner = wallet if self.wallet is None else wallet.address
         require(len(sdk.members(self.owner)) == 1, '需要卖家单签地址')
         self.rpc = rpc
-        # The separate receipt covers checkout, not earlier offers. While
-        # this instance is alive, also reject a restored order + checksum
-        # below an amount already observed under the ledger writer lock.
+        # Keep an in-process floor in addition to the persistent journal.
         self._open_highest = {}
+        self._idle_until = None
+
+    def _expire_if_idle(self):
+        if self._idle_until is not None and time.monotonic() >= self._idle_until:
+            self._idle_until = None
+            wallet, self.wallet = self.wallet, None
+            sdk.destroy_wallet(wallet)
 
     def _read(self, source, *, allow_new=False):
         row = self.store.read(source, allow_new=allow_new)
@@ -137,6 +157,7 @@ class Seller:
                         '同一锁款的退款已固定')
                 return cached
             height = self._before_lock(lock, plan, pause)
+            self.store.confirm()
             shares = [share, sdk.sign_plan(self.wallet, plan)]
             refund = dict(plan=plan, shares=shares, transaction=sdk.combine(plan, shares))
             row = dict(owner=self.owner, pause=pause, lock=lock, refund=refund, best=None, anchor=None,
@@ -219,6 +240,9 @@ class Seller:
             require(plan['outputs'][0]['value'] > _view(row)['highest'], '累计付款额必须递增')
             require(self._observe(source, row) and not row['progress']['paused'],
                     '锁款未确认、已花费或交付时间不足')
+            progress = row['progress']
+            require(not row['best'] or progress['tip'] < progress['deadline'] - EARLY,
+                    '已到提前结账高度，停止追加付款单')
             row['best'] = dict(plan=plan, buyer=share)
             self.store.save(source, row)
             self._open_highest[source['txid']] = plan['outputs'][0]['value']
@@ -239,14 +263,20 @@ class Seller:
             row = self._read(source)
             require(self._observe(source, row) and row['progress']['confirmations'] >= 6,
                     '锁款未确认或已花费，禁止补签')
+            self._expire_if_idle()
             require(self.wallet and row['phase'] == 'FROZEN', '只允许已冻结订单解锁结账一次')
             best, refund = row['best'], row['refund']['plan']
             plan = best['plan']
             require(plan['source'] == source and plan['kind'] == 'cumulative' and
                     plan['seller'] == self.owner and plan['rate'] == refund['rate'], '付款单绑定不符')
             _buyer(plan, best['buyer'], refund['buyer'])
+            self._expire_if_idle()
+            require(self.wallet, '卖家已自动锁定，请重新解锁')
             self.store.reserve(source, row)
+            self.store.confirm(reserved=True)
             shares = [best['buyer'], sdk.sign_plan(self.wallet, plan)]
+            if self._idle_until is not None:
+                self._idle_until = time.monotonic() + IDLE_SECONDS
             row['claim'] = dict(plan=plan, shares=shares, transaction=sdk.combine(plan, shares))
             row['phase'] = 'SEALED'
             self.store.save(source, row)
@@ -262,6 +292,7 @@ class Seller:
         if transaction['txid'] in self.rpc('getrawmempool'):
             progress['state'] = 'QUEUED'
             return
+        self.store.confirm()
         progress['attempts'] += 1
         try:
             result = self.rpc('sendrawtransaction', transaction['hex'])
@@ -277,10 +308,12 @@ class Seller:
             before = deepcopy(row)
             unspent = self._observe(source, row)
             progress = row['progress']
-            due = unspent and row['best'] and progress['tip'] >= progress['deadline'] - 1
+            confirmed = unspent and progress['confirmations'] >= 6
+            due = confirmed and row['best'] and progress['tip'] >= progress['deadline'] - EARLY
             if due and row['phase'] == 'OPEN':
                 row['phase'] = 'FROZEN'
-            close = unspent and row['phase'] == 'FROZEN' and self.wallet
+            self._expire_if_idle()
+            close = confirmed and row['phase'] == 'FROZEN' and self.wallet
             if unspent and row['phase'] == 'SEALED':
                 self._relay(row)
             elif unspent and row['phase'] == 'FROZEN' and not self.wallet:
@@ -295,12 +328,18 @@ class Seller:
         with self.store.writer():
             return _view(self._read(source))
 
-    def watch(self, emit, *, interval=5, once=False):
+    def watch(self, emit, *, interval=5, once=False, idle_lock=False):
         """Start with an unlocked test wallet, or an address for tracking and exact retries."""
         require(interval >= 1, '轮询间隔至少一秒')
+        if idle_lock and self.wallet:
+            self._idle_until = time.monotonic() + IDLE_SECONDS
         while True:
-            # A bad independent receipt is a ledger-wide stop, even after restoring an
-            # empty orders directory. Keep individual broken rows isolated below.
+            if idle_lock:
+                self._expire_if_idle()
+                if not self.wallet:
+                    emit(dict(state='LOCKED', notice='签字已锁定，仍继续查账和重发原文。新结账请重新解锁。'))
+                    idle_lock = False
+            # Store-wide rollback or incomplete writes stop all work before per-order checks.
             with self.store.writer():
                 txids = self.store.lock_ids()
             for txid in txids:

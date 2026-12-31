@@ -23,7 +23,7 @@ export function verifyInput(source, live) {
     live.confirmations>=(live.coinbase ? 500 : 1), 'UNCONFIRMED')
 }
 
-export async function verifyNode(source,includeTip=false) {
+export async function verifyNode(source,includeTip=false,noteRate) {
   const nonce=crypto.randomUUID()
   let data
   try {
@@ -42,6 +42,7 @@ export async function verifyNode(source,includeTip=false) {
       Object.hasOwn(data,'source'))
   } catch { throw Error('NODE') }
   verifyInput(source,data.source)
+  noteRate?.(data.minimum)
   if (includeTip) {
     require(Number.isSafeInteger(data.source.tip) && data.source.tip>=0,'NODE')
     return {confirmations:data.source.confirmations,tip:data.source.tip}
@@ -65,10 +66,19 @@ async function seal(key,kind,value) {
 }
 async function open(key,kind,item) {
   require(typeof item==='string' && item.length<=256*1024)
-  const packed=atob(item)
-  require(btoa(packed)===item)
-  const data=new Uint8Array(packed.length)
-  for(let i=0;i<data.length;i++)data[i]=packed.charCodeAt(i)
+  let data
+  if (Uint8Array.fromBase64 && Uint8Array.prototype.toBase64) {
+    data=Uint8Array.fromBase64(item,{lastChunkHandling:'strict'})
+    require(data.toBase64()===item)
+  } else if (globalThis.Buffer?.from) {
+    data=globalThis.Buffer.from(item,'base64')
+    require(data.toString('base64')===item)
+  } else {
+    const packed=atob(item)
+    require(btoa(packed)===item)
+    data=new Uint8Array(packed.length)
+    for(let i=0;i<data.length;i++)data[i]=packed.charCodeAt(i)
+  }
   const bytes=new Uint8Array(await crypto.subtle.decrypt(
     {name:'AES-GCM',iv:data.subarray(0,12),additionalData:domain(kind)},key,data.subarray(12)))
   try { return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes)) }
@@ -150,17 +160,27 @@ export async function openJournal(vault,password) {
   // beyond what the extension can import as a single JSON file.
   let archiveBytes=4096
   const proof=await open(key,'header',vault.proof)
-  require(proof.count===vault.count && proof.head===(vault.count ? link(vault.records.at(-1)) : head))
+  const tail=vault.records.at(-1)
+  if (vault.count) require(typeof tail==='string' && tail.length<=256*1024)
+  const lastHash=vault.count ? link(tail) : head
+  require(proof.count===vault.count && proof.head===lastHash)
   // Each authenticated record binds its index and the preceding ciphertext.
   // Decrypt at most four concurrently but validate and install strictly in order.
   for(let offset=0;offset<vault.count;offset+=4) {
     const batch=vault.records.slice(offset,offset+4)
-    const domains=batch.map((item,i)=>{
+    const links=await Promise.all(batch.map(async(item,i)=>{
       require(typeof item==='string' && item.length<=256*1024)
       archiveBytes+=item.length+3
       require(archiveBytes<=maxArchiveBytes,'STORAGE')
+      if (offset+i===vault.count-1) {
+        require(item===tail)
+        return lastHash
+      }
+      return hex(new Uint8Array(await crypto.subtle.digest('SHA-256',utf(item))))
+    }))
+    const domains=links.map((hash,i)=>{
       const domain=rowDomain(offset+i,head)
-      head=link(item)
+      head=hash
       return domain
     })
     for(const entry of await Promise.all(batch.map((item,i)=>open(key,domains[i],item)))) {

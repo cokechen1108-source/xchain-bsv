@@ -1,17 +1,14 @@
 """Loopback-only transport for a private M2 node. No node management methods."""
-from base64 import b64encode
+from ..m1.local_http import Loopback
 from decimal import Decimal
-import errno
 from http.client import HTTPConnection
-import json
 from pathlib import Path
-import time
 
-from ..m2.sdk import network
+from ..m2.sdk import network, genesis
 
 
 class LocalNode:
-    """Open one loopback connection per request, read the ephemeral node cookie on demand."""
+    """Bounded local connections, each pinned to the selected test network."""
 
     _methods = frozenset({'getblockchaininfo', 'getblockhash', 'getblock', 'getbestblockhash',
                           'gettxout', 'sendrawtransaction'})
@@ -24,6 +21,7 @@ class LocalNode:
             raise ValueError('invalid local RPC port')
         self._chain = folder / network
         self._port = rpc_port
+        self._transport = Loopback(HTTPConnection, rpc_port, lambda: self._credentials(), (network, genesis), 60)
 
     def _credentials(self):
         path = self._chain / '.cookie'
@@ -34,34 +32,8 @@ class LocalNode:
     def __call__(self, method, *params):
         if method not in self._methods:
             raise ValueError('method not available to XCAI')
-        auth = b64encode(self._credentials()).decode('ascii')
-        # Only the full-block response can take minutes to arrive.
-        timeout = 240 if method == 'getblock' else 60
-        conn = HTTPConnection('127.0.0.1', self._port, timeout=timeout)
-        try:
-            if method == 'getblock':
-                # Under loopback port pressure the OS can fail before a single
-                # byte is sent. Never repeat a request or retry a response.
-                deadline = time.monotonic() + 75
-                while True:
-                    try:
-                        conn.connect()
-                        break
-                    except OSError as error:
-                        if error.errno != errno.EADDRNOTAVAIL or time.monotonic() >= deadline:
-                            raise
-                        time.sleep(0.25)
-                if auth != b64encode(self._credentials()).decode('ascii'):
-                    raise ConnectionError('local credentials changed during connect')
-            body = json.dumps(dict(id=1, method=method, params=params), allow_nan=False)
-            conn.request('POST', '/', body, {'Authorization':'Basic '+auth,
-                                            'Content-Type':'application/json'})
-            response = conn.getresponse()
-            if response.status != 200:
-                raise ConnectionError('local RPC %s returned HTTP %d' % (method,response.status))
-            result = json.loads(response.read(), parse_float=Decimal)
-            if result.get('id') != 1 or result.get('error') or 'result' not in result:
-                raise ConnectionError('unexpected response from local RPC')
-            return result['result']
-        finally:
-            conn.close()
+        return self._transport.call(method, params, 240 if method == 'getblock' else 60, decimal=Decimal)
+
+    def close(self):
+        if hasattr(self, '_transport'):
+            self._transport.close()

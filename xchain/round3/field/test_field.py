@@ -33,7 +33,7 @@ class OfflineTests(unittest.TestCase):
             raise ReachedAssembly
         job = SimpleNamespace(job_id='fixture', stamp=100, state=(fake_hash(1),),
                               expires=float('inf'), assemble=assemble)
-        session = SimpleNamespace(job=job, authorized=True, user='lab', extra1=bytes(4),
+        session = SimpleNamespace(job=job, step=lambda *_: None, authorized=True, user='lab', extra1=bytes(4),
                                   seen={(bytes(8),100,0)}, server=SimpleNamespace(rpc=lambda _:fake_hash(1)))
         fields = ['lab','fixture','00000000','00000064','00000000']
         with self.assertRaises(stratum.Reject) as error:
@@ -119,6 +119,7 @@ class OfflineTests(unittest.TestCase):
         self.assertGreaterEqual(stratum.SHARE_LIMIT, light.POW_LIMIT)
         with self.assertRaises(ValueError):
             stratum.PoolServer(rpc, payout, 'rig.1', password)
+        rpc.field_gate = lambda: None  # Loopback fixture has no field supervisor.
         path = Path(tempfile.mkdtemp())/'pool.jsonl'
         with common.journal(path, 'pool', share_difficulty=stratum.SHARE_DIFFICULTY) as log:
             with stratum.serve(rpc, payout, 'rig.1', password, pqlan='127.0.0.1/30',

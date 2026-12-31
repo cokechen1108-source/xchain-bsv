@@ -15,6 +15,10 @@ class FieldBlocks(LocalNode):
         self._ordinary = connect()
         self._credentials()
 
+    def close(self):
+        super().close()
+        self._ordinary.close()
+
     def _credentials(self):
         value = common.read_cookie(self._data, sdk.network)
         common.check(compare_digest(value, self._pin), '节点凭据已变更，请重新启动本地工具')

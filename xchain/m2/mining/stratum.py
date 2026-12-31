@@ -17,10 +17,10 @@ import threading
 import time
 
 if __package__:
-    from . import light
+    from . import light, standard
     from .light import BITS, CHAIN, GENESIS, hash256, proof, require, target, txid
 else:
-    import light
+    import light, standard
     from light import BITS, CHAIN, GENESIS, hash256, proof, require, target, txid
 
 # V1 share difficulty is relative to Bitcoin's difficulty-one target.
@@ -92,6 +92,17 @@ class Work:
     count: bytes
     wires: bytes
     expires: float
+    lengths: tuple
+    reward: tuple
+
+    def validate_body(self, coinbase):
+        standard.check_outputs(coinbase, reward=self.reward)
+        offset = 0
+        for length in self.lengths:
+            standard.check_outputs(self.wires[offset:offset+length])
+            offset += length
+        require(offset == len(self.wires) and self.count == encode_count(1+len(self.lengths)),
+                'unexpected block data')
 
     @classmethod
     def build(cls, rpc, payout, ttl=JOB_TTL):
@@ -119,6 +130,7 @@ class Work:
             wire = bytes.fromhex(row['data'])
             require(txid(wire) == row['txid'], 'transaction mismatch')
             require(all(0 < i <= len(ids) for i in row['depends']), 'unordered dependency')
+            standard.check_outputs(wire)
             ids.append(row['txid'])
             wires.append(wire)
             fees += row['fee']
@@ -128,6 +140,8 @@ class Work:
         require(reward == data['coinbasevalue'], 'coinbase value mismatch')
         job_id = secrets.token_hex(12)
         coinbase = make_coinbase(height, payout, reward, tag=bytes.fromhex(job_id))
+        expected = (height, reward, payout)
+        standard.check_outputs(coinbase, reward=expected)
         # make_coinbase ends its scriptSig with a 32 byte data push. Leave
         # 24 bytes of the per-job tag, followed by two 4 byte extranonces.
         end = 42 + coinbase[41]
@@ -141,7 +155,7 @@ class Work:
             ttl = min(ttl, 6)
         branch = tuple(proof(['00' * 32] + ids, 0))
         return cls(job_id, state, coinbase[:end-8], coinbase[end:], branch, data['version'],
-                   stamp, bits, count, body, time.monotonic() + ttl)
+                   stamp, bits, count, body, time.monotonic() + ttl, tuple(map(len, wires)), expected)
 
     def notify(self):
         parent = bytes.fromhex(self.state[0])[::-1]
@@ -169,8 +183,42 @@ def validate(ok, code, reason):
         raise Reject(code, reason)
 
 
+def error_name(exc):
+    # User-controlled exception strings and arbitrary class names are not log fields.
+    for kind in (standard.OutputError, TimeoutError, BrokenPipeError, ConnectionResetError,
+                 ConnectionRefusedError, ConnectionError, OSError, EOFError, json.JSONDecodeError,
+                 ValueError, Reject, RuntimeError, AssertionError, IndexError, KeyError, TypeError):
+        if isinstance(exc, kind):
+            return kind.__name__
+    return 'Exception'
+
+
 class Session(socketserver.BaseRequestHandler):
+    def step(self, name, sent=None):
+        self.stage, self.started, self.sent = name, time.monotonic(), sent
+
+    def disconnected(self, exc):
+        # Static labels only. Do not log the message, payload, exception text or credentials.
+        try:
+            stage = getattr(exc, 'pool_step', self.stage)
+            if stage != 'post_proposal_gate':
+                stage = self.stage
+            code = getattr(exc, 'errno', None)
+            sent = getattr(exc, 'sent', self.sent)
+            started = getattr(exc, 'pool_started', self.started)
+            event = dict(kind='disconnect', unix_ns=time.time_ns(), network=CHAIN, stage=stage,
+                         error=error_name(exc), errno=code if type(code) is int else None,
+                         elapsed_ms=round(1000*(time.monotonic()-started), 3),
+                         started_sending=sent if type(sent) is bool else None, block=self.block)
+            if type(exc) is standard.OutputError and str(exc) in (
+                    'reward','empty','dust','framing','script','data'):
+                event['policy'] = str(exc)
+            print(json.dumps(event), file=sys.stderr, flush=True)
+        except Exception:
+            pass  # Best effort only. No success reply or resubmission on failure.
+
     def send(self, payload):
+        self.step('reply', True)
         self.request.sendall(json.dumps(payload, separators=(',', ':')).encode() + b'\n')
 
     def reply(self, result, error=None):
@@ -179,12 +227,18 @@ class Session(socketserver.BaseRequestHandler):
     def update(self):
         if not self.authorized:
             return
+        self.block = None
+        self.step('template')
         if (self.job and time.monotonic() < self.job.expires
                 and rpc_state(self.server.rpc) == self.job.state):
             return
         self.job = Work.build(self.server.rpc, self.server.payout, self.server.ttl)
         if self.job is None:
             return
+        gate = getattr(self.server.rpc, 'field_gate', None)
+        if gate is not None:
+            self.step('issue_gate')
+            gate()
         self.seen.clear()
         self.send({'id': None, 'method': 'mining.notify', 'params': self.job.notify()})
 
@@ -196,6 +250,7 @@ class Session(socketserver.BaseRequestHandler):
         validate(all(re.fullmatch('[0-9a-fA-F]{8}', v) for v in params[2:]), 20, 'invalid fields')
         job = self.job
         rpc = self.server.rpc
+        self.step('check_tip')
         validate(job and job_id == job.job_id and time.monotonic() < job.expires and
                  rpc('getbestblockhash') == job.state[0], 21, 'stale job')
         stamp = int(stamp, 16)
@@ -212,13 +267,21 @@ class Session(socketserver.BaseRequestHandler):
         if found:
             # Invalidate before RPC. Never re-send on an ambiguous RPC response.
             self.job = None
+            self.block = txid(header)
+            self.step('check_outputs', False)
+            job.validate_body(coinbase)
+            self.step('proposal')
             wire = (header + job.count + coinbase + job.wires).hex()
             validate(rpc('getblocktemplate', {'mode': 'proposal', 'data': wire}) is None,
                      20, 'node rejected proposal')
-            validate(rpc('submitblock', wire) is None and rpc('getbestblockhash') == txid(header),
+            self.step('submit')
+            validate(rpc('submitblock', wire) is None, 21, 'block rejected')
+            self.step('confirm_tip')
+            validate(rpc('getbestblockhash') == self.block,
                      21, 'block not active')
         elif len(self.seen) >= MAX_SHARES:
             self.job = None
+        self.step('journal', False)
         if self.server.journal:
             self.server.journal('share', status='accepted', worker=user, job=job_id,
                                 block=txid(header) if found else None)
@@ -275,6 +338,8 @@ class Session(socketserver.BaseRequestHandler):
 
     def handle(self):
         self.authorized, self.extra1, self.job, self.seen = False, None, None, set()
+        self.block = None
+        self.step('miner_disconnect', False)
         self.request.settimeout(5)
         buffer = b''
         errors, poll, deadline = 0, 0, time.monotonic() + 10
@@ -283,16 +348,21 @@ class Session(socketserver.BaseRequestHandler):
                 if time.monotonic() >= poll:
                     self.update()
                     poll = time.monotonic() + 0.5
+                self.step('miner_disconnect', False)
                 if not select.select([self.request], [], [], 0.2)[0]:
                     continue
                 chunk = self.request.recv(LINE_LIMIT)
                 if not chunk:
-                    return
+                    if buffer:
+                        self.step('malformed', False)
+                    raise EOFError()
                 buffer += chunk
                 while b'\n' in buffer:
+                    self.block = None
+                    self.step('malformed', False)
                     line, buffer = buffer.split(b'\n', 1)
                     if len(line) > LINE_LIMIT:
-                        return
+                        raise ValueError()
                     try:
                         self.dispatch(json.loads(line.decode('utf-8')))
                         errors = 0
@@ -301,12 +371,15 @@ class Session(socketserver.BaseRequestHandler):
                         self.reply(False, rejected.error)
                         errors += 1
                         if errors >= 12:
-                            return
+                            self.step('malformed', False)
+                            raise
                 if len(buffer) > LINE_LIMIT:
-                    return
-        except (ValueError, RecursionError, OSError, RuntimeError, AssertionError):
-            # Malformed requests or broken RPC connections end only this session.
-            return
+                    self.step('malformed', False)
+                    raise ValueError()
+            if not self.server.closing.is_set():
+                raise TimeoutError()
+        except Exception as exc:
+            self.disconnected(exc)
 
 
 def interface(spec):
@@ -329,8 +402,9 @@ class PoolServer(socketserver.ThreadingTCPServer):
         require(FIELD or (interface(pqlan).ip.is_loopback and
                           (CHAIN != 'xchain-pq-load-v4' or pqlan is None)),
                 '快测矿池只允许回环，8,336 压测网禁止设置 --pqlan')
-        require(not FIELD or (journal and pqlan and SHARE_LIMIT >= light.POW_LIMIT),
-                'use the dedicated field entry with share logging')
+        require(not FIELD or (journal and pqlan and SHARE_LIMIT >= light.POW_LIMIT
+                              and callable(getattr(rpc, "field_gate", None))),
+                '请使用统一入口 python3 -B -m xchain.review1.ops.start pool')
         self.journal = journal
         require(rpc('getblockchaininfo')['chain'] == CHAIN and
                 rpc('getblockhash', 0) == GENESIS, 'expected local PQ chain')
@@ -398,7 +472,7 @@ def main():
         return launch(serve, interface, SHARE_DIFFICULTY)
     require('--pqlan' not in sys.argv and not any(arg.startswith('--pqlan=') for arg in sys.argv),
             '仅封闭联调模式允许指定 --pqlan')
-    require(not FIELD, 'field chain needs --field and an existing local node')
+    require(not FIELD, '请使用统一入口 python3 -B -m xchain.review1.ops.start pool')
     from contextlib import ExitStack
     sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'm1'))
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'sdk'))

@@ -23,15 +23,16 @@ def run_pool(path, port, payout, ids, parent, height):
     # Observe the actual socket timeout without changing the connection or response.
     waits, calls, bodies = [], [], []
 
-    def connect(host, rpcport, *, timeout):
-        check((host, rpcport) == ('127.0.0.1', port), 'local node only')
-        waits.append(timeout)
-        return HTTPConnection(host, rpcport, timeout=timeout)
+    class connect(HTTPConnection):
+        def request(self, *args, **kwargs):
+            check((self.host, self.port) == ('127.0.0.1', port), 'local node only')
+            waits.append(self.sock.gettimeout())
+            return super().request(*args, **kwargs)
 
     with patch.object(common, 'HTTPConnection', connect):
         rpc = common.loopback(path/'A', port, LOAD_NAME, LOAD_HASH, mining=True)
         stamp = rpc('getblockheader', LOAD_HASH)['time']
-        check(waits == [10, 10, 10], 'identity read timeout')
+        check(waits == [10]*5, 'identity read timeout')
 
         def measured(method, *params):
             block = None
@@ -49,7 +50,7 @@ def run_pool(path, port, payout, ids, parent, height):
             start = monotonic()
             result = rpc(method, *params)
             elapsed = monotonic() - start
-            check(waits[count:] == [120 if stage else 10], 'wrong timeout or RPC retry')
+            check(waits[count:] == [10,10,120 if stage else 10], 'wrong timeout or RPC retry')
             if block is not None:
                 check(result is None, 'node rejected block')
                 bodies.append(sha256(bytes.fromhex(block)).hexdigest())

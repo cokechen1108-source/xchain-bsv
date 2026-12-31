@@ -43,7 +43,7 @@ python3 -B xchain/m2/mining/stratum_miner.py --port "$PORT" --blocks 5
 
 在矿池所在终端按 Ctrl+C 停止矿池及节点。本机演示只用回环地址和一次性测试凭据。软件矿工无需节点 RPC 访问权。
 
-封闭网 `xchain-pq-v4` 另按[双机联调手册](../../round3/field/README.md)准备同一份已求解的创世证明。现场人员先启动两台带 `-pqgenesis` 和 `-pqlan` 的节点，核对链尖和对等连接，再以 `--field` 启动独立矿池。该模式不预挖，份额难度固定为 262144，区块难度跟随节点模板。Stratum V1 是明文协议，仅限不接公网的封闭网。
+封闭网 `xchain-pq-v4` 另按[双机联调手册](../../round3/field/README.md)准备同一份已求解的创世证明。现场人员只使用 `python3 -B -m xchain.review1.ops.start` 统一入口。先登记设备并对时，双机分别执行 `node` 和只读 `check`，核对链尖、对等连接和身份后由 A 执行 `pool`。完整参数见双机手册。该模式不预挖，份额难度固定为 262144，区块难度跟随节点模板。Stratum V1 是明文协议，仅限不接公网的封闭网。
 
 ## 附录 C　来源与接口
 

@@ -1,3 +1,4 @@
+import { chooseBackup, writeBackup } from '../../review8/wall/backup.mjs'
 import { network, genesis } from '../sdk/sdk.mjs'
 import { downloadBackup, stage, discard, maxArchiveBytes } from '../../pr1/wallet/storage.mjs'
 const el=id=>document.getElementById(id)
@@ -40,7 +41,8 @@ function screenFor(mode,address='',readonly=false,incomplete=false) {
   el('readonly').hidden=!readonly
   el('incomplete').hidden=!incomplete
   el('payments').hidden=readonly
-  el('backup').disabled=readonly
+  el('backup').disabled=el('pickBackup').disabled=readonly
+  el('pairGuard').reset()
   exported=undefined
   el('receipt').disabled=true
   el('confirmLatest').reset()
@@ -84,10 +86,17 @@ function save(data, name) {
   setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 }
 el('restore').onclick=()=>{notice();screenFor(screen==='restore'?'create':'restore')}
+el('login').addEventListener('invalid',()=>{
+  el('password').value=el('confirm').value=''
+  notice('请核对备份和至少 12 位的测试密码。')
+},true)
+el('pairGuard').addEventListener('invalid',()=>el('pairGuard').reset(),true)
 el('login').onsubmit=async e=>{
   e.preventDefault()
-  const password=el('password').value
-  if (screen==='create' && password!==el('confirm').value) return notice('两次密码不一致。')
+  let password=el('password').value
+  const mismatch=screen==='create' && password!==el('confirm').value
+  el('password').value=el('confirm').value=''
+  if (mismatch) return notice('两次密码不一致。')
   if (el('enter').disabled) return
   el('enter').disabled=el('restore').disabled=true
   let backup
@@ -105,6 +114,7 @@ el('login').onsubmit=async e=>{
     notice(['SEED_ONLY','OLD_BACKUP'].includes(error.message)?explain(error):'请检查备份文件、可用空间和密码，钱包未更改。')
   }
   finally {
+    password=undefined
     el('password').value=el('confirm').value=''
     el('enter').disabled=el('restore').disabled=false
   }
@@ -121,20 +131,33 @@ el('confirmLatest').onsubmit=async event=>{
 }
 el('copy').onclick=async()=>{await navigator.clipboard.writeText(el('address').textContent);notice('已复制收款地址。')}
 el('lock').onclick=async()=>{await rpc({op:'lock'});notice();await refresh()}
-el('backup').onclick=async()=>{
+el('pickBackup').onclick=()=>backup(true)
+el('backup').onclick=()=>backup(false)
+async function backup(choose){
+  notice()
   exported=undefined
   el('receipt').disabled=true
-  el('backup').disabled=true
+  el('pickBackup').disabled=el('backup').disabled=true
   try {
+    const handle=choose?await chooseBackup():null
     const {archive,receipt,stamp,withheld}=await downloadBackup(rpc,chrome.storage.local)
-    save(archive,'xchain-pq-backup')
+    if (handle) {
+      await writeBackup(handle,archive)
+      await rpc({op:'backupStatus',stamp})
+    } else save(archive,'xchain-pq-backup')
     exported={stamp,receipt}
     el('receipt').disabled=false
-    el('backup').disabled=false
-    notice('确认下载成功后，立刻将备份移到加密的离线介质，核实副本可读，再删除下载目录里的原文件。' +
+    el('backup').disabled=el('pickBackup').disabled=false
+    notice((handle?'已保存到所选位置并读回核对一致。':
+      (choose?'浏览器不支持选择保存位置，已请求普通下载。':'')+
+      '确认下载成功后，立刻将备份移到加密的离线介质，核实副本可读，再删除下载目录里的原文件。') +
       (withheld?'这份备份不含未封存订单的锁款原文和签字。核对回执后，只有缺原文的订单受限。请另存本次回执，保留原设备。退款单保存前不要广播锁款，否则卖家失联时钱可能卡住。':
-      '确认备份下载成功后，请点“另存独立回执”，将回执、密码与备份分开保存，作废旧备份。'))
-  } catch(e) {await refresh();notice(explain(e))}
+      '请点“另存独立回执”，将回执、密码与备份分开保存，作废旧备份。'))
+  } catch(e) {
+    await refresh()
+    notice(!choose?explain(e):e.name==='AbortError'?'已取消，未转为普通下载。':
+      '备份未核实，请保留原件。请选新建的 .json 文件，不要覆盖回执或其他文件。')
+  }
 }
 el('receipt').onclick=async()=>{
   try {
@@ -166,7 +189,12 @@ el('retrieve').onclick=async()=>{
   el('retrieve').disabled=true
   try {
     const {amount,...source}=JSON.parse(el('saved').value)
-    const original=await rpc({op:'retrieve',source,amount})
+    const q={op:'retrieve',source,amount}
+    const original=await rpc(q).catch(error=>{
+      if (error.message!=='FEE' || !error.hint) throw error
+      if (!confirm('上次中断，尚需签署退款单。'+error.hint+' 是否继续签字？')) throw Error('DENIED')
+      return rpc({...q,acceptFee:error.hint})
+    })
     save(original,'xchain-pq-original')
     el('logstatus').textContent=original.buyerRefundShare?'仅导出退款请求。未释放锁款原文。':'已导出原始签署结果。未重新签字，未广播。'
   } catch(e) {el('logstatus').textContent=explain(e)}

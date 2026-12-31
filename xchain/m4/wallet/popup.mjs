@@ -1,4 +1,5 @@
 import { showOrder } from '../../pr1/wallet/order-popup.mjs'
+import {showFees} from '../../review8/wall/notice.mjs'
 const el=id=>document.getElementById(id)
 const token=location.hash.slice(1)
 const send=op=>chrome.runtime.sendMessage({op,token})
@@ -71,6 +72,7 @@ try {
     el('hint').textContent='将向原网页返回此前签署的同一份交易，网页可以广播。不会产生新签名。'
     el('approve').textContent='同意取回原文'
   }
+  showFees(d.fees,el,row)
   el('approve').disabled=false
 } catch {el('hint').textContent='签名请求不可用，请关闭窗口。'}
 function decide(op){

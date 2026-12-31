@@ -42,6 +42,11 @@ class Startup(unittest.TestCase):
         common.save(self.args.record, self.record)
         self.mock(clock.time, 'time_ns', return_value=NOW)
         self.mock(common.pwd, 'getpwuid', return_value=SimpleNamespace(pw_name='xchain-pool'))
+        self.devices = [dict(name='node-b', ip=PEER, mac='02:00:00:00:00:11')]
+        common.save(self.root/'devices.json', self.devices)
+        self.neighbor = self.mock(start.devices, 'neighbor', return_value=self.devices[0]['mac'])
+        self.process = self.mock(start.permit, 'process_identity',
+                                 side_effect=lambda pid, binary: dict(pid=pid, supervisor=os.getpid(), birth='mock'))
         self.node_cli = ['node', '--role', 'A', '--log', str(self.root), '--seal', str(self.args.seal)]
         self.pool_cli = ['pool', '--log', str(self.args.log), '--worker', 'mock', '--address', 'mock',
                          '--identity-a', str(self.lab.args.identity_a),
@@ -58,7 +63,15 @@ class Startup(unittest.TestCase):
     def receipt(self):
         # Metadata only. No credential used in simulated field tests.
         self.cookie.touch(mode=0o600)
-        common.save(self.root/'node.ready', start.session(self.args))
+        binary = self.root/'bin'/'bitcoind'
+        binary.parent.mkdir()
+        binary.touch(mode=0o700)
+        self.pid = common.exclusive(self.root/'node.pid')
+        self.addCleanup(self.pid.close)
+        start.fcntl.flock(self.pid, start.fcntl.LOCK_EX | start.fcntl.LOCK_NB)
+        self.pid.write('1234\n')
+        self.pid.flush()
+        start.issue(self.args, self.root, start.devices.verify(self.args))
 
     def test_only_clock_verified_peer_is_passed_to_node(self):
         self.args.log = self.root

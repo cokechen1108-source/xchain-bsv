@@ -52,15 +52,20 @@ def passed(case, **data):
 
 
 class Profile:
-    def __init__(self, ctx, evidence):
+    def __init__(self, ctx, evidence, extension=None):
         self.ctx, self.evidence = ctx, evidence
-        worker = (ctx.service_workers or [ctx.wait_for_event('serviceworker')])[0]
-        self.ext = worker.url.split('/')[2]
+        if extension is not None:
+            from xchain.review8.wall.launch import extension_id
+            self.ext = extension_id(extension)
+        else:
+            worker = (ctx.service_workers or [ctx.wait_for_event('serviceworker')])[0]
+            self.ext = worker.url.split('/')[2]
         self.site = ctx.pages[0]
-        self.origin(ORIGIN)
         self.page = ctx.new_page()
         self.page.goto(f'chrome-extension://{self.ext}/wallet.html')
         self.page.wait_for_selector('#enter:enabled')
+        check(self.page.evaluate('chrome.runtime.id') == self.ext, 'extension identity')
+        self.origin(ORIGIN)
         _profiles.add(self)
         if self.ext in _active_guard:
             _pair(self, _active_guard[self.ext])
@@ -319,7 +324,7 @@ def run(args):
             ctx.route(re.compile(r'^https?://'), lambda r: (
                 r.continue_() if r.request.url == 'http://127.0.0.1:39568/source' else
                 r.fulfill(status=200, content_type='text/html',body='<body>Local wallet test</body>')))
-            yield Profile(ctx, args.out)
+            yield Profile(ctx, args.out, ext)
         finally:
             ctx.close()
 

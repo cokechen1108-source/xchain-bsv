@@ -45,6 +45,7 @@ def preflight(data, seal, *, sync_only=False):
     # Never guess that a data directory proves a first block. A restarted node's
     # height is not known until local RPC is ready. The pool always checks it.
     if sync_only:
+        check(not any(data.iterdir()), '加入已有链必须使用空白数据目录')
         check_time(stamp, 0, sync_only=True)
         print('加入已有链，仅允许核对与同步，不签发矿池就绪凭据。')
     elif (data/light.CHAIN).is_dir() and int(time.time()) - stamp >= FIRST_BLOCK_WINDOW:
