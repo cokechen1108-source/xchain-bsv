@@ -1,0 +1,27 @@
+test_clock_expired (__main__.Operator) ... ok
+test_clock_skew (__main__.Operator) ... ok
+test_device_swapped (__main__.Operator) ... ok
+test_device_table (__main__.Operator) ... ok
+test_first_window_closed (__main__.Operator) ... ok
+test_live_pool_stops_on_device_change (__main__.Operator) ... ok
+test_no_receipt (__main__.Operator) ... ok
+test_normal (__main__.Operator) ... ok
+test_previous_receipt (__main__.Operator) ... ok
+test_read_only_audit (__main__.Operator) ... ok
+test_refresh_gap_then_valid_measurement (__main__.Operator) ... ok
+test_same_pid_reused (__main__.Operator) ... ok
+test_supervisor_changed (__main__.Operator) ... ok
+test_swapped_after_build_before_notify (__main__.Operator) ... ok
+test_unsupervised_daemon (__main__.Operator) ... ok
+test_device_mismatch_before_spawn (__main__.Joining) ... ok
+test_empty_only (__main__.Joining) ... ok
+test_join_then_normal_restart (__main__.Joining) ... ok
+test_monitor_device_swap (__main__.Joining) ... ok
+test_monitor_expired_clock (__main__.Joining) ... ok
+test_no_first_block_and_interrupt (__main__.Joining) ... ok
+test_wrong_genesis (__main__.Joining) ... ok
+
+----------------------------------------------------------------------
+Ran 22 tests in 0.380s
+
+OK

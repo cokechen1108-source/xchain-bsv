@@ -1,0 +1,170 @@
+[
+  {
+    "name": "pre8",
+    "available": 32212459520,
+    "extra": 1825361101,
+    "reserve": 21474836480,
+    "allowed": true
+  },
+  {
+    "name": "beforetestgate",
+    "available": 32199282688,
+    "extra": 107374183,
+    "reserve": 21474836480,
+    "allowed": true
+  },
+  {
+    "name": "baselinegate",
+    "available": 32219201536,
+    "extra": 193273529,
+    "reserve": 21474836480,
+    "allowed": true
+  },
+  {
+    "name": "node1gate",
+    "available": 32142000128,
+    "extra": 1342177280,
+    "reserve": 21474836480,
+    "allowed": true
+  },
+  {
+    "name": "spill1gate",
+    "available": 31913058304,
+    "extra": 8106750772,
+    "reserve": 21474836480,
+    "allowed": true
+  },
+  {
+    "name": "orig1gate",
+    "available": 31690883072,
+    "extra": 601295422,
+    "reserve": 21474836480,
+    "allowed": true
+  },
+  {
+    "name": "app1gate",
+    "available": 27494694912,
+    "extra": 268435456,
+    "reserve": 21474836480,
+    "allowed": true
+  },
+  {
+    "name": "app2gate",
+    "available": 25680216064,
+    "extra": 53687092,
+    "reserve": 21474836480,
+    "allowed": true
+  },
+  {
+    "name": "app3gate",
+    "available": 23038382080,
+    "extra": 236223202,
+    "reserve": 21474836480,
+    "allowed": true
+  },
+  {
+    "name": "proofsgate",
+    "available": 22637252608,
+    "extra": 42949673,
+    "reserve": 21474836480,
+    "allowed": true
+  },
+  {
+    "name": "orig2gate",
+    "available": 25452285952,
+    "extra": 622770258,
+    "reserve": 21474836480,
+    "allowed": true
+  },
+  {
+    "name": "orig3gate",
+    "available": 23021670400,
+    "extra": 354334802,
+    "reserve": 21474836480,
+    "allowed": true
+  },
+  {
+    "name": "orig4gate",
+    "available": 22964035584,
+    "extra": 343597384,
+    "reserve": 21474836480,
+    "allowed": true
+  },
+  {
+    "name": "probe1gate",
+    "available": 28328026112,
+    "extra": 858993460,
+    "reserve": 21474836480,
+    "allowed": true
+  },
+  {
+    "name": "route1gate",
+    "available": 28320284672,
+    "extra": 2415919104,
+    "reserve": 21474836480,
+    "allowed": true
+  },
+  {
+    "name": "pool61gate",
+    "available": 25762541568,
+    "extra": 2201170740,
+    "reserve": 21474836480,
+    "allowed": true
+  },
+  {
+    "name": "load1gate",
+    "available": 24528752640,
+    "extra": 1932735284,
+    "reserve": 21474836480,
+    "allowed": true
+  },
+  {
+    "name": "single1gate",
+    "available": 23053549568,
+    "extra": 1181116007,
+    "reserve": 21474836480,
+    "allowed": true
+  },
+  {
+    "name": "joint1gate",
+    "available": 23053324288,
+    "extra": 1395864372,
+    "reserve": 21474836480,
+    "allowed": true
+  },
+  {
+    "name": "manual1gate",
+    "available": 23053164544,
+    "extra": 1073741824,
+    "reserve": 21474836480,
+    "allowed": true
+  },
+  {
+    "name": "core1gate",
+    "available": 23042674688,
+    "extra": 375809639,
+    "reserve": 21474836480,
+    "allowed": true
+  },
+  {
+    "name": "core2gate",
+    "available": 22944354304,
+    "extra": 279172875,
+    "reserve": 21474836480,
+    "allowed": true
+  },
+  {
+    "name": "pressureFinalgate",
+    "available": 22634086400,
+    "extra": 408021894,
+    "reserve": 21474836480,
+    "allowed": true
+  },
+  {
+    "name": "pinnedgate",
+    "available": 22459092992,
+    "extra": 64424510,
+    "reserve": 21474836480,
+    "allowed": true
+  }
+]

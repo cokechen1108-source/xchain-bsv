@@ -1,0 +1,24 @@
+{"H": 530, "binarySha256": "c155d4bfed7951c7aecbff7a992635a58e754d3143f15be7f4ea38cf01d629f0", "event": "identity", "genesis": "071a2aca7be97cc7ac37533d3640a72d4acd9362d34a45cf5ce9a362d04b0908", "network": "xchain-pq-fast-v4", "peers": 0}
+{"event": "preflight", "existingUtxoDenied": true, "expiredOrFarFutureDenied": true, "oneBlockLateAccepted": true, "wrongFundingAmountDenied": true}
+{"count": 12, "event": "locks_confirmed", "height": 530, "refundSavedBeforeSending": true, "tenChangeInPoolAndBlock": true}
+{"event": "late_confirmation", "paused": true, "remaining": 23}
+{"confirmed": 531, "event": "unsafe_control", "locktime": 566, "sequence": "0xffffffff"}
+{"accepts": 16, "changedRateRejected": true, "event": "delivery", "frozenRejectsNew": true, "lowerOrEqualRejected": true, "noBroadcast": true, "openCheckoutRefused": true}
+{"confirmed": 536, "event": "concurrent_checkout", "heightSent": 535, "receiptChecked": true, "repeatRefused": true, "requests": 2, "signatures": 1, "winnerAmount": 6000000}
+{"event": "disk_fault", "localSigns": 0, "returnedSignature": false, "sent": false, "stage": "reserve"}
+{"event": "rollback", "independentGuardRetained": true, "staleOrderRestored": true, "staleSettlementRefused": true, "unspentAtAttempt": true}
+{"diagnostics": [], "event": "watch_sample", "exitCode": 0, "stage": "queued", "states": ["QUEUED"], "unexpectedOutput": false}
+{"event": "watcher_only_restart", "foundInPool": true, "safeStatus": true, "unsignedRecovery": true}
+{"corrupt": "STOP", "event": "isolation", "missing": "STOP", "newSends": 0}
+{"diagnostics": [], "event": "watch_sample", "exitCode": 0, "stage": "repaired", "states": ["SENT"], "unexpectedOutput": false}
+{"diagnostics": [], "event": "watch_sample", "exitCode": 0, "stage": "confirmed", "states": ["PAID"], "unexpectedOutput": false}
+{"attempts": 2, "confirmed": 538, "emptyPool": true, "event": "node_and_watcher_restart", "keylessWatcher": true, "sameWire": true, "wireSha256": "2979c208fee5a1222e991fd00493e5658d27733969227db7df9a3449509dccd0"}
+{"confirmed": 559, "deadline": 561, "event": "auto", "lockedState": "UNLOCK_REQUIRED", "sent": 558}
+{"confirmed": 563, "deadlineMissed": true, "event": "seller_offline", "lastSeen": 535, "recovered": 562, "warning": "自动结账高度 558，距提前结账还剩 0 块，距最终截止还剩 0 块。已到领款截止高度，尚未确认，可能与退款竞争。提前发出不等于保证到账"}
+{"case": "early", "event": "early_block_rejected", "reason": "bad-txns-nonfinal", "target": 566}
+{"case": "late", "event": "early_block_rejected", "reason": "bad-txns-nonfinal", "target": 567}
+{"attempts": 2, "confirmed": 567, "event": "race", "outcome": "曾经已退款，停止重发领钱单。提前发出不等于保证到账", "refundFirstAfterRestart": true, "result": "REFUNDED", "retry": "RETRY", "sellerQueuedBeforeRestart": true, "warning": "自动结账高度 558，距提前结账还剩 0 块，距最终截止还剩 0 块。已到领款截止高度，尚未确认，可能与退款竞争。提前发出不等于保证到账"}
+{"event": "refund_confirmed", "height": 567, "locktime": 566, "verified": true}
+{"event": "refund_confirmed", "height": 568, "locktime": 567, "verified": true}
+{"event": "disk_fault", "localSigns": 1, "restartRefused": true, "returnedSignature": false, "sent": false, "stage": "save"}
+{"event": "complete", "keysInMemoryOnly": true, "passed": true, "stopped": true}

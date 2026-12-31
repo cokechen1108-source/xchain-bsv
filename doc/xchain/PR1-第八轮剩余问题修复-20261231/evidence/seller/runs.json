@@ -1,0 +1,332 @@
+[
+  {
+    "group": {
+      "test": "seller",
+      "result": "failed",
+      "exit": 1,
+      "seconds": 59.438,
+      "stdout": "6abc136cd2368864d2a84feaabac2c1f3179d18de834d8834be34302bf1c736a",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "cases": [
+      {
+        "test": "seller",
+        "passed": true,
+        "code": 0,
+        "seconds": 1.035
+      },
+      {
+        "test": "field-order",
+        "passed": true,
+        "code": 0,
+        "seconds": 1.03
+      },
+      {
+        "test": "handoff",
+        "passed": true,
+        "code": 0,
+        "seconds": 0.21
+      },
+      {
+        "test": "watch",
+        "passed": true,
+        "code": 0,
+        "seconds": 0.121
+      },
+      {
+        "test": "fixture",
+        "passed": false,
+        "code": 1,
+        "seconds": 0.125
+      },
+      {
+        "test": "different",
+        "passed": false,
+        "code": 1,
+        "seconds": 0.117
+      },
+      {
+        "test": "node",
+        "passed": false,
+        "code": 1,
+        "seconds": 45.45
+      },
+      {
+        "test": "receipt",
+        "passed": true,
+        "code": 0,
+        "seconds": 4.829
+      },
+      {
+        "test": "history",
+        "passed": true,
+        "code": 0,
+        "seconds": 6.469
+      }
+    ]
+  },
+  {
+    "group": {
+      "test": "seller",
+      "result": "passed",
+      "exit": 0,
+      "seconds": 28.32,
+      "stdout": "f87d1c71e0bd849a6123394d33b21ece130bab50b71333942e5ece53f066f4b6",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "cases": [
+      {
+        "test": "seller",
+        "passed": true,
+        "code": 0,
+        "seconds": 1.355
+      },
+      {
+        "test": "field-order",
+        "passed": true,
+        "code": 0,
+        "seconds": 1.066
+      },
+      {
+        "test": "handoff",
+        "passed": true,
+        "code": 0,
+        "seconds": 0.221
+      },
+      {
+        "test": "watch",
+        "passed": true,
+        "code": 0,
+        "seconds": 0.127
+      },
+      {
+        "test": "fixture",
+        "passed": true,
+        "code": 0,
+        "seconds": 0.419
+      },
+      {
+        "test": "different",
+        "passed": true,
+        "code": 0,
+        "seconds": 0.122
+      },
+      {
+        "test": "node",
+        "passed": true,
+        "code": 0,
+        "seconds": 13.163
+      },
+      {
+        "test": "receipt",
+        "passed": true,
+        "code": 0,
+        "seconds": 4.789
+      },
+      {
+        "test": "history",
+        "passed": true,
+        "code": 0,
+        "seconds": 7.007
+      }
+    ]
+  },
+  {
+    "group": {
+      "test": "seller",
+      "result": "passed",
+      "exit": 0,
+      "seconds": 32.256,
+      "stdout": "7424a6c353c23bd5d8e95b79fb9c19dcedbf07726782dd7695d410b94615f400",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "cases": [
+      {
+        "test": "seller",
+        "passed": true,
+        "code": 0,
+        "seconds": 2.951
+      },
+      {
+        "test": "field-order",
+        "passed": true,
+        "code": 0,
+        "seconds": 1.274
+      },
+      {
+        "test": "handoff",
+        "passed": true,
+        "code": 0,
+        "seconds": 0.249
+      },
+      {
+        "test": "watch",
+        "passed": true,
+        "code": 0,
+        "seconds": 0.145
+      },
+      {
+        "test": "fixture",
+        "passed": true,
+        "code": 0,
+        "seconds": 0.479
+      },
+      {
+        "test": "different",
+        "passed": true,
+        "code": 0,
+        "seconds": 0.131
+      },
+      {
+        "test": "node",
+        "passed": true,
+        "code": 0,
+        "seconds": 13.814
+      },
+      {
+        "test": "receipt",
+        "passed": true,
+        "code": 0,
+        "seconds": 5.458
+      },
+      {
+        "test": "history",
+        "passed": true,
+        "code": 0,
+        "seconds": 7.655
+      }
+    ]
+  },
+  {
+    "group": {
+      "test": "seller",
+      "result": "passed",
+      "exit": 0,
+      "seconds": 33.265,
+      "stdout": "0febcea7031102a49b4665d7b313ab5d5e742eb4a5666f2bed27be38d3e8c97f",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "cases": [
+      {
+        "test": "seller",
+        "passed": true,
+        "code": 0,
+        "seconds": 3.053
+      },
+      {
+        "test": "field-order",
+        "passed": true,
+        "code": 0,
+        "seconds": 1.552
+      },
+      {
+        "test": "handoff",
+        "passed": true,
+        "code": 0,
+        "seconds": 0.46
+      },
+      {
+        "test": "watch",
+        "passed": true,
+        "code": 0,
+        "seconds": 0.178
+      },
+      {
+        "test": "fixture",
+        "passed": true,
+        "code": 0,
+        "seconds": 0.488
+      },
+      {
+        "test": "different",
+        "passed": true,
+        "code": 0,
+        "seconds": 0.133
+      },
+      {
+        "test": "node",
+        "passed": true,
+        "code": 0,
+        "seconds": 13.71
+      },
+      {
+        "test": "receipt",
+        "passed": true,
+        "code": 0,
+        "seconds": 5.006
+      },
+      {
+        "test": "history",
+        "passed": true,
+        "code": 0,
+        "seconds": 8.614
+      }
+    ]
+  },
+  {
+    "group": {
+      "test": "seller",
+      "result": "passed",
+      "exit": 0,
+      "seconds": 33.248,
+      "stdout": "7dd48e2a4b4272cf3212be8e7593f69e9e6029a779d0a83f37090a09105c6d11",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "cases": [
+      {
+        "test": "seller",
+        "passed": true,
+        "code": 0,
+        "seconds": 3.111
+      },
+      {
+        "test": "field-order",
+        "passed": true,
+        "code": 0,
+        "seconds": 1.33
+      },
+      {
+        "test": "handoff",
+        "passed": true,
+        "code": 0,
+        "seconds": 0.247
+      },
+      {
+        "test": "watch",
+        "passed": true,
+        "code": 0,
+        "seconds": 0.125
+      },
+      {
+        "test": "fixture",
+        "passed": true,
+        "code": 0,
+        "seconds": 0.458
+      },
+      {
+        "test": "different",
+        "passed": true,
+        "code": 0,
+        "seconds": 0.131
+      },
+      {
+        "test": "node",
+        "passed": true,
+        "code": 0,
+        "seconds": 14.098
+      },
+      {
+        "test": "receipt",
+        "passed": true,
+        "code": 0,
+        "seconds": 6.293
+      },
+      {
+        "test": "history",
+        "passed": true,
+        "code": 0,
+        "seconds": 7.365
+      }
+    ]
+  }
+]

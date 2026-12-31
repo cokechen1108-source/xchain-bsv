@@ -1,0 +1,15 @@
+{
+  "reads": 20,
+  "before": {
+    "index": 20,
+    "seller": 20,
+    "fieldTransportFast": 22,
+    "pool": 22
+  },
+  "after": {
+    "index": 1,
+    "seller": 1,
+    "fieldTransportFast": 1,
+    "pool": 1
+  }
+}

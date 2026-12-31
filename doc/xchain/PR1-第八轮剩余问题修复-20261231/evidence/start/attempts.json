@@ -1,0 +1,86 @@
+{
+  "start": [
+    {
+      "attempt": 1,
+      "group": "start",
+      "fieldFixture": 19,
+      "test": "start",
+      "result": "failed",
+      "exit": 1,
+      "seconds": 45.828,
+      "stdout": "486357c06ef5879ccfc729c0d098d6c3b88a237795c53b37188b7c53438defed",
+      "stderr": "5e623eb53a014f8eae53066ee78ca10257c4dd3b70f178eacf9283368d3e4891",
+      "diagnostic": "TimeoutError: startup first"
+    },
+    {
+      "attempt": 2,
+      "group": "start",
+      "fieldFixture": 19,
+      "test": "start",
+      "result": "passed",
+      "exit": 0,
+      "seconds": 5.787,
+      "stdout": "7668a68c86c2cc4cd35916739b4ef5bf962ad9d5dfb8238502e39560c6d79de0",
+      "stderr": "341a15401d8ade9bd1ee8d2d4a23e9eec8d46ac0413831f10ccfdbbe7ff3549a",
+      "fastJoinSeconds": 0.39,
+      "fastRestart": false
+    },
+    {
+      "attempt": 3,
+      "group": "start",
+      "fieldFixture": 22,
+      "test": "start",
+      "result": "passed",
+      "exit": 0,
+      "seconds": 8.177,
+      "stdout": "3cd185ce84b5dea6b1b11b949046357b2f28fab8016bef770f1c5c86cd9cdcfe",
+      "stderr": "fe16de9d7df6e20a632b7c018d9d342efa30d7c07e56d65810471f3073dfbde5",
+      "fastJoinSeconds": 0.398,
+      "fastRestart": true
+    }
+  ],
+  "focused": [
+    {
+      "attempt": 1,
+      "tests": 20,
+      "result": "FAILED (errors=1)",
+      "sha256": "5e7587cc698e4ed22ba2083d69b9005dd8b5d3fcab4ac8febf3742d8c71cb19b",
+      "errors": [
+        "ERROR: Field (unittest.loader._FailedTest)",
+        "AttributeError: module 'xchain.review6.test_routes' has no attribute 'Field'"
+      ]
+    },
+    {
+      "attempt": 2,
+      "tests": 24,
+      "result": "FAILED (failures=1, errors=4)",
+      "sha256": "015f429907bb36e27ed9c290476a2ec3f316e531d9863381090f1f56775a1e9d",
+      "errors": [
+        "ERROR: test_changed_credential_blocks_submit_after_successful_proposal (xchain.review6.test_routes.FieldWaits)",
+        "AttributeError: 'Client' object has no attribute 'connect'",
+        "ERROR: test_other_field_client_and_credential_change (xchain.review6.test_routes.FieldWaits)",
+        "AttributeError: 'Client' object has no attribute 'connect'",
+        "ERROR: test_pool_entry_and_gates (xchain.review6.test_routes.FieldWaits)",
+        "AttributeError: 'Client' object has no attribute 'connect'",
+        "ERROR: test_startup_timeout_before_listener (xchain.review6.test_routes.FieldWaits)",
+        "AttributeError: 'Client' object has no attribute 'connect'",
+        "FAIL: test_height_timeout_does_not_masquerade_as_submission (xchain.review6.test_routes.FieldWaits)",
+        "AssertionError: [{'reason': '本机节点或启动条件核对失败'}] is not false"
+      ]
+    },
+    {
+      "attempt": 3,
+      "tests": 5,
+      "result": "OK",
+      "sha256": "da3d6452900460013e6fcc6c0d2efb50fea221237280c024276af7b5fb606c94",
+      "errors": []
+    },
+    {
+      "attempt": 4,
+      "tests": 24,
+      "result": "OK",
+      "sha256": "00322a972b0f3113b10e695cab799ef18e0782e23a725b64257642ecb1f3df16",
+      "errors": []
+    }
+  ]
+}

@@ -1,0 +1,184 @@
+{
+  "runs": [
+    {
+      "number": 1,
+      "state": "failed",
+      "steps": 23,
+      "sha256": "bf2a1d4ff333672e34e4db57bdb93e145257ee7d47c9e9165ef2bc7acc99148a",
+      "end": {
+        "test": "m2-extension",
+        "status": 1,
+        "seconds": 0.1,
+        "trace": [
+          "runpy.py:197",
+          "runpy.py:87",
+          "extension.py:11",
+          "browser_qa.py:15"
+        ],
+        "js": [],
+        "sandboxAbort": false,
+        "timeout": false
+      }
+    },
+    {
+      "number": 2,
+      "state": "failed",
+      "steps": 25,
+      "sha256": "906eb86d526cbcf1983428f949cb6f19b917034bdb6dd030ab48bd6819e26977",
+      "end": {
+        "test": "m2-field-r7",
+        "status": 1,
+        "seconds": 16.94,
+        "trace": [
+          "browser.py:217",
+          "contextlib.py:117",
+          "acceptance.py:53",
+          "browser_qa.py:57",
+          "_generated.py:15218",
+          "_sync_base.py:115",
+          "_browser_context.py:616",
+          "_event_context_manager.py:33"
+        ],
+        "js": [],
+        "sandboxAbort": false,
+        "timeout": true
+      }
+    },
+    {
+      "number": 3,
+      "state": "failed",
+      "steps": 25,
+      "sha256": "7e8213e5df99bb8e5f289394b52343683d72fa94208a756fb9e3715f074ab4f0",
+      "end": {
+        "test": "m2-field-r7",
+        "status": 1,
+        "seconds": 54.71,
+        "trace": [
+          "browser.py:217",
+          "contextlib.py:117",
+          "acceptance.py:53",
+          "browser_qa.py:57",
+          "_generated.py:15218",
+          "_sync_base.py:115",
+          "_browser_context.py:616",
+          "_event_context_manager.py:33"
+        ],
+        "js": [],
+        "sandboxAbort": false,
+        "timeout": true
+      }
+    },
+    {
+      "number": 4,
+      "state": "failed",
+      "steps": 31,
+      "sha256": "a23265b97e3d81878e6b9c339fcbd4468a0ebe166fd6a59744e7799a055d4323",
+      "end": {
+        "test": "m4-fast-launch",
+        "status": 1,
+        "seconds": 4.53,
+        "trace": [
+          "launch.py:150",
+          "launch.py:54",
+          "_generated.py:9122",
+          "_sync_base.py:115",
+          "_page.py:469",
+          "_frame.py:323",
+          "_connection.py:69",
+          "_connection.py:559"
+        ],
+        "js": [],
+        "sandboxAbort": false,
+        "timeout": false
+      }
+    },
+    {
+      "number": 5,
+      "state": "failed",
+      "steps": 23,
+      "sha256": "d78333a0f0d91c19d55b0bf016c364577d63270d1b58196fa58bc081495a3c97",
+      "end": {
+        "test": "m2-extension",
+        "status": 1,
+        "seconds": 2.35,
+        "trace": [
+          "runpy.py:87",
+          "extension.py:130",
+          "extension.py:69",
+          "contextlib.py:117",
+          "guard.py:120",
+          "socketserver.py:452",
+          "server.py:138",
+          "socketserver.py:466"
+        ],
+        "js": [],
+        "sandboxAbort": false,
+        "timeout": false
+      }
+    },
+    {
+      "number": 6,
+      "state": "not-run",
+      "steps": 12,
+      "sha256": "8ceb7a83b539157cb5144fb0284802a952113bc50498c265dae7b860dbddaa70",
+      "end": {
+        "result": "partial",
+        "tests": 12,
+        "skipped": [
+          "core-limits",
+          "controls",
+          "network",
+          "interop",
+          "bundle-base",
+          "bundle-previous",
+          "bundle-check",
+          "bundle-faults",
+          "bundle-interruption",
+          "bundle-test_worker",
+          "bundle-measure",
+          "check",
+          "faults",
+          "interruption",
+          "measure",
+          "worker",
+          "m2-extension",
+          "m2-field-r7",
+          "m2-fast-r7",
+          "m4-extension",
+          "m4-field-r7"
+        ],
+        "actualField": "没有数据",
+        "offlineMedia": "没有数据"
+      }
+    }
+  ],
+  "medians_ms": [
+    [
+      64,
+      91.0,
+      82.0,
+      75.5,
+      75.5,
+      12.5,
+      6.5
+    ],
+    [
+      256,
+      121.0,
+      99.5,
+      76.0,
+      77.5,
+      45.5,
+      22.0
+    ],
+    [
+      1024,
+      249.0,
+      152.0,
+      75.5,
+      75.5,
+      173.5,
+      77.0
+    ]
+  ]
+}

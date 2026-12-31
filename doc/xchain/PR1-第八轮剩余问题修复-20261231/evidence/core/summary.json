@@ -1,0 +1,708 @@
+{
+  "历史校验": {
+    "verify-1": {
+      "batch": "pinned",
+      "test": "verify-1",
+      "result": "passed",
+      "exit": 0,
+      "seconds": 0.05,
+      "stdout": "836ceeb68a5ea359a53e203ff7b509a19f988ba6fdc87852e20dc7394dbfb2a5",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "source-one": {
+      "batch": "pinned",
+      "test": "source-one",
+      "result": "passed",
+      "commit": "fbb1a415a004788fd7bb80fa9aef4b8decfd9376"
+    },
+    "verify-2": {
+      "batch": "pinned",
+      "test": "verify-2",
+      "result": "passed",
+      "exit": 0,
+      "seconds": 0.042,
+      "stdout": "149dfd4f35fa47df4330255b4d011f24402ca6346a01a0bea82012d7600b4bd9",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "verify-3": {
+      "batch": "pinned",
+      "test": "verify-3",
+      "result": "passed",
+      "exit": 0,
+      "seconds": 0.04,
+      "stdout": "1bbf02d265ac2c29ce8585cb2b71edfe9c27fbde05bd9ac7e81a83dab6be1b17",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "source-five-six": {
+      "batch": "pinned",
+      "test": "source-five-six",
+      "result": "passed",
+      "commit": "6a306ad56d0fa497d9707ac8505a053ca924a0d6"
+    },
+    "verify-4": {
+      "batch": "pinned",
+      "test": "verify-4",
+      "result": "passed",
+      "exit": 0,
+      "seconds": 0.082,
+      "stdout": "a5b735933998d1d4b36ea62210c17bbe71e1b7eae35525022f1057e460542155",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "source-seven": {
+      "batch": "pinned",
+      "test": "source-seven",
+      "result": "passed",
+      "commit": "b7349a80aa8cc09ae92b7c9f6ca0dc099f911c7d"
+    }
+  },
+  "同事原命令": {
+    "app1": {
+      "batch": "app3",
+      "test": "app1",
+      "result": "known-difference",
+      "exit": 1,
+      "seconds": 0.043,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "09e4d5f4b0829c590ea10db895dbc97522671986fa679d7fcf0efe28cf36c46a"
+    },
+    "app2": {
+      "batch": "app3",
+      "test": "app2",
+      "result": "passed",
+      "exit": 0,
+      "seconds": 0.038,
+      "stdout": "c2074c481af234971d2be8f4dd85cd1d96b6bd594046dd8f9c30031dbe425954",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "app3": {
+      "batch": "app3",
+      "test": "app3",
+      "result": "passed",
+      "exit": 0,
+      "seconds": 0.412,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "447ea9f8844e734590bc80bcee2350b02c275ba7132e5a27cfdeb363b064574b",
+      "tests": 29
+    },
+    "app4": {
+      "batch": "app3",
+      "test": "app4",
+      "result": "passed",
+      "exit": 0,
+      "seconds": 104.402,
+      "stdout": "ea2dffbe674b2d7a9de37aafacd83ee52a7beeb6a34642c1e1e371c71e3c6285",
+      "stderr": "88e89a85566a99d1b5b1eca4a172e15508940da29efc656e287742c4b8e399da",
+      "tests": 28
+    },
+    "app5": {
+      "batch": "app3",
+      "test": "app5",
+      "result": "passed",
+      "exit": 0,
+      "seconds": 0.31,
+      "stdout": "cdbdf580edacb9790c138ef719949de1a21d17203a7050ed49cc6e9c72e73581",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "app6": {
+      "batch": "app3",
+      "test": "app6",
+      "result": "passed",
+      "exit": 0,
+      "seconds": 1.608,
+      "stdout": "1e223c90203690e59b8a983792f7dd4fc074d20746ae44260d09e7c79e52c3a6",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "app7": {
+      "batch": "proofs",
+      "test": "app7",
+      "result": "known-difference",
+      "exit": 1,
+      "seconds": 0.183,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "316d1729aa3c9b8a3fcb6e5837805c0e62c44c9ac76a0d82d7241df9c66a5bb4"
+    },
+    "app8": {
+      "batch": "proofs",
+      "test": "app8",
+      "result": "passed",
+      "exit": 0,
+      "seconds": 0.053,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "app9": {
+      "batch": "proofs",
+      "test": "app9",
+      "result": "known-difference",
+      "exit": 1,
+      "seconds": 0.071,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "87d895f9c856842ae1f84956438634243c2d9d7ae1cd749e05500a8c3d467259"
+    },
+    "immutable": {
+      "batch": "proofs",
+      "test": "immutable",
+      "result": "passed",
+      "files": 16,
+      "sha256": "47691a9e871187caf80b04bc01b219096a35db0f6464330366f67610df318285"
+    }
+  },
+  "现行测试": {
+    "self": {
+      "controls": {
+        "batch": "pinned",
+        "test": "controls",
+        "result": "passed",
+        "detected": [
+          "failed",
+          "missing",
+          "failed"
+        ]
+      }
+    },
+    "node": {
+      "policy-0": {
+        "batch": "node1",
+        "test": "policy-0",
+        "result": "passed",
+        "exit": 0,
+        "seconds": 10.367,
+        "stdout": "daad3612568a9b3de56b5dafeb32ebd71acb004236a966990af6560801460132",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "policy-1": {
+        "batch": "node1",
+        "test": "policy-1",
+        "result": "passed",
+        "exit": 0,
+        "seconds": 10.107,
+        "stdout": "22de19ae8e8492f1f134cd8e3d1d03503471888243b33ec21b37f311756fa1e2",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "comparison": {
+        "batch": "node1",
+        "test": "comparison",
+        "result": "passed",
+        "exit": 0,
+        "seconds": 0.062,
+        "stdout": "d111d533be8f869d69c2d4ae35b6e84888ffa672e37fb3b0859aef47eb79deae",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "checks": {
+        "batch": "node1",
+        "test": "checks",
+        "result": "passed",
+        "exit": 0,
+        "seconds": 3.504,
+        "stdout": "493c6cf39310333a1be74e0cae3170686b360a560f95120ab89adf11170d3b69",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "limits-0": {
+        "batch": "node1",
+        "test": "limits-0",
+        "result": "passed",
+        "exit": 0,
+        "seconds": 8.379,
+        "stdout": "cfbf3a8304bc75c79978a6dfca4abed963000d6dfb5d65d5fdf3a06ae7b3e73f",
+        "stderr": "4f762ac18ea0a391b30426827c457891167cd865171572afb372ace19b75c410"
+      },
+      "limits-1": {
+        "batch": "node1",
+        "test": "limits-1",
+        "result": "passed",
+        "exit": 0,
+        "seconds": 13.837,
+        "stdout": "9d649cc08509ac4c2ab30e79c45a727e4c961c2198f67c84b365ec4d10e792e1",
+        "stderr": "4f762ac18ea0a391b30426827c457891167cd865171572afb372ace19b75c410"
+      },
+      "pressure-1": {
+        "batch": "pressureFinal",
+        "test": "pressure-1",
+        "result": "passed",
+        "exit": 0,
+        "seconds": 15.315,
+        "stdout": "96bc1da8e28fa70b4430fc3a0af9864afc6d045ea2dc5a491ae428476ee99a8f",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "pressure-2": {
+        "batch": "pressureFinal",
+        "test": "pressure-2",
+        "result": "passed",
+        "exit": 0,
+        "seconds": 15.385,
+        "stdout": "5179fd840b5d27b93697ee213dc74e97679772c596869e6f6f4115273a3dfab4",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "pressure-3": {
+        "batch": "pressureFinal",
+        "test": "pressure-3",
+        "result": "passed",
+        "exit": 0,
+        "seconds": 15.366,
+        "stdout": "620dfbe1f7861cc8a1f8a6363fb542c171c9ccb00c338b8202c40939ca4b67ca",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "m1-isolation": {
+        "batch": "node1",
+        "test": "m1-isolation",
+        "result": "passed",
+        "exit": 0,
+        "seconds": 5.63,
+        "stdout": "bffcdb9ae6564190ce16bf7d7bccadd862323fb27090dc5e897042e32bf3282f",
+        "stderr": "e788093cfa0631215d3b8c5adf2f968a37bf2e4154a318cc0b7e3f77bce34e7e"
+      },
+      "m1-accept": {
+        "batch": "node1",
+        "test": "m1-accept",
+        "result": "passed",
+        "exit": 0,
+        "seconds": 23.541,
+        "stdout": "58ffba6e2c3fe83f84f5b6e61888cc87c18902cb22a651f6017764c09fe9b1ec",
+        "stderr": "e788093cfa0631215d3b8c5adf2f968a37bf2e4154a318cc0b7e3f77bce34e7e"
+      },
+      "m1-budget": {
+        "batch": "node1",
+        "test": "m1-budget",
+        "result": "passed",
+        "exit": 0,
+        "seconds": 8.417,
+        "stdout": "a1c01afd4d182c2bd13c5a2bfa9f13827e4c09e8da8f92f69f73b47a920e646a",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "m1-policy": {
+        "batch": "node1",
+        "test": "m1-policy",
+        "result": "passed",
+        "exit": 0,
+        "seconds": 7.594,
+        "stdout": "3e034129c9939d296e79029ef7f082f213e90dd9905453a16b5f15f04e4d3d97",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "m1-authorization": {
+        "batch": "node1",
+        "test": "m1-authorization",
+        "result": "passed",
+        "exit": 0,
+        "seconds": 4.343,
+        "stdout": "67a73f182c8fe20fafcd4ae7018b53b9b396ba736d13118d5306bfb8c432e9a0",
+        "stderr": "e788093cfa0631215d3b8c5adf2f968a37bf2e4154a318cc0b7e3f77bce34e7e"
+      },
+      "joint_node": {
+        "batch": "node1",
+        "test": "joint_node",
+        "result": "passed",
+        "exit": 0,
+        "seconds": 9.614,
+        "stdout": "5a5f7d4cc98bc53e41cdca775673309aae78d6c1937b5bbb0cb434bd7d2b4933",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "check_peer": {
+        "batch": "node1",
+        "test": "check_peer",
+        "result": "passed",
+        "exit": 0,
+        "seconds": 4.805,
+        "stdout": "9f0d948dc11346a99c73a8f9c651cb18ef9e1a5c0ac98f5314b5a06b4e13f1d2",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "joint_peer": {
+        "batch": "node1",
+        "test": "joint_peer",
+        "result": "passed",
+        "exit": 0,
+        "seconds": 6.229,
+        "stdout": "4b6e947e7b4f9e9029541b254dda3f31964a4c43e3ea197b337c233c885a1cb0",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "build-guard": {
+        "batch": "node1",
+        "test": "build-guard",
+        "result": "passed",
+        "exit": 0,
+        "seconds": 0.268,
+        "stdout": "55dbf43923dece656d1e3b4f2c4295da363877e1f55f5af91dc02a899c9e5355",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "contexts": {
+        "batch": "node1",
+        "test": "contexts",
+        "result": "passed",
+        "exit": 0,
+        "seconds": 2.432,
+        "stdout": "13515473783029b3c0e1bb658e527a88696d9e9d866b1c9a3492e6d11578fe11",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "fees-0": {
+        "batch": "node1",
+        "test": "fees-0",
+        "result": "passed",
+        "exit": 0,
+        "seconds": 11.085,
+        "stdout": "9dfeb3a1b413c33ddeb34bb1a7543206fbe31a80c63ddefee3a5c769ee03c55c",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "fees-1": {
+        "batch": "node1",
+        "test": "fees-1",
+        "result": "passed",
+        "exit": 0,
+        "seconds": 12.182,
+        "stdout": "284bf1a6d91a2ddbd752756251fa9b8c8dbd76c4038c6bd617b720eb8f570b27",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "original": {
+      "size-field": {
+        "batch": "orig1",
+        "test": "size-field",
+        "result": "passed",
+        "exit": 0,
+        "seconds": 0.105,
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr": "a5c92bd6b799122559618dc922d1c5b71bf5fb47d220e615257830258057b7bb",
+        "tests": 5
+      },
+      "size-fast": {
+        "batch": "orig1",
+        "test": "size-fast",
+        "result": "passed",
+        "exit": 0,
+        "seconds": 0.104,
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr": "0ef5304367ede166278163b48c4d3944aaaf710418ed792ecd601f6e0e030101",
+        "tests": 5
+      },
+      "size-load": {
+        "batch": "orig1",
+        "test": "size-load",
+        "result": "passed",
+        "exit": 0,
+        "seconds": 0.099,
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr": "a5c92bd6b799122559618dc922d1c5b71bf5fb47d220e615257830258057b7bb",
+        "tests": 5
+      },
+      "field": {
+        "batch": "orig4",
+        "test": "field",
+        "result": "passed",
+        "exit": 0,
+        "seconds": 26.522,
+        "stdout": "19d1de75f7d1e7bd688dcfefbbb1368eae4a1e25624cd0954de168be006e2a1d",
+        "stderr": "29b948c9f861b78d084d8d7598b937ee8f8044407fca17bbc57b987b72ddb736",
+        "tests": 55
+      },
+      "window": {
+        "batch": "orig1",
+        "test": "window",
+        "result": "passed",
+        "exit": 0,
+        "seconds": 0.158,
+        "stdout": "e208cdedac02df0332a036ce47e7c91d59a74cffef648936aa80121489a1f4ff",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "channel": {
+        "batch": "orig1",
+        "test": "channel",
+        "result": "passed",
+        "exit": 0,
+        "seconds": 0.303,
+        "stdout": "a241bf789002e83cfb5bce48b1d1d859b5d8acc2556eb696769ffb0b6c55c43c",
+        "stderr": "e90e9229b82fe57e0f35976230d0f5fea04d49ecb791aa05c800d9e563b92a1f",
+        "tests": 1
+      },
+      "field-wait": {
+        "batch": "orig4",
+        "test": "field-wait",
+        "result": "passed",
+        "exit": 0,
+        "seconds": 0.401,
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr": "386b2e6494ce42c06f00c5a42b2872b4d0c57741c50672424698e0a7be7527b4",
+        "tests": 5
+      },
+      "gateway-wait": {
+        "batch": "orig4",
+        "test": "gateway-wait",
+        "result": "passed",
+        "exit": 0,
+        "seconds": 0.231,
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr": "321ec4944e6019625336132d68aa908d979731a1e4800b5f37a4115133644f54",
+        "tests": 1
+      },
+      "sessions-1": {
+        "batch": "orig4",
+        "test": "sessions-1",
+        "result": "passed",
+        "exit": 0,
+        "seconds": 1.456,
+        "stdout": "cac9a5c624ac0701f045ce56a432ddbc781247b3421d7af5d7221aca088ea3c2",
+        "stderr": "4922f9c6379588007d4f5fdb036b6154c58e8477cf80cd781c011435f68c95cb",
+        "tests": 3
+      },
+      "sessions-2": {
+        "batch": "orig4",
+        "test": "sessions-2",
+        "result": "passed",
+        "exit": 0,
+        "seconds": 1.391,
+        "stdout": "cac9a5c624ac0701f045ce56a432ddbc781247b3421d7af5d7221aca088ea3c2",
+        "stderr": "472d1d1082bb8136ac489dd186c87e93d89166d2b63bf87812f49de665c256c9",
+        "tests": 3
+      },
+      "sessions-3": {
+        "batch": "orig4",
+        "test": "sessions-3",
+        "result": "passed",
+        "exit": 0,
+        "seconds": 1.338,
+        "stdout": "cac9a5c624ac0701f045ce56a432ddbc781247b3421d7af5d7221aca088ea3c2",
+        "stderr": "07f351a947cee2bc6d9a5370fc65f6d95b7a3b3d056c7394294b80b29e70abf3",
+        "tests": 3
+      },
+      "pool-0": {
+        "batch": "orig1",
+        "test": "pool-0",
+        "result": "passed",
+        "exit": 0,
+        "seconds": 27.856,
+        "stdout": "be0bc25b77f16190a42f9de4a58024b231819c4eeff49015932d79ec2f8683d2",
+        "stderr": "604ccb6e9cd9ad9cff75c34047e0cb25ab036c943805db6070af2679d2165a70"
+      },
+      "pool-1": {
+        "batch": "orig1",
+        "test": "pool-1",
+        "result": "passed",
+        "exit": 0,
+        "seconds": 26.829,
+        "stdout": "490c3a471b838023d115897848d3fa92128d1232240c4ba79336da43da7ac076",
+        "stderr": "7dc467bee9eda85408b4eea4517326a333d532dd4702ba899605f1ebc5263492"
+      },
+      "gateway": {
+        "batch": "orig4",
+        "test": "gateway",
+        "result": "passed",
+        "exit": 0,
+        "seconds": 9.219,
+        "stdout": "46346bb36cfca15b023f41a12881dcced10f8394a1c46cfa35876994afdcb9c4",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "paths": {
+        "batch": "orig4",
+        "test": "paths",
+        "result": "passed",
+        "exit": 0,
+        "seconds": 0.165,
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr": "7ce838559da350fa34e3f577b80781c864978cf40a94e983124920bcbe02f7ea",
+        "tests": 7
+      },
+      "m3": {
+        "batch": "orig1",
+        "test": "m3",
+        "result": "passed",
+        "exit": 0,
+        "seconds": 0.441,
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr": "6802a860997bd3905a6efa5dbcc8fe4a18b3d89a2f368927b6429ad6f5a3e208",
+        "tests": 29
+      },
+      "m3js-build": {
+        "batch": "orig1",
+        "test": "m3js-build",
+        "result": "passed",
+        "exit": 0,
+        "seconds": 0.088,
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "m3js": {
+        "batch": "orig1",
+        "test": "m3js",
+        "result": "passed",
+        "exit": 0,
+        "seconds": 0.592,
+        "stdout": "e16cb50b136f71e18b08db9d0339d495ef32bd77ea9b328162e317451306578c",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "adapt9-build": {
+        "batch": "orig1",
+        "test": "adapt9-build",
+        "result": "passed",
+        "exit": 0,
+        "seconds": 0.053,
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "adapt9": {
+        "batch": "orig1",
+        "test": "adapt9",
+        "result": "passed",
+        "exit": 0,
+        "seconds": 0.202,
+        "stdout": "f7fe4b922a7b5a87b82cdbf4035d5ab98910c92848219162122a449196ad3e13",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "adapt7": {
+        "batch": "orig1",
+        "test": "adapt7",
+        "result": "passed",
+        "exit": 0,
+        "seconds": 4.147,
+        "stdout": "ad2300e55888be15bc8053b527d20988dcf2aa738fc1c873294db2d1d7eab0f0",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "index": {
+        "batch": "orig2",
+        "test": "index",
+        "result": "passed",
+        "exit": 0,
+        "seconds": 31.906,
+        "stdout": "d0137801b13fea1ac9bcfdb52d7dca8fd493fabae58b747686461dd00febffc4",
+        "stderr": "e788093cfa0631215d3b8c5adf2f968a37bf2e4154a318cc0b7e3f77bce34e7e"
+      },
+      "longpoll": {
+        "batch": "orig4",
+        "test": "longpoll",
+        "result": "passed",
+        "exit": 0,
+        "seconds": 38.11,
+        "stdout": "a47f3f2831007a6b06adbcf1d3bcc0035294929e298350a495f8cf55b574dfb0",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "probe": {
+      "probe": {
+        "batch": "probe1",
+        "test": "probe",
+        "result": "passed",
+        "exit": 0,
+        "seconds": 5.712,
+        "stdout": "18cd4e80b7df7793a39d7b098ef4843b67d88abb93fc7490daed4c91623af5cd",
+        "stderr": "e788093cfa0631215d3b8c5adf2f968a37bf2e4154a318cc0b7e3f77bce34e7e"
+      }
+    },
+    "spill": {
+      "spill": {
+        "batch": "spill1",
+        "test": "spill",
+        "result": "passed",
+        "exit": 0,
+        "seconds": 215.248,
+        "stdout": "8b9b6a3ea11c92a0252132482453f21e006921c40587e5016f7c23bd016ff3a5",
+        "stderr": "efcc4da9c255d13d7668300f2ecb0fc3a6865e4925877b6ed961db6c391ca907"
+      }
+    },
+    "route": {
+      "route": {
+        "batch": "route1",
+        "test": "route",
+        "result": "passed",
+        "exit": 0,
+        "seconds": 107.921,
+        "stdout": "6e8519f64407c262f30c629ecfb938b43c9b236eae1da8042da63ace9d224234",
+        "stderr": "0ea78814f222a4b8620261d4bb6d4c0f93fda8f2f49959b7e39afadc415671e3"
+      }
+    },
+    "pool6": {
+      "pool6": {
+        "batch": "pool61",
+        "test": "pool6",
+        "result": "passed",
+        "exit": 0,
+        "seconds": 101.423,
+        "stdout": "4f771dfa8a3e99cfd50460a7718a937b79378a9372954cede1aca4e0df25279b",
+        "stderr": "024ad189edb5ed4e13243988172a4433a6c40b29259b215a019cccb6e516bde6"
+      }
+    },
+    "load": {
+      "load": {
+        "batch": "load1",
+        "test": "load",
+        "result": "passed",
+        "exit": 0,
+        "seconds": 85.416,
+        "stdout": "ca20403a3987df436617d86aeb90d71b0feda0e81c9c33ea7db535482b8ab11f",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "single": {
+      "single": {
+        "batch": "single1",
+        "test": "single",
+        "result": "failed",
+        "exit": 1,
+        "seconds": 0.127,
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr": "5ca8e4f831b89d290bf7d053c42fbfe9974744699f64ec6e89d361acf60d0a99",
+        "cause": "low disk, fixture needs >22 GiB; no node started"
+      }
+    },
+    "joint": {
+      "joint": {
+        "batch": "joint1",
+        "test": "joint",
+        "result": "failed",
+        "exit": 1,
+        "seconds": 0.121,
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr": "5ca8e4f831b89d290bf7d053c42fbfe9974744699f64ec6e89d361acf60d0a99",
+        "cause": "low disk, fixture needs >22 GiB; no node started"
+      }
+    },
+    "manual": {
+      "manual": {
+        "batch": "manual1",
+        "test": "manual",
+        "result": "failed",
+        "exit": 1,
+        "seconds": 0.123,
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr": "5ca8e4f831b89d290bf7d053c42fbfe9974744699f64ec6e89d361acf60d0a99",
+        "cause": "low disk, fixture needs >22 GiB; no node started"
+      }
+    },
+    "core": {
+      "core": {
+        "batch": "core2",
+        "test": "core",
+        "result": "passed",
+        "exit": 0,
+        "seconds": 30.83,
+        "stdout": "b5e2dab587cb7da197f575835f6a9b457b0ad4e770e600533a31baf9a0cbb2db",
+        "stderr": "dc35569530e81b7aca8986c7ee11570f28365a03590907c306355274596d02fb"
+      }
+    },
+    "start": {
+      "start": {
+        "batch": "start-final",
+        "test": "start",
+        "result": "passed",
+        "exit": 0,
+        "seconds": 8.177,
+        "stdout": "3cd185ce84b5dea6b1b11b949046357b2f28fab8016bef770f1c5c86cd9cdcfe",
+        "stderr": "fe16de9d7df6e20a632b7c018d9d342efa30d7c07e56d65810471f3073dfbde5"
+      }
+    },
+    "seller": {
+      "seller": {
+        "batch": "seller-gate",
+        "test": "seller",
+        "result": "passed",
+        "exit": 0,
+        "seconds": 30.011,
+        "stdout": "01c10f81722ca41f35ae28d532dfdc9fea6b212eeb9491b6057dc476c3241d92",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "wall": {
+      "coverage": {
+        "result": "split-runs",
+        "distinct": 33,
+        "completeSingleRun": false,
+        "evidence": "../wall/wall.jsonl"
+      }
+    }
+  }
+}
