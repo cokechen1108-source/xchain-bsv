@@ -10,6 +10,7 @@ import re
 import secrets
 import sys
 import tempfile
+from weakref import WeakSet
 
 from playwright.sync_api import sync_playwright
 
@@ -17,11 +18,32 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT.parent), str(ROOT/'m1'), str(ROOT/'m2'/'sdk')]
 from accept import node, mine, coinbase, txid, FIRST_REWARD, REWARD, check
 import sdk
-from xchain.pr1.wallet.guard import guard
+from xchain.pr1.wallet.guard import guard as read_guard
 
 ORIGIN = 'http://127.0.0.1:39566'
 OTHER = 'http://127.0.0.1:39567'
 events = []
+_profiles = WeakSet()
+_active_guard = {}
+
+
+def _pair(profile, token):
+    check(profile.page.url == f'chrome-extension://{profile.ext}/wallet.html', 'wallet context')
+    profile.page.evaluate("guardToken=>chrome.storage.session.set({guardToken})", token)
+
+
+@contextmanager
+def guard(rpc, extension, *, network=None):
+    # Only connect a test profile's own extension page, never its requesting site.
+    with read_guard(rpc, extension, network=network) as token:
+        for profile in list(_profiles):
+            if profile.ext == extension and not profile.page.is_closed():
+                _pair(profile, token)
+        _active_guard[extension] = token
+        try:
+            yield
+        finally:
+            _active_guard.pop(extension, None)
 
 
 def passed(case, **data):
@@ -39,6 +61,9 @@ class Profile:
         self.page = ctx.new_page()
         self.page.goto(f'chrome-extension://{self.ext}/wallet.html')
         self.page.wait_for_selector('#enter:enabled')
+        _profiles.add(self)
+        if self.ext in _active_guard:
+            _pair(self, _active_guard[self.ext])
 
     def origin(self, url):
         self.site.goto(url+'/')

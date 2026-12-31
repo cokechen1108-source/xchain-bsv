@@ -7,6 +7,7 @@
 #include "script/scriptcache.h"
 #include "script/interpreter.h"
 #include <openssl/core_names.h>
+#include <openssl/err.h>
 #include <openssl/evp.h>
 #include <openssl/params.h>
 
@@ -136,9 +137,24 @@ public:
         using Import = std::unique_ptr<EVP_PKEY_CTX, decltype(&EVP_PKEY_CTX_free)>;
         using Key = std::unique_ptr<EVP_PKEY, decltype(&EVP_PKEY_free)>;
         using Digest = std::unique_ptr<EVP_MD_CTX, decltype(&EVP_MD_CTX_free)>;
-        Import ctx{EVP_PKEY_CTX_new_from_name(nullptr, "ML-DSA-44", nullptr), EVP_PKEY_CTX_free};
+        // Reuse only per-thread storage. Import a fresh public key every time,
+        // and release any reference to it before the next verification.
+        static thread_local Import ctx{nullptr, EVP_PKEY_CTX_free};
+        static thread_local Digest md{nullptr, EVP_MD_CTX_free};
+        struct Cleanup {
+            ~Cleanup() {
+                if (md && EVP_MD_CTX_reset(md.get()) != 1)
+                    md.reset();
+                ERR_clear_error();
+            }
+        } cleanup;
+        if (!ctx)
+            ctx.reset(EVP_PKEY_CTX_new_from_name(nullptr, "ML-DSA-44", nullptr));
         if (!ctx || EVP_PKEY_fromdata_init(ctx.get()) != 1)
+        {
+            ctx.reset();
             return false;
+        }
         OSSL_PARAM params[] = {
             OSSL_PARAM_construct_octet_string(OSSL_PKEY_PARAM_PUB_KEY,
                 const_cast<uint8_t*>(key.data() + 1), keySize),
@@ -146,8 +162,14 @@ public:
         EVP_PKEY* raw = nullptr;
         const int imported = EVP_PKEY_fromdata(ctx.get(), &raw, EVP_PKEY_PUBLIC_KEY, params);
         Key pub{raw, EVP_PKEY_free};
-        Digest md{EVP_MD_CTX_new(), EVP_MD_CTX_free};
-        const bool valid = imported == 1 && pub && md &&
+        if (imported != 1 || !pub)
+        {
+            ctx.reset();
+            return false;
+        }
+        if (!md)
+            md.reset(EVP_MD_CTX_new());
+        const bool valid = md &&
                EVP_DigestVerifyInit_ex(md.get(), nullptr, nullptr, nullptr, nullptr,
                                        pub.get(), nullptr) == 1 &&
                EVP_DigestVerify(md.get(), sig.data(), signatureSize, msg.data(), msg.size()) == 1;

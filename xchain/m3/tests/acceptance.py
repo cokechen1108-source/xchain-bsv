@@ -138,7 +138,7 @@ def interop(branch, alice, js_address, js, client):
     data = custom('independent.example', {'sha256':digest('sample')}, signed['txid'], 'digest')
     got = js('publish', rpc=branch.rpc, source=source, record=data, rate=RATE)
     check(sdk.verify_transaction(source, got['envelope'], RATE, got['hex']), 'Python verifies JS')
-    check(parse_script(encode_script(got['envelope']), source['txid'], source['vout']) ==
+    check(parse_script(encode_script(got['envelope']), source['txid'], source['vout'], source['address']) ==
           got['envelope'], 'decoded')
     branch.confirm(got)
     client.sync()

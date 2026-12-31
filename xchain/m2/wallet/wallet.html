@@ -4,6 +4,15 @@
 <body><main>
 <header><b><i>✳</i> xChain</b><span class="chip">本机测试链</span></header>
 <small>网络与创世指纹</small><output id="chain"></output>
+<p>只在专用隔离环境运行。启动前关闭崩溃转储，用完立即锁定钱包并关闭浏览器。临时明文无法保证从内存完全清除。</p>
+<details><summary>设置本次本机查账令牌</summary>
+  <form id="pairGuard" autocomplete="off">
+    <label>每次查账服务重启都要重新设置，切勿提供给网页。
+      <input id="guardToken" type="password" autocomplete="off" required maxlength="64" pattern="[0-9a-f]{64}">
+    </label>
+    <button type="submit">保存到本次浏览器会话</button>
+  </form>
+</details>
 <div id="notice" role="status" hidden></div>
 <form id="login" hidden>
   <small>ML-DSA-44</small><h1 id="title">创建测试钱包</h1>

@@ -197,6 +197,7 @@ export function quote(source, record, rate) {
   return { bytes, fee, rate, change: source.value - fee }
 }
 export function buildRecord(wallet, source, record, rate) {
+  check(arguments.length === 4, '新交易只签第 1 版，不接受额外版本参数')
   quote(source, record, rate) // Before signing the envelope.
   const core = unsigned(record)
   const secret = secrets.get(wallet)
@@ -225,6 +226,7 @@ export function verifyTransaction(source, rawHex, envelope, rate) {
 }
 
 export async function publish(rpc, wallet, source, record, rate) {
+  check(arguments.length === 5, '新交易只签第 1 版，不接受额外版本参数')
   outpoint(source)
   const input = { ...source }
   const { namespace, type, ref, content } = unsigned(record)

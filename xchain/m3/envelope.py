@@ -76,11 +76,18 @@ def seal(wallet, source, record):
     return dict(unsigned, auth=proof)
 
 
-def authenticate(envelope, source_txid, vout):
+class AuthorMismatch(ValueError):
+    """A valid record signed by someone other than the first input owner."""
+
+
+def authenticate(envelope, source_txid, vout, expected_author):
     first = _validate(envelope)
     msg = _auth_bytes(first, source_txid, vout)
     require(pq._verify(msg, envelope['auth']), 'bad identity signature')
-    return pq.public_address(envelope['auth']['publicKey'])
+    author = pq.public_address(envelope['auth']['publicKey'])
+    if type(expected_author) is not str or author != expected_author:
+        raise AuthorMismatch('identity does not match first input owner')
+    return author
 
 
 def encode_script(envelope):
@@ -91,7 +98,7 @@ def encode_script(envelope):
     return HEADER + struct.pack('<H', len(payload)) + payload
 
 
-def parse_script(script, source_txid, vout):
+def parse_script(script, source_txid, vout, expected_author):
     require(type(script) is bytes and 9 < len(script) <= 5 + MAX_PUSH and
             script.startswith(HEADER) and script[5:9] == MARKER and
             int.from_bytes(script[3:5], 'little') == len(script)-5, 'invalid XCAI framing')
@@ -102,5 +109,5 @@ def parse_script(script, source_txid, vout):
     # Exact bytes also exclude duplicate keys, trailing fields, alternate number
     # spellings and over-escaped Unicode accepted by permissive JSON parsers.
     require(encode_script(data) == script, 'noncanonical envelope')
-    authenticate(data, source_txid, vout)
+    authenticate(data, source_txid, vout, expected_author)
     return data

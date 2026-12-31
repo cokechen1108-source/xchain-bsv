@@ -2,6 +2,7 @@
 from ..m2 import sdk
 from ..m2.mining.light import hash256
 from ..m2.sdk.sdk import _address
+from .local import LocalNode
 
 
 def _check(ok):
@@ -12,23 +13,34 @@ def _check(ok):
 def read_block(rpc, height, previous):
     """Check chain continuity and RPC completeness before interpreting any data."""
     block_id = rpc("getblockhash", height)
-    block = rpc("getblock", block_id, 2)
+    # Avoid materializing millions of verbose output dictionaries in the
+    # local index. Other RPC adapters retain the original detailed response.
+    local = isinstance(rpc, LocalNode)
+    block = rpc("getblock", block_id, 1 if local else 2)
     _check(block["hash"] == block_id and block["height"] == height and
            block.get("previousblockhash") == previous and block["confirmations"] > 0)
     txs = block["tx"]
     _check(txs and len(txs) == block["num_tx"])
     decoded, layer = [], []
-    for tx in txs:
-        raw = bytes.fromhex(tx["hex"])
+    if local:
+        body = bytes.fromhex(rpc("getblock", block_id, 0))
+        _check(len(body) == block["size"] and hash256(body[:80])[::-1].hex() == block_id)
+        _check(body[36:68][::-1].hex() == block["merkleroot"])
+        records = _raw_records(body, txs)
+    else:
+        records = ((tx["txid"], bytes.fromhex(tx["hex"])) for tx in txs)
+    for txid, raw in records:
         digest = hash256(raw)
-        _check(digest[::-1].hex() == tx["txid"])
-        decoded.append((tx["txid"], raw))
+        _check(digest[::-1].hex() == txid)
+        decoded.append((txid, raw))
         layer.append(digest)
     while len(layer) > 1:
         if len(layer) % 2:
             layer.append(layer[-1])
         layer = [hash256(a+b) for a, b in zip(layer[::2], layer[1::2])]
     _check(layer[0][::-1].hex() == block["merkleroot"])
+    if local:
+        _check(rpc("getblockhash", height) == block_id)
     return block_id, decoded
 
 
@@ -39,9 +51,8 @@ def _signer(unlock):
     return sdk.public_address(unlock[2428:].hex())
 
 
-def _transaction(raw):
-    """Parse canonical BSV framing once, independent of signature budgets."""
-    offset = 0
+def _reader(raw, offset=0):
+    """Share canonical sizing rules between block framing and transaction parsing."""
 
     def take(size):
         nonlocal offset
@@ -64,6 +75,29 @@ def _transaction(raw):
             raise ValueError('noncanonical size')
         return value
 
+    return take, number, compact, lambda: offset
+
+
+def _raw_records(raw, txids):
+    take, _, compact, position = _reader(memoryview(raw), 80)
+    _check(compact() == len(txids))
+    for txid in txids:
+        start = position()
+        take(4)
+        for _ in range(compact()):
+            take(36)
+            take(compact())
+            take(4)
+        for _ in range(compact()):
+            take(8)
+            take(compact())
+        take(4)
+        yield txid, raw[start:position()]
+    _check(position() == len(raw))
+
+
+def _transaction(raw):
+    take, number, compact, position = _reader(raw)
     take(4)  # version
     inputs = []
     for _ in range(compact()):
@@ -71,7 +105,7 @@ def _transaction(raw):
         take(4)  # sequence
     outs = [(number(8), take(compact())) for _ in range(compact())]
     take(4)  # lock time
-    if offset != len(raw):
+    if position() != len(raw):
         raise ValueError('trailing bytes')
     return inputs, outs
 

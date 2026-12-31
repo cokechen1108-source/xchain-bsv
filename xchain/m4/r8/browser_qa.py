@@ -77,7 +77,7 @@ class Profile:
         worker = (self.ctx.service_workers or [self.ctx.wait_for_event('serviceworker')])[0]
         self.ext = worker.url.split('/')[2]
         self.page = self.ctx.pages[0]
-        wallet = self.ctx.new_page()
+        self.wallet = wallet = self.ctx.new_page()
         wallet.goto('chrome-extension://'+self.ext+'/wallet.html')
         wallet.wait_for_selector('#enter:enabled')
         password = secrets.token_hex(20)
@@ -565,7 +565,12 @@ def run(args):
                       web={p.name:file_hash(p) for p in args.web.iterdir() if p.is_file()})
             chain = root/'chain'
             chain.mkdir(mode=0o700)
-            with start(args.daemon.resolve(),chain,args.web.resolve(),seller.ext) as market:
+            def pair(token):
+                for actor in people:
+                    check(actor.wallet.url == f'chrome-extension://{actor.ext}/wallet.html', 'wallet context')
+                    actor.wallet.evaluate("guardToken=>chrome.storage.session.set({guardToken})", token)
+
+            with start(args.daemon.resolve(),chain,args.web.resolve(),seller.ext,pair=pair) as market:
                 try:
                     exercise(root,market,seller,buyer)
                 except Exception:

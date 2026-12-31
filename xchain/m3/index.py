@@ -7,7 +7,7 @@ import sqlite3
 from ..m2 import sdk
 from . import credit
 from .chain import read_block, scan, settlement
-from .envelope import parse_script
+from .envelope import AuthorMismatch, parse_script
 
 
 _SCHEMA = """
@@ -190,9 +190,9 @@ class Index:
             return "shape"
         author, prev, n, script = candidate
         try:
-            env = parse_script(script, prev, n)
-            if sdk.public_address(env["auth"]["publicKey"]) != author:
-                return "author"
+            env = parse_script(script, prev, n, author)
+        except AuthorMismatch:
+            return "author"
         except ValueError:
             return "envelope"
         event = dict(env, txid=txid, author=author, height=height, blockhash=block,

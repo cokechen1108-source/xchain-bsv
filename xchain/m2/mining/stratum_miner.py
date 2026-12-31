@@ -1,5 +1,6 @@
 """Bounded CPU miner for the local Stratum V1 service, with no node/RPC access."""
 import argparse
+from contextlib import contextmanager
 from dataclasses import dataclass
 from fractions import Fraction
 import hashlib
@@ -9,6 +10,11 @@ import secrets
 import socket
 import struct
 import time
+
+
+# Budget for a template, or for a proposal and submission plus short queries.
+TASK_WAIT = 180
+SUBMIT_WAIT = 300
 
 
 def digest(data):
@@ -81,9 +87,19 @@ class Miner:
         self.wait_next(None)
         check(self.share_limit, 'no difficulty received')
 
+    @contextmanager
+    def _wait(self, seconds):
+        previous = self.socket.gettimeout()
+        self.socket.settimeout(seconds)
+        try:
+            yield
+        finally:
+            self.socket.settimeout(previous)
+
     def wait_next(self, previous):
-        while self.job is None or self.job[0] == previous:
-            self.receive()
+        with self._wait(TASK_WAIT):
+            while self.job is None or self.job[0] == previous:
+                self.receive()
 
     def solve(self, requested='block'):
         # The worker sees only the wire protocol. Reconstruct byte order and
@@ -112,7 +128,9 @@ class Miner:
         raise ValueError('local solve budget exceeded')
 
     def submit(self, solution, expect=None):
-        result = self.request('mining.submit', solution.args, expect)
+        # A timeout is ambiguous. Do not retry the share.
+        with self._wait(SUBMIT_WAIT):
+            result = self.request('mining.submit', solution.args, expect)
         check(result is (expect is None), 'unexpected share result')
 
 
@@ -126,7 +144,8 @@ def main():
     with Miner(args.port, args.worker) as worker:
         worker.login(password)
         remaining = args.blocks
-        deadline = time.monotonic() + 60
+        # The outer bound is checked between blocks, never during a submission.
+        deadline = time.monotonic() + remaining * (60 + TASK_WAIT + SUBMIT_WAIT)
         while remaining and time.monotonic() < deadline:
             solution = worker.solve('block')
             worker.submit(solution)

@@ -7,7 +7,8 @@ import {orderDetails,reserve,resume,sealRefund} from '../../pr1/wallet/orders.mj
 
 const buyer=sdk.createWallet(), seller=sdk.createWallet(), password=crypto.randomUUID()
 const source={txid:'33'.repeat(32),vout:0,address:buyer.address,value:1000000}
-globalThis.chrome={runtime:{id:'a'.repeat(32)}}
+const guardToken=crypto.randomUUID().replaceAll('-','').repeat(2)
+globalThis.chrome={runtime:{id:'a'.repeat(32)},storage:{session:{get:async()=>({guardToken})}}}
 globalThis.fetch=async (_,req)=>({ok:true,json:async()=>({
   network:sdk.network,genesis:sdk.genesis,nonce:JSON.parse(req.body).nonce,
   source:{...source,confirmations:1,coinbase:false,tip:600,script:sdk.lockHex(source.address)}

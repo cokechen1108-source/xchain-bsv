@@ -18,6 +18,12 @@ const results = { offline: true }
 function exercise() {
   const tx = sdk.buildRecord(wallet, source, record, rate)
   const { envelope, bytes, fee, hex } = tx
+  assert.equal(hex.slice(0, 8), '01000000')
+  assert.throws(() => sdk.buildRecord(wallet, source, record, rate, 2))
+  assert.throws(() => sdk.buildRecord(wallet, source, { ...record, version: 2 }, rate))
+  for (let n = 1; n < 10; n++)
+    assert.throws(() => sdk.buildRecord(wallet, { ...source, value: fee+n }, record, rate))
+  assert.equal(sdk.quote({ ...source, value: fee+10 }, record, rate).change, 10)
   assert.equal(tx.txid, txid(hex))
   assert.equal(bytes * 2, hex.length)
   assert.equal(fee, Math.ceil(rate * bytes / 1000))

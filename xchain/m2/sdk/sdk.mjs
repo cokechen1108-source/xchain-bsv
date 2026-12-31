@@ -291,7 +291,8 @@ function tx(plan, unlock, wireVersion = 1) {
   return join(txDomain, digest)
 }
 export function signPlan(wallet, plan) {
-  const message = tx(plan)
+  check(arguments.length === 2 && (plan?.version ?? 1) === 1, '仅签第 1 版，不接受额外版本参数')
+  const message = tx(plan, undefined, 1)
   check(members(plan.source.address).includes(wallet.address), '钱包不是此输入的持钥人')
   return sign(wallet, message)
 }

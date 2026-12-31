@@ -17,7 +17,7 @@ def verify_record(source, envelope):
     """Verify the author's proof for this outpoint. This does not prove inclusion."""
     try:
         return (len(pq._input(source)) == 1 and
-                authenticate(envelope, source['txid'], source['vout']) == source['address'])
+                authenticate(envelope, source['txid'], source['vout'], source['address']) == source['address'])
     except (ValueError, TypeError, KeyError, OverflowError, RecursionError):
         return False
 

@@ -226,7 +226,8 @@ static void ConfigureIsolatedPQ(int argc, const char* const argv[]) {
         gArgs.ForceSetArg("-maxmempool", "2400"); // decimal MB; no disk spill
     gArgs.ForceSetArg("-maxtxsizepolicy", "1000000");
     gArgs.ForceSetArg("-maxstackmemoryusageconsensus", "100000000");
-    gArgs.SoftSetArg("-minminingtxfee", "0.00000001");
+    // Isolated networks default to one smallest unit per byte. Explicit policy wins.
+    gArgs.SoftSetArg("-minminingtxfee", "0.00001");
     gArgs.ForceSetBoolArg("-acceptnonstdtxn", true);
     gArgs.ForceSetBoolArg("-acceptnonstdoutputs", true);
     // Fail at startup if this host cannot load the required algorithm.

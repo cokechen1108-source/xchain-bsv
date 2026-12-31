@@ -12,7 +12,8 @@ import sys
 
 from .common import check, guard, light, local_args, local_node, private_folder, save
 from ...m2 import sdk
-from ...m3.chain import _transaction
+from ...m3.chain import _transaction, read_block
+from .blocks import FieldBlocks
 from ...round4 import backup
 from ...round6 import backup as history
 
@@ -199,6 +200,22 @@ def sign_reward(rpc, folder, height, to, amount, rate, fd, state, wallet, write)
     return quote, tx
 
 
+def _wallet_node(args):
+    return FieldBlocks(args.data, args.rpcport, lambda: local_node(args))
+
+
+def _confirmed(rpc, height, block, txid=None):
+    if isinstance(rpc, FieldBlocks):
+        actual, items = read_block(rpc, height, rpc('getblockhash', height-1))
+        check(actual == block, '读取期间主链发生变化')
+    else:
+        # Existing in-memory adapters provide decoded records.
+        items = [(t['txid'], bytes.fromhex(t['hex'])) for t in rpc('getblock', block, 2)['tx']]
+    if txid is None:
+        return items[0]
+    return next(item for item in items if item[0] == txid)
+
+
 def verify(rpc, receipt, role, local_address):
     check(receipt['genesis'] == light.GENESIS, '凭据网络不符')
     txid, source, height = receipt['txid'], receipt['source'], receipt['height']
@@ -213,14 +230,13 @@ def verify(rpc, receipt, role, local_address):
     mined = rpc('getblockcount') - output['confirmations'] + 1
     check(height >= 5 and mined-height >= 500, '支出区块或奖励成熟度异常')
     block = rpc('getblockhash', mined)
-    raw = next(bytes.fromhex(t['hex']) for t in rpc('getblock', block, 2)['tx'] if t['txid'] == txid)
+    _, raw = _confirmed(rpc, mined, block, txid)
     prev, pays = _transaction(raw)
     check(light.txid(raw) == txid and len(prev) == 1 and prev[0][:2] ==
           (bytes.fromhex(source['txid'])[::-1], 0), '确认交易的来源不符')
     reward_block = rpc('getblockhash', height)
-    cb = rpc('getblock', reward_block, 2)['tx'][0]
-    cb_raw = bytes.fromhex(cb['hex'])
-    check(light.txid(cb_raw) == source['txid'] == cb['txid'] and source['vout'] == 0 and
+    cb_id, cb_raw = _confirmed(rpc, height, reward_block)
+    check(light.txid(cb_raw) == source['txid'] == cb_id and source['vout'] == 0 and
           light.outputs(cb_raw)[0] == (source['value'], bytes.fromhex(sdk.lock_hex(source['address']))),
           '奖励交易不符')
     expected = sdk.payment(source, dest['address'], dest['value'], receipt['rate'])
@@ -269,7 +285,7 @@ def main():
     if args.action == 'verify':
         check(args.address_file.is_file() and not args.address_file.is_symlink()
               and args.address_file.stat().st_uid == os.getuid(), '请指定本人持有的本机地址文件')
-        result = verify(local_node(args), json.loads(args.receipt.read_text()),
+        result = verify(_wallet_node(args), json.loads(args.receipt.read_text()),
                         args.role, args.address_file.read_text().strip())
         save(args.out, dict(role=args.role, **result))
         print(json.dumps(result))
@@ -284,7 +300,7 @@ def main():
     elif args.action == 'restore':
         restore_full(args.vault, args.backup)
     else:
-        pay(local_node(args), args.vault, args.height, args.to, args.amount, args.rate, args.receipt)
+        pay(_wallet_node(args), args.vault, args.height, args.to, args.amount, args.rate, args.receipt)
 
 
 if __name__ == '__main__':

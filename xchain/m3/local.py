@@ -1,9 +1,11 @@
 """Loopback-only transport for a private M2 node. No node management methods."""
 from base64 import b64encode
 from decimal import Decimal
+import errno
 from http.client import HTTPConnection
 import json
 from pathlib import Path
+import time
 
 from ..m2.sdk import network
 
@@ -23,15 +25,34 @@ class LocalNode:
         self._chain = folder / network
         self._port = rpc_port
 
-    def __call__(self, method, *params):
-        if method not in self._methods:
-            raise ValueError('method not available to XCAI')
+    def _credentials(self):
         path = self._chain / '.cookie'
         if self._chain.is_symlink() or path.is_symlink() or not path.is_file():
             raise ConnectionError('local test node is not ready')
-        auth = b64encode(path.read_bytes().strip()).decode('ascii')
-        conn = HTTPConnection('127.0.0.1', self._port, timeout=60)
+        return path.read_bytes().strip()
+
+    def __call__(self, method, *params):
+        if method not in self._methods:
+            raise ValueError('method not available to XCAI')
+        auth = b64encode(self._credentials()).decode('ascii')
+        # Only the full-block response can take minutes to arrive.
+        timeout = 240 if method == 'getblock' else 60
+        conn = HTTPConnection('127.0.0.1', self._port, timeout=timeout)
         try:
+            if method == 'getblock':
+                # Under loopback port pressure the OS can fail before a single
+                # byte is sent. Never repeat a request or retry a response.
+                deadline = time.monotonic() + 75
+                while True:
+                    try:
+                        conn.connect()
+                        break
+                    except OSError as error:
+                        if error.errno != errno.EADDRNOTAVAIL or time.monotonic() >= deadline:
+                            raise
+                        time.sleep(0.25)
+                if auth != b64encode(self._credentials()).decode('ascii'):
+                    raise ConnectionError('local credentials changed during connect')
             body = json.dumps(dict(id=1, method=method, params=params), allow_nan=False)
             conn.request('POST', '/', body, {'Authorization':'Basic '+auth,
                                             'Content-Type':'application/json'})

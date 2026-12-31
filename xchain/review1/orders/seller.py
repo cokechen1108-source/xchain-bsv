@@ -71,10 +71,25 @@ class Seller:
         self.owner = wallet if self.wallet is None else wallet.address
         require(len(sdk.members(self.owner)) == 1, '需要卖家单签地址')
         self.rpc = rpc
+        # The separate receipt covers checkout, not earlier offers. While
+        # this instance is alive, also reject a restored order + checksum
+        # below an amount already observed under the ledger writer lock.
+        self._open_highest = {}
 
-    def _read(self, source):
-        row = self.store.read(source)
+    def _read(self, source, *, allow_new=False):
+        row = self.store.read(source, allow_new=allow_new)
+        txid = source['txid']  # Ledger only admits output zero of each lock.
+        floor = self._open_highest.get(txid, 0)
+        if row is None:
+            require(not floor, '已收单的锁款记录丢失或回退，只读核对')
+            return None
         require(row['owner'] == self.owner, '卖家不符')
+        highest = _view(row)['highest']
+        require(highest >= floor, '累计付款额低于本次运行已核对金额，疑似回退，只读核对')
+        if row['phase'] == 'SEALED':
+            self._open_highest.pop(txid, None)  # Now covered by the checkout receipt.
+        elif highest:
+            self._open_highest[txid] = highest
         return row
 
     def _tip(self):
@@ -112,7 +127,7 @@ class Seller:
                 source['address'] == sdk.joint_address(buyer, self.owner), '退款未绑定买家和锁款')
         _buyer(plan, share, buyer)
         with self.store.writer():
-            existing = self.store.read(source, allow_new=True)
+            existing = self._read(source, allow_new=True)
             if existing is not None:
                 require(existing.get('pause', DEFAULT_PAUSE) == pause, '本单暂停线已固定，拒绝更改')
                 cached = existing['refund']
@@ -206,6 +221,7 @@ class Seller:
                     '锁款未确认、已花费或交付时间不足')
             row['best'] = dict(plan=plan, buyer=share)
             self.store.save(source, row)
+            self._open_highest[source['txid']] = plan['outputs'][0]['value']
             return _view(row)
 
     def freeze(self, source):

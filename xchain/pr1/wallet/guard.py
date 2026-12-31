@@ -1,6 +1,7 @@
 """Loopback-only read adapter. The extension, not the requesting page, queries this service."""
 import json
 import re
+import secrets
 from contextlib import contextmanager
 from decimal import Decimal
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -39,6 +40,7 @@ def guard(rpc, extension, *, network=None):
     if not re.fullmatch('[a-p]{32}', extension):
         raise ValueError('钱包扩展编号无效')
     origin = 'chrome-extension://' + extension
+    token = secrets.token_hex(32)
 
     class ReadOnly(BaseHTTPRequestHandler):
         def setup(self):
@@ -48,11 +50,46 @@ def guard(rpc, extension, *, network=None):
         def log_message(self, *args):
             pass
 
+        def trusted_origin(self):
+            return (self.path == '/source'
+                    and self.headers.get_all('Host') == [f'{HOST}:{PORT}']
+                    and self.headers.get_all('Origin') == [origin])
+
+        def end_headers(self):
+            if hasattr(self, 'headers') and self.trusted_origin():
+                self.send_header('Access-Control-Allow-Origin', origin)
+                self.send_header('Vary', 'Origin')
+            super().end_headers()
+
+        def do_OPTIONS(self):
+            # Permit the pinned extension to POST, without granting Chrome host access.
+            # A preflight never performs a lookup or returns the bearer credential.
+            headers = self.headers.get('Access-Control-Request-Headers', '').lower().split(',')
+            if (not self.trusted_origin() or self.headers.get_all('Access-Control-Request-Method') != ['POST']
+                    or {h.strip() for h in headers} != {'authorization', 'content-type', 'x-wallet'}):
+                self.send_error(403)
+                return
+            self.send_response(204)
+            self.send_header('Access-Control-Allow-Methods', 'POST')
+            self.send_header('Access-Control-Allow-Headers', 'Authorization, Content-Type, X-Wallet')
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+
         def do_POST(self):
+            credentials = self.headers.get_all('Authorization', [])
+            if (not self.trusted_origin() or len(credentials) != 1 or not credentials[0].isascii()
+                    or not secrets.compare_digest(credentials[0], 'Bearer ' + token)):
+                self.send_response(401)
+                self.send_header('Cache-Control', 'no-store')
+                self.send_header('Content-Type', 'application/json')
+                self.send_header('Content-Length', '2')
+                self.end_headers()
+                self.wfile.write(b'{}')
+                return
             try:
                 size = int(self.headers['Content-Length'])
-                if not (self.headers.get('Host') == f'{HOST}:{PORT}' and self.path == '/source'
-                        and self.headers.get('Origin') == origin and self.headers.get('X-Wallet') == extension
+                if not (self.headers.get_all('X-Wallet') == [extension]
+                        and len(self.headers.get_all('Content-Length', [])) == 1
                         and self.headers.get_content_type() == 'application/json'
                         and not self.headers.get('Transfer-Encoding') and 0 < size <= 256):
                     raise ValueError()
@@ -80,7 +117,7 @@ def guard(rpc, extension, *, network=None):
         worker = Thread(target=server.serve_forever, daemon=True)
         worker.start()
         try:
-            yield
+            yield token
         finally:
             server.shutdown()
             worker.join()

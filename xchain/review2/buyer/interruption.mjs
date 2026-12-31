@@ -11,7 +11,8 @@ import {append,readArchive,readPages,stage} from '../../pr1/wallet/storage.mjs'
 const owner=sdk.createWallet(), seller=sdk.createWallet(), password=crypto.randomUUID()
 const source=n=>({address:owner.address,value:1000000,txid:n.toString(16).padStart(64,'0'),vout:0})
 const input=source(32)
-globalThis.chrome={runtime:{id:'a'.repeat(32)}}
+const guardToken=crypto.randomUUID().replaceAll('-','').repeat(2)
+globalThis.chrome={runtime:{id:'a'.repeat(32)},storage:{session:{get:async()=>({guardToken})}}}
 globalThis.fetch=async (url,r)=>{
   assert.equal(url,'http://127.0.0.1:39568/source')
   return {ok:true,json:async()=>({network:sdk.network,genesis:sdk.genesis,

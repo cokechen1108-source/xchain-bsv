@@ -368,7 +368,7 @@ def _tx(plan, unlock=None, *, wire_version=1):
 
 
 def sign_plan(wallet, plan):
-    message = _tx(plan)
+    message = _tx(plan, wire_version=1)
     _check(wallet.address in members(plan['source']['address']), '钱包不是此输入的持钥人')
     return _sign(wallet, message)
 

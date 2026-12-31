@@ -62,10 +62,10 @@ def exercise(rpc, data, node):
         wire = lab.signed_tx(payer, [(lab.double(reward), 0, lab.REWARD)],
                              [(lab.REWARD-10000, lab.keylock(receiver))])
         check(rpc('getconnectioncount') == 0, 'unexpected peer')
-        with guard.guard(rpc, extension), gateway(rpc, key) as server:
+        with guard.guard(rpc, extension) as guard_token, gateway(rpc, key) as server:
             listen((RPC, P2P), node.pid)
             listen((guard.PORT, PORT), os.getpid())
-            info = request('/source', dict(**source, nonce=secrets.token_hex(18)), expected=200,
+            info = request('/source', dict(**source, nonce=secrets.token_hex(18)), guard_token, expected=200,
                            port=guard.PORT, Origin='chrome-extension://'+extension,
                            **{'X-Wallet':extension})['source']
             check(info['confirmations'] == 500 and info['value'] == lab.REWARD, 'guard amount')

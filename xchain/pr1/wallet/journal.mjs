@@ -27,10 +27,13 @@ export async function verifyNode(source,includeTip=false) {
   const nonce=crypto.randomUUID()
   let data
   try {
+    const {guardToken}=await chrome.storage.session.get('guardToken')
+    require(typeof guardToken==='string' && /^[a-f0-9]{64}$/.test(guardToken))
     const response=await fetch('http://127.0.0.1:39568/source',{
       method:'POST',signal:AbortSignal.timeout(6000), cache:'no-store',
       credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',
-      headers:{'Content-Type':'application/json','X-Wallet':chrome.runtime.id},
+      headers:{'Content-Type':'application/json','X-Wallet':chrome.runtime.id,
+               Authorization:'Bearer '+guardToken},
       body:JSON.stringify({txid:source.txid,vout:source.vout,nonce})
     })
     require(response.ok)
@@ -148,14 +151,23 @@ export async function openJournal(vault,password) {
   let archiveBytes=4096
   const proof=await open(key,'header',vault.proof)
   require(proof.count===vault.count && proof.head===(vault.count ? link(vault.records.at(-1)) : head))
-  for(const item of vault.records) {
-    archiveBytes+=item.length+3
-    require(archiveBytes<=maxArchiveBytes,'STORAGE')
-    const entry=await open(key,rowDomain(entries.size,head),item)
-    const position=index(entry)
-    require(!entries.has(position.key))
-    insert(entry,position)
-    head=link(item)
+  // Each authenticated record binds its index and the preceding ciphertext.
+  // Decrypt at most four concurrently but validate and install strictly in order.
+  for(let offset=0;offset<vault.count;offset+=4) {
+    const batch=vault.records.slice(offset,offset+4)
+    const domains=batch.map((item,i)=>{
+      require(typeof item==='string' && item.length<=256*1024)
+      archiveBytes+=item.length+3
+      require(archiveBytes<=maxArchiveBytes,'STORAGE')
+      const domain=rowDomain(offset+i,head)
+      head=link(item)
+      return domain
+    })
+    for(const entry of await Promise.all(batch.map((item,i)=>open(key,domains[i],item)))) {
+      const position=index(entry)
+      require(!entries.has(position.key))
+      insert(entry,position)
+    }
   }
   require(head===proof.head)
   let writing=false

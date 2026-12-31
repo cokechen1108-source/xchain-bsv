@@ -6,7 +6,7 @@ from copy import deepcopy
 from unittest.mock import Mock
 
 from .. import sdk
-from ..envelope import canonical, encode_script, parse_script
+from ..envelope import AuthorMismatch, authenticate, canonical, encode_script, parse_script
 
 
 class EnvelopeTests(unittest.TestCase):
@@ -21,7 +21,31 @@ class EnvelopeTests(unittest.TestCase):
         self.raw = encode_script(self.env)
 
     def parse(self, data):
-        return parse_script(data, self.src['txid'], self.src['vout'])
+        return parse_script(data, self.src['txid'], self.src['vout'], self.src['address'])
+
+    def test_mandatory_first_input_owner_inside_envelope(self):
+        other = sdk.create_wallet()
+        self.addCleanup(other.close)
+        point = (self.src['txid'], self.src['vout'])
+        for func, record in ((authenticate, self.env), (parse_script, self.raw)):
+            with self.assertRaises(TypeError):
+                func(record, *point)
+            for wrong in (other.address, None, ''):
+                with self.assertRaises(AuthorMismatch):
+                    func(record, *point, wrong)
+        self.assertEqual(authenticate(self.env, *point, self.src['address']), self.w.address)
+
+    def test_only_sign_v1_and_reject_small_change(self):
+        self.assertTrue(self.tx['hex'].startswith('01000000'))
+        with self.assertRaises(TypeError):
+            sdk.build_record(self.w, self.src, self.rec, 137, wire_version=2)
+        with self.assertRaises(ValueError):
+            sdk.build_record(self.w, self.src, dict(self.rec, version=2), 137)
+        for n in range(1, 10):
+            with self.assertRaisesRegex(ValueError, 'DUST'):
+                sdk.build_record(self.w, dict(self.src, value=self.tx['fee']+n), self.rec, 137)
+        ok = dict(self.src, value=self.tx['fee']+10)
+        self.assertEqual(sdk.quote_record(ok, self.rec, 137)['change'], 10)
 
     def test_six_fields_and_exact_wire(self):
         self.assertEqual(self.parse(self.raw), self.env)

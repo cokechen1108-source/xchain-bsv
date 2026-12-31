@@ -24,7 +24,9 @@ class LocalRPC:
         self.field_rpc = None
         if sdk.network == FIELD_NAME:
             from xchain.round3.field.common import loopback
-            self.field_rpc = loopback(directory, port, sdk.network, sdk.genesis)
+            from xchain.round3.field.blocks import FieldBlocks
+            self.field_rpc = FieldBlocks(directory, port,
+                                         lambda: loopback(directory, port, sdk.network, sdk.genesis))
 
     def __call__(self, method, *args):
         require(method in ('getblockchaininfo', 'getblockhash', 'getbestblockhash',
@@ -35,7 +37,7 @@ class LocalRPC:
         require(self.cookie.resolve(strict=True) == self.cookie, '节点凭据路径错误')
         _private(self.cookie)
         auth = base64.b64encode(self.cookie.read_bytes().strip()).decode()
-        conn = http.client.HTTPConnection('127.0.0.1', self.port, timeout=10)
+        conn = http.client.HTTPConnection('127.0.0.1', self.port, timeout=240 if method == 'getblock' else 10)
         try:
             conn.request('POST', '/', json.dumps(dict(method=method, params=args, id=1)),
                          {'Authorization': 'Basic ' + auth, 'Content-Type': 'application/json'})

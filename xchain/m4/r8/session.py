@@ -7,9 +7,11 @@ from contextlib import contextmanager, ExitStack
 from hashlib import sha256
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
+import os
 from pathlib import Path
 import re
 import secrets
+import stat
 import sys
 import tempfile
 import threading
@@ -554,14 +556,31 @@ def handler(session, role, web):
     return Local
 
 
+def pairing_pipe(fd):
+    """Return a one-shot writer for the trusted local launcher's anonymous pipe."""
+    if fd < 3:
+        raise ValueError('禁止向控制台发送查账令牌')
+    info = os.fstat(fd)
+    # Linux anonymous pipes have a link count of one. Reject named FIFOs too.
+    anonymous = (os.readlink(f'/proc/self/fd/{fd}') == f'pipe:[{info.st_ino}]'
+                 if sys.platform.startswith('linux') else info.st_nlink == 0)
+    if not stat.S_ISFIFO(info.st_mode) or info.st_uid != os.getuid() or not anonymous:
+        raise ValueError('查账令牌只能通过本机专用匿名管道传递')
+
+    def pair(token):
+        with os.fdopen(fd, 'wb') as pipe:
+            pipe.write(token.encode('ascii'))
+    return pair
+
+
 @contextmanager
-def start(daemon, root, web, extension):
+def start(daemon, root, web, extension, *, pair):
     require(re.fullmatch('[a-p]{32}',extension))
     one,two=ports(2)
     with ExitStack() as stack:
         left=stack.enter_context(node(daemon,root/'left',one))
         right=stack.enter_context(node(daemon,root/'right',two,one))
-        stack.enter_context(guard(left,extension))
+        pair(stack.enter_context(guard(left,extension)))
         market=Session(left,right,root/'r8.sqlite',extension)
         stack.callback(market.idx.close)
         for who,port in PORTS.items():
@@ -579,9 +598,13 @@ if __name__=='__main__':
     for name in ('daemon','scratch','web'):
         parser.add_argument('--'+name,type=Path,required=True)
     parser.add_argument('--extension-id',required=True)
+    parser.add_argument('--guard-pipe-fd',required=True,type=int,
+                        help='受信启动器传入专用匿名管道的写端编号。仅把令牌交给本机钱包扩展，禁止落盘、记录或交给网页')
     args=parser.parse_args()
+    pair = pairing_pipe(args.guard_pipe_fd)
     folder=Path(tempfile.mkdtemp(prefix='market-',dir=args.scratch.resolve()))
-    with start(args.daemon.resolve(),folder,args.web.resolve(),args.extension_id):
+    with start(args.daemon.resolve(),folder,args.web.resolve(),args.extension_id,pair=pair):
+        print(f'本地演示固定费率 {RATE}，低于节点新默认每千字节 1000，普通矿工可能不打包。',flush=True)
         print('Seller http://127.0.0.1:39566/   Buyer http://127.0.0.1:39567/',flush=True)
         try:
             threading.Event().wait()

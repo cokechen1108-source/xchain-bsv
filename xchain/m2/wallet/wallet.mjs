@@ -21,11 +21,21 @@ const explain=e=>e.hint||({
   ALREADY_SIGNED:'这笔来源已签署，请到下方取回原文，不要重新签署。', DENIED:'已取消签署。',
   CLOSED:'确认窗口已关闭。', LOCKED:'请先解锁钱包。', BUSY:'尚有其他操作，请稍后核对。',
   INVALID_TARGET:'收款目标必须是本链抗量子单签或公钥摘要不同且按升序排列的双签地址。',
-  NODE:'无法连接本机可信节点，已停止。', SPENT:'该来源已花费、待花费或不存在，已停止。',
+  NODE:'无法连接本机可信节点，已停止。请检查查账服务和本次查账令牌。', SPENT:'该来源已花费、待花费或不存在，已停止。',
   MISMATCH:'来源金额或锁定脚本与节点不符，已拒绝签署。', UNCONFIRMED:'该来源尚未确认或奖励尚未成熟。',
   STORAGE:'加密记录未写入，未返回签名。请核对本机存储。', MISSING:'找不到对应的原始签署记录。'
 })[e.message]||'请检查交易来源、金额、地址和另一方的签名。'
 const notice=(text='')=>{el('notice').textContent=text;el('notice').hidden=!text}
+el('pairGuard').onsubmit=async event=>{
+  event.preventDefault()
+  const guardToken=el('guardToken').value
+  el('pairGuard').reset()
+  if(!/^[0-9a-f]{64}$/.test(guardToken))return notice('查账令牌格式错误。')
+  try {
+    await chrome.storage.session.set({guardToken})
+    notice('已保存本次查账令牌。首次查账时会核对，关闭浏览器后失效。')
+  } catch {notice('查账令牌未保存，请重新设置。')}
+}
 function screenFor(mode,address='',readonly=false,incomplete=false) {
   el('readonly').hidden=!readonly
   el('incomplete').hidden=!incomplete
@@ -121,8 +131,9 @@ el('backup').onclick=async()=>{
     exported={stamp,receipt}
     el('receipt').disabled=false
     el('backup').disabled=false
-    notice(withheld?'这份备份不含未封存订单的锁款原文和签字。核对回执后，只有缺原文的订单受限。请另存本次回执，保留原设备。退款单保存前不要广播锁款，否则卖家失联时钱可能卡住。':
-      '确认备份下载成功后，请点“另存独立回执”，将回执、密码与备份分开保存，作废旧备份。')
+    notice('确认下载成功后，立刻将备份移到加密的离线介质，核实副本可读，再删除下载目录里的原文件。' +
+      (withheld?'这份备份不含未封存订单的锁款原文和签字。核对回执后，只有缺原文的订单受限。请另存本次回执，保留原设备。退款单保存前不要广播锁款，否则卖家失联时钱可能卡住。':
+      '确认备份下载成功后，请点“另存独立回执”，将回执、密码与备份分开保存，作废旧备份。'))
   } catch(e) {await refresh();notice(explain(e))}
 }
 el('receipt').onclick=async()=>{

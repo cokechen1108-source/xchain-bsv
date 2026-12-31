@@ -26,7 +26,8 @@ const local={
   set:async data=>{Object.assign(state,structuredClone(data))},
   remove:async keys=>{for(const k of keys)delete state[k]}
 }
-globalThis.chrome={runtime,storage:{local},tabs,windows,action:{onClicked:event()}}
+const guardToken=crypto.randomUUID().replaceAll('-','').repeat(2)
+globalThis.chrome={runtime,storage:{local,session:{get:async()=>({guardToken})}},tabs,windows,action:{onClicked:event()}}
 const timers=new Map()
 let now=Date.now()
 Date.now=()=>now
@@ -103,6 +104,7 @@ let spent=false,badScript=false,failRPC=false,fakeGenesis=false,confirmations=1
 globalThis.fetch=async (endpoint,request)=>{
   assert.equal(endpoint,'http://127.0.0.1:39568/source')
   assert.equal(request.headers['X-Wallet'],id)
+  assert.ok(request.headers.Authorization==='Bearer '+guardToken)
   const req=JSON.parse(request.body)
   assert.deepEqual(Object.keys(req).sort(),['nonce','txid','vout'])
   return {ok:!failRPC,json:async()=>({genesis:fakeGenesis?'11'.repeat(32):pq.genesis,
