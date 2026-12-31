@@ -1,0 +1,4 @@
+{"case": "runtime", "chain": "xchain-pq-fast-v4", "maxPool": 1000000000, "maxPoolDisk": 0, "mine": 1000000000, "node": "A", "pruned": false, "receive": 1000000000}
+{"case": "runtime", "chain": "xchain-pq-fast-v4", "maxPool": 1000000000, "maxPoolDisk": 0, "mine": 1000000000, "node": "B", "pruned": false, "receive": 1000000000}
+{"binary": "c155d4bfed7951c7aecbff7a992635a58e754d3143f15be7f4ea38cf01d629f0", "case": "longpoll", "completeRequestToReply": 32.126980333, "matchedTip": true, "waitingAt32s": true}
+{"case": "shutdown", "stopped": true}

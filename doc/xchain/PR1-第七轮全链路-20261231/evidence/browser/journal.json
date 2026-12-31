@@ -1,0 +1,54 @@
+{
+  "passed": true,
+  "test": "JavaScript SDK and journal",
+  "runtime": "v22.23.2",
+  "recipientAndChangeRejected": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "accepted": 10,
+  "rate": 1000,
+  "fee": 3885,
+  "wire": 1,
+  "versionTwoRefused": [
+    "pay",
+    "refund",
+    "cumulative",
+    "release",
+    "split"
+  ],
+  "extraArgumentRefused": true,
+  "historyCount": 64,
+  "overwrittenRecordRefused": [
+    0,
+    3,
+    4,
+    32,
+    63
+  ],
+  "swappedAcrossBatchRefused": true,
+  "truncatedRefused": true,
+  "wrongPasswordRefused": true,
+  "allRowsCompared": true,
+  "unlockMs": {
+    "current": [
+      87,
+      87,
+      93,
+      85
+    ],
+    "baseline": [
+      104,
+      88,
+      88,
+      90
+    ]
+  }
+}

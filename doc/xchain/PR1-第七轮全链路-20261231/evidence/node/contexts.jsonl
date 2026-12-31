@@ -1,0 +1,1 @@
+{"alternating_pairs_per_thread": 12, "cache_store": false, "case": "contexts", "daemon_sha256": "c155d4bfed7951c7aecbff7a992635a58e754d3143f15be7f4ea38cf01d629f0", "distinct_public_keys": 3, "invalid": 48, "passed": true, "queue_empty": 96, "threads": 4, "valid": 48}

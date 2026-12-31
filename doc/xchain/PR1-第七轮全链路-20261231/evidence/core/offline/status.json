@@ -1,0 +1,74 @@
+{
+  "app-1": {
+    "outSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "errSHA256": "09e4d5f4b0829c590ea10db895dbc97522671986fa679d7fcf0efe28cf36c46a",
+    "outcome": [
+      "AssertionError: src/CMakeLists.txt"
+    ]
+  },
+  "app-2": {
+    "outSHA256": "c2074c481af234971d2be8f4dd85cd1d96b6bd594046dd8f9c30031dbe425954",
+    "errSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outcome": []
+  },
+  "app-3": {
+    "outSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "errSHA256": "027f7d5eef7610e990dbc80dc1531a50101fb3c8ac9bb59eb0c0e4c206a7dfd1",
+    "outcome": [
+      "Ran 29 tests in 0.297s",
+      "OK"
+    ]
+  },
+  "app-4": {
+    "outSHA256": "f80fe3578b4780d8bb5ffd203a3028080bb2f8e5b86fefb9ab7ac1bc9e7ddea6",
+    "errSHA256": "bc4e1a18acbd35d00e560d68a96a438445dc66dceedecc01e75e6918176a6e25",
+    "outcome": [
+      "Ran 28 tests in 100.961s",
+      "OK"
+    ]
+  },
+  "app-5": {
+    "outSHA256": "cdbdf580edacb9790c138ef719949de1a21d17203a7050ed49cc6e9c72e73581",
+    "errSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outcome": []
+  },
+  "app-6": {
+    "outSHA256": "1e223c90203690e59b8a983792f7dd4fc074d20746ae44260d09e7c79e52c3a6",
+    "errSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outcome": []
+  },
+  "app-7": {
+    "outSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "errSHA256": "316d1729aa3c9b8a3fcb6e5837805c0e62c44c9ac76a0d82d7241df9c66a5bb4",
+    "outcome": [
+      "AssertionError"
+    ]
+  },
+  "app-8": {
+    "outSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "errSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outcome": []
+  },
+  "app-9": {
+    "outSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "errSHA256": "0d48a5354c4bd8ac433e929b6c825127105f5e05c9d90348857b739486c03646",
+    "outcome": [
+      "Error: NODE"
+    ]
+  },
+  "v4": {
+    "outSHA256": "ad2300e55888be15bc8053b527d20988dcf2aa738fc1c873294db2d1d7eab0f0",
+    "errSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outcome": []
+  },
+  "bundle": {
+    "outSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "errSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outcome": []
+  },
+  "window": {
+    "outSHA256": "f7fe4b922a7b5a87b82cdbf4035d5ab98910c92848219162122a449196ad3e13",
+    "errSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outcome": []
+  }
+}

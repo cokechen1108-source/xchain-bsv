@@ -1,0 +1,7 @@
+{"binary": "c155d4bfed7951c7aecbff7a992635a58e754d3143f15be7f4ea38cf01d629f0", "case": "start", "network": "xchain-pq-load-v4"}
+{"case": "runtime", "chain": "xchain-pq-load-v4", "maxPool": 2400000000, "maxPoolDisk": 0, "mine": 1000000000, "node": "A", "pruned": false, "receive": 1000000000}
+{"case": "funded", "height": 1005, "parent": "0698f4998fafcc84b858632f5a198f7dc1a40e1610420cc1455c48ff07d37497", "pool": {"bytes": 0, "maxmempool": 2400000000, "maxmempoolsizedisk": 0, "size": 0, "usage": 0, "usagedisk": 0}, "seconds": 12.654769250000001}
+{"case": "prepared", "checks": 500, "count": 500, "dataScriptBytes": 65536, "inputsPerTx": 1, "ordinary": true, "paidFromHeights": [5, 504], "paymentOutputs": 8999, "paymentScriptBytes": 37, "pool": {"bytes": 241649000, "maxmempool": 2400000000, "maxmempoolsizedisk": 0, "size": 500, "usage": 539118400, "usagedisk": 0}, "seconds": 9.171575791999999, "txBytes": 483298, "wireBytes": 241649000}
+{"case": "runtime", "chain": "xchain-pq-load-v4", "maxPool": 2400000000, "maxPoolDisk": 0, "mine": 1000000000, "node": "B", "pruned": false, "receive": 1000000000}
+{"advertised": 128000000, "case": "template", "count": 500, "seconds": 3.4766587499999986}
+{"case": "proposal", "seconds": 13.040070708000002, "sha256": "4bd8d62288d496f2089018a632aa154e4f75a46045e34ea4f94e707779eaeb29", "size": 241649216}

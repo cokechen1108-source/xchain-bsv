@@ -1,0 +1,9 @@
+xchain/review7/core/full_route.py", line 143, in <module>
+xchain/review7/core/full_route.py", line 121, in main
+xchain/review7/core/full_route.py", line 81, in run_pool
+xchain/m2/mining/stratum_miner.py", line 133, in submit
+xchain/m2/mining/stratum_miner.py", line 72, in request
+xchain/review7/core/full_route.py", line 28, in receive
+xchain/m2/mining/stratum_miner.py", line 54, in receive
+xchain/m2/mining/stratum_miner.py", line 26, in check
+ValueError: incomplete response

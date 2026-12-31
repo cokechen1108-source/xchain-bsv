@@ -1,0 +1,14 @@
+{"case": "policy", "chain": "xchain-pq-load-v4", "mining": 1000000000, "pool_disk": 0, "pool_memory": 2400000000, "pruned": false, "receive": 1000000000, "role": "origin", "stack": 100000000, "tx": 1000000}
+{"case": "policy", "chain": "xchain-pq-load-v4", "mining": 1000000000, "pool_disk": 0, "pool_memory": 2400000000, "pruned": false, "receive": 1000000000, "role": "peer", "stack": 100000000, "tx": 1000000}
+{"block_accepted": true, "bytes": 1015841, "case": "large-tx", "fee_units": 2000, "outputs": 22001, "peer_agrees": true, "pool": false, "reason": "pq-tx-size-policy"}
+{"block_accepted": true, "bytes": 69389, "case": "zero-memo", "fee_units": 100, "outputs": 2, "peer_agrees": true, "pool": false, "reason": "pq-nonstandard-output"}
+{"block_accepted": true, "bytes": 69398, "case": "split-memo", "fee_units": 100, "outputs": 3, "peer_agrees": true, "pool": false, "reason": "pq-nonstandard-output"}
+{"block_accepted": true, "bytes": 95841, "case": "tiny-outputs", "fee_units": 200, "outputs": 2001, "peer_agrees": true, "pool": false, "reason": "pq-nonstandard-output"}
+{"block_accepted": true, "bytes": 69434, "case": "threshold", "fee_units": 100, "outputs": 3, "peer_agrees": true, "pool": true, "reason": null}
+{"block_accepted": true, "bytes": 3839, "case": "single", "fee_units": 100, "outputs": 1, "peer_agrees": true, "pool": true, "reason": null}
+{"block_accepted": true, "bytes": 417841, "case": "excess-count", "fee_units": 1000, "outputs": 9001, "peer_agrees": true, "pool": false, "reason": "pq-nonstandard-output"}
+{"block_accepted": true, "bytes": 417795, "case": "at-output-limit", "fee_units": 1000, "outputs": 9000, "peer_agrees": true, "pool": true, "reason": null}
+{"bytes": 1000000, "case": "tx-size-boundary", "pool": false, "reason": "pq-nonstandard-output"}
+{"bytes": 1000001, "case": "tx-size-boundary", "pool": false, "reason": "pq-tx-size-policy"}
+{"block_bytes": 8950714, "case": "block", "first_block_readable": true, "hash": "1bc3ad47aa1d9c7fc53366cef9e6c0ad5fa6818ca549d2b52c46aa2358c61fe0", "height": 659, "peer_agrees": true, "selected_bytes": 8950500, "selected_count": 130, "template_sizelimit": 128000000, "total_fee_units": 26000, "tx_bytes": 8950500, "tx_count": 130}
+{"case": "complete", "chain": "xchain-pq-load-v4", "daemon_sha256": "c155d4bfed7951c7aecbff7a992635a58e754d3143f15be7f4ea38cf01d629f0", "passed": true, "peers_stopped": true}

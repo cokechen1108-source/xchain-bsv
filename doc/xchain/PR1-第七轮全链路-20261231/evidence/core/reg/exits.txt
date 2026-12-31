@@ -1,0 +1,13 @@
+field:0
+window:0
+channel:1
+limits-fast:0
+limits-load:0
+limits-field:0
+field-waits:0
+gateway-waits:0
+sessions-1:0
+sessions-2:0
+sessions-3:0
+pool-0:0
+pool-1:0

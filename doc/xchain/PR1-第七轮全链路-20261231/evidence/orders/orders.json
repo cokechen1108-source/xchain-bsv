@@ -1,0 +1,739 @@
+{
+  "base": "6a306ad + stage 1 changes",
+  "sourceSHA256": {
+    "xchain/review1/orders/seller.py": "c6d21a4c78199a4e18ff306f8ac74fa20848a7c23c8575d7fbc0038015350a68",
+    "xchain/review7/orders/check_handoff.py": "15c7cc28b1e17734d7ff41615391463ac19d65c9933f6c67a48cb5dc5009d6cc",
+    "xchain/review7/orders/window.mjs": "68c7790ad94ed6ffc415be2e0c60609aad76ed4d3dc238cfbc8f59553857b37f",
+    "xchain/review4/offline/review_v4.py": "c1ab65f461c5501ec3d982ed43615c02c0289ddc0e55c5d3e2c3107109966bbb",
+    "xchain/pr1/wallet/orders.mjs": "a4e2c656969eef819c382d02f42afd57f7e5143d40210b2983cabb67828b3a46",
+    "xchain/m2/sdk/sdk.mjs": "4a054e5321e7632fa576a50bcfce4bb7b9365297aaf32d2c3133e0836857ccc7"
+  },
+  "preFixOpenOrder": {
+    "exit": 1,
+    "error": "AssertionError: expected rejection",
+    "accepted": 30000,
+    "highestBeforeRestore": 50000,
+    "stale": 20000
+  },
+  "after": [
+    {
+      "event": "relay",
+      "rejected": 8,
+      "rejectedSubstitute": true,
+      "sentBeforeValid": 0,
+      "originalBytesOnly": true
+    },
+    {
+      "event": "openOrder",
+      "blockedActiveRollback": true,
+      "observed": 50000,
+      "stale": 20000,
+      "intermediateRejected": 30000,
+      "staleSignatures": 0,
+      "staleSends": 0,
+      "coldRollbackDetected": false,
+      "finalHighest": 50000
+    }
+  ],
+  "watch": [
+    "test_safe_location_and_unchanged_state (xchain.review4.test_watch.WatchDiagnostics) ... ok",
+    "test_stderr_missing_or_unwritable (xchain.review4.test_watch.WatchDiagnostics) ... ok",
+    "test_unexpected_status_reports_actual_value_and_diagnostic (xchain.review4.test_watch.WatchDiagnostics) ... ok",
+    "test_unknown_stderr_rejected_without_echo (xchain.review4.test_watch.WatchDiagnostics) ... ok",
+    "Ran 4 tests in 0.002s",
+    "OK"
+  ],
+  "fieldMock": [
+    {
+      "case": "fixture-field-client",
+      "onlyLoopback": true,
+      "refusedChangedCookie": true,
+      "deniedWrongChain": true,
+      "deniedWrongGenesis": true
+    },
+    {
+      "case": "fixture-mismatch",
+      "field": "network",
+      "denied": [
+        "seller",
+        "console",
+        "relay"
+      ]
+    },
+    {
+      "case": "fixture-mismatch",
+      "field": "genesis",
+      "denied": [
+        "seller",
+        "console",
+        "relay"
+      ]
+    },
+    {
+      "case": "fixture-claim",
+      "consoleInit": true,
+      "lock": true,
+      "refundSigned": true,
+      "highest": 50000,
+      "early": true,
+      "retryIdentical": true,
+      "simulatedReceipt": true
+    },
+    {
+      "case": "fixture-refund",
+      "prematureRejected": true,
+      "submittedToFixture": true
+    },
+    {
+      "case": "rejected-ledger",
+      "mismatch": "genesis"
+    }
+  ],
+  "fieldReal": "没有数据",
+  "fastOrders": [
+    {
+      "H": 530,
+      "binarySha256": "c155d4bfed7951c7aecbff7a992635a58e754d3143f15be7f4ea38cf01d629f0",
+      "event": "identity",
+      "genesis": "071a2aca7be97cc7ac37533d3640a72d4acd9362d34a45cf5ce9a362d04b0908",
+      "network": "xchain-pq-fast-v4",
+      "peers": 0
+    },
+    {
+      "event": "preflight",
+      "existingUtxoDenied": true,
+      "expiredOrFarFutureDenied": true,
+      "oneBlockLateAccepted": true,
+      "wrongFundingAmountDenied": true
+    },
+    {
+      "count": 12,
+      "event": "locks_confirmed",
+      "height": 530,
+      "refundSavedBeforeSending": true,
+      "tenChangeInPoolAndBlock": true
+    },
+    {
+      "event": "late_confirmation",
+      "paused": true,
+      "remaining": 23
+    },
+    {
+      "confirmed": 531,
+      "event": "unsafe_control",
+      "locktime": 566,
+      "sequence": "0xffffffff"
+    },
+    {
+      "accepts": 16,
+      "changedRateRejected": true,
+      "event": "delivery",
+      "frozenRejectsNew": true,
+      "lowerOrEqualRejected": true,
+      "noBroadcast": true,
+      "openCheckoutRefused": true
+    },
+    {
+      "claimId": "60db3604bbabc10984d4a344162d875f4be23775531d22519b25a42e9070b26a",
+      "confirmed": 536,
+      "event": "concurrent_checkout",
+      "heightSent": 535,
+      "receiptChecked": true,
+      "repeatRefused": true,
+      "requests": 2,
+      "signatures": 1,
+      "winnerAmount": 6000000
+    },
+    {
+      "event": "disk_fault",
+      "localSigns": 0,
+      "returnedSignature": false,
+      "sent": false,
+      "stage": "reserve"
+    },
+    {
+      "event": "disk_fault",
+      "localSigns": 1,
+      "returnedSignature": false,
+      "sent": false,
+      "stage": "save"
+    },
+    {
+      "event": "rollback",
+      "independentGuardRetained": true,
+      "staleOrderRestored": true,
+      "staleSettlementRefused": true,
+      "unspentAtAttempt": true
+    },
+    {
+      "diagnostics": [
+        {
+          "error": "ValueError",
+          "event": "watch_error",
+          "file": "xchain/review1/orders/ledger.py",
+          "line": 186,
+          "lockId": "666c82e38dda3f911debd9fc710c5effc69998ce7b9c41b4656be19821fcd29a"
+        }
+      ],
+      "event": "watch_sample",
+      "exitCode": 0,
+      "stage": "queued",
+      "states": {
+        "25c284e991fd62e84db165d4570570a49119a7bc99db2b912243317207df87c2": "QUEUED",
+        "666c82e38dda3f911debd9fc710c5effc69998ce7b9c41b4656be19821fcd29a": "CHECK_REQUIRED"
+      },
+      "unexpectedOutput": false
+    },
+    {
+      "event": "watcher_only_restart",
+      "foundInPool": true,
+      "safeStatus": true,
+      "unsignedRecovery": true
+    },
+    {
+      "diagnostics": [
+        {
+          "error": "ValueError",
+          "event": "watch_error",
+          "file": "xchain/review1/orders/ledger.py",
+          "line": 186,
+          "lockId": "666c82e38dda3f911debd9fc710c5effc69998ce7b9c41b4656be19821fcd29a"
+        },
+        {
+          "error": "JSONDecodeError",
+          "event": "watch_error",
+          "file": "xchain/review1/orders/ledger.py",
+          "line": 233,
+          "lockId": "d9872f5226bd5d7efadad03ba4c3a5782400f881db886088813fdc379e2635f0"
+        }
+      ],
+      "event": "watch_sample",
+      "exitCode": 0,
+      "stage": "corrupt",
+      "states": {
+        "25c284e991fd62e84db165d4570570a49119a7bc99db2b912243317207df87c2": "SENT",
+        "666c82e38dda3f911debd9fc710c5effc69998ce7b9c41b4656be19821fcd29a": "CHECK_REQUIRED",
+        "d9872f5226bd5d7efadad03ba4c3a5782400f881db886088813fdc379e2635f0": "CHECK_REQUIRED"
+      },
+      "unexpectedOutput": false
+    },
+    {
+      "diagnostics": [
+        {
+          "error": "ValueError",
+          "event": "watch_error",
+          "file": "xchain/review1/orders/ledger.py",
+          "line": 186,
+          "lockId": "666c82e38dda3f911debd9fc710c5effc69998ce7b9c41b4656be19821fcd29a"
+        },
+        {
+          "error": "FileNotFoundError",
+          "event": "watch_error",
+          "file": "xchain/review1/orders/ledger.py",
+          "line": 27,
+          "lockId": "fb0c8b5ae8db4c3ff23b44c18ca31a67d994d9e47f17833ce4c59c534b7a039d"
+        }
+      ],
+      "event": "watch_sample",
+      "exitCode": 0,
+      "stage": "missing",
+      "states": {
+        "25c284e991fd62e84db165d4570570a49119a7bc99db2b912243317207df87c2": "QUEUED",
+        "666c82e38dda3f911debd9fc710c5effc69998ce7b9c41b4656be19821fcd29a": "CHECK_REQUIRED",
+        "fb0c8b5ae8db4c3ff23b44c18ca31a67d994d9e47f17833ce4c59c534b7a039d": "CHECK_REQUIRED"
+      },
+      "unexpectedOutput": false
+    },
+    {
+      "corrupt": "CHECK_REQUIRED",
+      "event": "isolation",
+      "missing": "CHECK_REQUIRED",
+      "unrelatedOrderTracked": true
+    },
+    {
+      "diagnostics": [
+        {
+          "error": "ValueError",
+          "event": "watch_error",
+          "file": "xchain/review1/orders/ledger.py",
+          "line": 186,
+          "lockId": "666c82e38dda3f911debd9fc710c5effc69998ce7b9c41b4656be19821fcd29a"
+        }
+      ],
+      "event": "watch_sample",
+      "exitCode": 0,
+      "stage": "confirmed",
+      "states": {
+        "25c284e991fd62e84db165d4570570a49119a7bc99db2b912243317207df87c2": "PAID",
+        "666c82e38dda3f911debd9fc710c5effc69998ce7b9c41b4656be19821fcd29a": "CHECK_REQUIRED"
+      },
+      "unexpectedOutput": false
+    },
+    {
+      "attempts": 2,
+      "claimId": "5d05dc10c2f32f95f8d0cc982b9c6a4abebcdcebdfd2e8b3d38b587796b954b5",
+      "confirmed": 538,
+      "emptyPool": true,
+      "event": "node_and_watcher_restart",
+      "keylessWatcher": true,
+      "sameWire": true,
+      "wireSha256": "e308acec0e1913165c1e42c15283b81eafb1be7034140fe231916b2d782f9410"
+    },
+    {
+      "confirmed": 561,
+      "deadline": 561,
+      "event": "auto",
+      "lockedState": "UNLOCK_REQUIRED",
+      "sent": 560
+    },
+    {
+      "confirmed": 563,
+      "deadlineMissed": true,
+      "event": "seller_offline",
+      "lastSeen": 535,
+      "recovered": 562,
+      "warning": "已到领款截止高度，尚未确认，可能与退款竞争。提前发出不等于保证到账"
+    },
+    {
+      "case": "early",
+      "event": "early_block_rejected",
+      "reason": "bad-txns-nonfinal",
+      "target": 566
+    },
+    {
+      "case": "late",
+      "event": "early_block_rejected",
+      "reason": "bad-txns-nonfinal",
+      "target": 567
+    },
+    {
+      "attempts": 2,
+      "confirmed": 567,
+      "event": "race",
+      "outcome": "曾经已退款，停止重发领钱单。提前发出不等于保证到账",
+      "refundFirstAfterRestart": true,
+      "result": "REFUNDED",
+      "retry": "RETRY",
+      "sellerQueuedBeforeRestart": true,
+      "warning": "已到领款截止高度，尚未确认，可能与退款竞争。提前发出不等于保证到账"
+    },
+    {
+      "event": "refund_confirmed",
+      "height": 567,
+      "locktime": 566,
+      "verified": true
+    },
+    {
+      "event": "refund_confirmed",
+      "height": 568,
+      "locktime": 567,
+      "verified": true
+    },
+    {
+      "event": "complete",
+      "keysInMemoryOnly": true,
+      "passed": true,
+      "stopped": true
+    }
+  ],
+  "checkoutReceipt": [
+    {
+      "event": "init",
+      "identitiesDistinct": true,
+      "internalPathRejected": true,
+      "legacyRejected": true,
+      "overwriteRejected": true,
+      "private": true,
+      "symlinkRejected": true,
+      "zero": true
+    },
+    {
+      "binarySha256": "c155d4bfed7951c7aecbff7a992635a58e754d3143f15be7f4ea38cf01d629f0",
+      "event": "4.1",
+      "highest": 50000,
+      "isolatedPeers": 0,
+      "receiptBeforeSignature": true,
+      "restart": "QUEUED",
+      "signed": 1
+    },
+    {
+      "event": "4.2",
+      "signatures": 0,
+      "staleRowAndHeadRejected": true,
+      "staleRowRejected": true
+    },
+    {
+      "automaticCheckoutBlocked": true,
+      "event": "4.3",
+      "newerReceiptRejected": true,
+      "restartRefused": true,
+      "restoredWholeLedger": true,
+      "runningWriterRefused": true,
+      "signatures": 0,
+      "watcherStopped": true
+    },
+    {
+      "bothRolledBackDetected": false,
+      "checkOnly": true,
+      "event": "4.5",
+      "oldAmountVisible": 20000,
+      "signatures": 0
+    },
+    {
+      "absentRejected": true,
+      "alteredRejected": true,
+      "changedDuringCheckoutRejected": true,
+      "event": "4.4",
+      "oldRejected": true,
+      "omittedRejected": true,
+      "signatures": 0
+    },
+    {
+      "earlierStampDamageRejected": true,
+      "event": "chain",
+      "reservations": 2,
+      "restart": "QUEUED"
+    },
+    {
+      "event": "interrupted",
+      "fault": "receipt replace",
+      "newBroadcasts": 0,
+      "restartRefused": true,
+      "retryRefused": true,
+      "sealRetained": true,
+      "signatures": 0
+    },
+    {
+      "checksPassed": true,
+      "event": "complete",
+      "keysInMemoryOnly": true,
+      "stopped": true
+    }
+  ],
+  "history": [
+    {
+      "binarySha256": "c155d4bfed7951c7aecbff7a992635a58e754d3143f15be7f4ea38cf01d629f0",
+      "event": "environment",
+      "network": "xchain-pq-fast-v4",
+      "peers": 0
+    },
+    {
+      "allowedHeights": 9,
+      "candidate": 508,
+      "event": "window",
+      "firstPayment": 513,
+      "pause": 30,
+      "refund": 551,
+      "relaySent": true,
+      "sellerSigned": true
+    },
+    {
+      "allowedHeights": 8,
+      "candidate": 509,
+      "event": "window",
+      "firstPayment": 514,
+      "pause": 30,
+      "refund": 551,
+      "relaySent": true,
+      "sellerSigned": true
+    },
+    {
+      "allowedHeights": 7,
+      "candidate": 510,
+      "event": "window",
+      "firstPayment": 515,
+      "pause": 30,
+      "refund": 551,
+      "relaySent": true,
+      "sellerSigned": true
+    },
+    {
+      "allowedHeights": 6,
+      "candidate": 511,
+      "event": "window",
+      "firstPayment": 516,
+      "pause": 30,
+      "refund": 551,
+      "relaySent": true,
+      "sellerSigned": true
+    },
+    {
+      "allowedHeights": 5,
+      "candidate": 512,
+      "event": "window",
+      "firstPayment": 517,
+      "pause": 30,
+      "refund": 551,
+      "relaySent": true,
+      "sellerSigned": true
+    },
+    {
+      "allowedHeights": 4,
+      "candidate": 513,
+      "event": "window",
+      "firstPayment": 518,
+      "pause": 30,
+      "refund": 551,
+      "relaySent": true,
+      "sellerSigned": true
+    },
+    {
+      "acceptedAt": 513,
+      "confirmations": 6,
+      "event": "firstPayment",
+      "lockHeight": 508
+    },
+    {
+      "allowedHeights": 3,
+      "candidate": 514,
+      "event": "window",
+      "firstPayment": 519,
+      "pause": 30,
+      "refund": 551,
+      "relaySent": true,
+      "sellerSigned": true
+    },
+    {
+      "acceptedAt": 514,
+      "confirmations": 6,
+      "event": "firstPayment",
+      "lockHeight": 509
+    },
+    {
+      "allowedHeights": 2,
+      "candidate": 515,
+      "event": "window",
+      "firstPayment": 520,
+      "pause": 30,
+      "refund": 551,
+      "relaySent": true,
+      "sellerSigned": true
+    },
+    {
+      "acceptedAt": 515,
+      "confirmations": 6,
+      "event": "firstPayment",
+      "lockHeight": 510
+    },
+    {
+      "allowedHeights": 1,
+      "candidate": 516,
+      "event": "window",
+      "firstPayment": 521,
+      "pause": 30,
+      "refund": 551,
+      "relaySent": true,
+      "sellerSigned": true
+    },
+    {
+      "acceptedAt": 516,
+      "confirmations": 6,
+      "event": "firstPayment",
+      "lockHeight": 511
+    },
+    {
+      "allowedHeights": 0,
+      "candidate": 517,
+      "event": "window",
+      "firstPayment": 522,
+      "pause": 30,
+      "refund": 551,
+      "relaySent": false,
+      "sellerSigned": false
+    },
+    {
+      "acceptedAt": 517,
+      "confirmations": 6,
+      "event": "firstPayment",
+      "lockHeight": 512
+    },
+    {
+      "allowedHeights": 0,
+      "candidate": 518,
+      "event": "window",
+      "firstPayment": 523,
+      "pause": 30,
+      "refund": 551,
+      "relaySent": false,
+      "sellerSigned": false
+    },
+    {
+      "acceptedAt": 518,
+      "confirmations": 6,
+      "event": "firstPayment",
+      "lockHeight": 513
+    },
+    {
+      "allowedHeights": 0,
+      "candidate": 519,
+      "event": "window",
+      "firstPayment": 524,
+      "pause": 30,
+      "refund": 551,
+      "relaySent": false,
+      "sellerSigned": false
+    },
+    {
+      "acceptedAt": 519,
+      "confirmations": 6,
+      "event": "firstPayment",
+      "lockHeight": 514
+    },
+    {
+      "allowedHeights": 0,
+      "candidate": 520,
+      "event": "window",
+      "firstPayment": 525,
+      "pause": 30,
+      "refund": 551,
+      "relaySent": false,
+      "sellerSigned": false
+    },
+    {
+      "acceptedAt": 520,
+      "confirmations": 6,
+      "event": "firstPayment",
+      "lockHeight": 515
+    },
+    {
+      "allowedHeights": 0,
+      "candidate": 521,
+      "event": "window",
+      "firstPayment": 526,
+      "pause": 30,
+      "refund": 551,
+      "relaySent": false,
+      "sellerSigned": false
+    },
+    {
+      "acceptedAt": 521,
+      "confirmations": 6,
+      "event": "firstPayment",
+      "lockHeight": 516
+    },
+    {
+      "allowedHeights": 0,
+      "candidate": 522,
+      "event": "window",
+      "firstPayment": 527,
+      "pause": 30,
+      "refund": 551,
+      "relaySent": false,
+      "sellerSigned": false
+    },
+    {
+      "changedRejected": true,
+      "event": "fixedPause",
+      "latePaymentRejected": true,
+      "latestAccepted": 521,
+      "order": 30,
+      "refusedAt": 522,
+      "startup": 20
+    },
+    {
+      "event": "lateRefund",
+      "lockHeight": 517,
+      "noClaim": true,
+      "originalLockId": "eec3feb8662d38a7c57064300532d579a7d5cfbe279fd785f8f3fd389e9cef0a",
+      "prematureRejected": true,
+      "refundHeight": 551,
+      "submittedAtTip": 515,
+      "unchanged": true
+    },
+    {
+      "event": "confirmed",
+      "settlement": {
+        "block": "05c139fe1353d6932f2b38c2b89d8808409547e412b688bcd4350af6f0eb8e49",
+        "height": 523,
+        "txid": "c841fc971a74e2e54244457d0c52476f954ef80c9138ca641b0cb4c72d3744f1"
+      },
+      "spentAgain": false,
+      "state": "PAID"
+    },
+    {
+      "event": "confirmed",
+      "settlement": {
+        "block": "161686dbd74e6c0513455d1a6f56688c26833f2c99009f8565adb6323ed241d4",
+        "height": 551,
+        "txid": "0544669253222bef6da57a4cae2cec429f3766a29b51401b0236c9f15fee5de7"
+      },
+      "spentAgain": false,
+      "state": "REFUNDED"
+    },
+    {
+      "elapsed": 127,
+      "event": "history",
+      "persisted": true,
+      "spentAgain": true,
+      "state": "PAID"
+    },
+    {
+      "elapsed": 128,
+      "event": "history",
+      "persisted": true,
+      "spentAgain": true,
+      "state": "PAID"
+    },
+    {
+      "elapsed": 129,
+      "event": "history",
+      "persisted": true,
+      "spentAgain": true,
+      "state": "PAID"
+    },
+    {
+      "elapsed": 127,
+      "event": "history",
+      "persisted": true,
+      "spentAgain": true,
+      "state": "REFUNDED"
+    },
+    {
+      "elapsed": 128,
+      "event": "history",
+      "persisted": true,
+      "spentAgain": true,
+      "state": "REFUNDED"
+    },
+    {
+      "elapsed": 129,
+      "event": "history",
+      "persisted": true,
+      "spentAgain": true,
+      "state": "REFUNDED"
+    },
+    {
+      "elapsed": 129,
+      "event": "missedRefund",
+      "noAnchor": true,
+      "noClaim": true,
+      "recovered": true
+    },
+    {
+      "event": "reorg",
+      "height": 551,
+      "newBroadcasts": 0,
+      "persisted": "CHECK_REQUIRED",
+      "removed": "REFUNDED",
+      "replaced": true,
+      "signed": 0,
+      "withdrawn": true
+    },
+    {
+      "event": "reorg",
+      "height": 523,
+      "newBroadcasts": 0,
+      "persisted": "CHECK_REQUIRED",
+      "removed": "PAID",
+      "replaced": true,
+      "signed": 0,
+      "withdrawn": true
+    },
+    {
+      "event": "complete",
+      "keysInMemoryOnly": true,
+      "passed": true,
+      "stopped": true
+    }
+  ]
+}

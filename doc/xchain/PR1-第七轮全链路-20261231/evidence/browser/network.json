@@ -1,0 +1,29 @@
+{
+  "passed": true,
+  "rejectedBuilds": {
+    "m2": [
+      "missing",
+      "empty",
+      "short",
+      "uppercase",
+      "zero",
+      "high",
+      "newline",
+      "wrong-network",
+      "load",
+      "mixed"
+    ],
+    "m4": [
+      "missing",
+      "empty",
+      "short",
+      "uppercase",
+      "zero",
+      "high",
+      "newline",
+      "wrong-network",
+      "load",
+      "mixed"
+    ]
+  }
+}
