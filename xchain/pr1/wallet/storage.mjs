@@ -63,10 +63,12 @@ export async function downloadBackup(rpc,local) {
   return {archive,receipt,stamp,withheld:!!first.token || !!first.withheld}
 }
 
-export async function append(checkpoint,bank,header,item) {
+export async function append(checkpoint,bank,header,item,committingPair=false) {
   validate({...header,bank})
   // One storage mutation commits the encrypted entry and the updated proof.
-  await checkpoint.commit(header,item,{vault:{...header,bank},[slot(bank,header.count-1)]:item})
+  const mutation={vault:{...header,bank},[slot(bank,header.count-1)]:item}
+  if(committingPair)mutation.pairIntent=null
+  await checkpoint.commit(header,item,mutation)
 }
 
 // Stage under a unique bank. Only a fully verified import can become active.

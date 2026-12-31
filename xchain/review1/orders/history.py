@@ -24,10 +24,11 @@ def _ids(rpc, height, block):
 
 
 def _unspent(rpc, txid, packet, tip, block):
-    coin = rpc('gettxout', txid, 0, False)
+    index = 1 if packet['plan'].get('kind') == 'proportional' else 0
+    coin = rpc('gettxout', txid, index, False)
     if coin is None:
         return None
-    out = packet['plan']['outputs'][0]
+    out = packet['plan']['outputs'][index]
     require(coin['bestblock'] == block, '链头变化，请重新核账')
     _check(0 < coin['confirmations'] <= tip and not coin['coinbase']
            and coin['scriptPubKey']['hex'] == sdk.lock_hex(out['address'])
@@ -55,8 +56,9 @@ def observe(rpc, row, tip, block):
     """Called only after the source is absent from the confirmed UTXO set."""
     p = row['progress']
     known = p.get('settlement')
+    claim_result = 'SPLIT' if row.get('split') else 'PAID'
     packets = {row[key]['transaction']['txid']: (state, row[key])
-               for key, state in [('refund', 'REFUNDED'), ('claim', 'PAID')] if row[key]}
+               for key, state in [('refund', 'REFUNDED'), ('claim', claim_result)] if row[key]}
     first = row['refund']['plan']['locktime'] + 1
     if row['claim']:
         first = row['anchor']['height']
@@ -85,7 +87,7 @@ def observe(rpc, row, tip, block):
     outcome, packet = packets[txid]
     _check(height >= first and (outcome != 'REFUNDED' or height > packet['plan']['locktime']))
     if not known:
-        if p['state'] in ('PAID', 'REFUNDED'):
+        if p['state'] in ('PAID', 'SPLIT', 'REFUNDED'):
             _check(p['state'] == outcome)
         # Bind the first observation to the signed bytes and to the actual active block.
         _check(packet['plan']['source'] == row['refund']['plan']['source']

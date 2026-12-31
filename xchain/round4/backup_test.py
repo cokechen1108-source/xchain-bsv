@@ -37,7 +37,7 @@ class RewardBackup(unittest.TestCase):
             cls.source = dict(txid='a'*64, vout=0, value=1_000_000_000, address=cls.address)
             with patch.object(wallet, 'funding', return_value=cls.source), patch('builtins.input', return_value='PAY'):
                 wallet.pay(cls.fake_rpc, cls.folder, 5, cls.to, 1_000_000, 1000, cls.root/'receipt')
-            wallet.export_full(cls.folder, cls.exported)
+            _, cls.fingerprint = wallet.export_full(cls.folder, cls.exported)
 
     @classmethod
     def fake_rpc(cls, method, raw):
@@ -72,6 +72,10 @@ class RewardBackup(unittest.TestCase):
         restored = self.root/'restored'
         with patch.object(wallet, 'getpass', return_value=self.password), redirect_stdout(io.StringIO()):
             wallet.restore_full(restored, self.exported)
+            with self.assertRaisesRegex(ValueError, '只读'):
+                wallet.open_vault(restored)
+            with patch('builtins.input', side_effect=['1',self.fingerprint,'LATEST']):
+                wallet.confirm_latest(restored)
             with closing(wallet.open_vault(restored)) as owner:
                 self.assertTrue(owner.address == self.address)
             state = wallet.load(restored, self.password)

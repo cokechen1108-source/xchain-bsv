@@ -2,7 +2,7 @@
 import { ml_dsa44 as ml } from '@noble/post-quantum/ml-dsa.js'
 import { sha256 } from '@noble/hashes/sha2.js'
 import { bytesToHex as hex, hexToBytes, concatBytes as join } from '@noble/hashes/utils.js'
-import { genesis, network, publicAddress, lockHex, members } from '../m2/sdk/sdk.mjs'
+import { genesis, network, publicAddress, lockHex, members, feeForBytes } from '../m2/sdk/sdk.mjs'
 
 const octets = Uint8Array.of.bind(Uint8Array)
 const utf = text => new TextEncoder().encode(text)
@@ -172,7 +172,6 @@ export function decodeRecord(source, script) {
 
 // One input, one positive change output to its owner, one zero-valued record.
 function layout(source, envelope, rate, wireVersion = 1) {
-  integer(rate, 100000000)
   const prev = outpoint(source)
   const record = memo(envelope)
   const lock = variable(hexToBytes(lockHex(source.address)))
@@ -181,8 +180,9 @@ function layout(source, envelope, rate, wireVersion = 1) {
   const encode = (unlock, pay) => join(version, octets(1), prev, variable(unlock),
     seq, octets(2), pay, locktime)
   const bytes = encode(new Uint8Array(3740), outputs(0)).length
-  const fee = Math.ceil(bytes * rate / 1000)
+  const fee = feeForBytes(bytes, rate)
   check(source.value > fee, '没有足够余额用于手续费和找零')
+  if (wireVersion === 1) check(source.value - fee >= 10, 'DUST')
   const pay = outputs(source.value - fee)
   const digest = twice(join(version, twice(prev), twice(seq), prev, lock, u64(source.value),
     seq, twice(pay), locktime, u32(0x41)))
@@ -193,7 +193,6 @@ function layout(source, envelope, rate, wireVersion = 1) {
 export function quote(source, record, rate) {
   const auth = { publicKey: '00'.repeat(1312), signature: '00'.repeat(2420) }
   const { bytes, fee } = layout(source, { auth, ...unsigned(record) }, rate)
-  check(source.value - fee >= 10, 'DUST')
   return { bytes, fee, rate, change: source.value - fee }
 }
 export function buildRecord(wallet, source, record, rate) {
@@ -229,7 +228,7 @@ export async function publish(rpc, wallet, source, record, rate) {
   const input = { ...source }
   const { namespace, type, ref, content } = unsigned(record)
   check(secrets.has(wallet) && wallet.address === input.address, '需要本次测试钱包的单签来源')
-  integer(rate, 100000000)
+  quote(input, { namespace, type, ref, content }, rate)
   check((await rpc('getblockchaininfo')).chain === network &&
     await rpc('getblockhash', 0) === genesis, '仅允许本机隔离链')
   const utxo = await rpc('gettxout', input.txid, input.vout, true)

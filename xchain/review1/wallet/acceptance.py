@@ -63,7 +63,7 @@ def count(p):
     return p.evaluate("async()=> (await chrome.storage.local.get('vault')).vault.count")
 
 
-def receipt(a):
+def receipt(a, *, legacy=False):
     with a.page.expect_download() as item:
         a.page.click('#backup')
     check(item.value.suggested_filename == 'xchain-pq-backup.json', 'neutral filename')
@@ -72,7 +72,9 @@ def receipt(a):
     rows = json.loads(archive)
     head = (rows['records'] or [rows['seed']])[-1]
     check(proof['serial'] == str(rows['count']) and
-          proof['fingerprint'] == sha256(head.encode()).hexdigest(), 'separate full receipt')
+          re.fullmatch('[0-9a-f]{64}', proof['fingerprint']) and
+          (proof['fingerprint'] == sha256(head.encode()).hexdigest()) == legacy,
+          'separate full receipt')
     return archive, proof
 
 
@@ -97,6 +99,10 @@ def check_recovery(browser, root, ext, pwd, archive, proof):
         p.click('#enable')
         check(p.is_hidden('#payments') and
               not message(p,'confirmLatest',serial=proof['serial'],acknowledged=True)['ok'], 'no fingerprint')
+        rows = json.loads(archive)
+        computed = sha256((rows['records'] or [rows['seed']])[-1].encode()).hexdigest()
+        check(message(p,'confirmLatest',serial=proof['serial'],fingerprint=computed,
+                      acknowledged=True).get('code') == 'UNVERIFIED', 'self-derived receipt')
         wrong = ('0' if proof['fingerprint'][0] != '0' else '1') + proof['fingerprint'][1:]
         p.fill('#fingerprint', wrong)
         p.click('#enable')

@@ -77,6 +77,7 @@ def acceptance(path, binary, buyer, owner):
 
         accept(first, 20_000)
         # All files of this tiny, disposable, pre-checkout ledger. No wallet or node data.
+        snapshot_receipt = external.read_bytes()
         snapshot = {p.relative_to(root): p.read_bytes() for p in root.rglob('*') if p.is_file()}
         for source in sources:
             accept(source, 50_000)
@@ -93,9 +94,9 @@ def acceptance(path, binary, buyer, owner):
         with patch.object(sdk, 'sign_plan', side_effect=before_sign) as signing:
             result = service.checkout(first)
             assert signing.call_count == 1 and result['highest'] == 50_000 and result['state'] == 'SENT'
-        latest = external.read_bytes()
         assert external.stat().st_mode & 0o777 == 0o600
         assert restart().tick(first)['state'] == 'QUEUED'
+        latest = external.read_bytes()
         assert rpc('gettxout', first['txid'], 0, False)
         log('4.1', receiptBeforeSignature=True, signed=1, highest=50_000, restart='QUEUED',
             isolatedPeers=rpc('getconnectioncount'), binarySha256=sha256(binary.read_bytes()).hexdigest())
@@ -129,6 +130,8 @@ def acceptance(path, binary, buyer, owner):
 
             # Deliberately demonstrate the limit without signing again.
             external.write_bytes(initial)
+            refused(restart)  # Even an unsealed 20k bid cannot use a blank ledger receipt.
+            external.write_bytes(snapshot_receipt)
             old = restart().status(first)
             assert old['phase'] == 'OPEN' and old['highest'] == 20_000
             log('4.5', bothRolledBackDetected=False, oldAmountVisible=old['highest'],
@@ -171,6 +174,7 @@ def acceptance(path, binary, buyer, owner):
         refused(restart)
         seal.write_bytes(first_blob)
         assert restart().tick(second)['state'] == 'QUEUED'
+        current = external.read_bytes()
         log('chain', reservations=2, earlierStampDamageRejected=True, restart='QUEUED')
 
         with patch.object(sdk, 'sign_plan', wraps=original_sign) as signing, \

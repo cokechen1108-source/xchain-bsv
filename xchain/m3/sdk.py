@@ -25,7 +25,6 @@ def verify_record(source, envelope):
 def _format(source, script, rate, *, wire_version=1):
     """Return the exact preimage and wire slices for one single-key change output and one memo."""
     require(len(pq._input(source)) == 1, 'single-key source required')
-    pq._number(rate, 100_000_000)
     lock = pq._var(bytes.fromhex(pq.lock_hex(source['address'])))
     prev = bytes.fromhex(source['txid'])[::-1] + pq._u32(source['vout'])
     version, sequence, locktime = pq._u32(wire_version), b'\xff'*4, bytes(4)
@@ -34,9 +33,11 @@ def _format(source, script, rate, *, wire_version=1):
     # the 3740-byte tagged ML-DSA-44 unlock.
     prefix = version + b'\x01' + prev
     size = len(prefix) + 3 + 3740 + 4 + 1 + 8 + len(lock) + len(payload) + 4
-    fee = (size*rate+999)//1000
+    fee = pq._fee(size, rate)
     change = source['value']-fee
     require(change > 0, 'insufficient fee balance')
+    if wire_version == 1:
+        pq._output_value(change)
     outputs = struct.pack('<Q', change) + lock + payload
     suffix = sequence + b'\x02' + outputs + locktime
     digest = pq._double(version + pq._double(prev) + pq._double(sequence) + prev +
@@ -50,7 +51,6 @@ def quote_record(source, record, rate):
     # Construct a sizing envelope only, never exposed as a signed record.
     envelope = dict(_unsigned(record), auth={'publicKey': '00'*1312, 'signature': '00'*2420})
     _, _, _, size, fee = _format(source, encode_script(envelope), rate)
-    require(source['value']-fee >= 10, 'DUST')
     return dict(bytes=size, fee=fee, rate=rate, change=source['value']-fee)
 
 

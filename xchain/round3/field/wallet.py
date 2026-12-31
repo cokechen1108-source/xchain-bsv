@@ -73,13 +73,15 @@ def export_full(folder, path):
         with closing(sdk.restore_wallet(state['seed'], password)) as owner, \
              history.locked_history(owner,state) as (confirmed,_):
             check(confirmed, history.UNKNOWN)
-            save(path, backup.seal(state, password, 'export', initial=not state['records']))
-            check(backup.read(path, password, 'export') == state, '完整备份复验失败')
-            count, head = history.receipt(state)
+            exported, fingerprint = history.export_receipt(state)
+            save(path, backup.seal(exported, password, 'export', initial=not state['records']))
+            check(backup.read(path, password, 'export') == exported, '完整备份复验失败')
+            count = len(state['records'])
             if count == 0:
                 print('已认证零条签字记录。请独立保存地址，在另一台机器只读核对，切勿启用第二份签字副本。')
-            print('完整备份已复验，最新签字序号', count, '历史指纹', head)
-            print('请独立留存本回执并作废旧备份，不得从待恢复文件反推序号。')
+            print('完整备份已复验，最新签字序号', count, '历史指纹', fingerprint)
+            print('请独立留存本次回执。每次导出的指纹不同，不能用其他副本的回执恢复。')
+            return count, fingerprint
 
 
 def restore_full(folder, path):
@@ -93,6 +95,7 @@ def restore_full(folder, path):
             return sdk.read_legacy_address(address) if address.startswith('xcpq1:') else address
         check(all(owner_of(row) == owner.address
                   for row in state['records'].values()), '记录不属于该钱包')
+        state['unverifiedRestore'] = True
         if not state['records']:
             state['unverifiedInitial'] = True
         folder.mkdir(mode=0o700)
@@ -106,11 +109,9 @@ def restore_full(folder, path):
             if not confirmed:
                 write('readonly')
             if state.get('unverifiedInitial'):
-                confirmed = False
                 print('零条记录的恢复副本只读。核对双方地址、最新独立回执并停用原签字副本后方可确认。')
-            if not confirmed:
-                print(history.UNKNOWN)
-        print('已恢复签字记录数', len(state['records']), '可签字' if confirmed else '只读')
+            print(history.UNKNOWN)
+        print('已恢复签字记录数', len(state['records']), '只读')
         print(owner.address)
 
 
@@ -125,7 +126,9 @@ def confirm_latest(folder):
                 check(input('请从独立记录输入本钱包的完整收款地址 ') == owner.address,
                       '地址核对不符，保持只读。')
             history.confirm(state, write)
-            if state.pop('unverifiedInitial', False):
+            if state.pop('unverifiedRestore', False):
+                state.pop('unverifiedInitial', None)
+                state.pop('receiptCheck')
                 temp = folder/('pending-' + secrets.token_hex(16))
                 save(temp, backup.seal(state, password, 'local'))
                 os.replace(temp, folder/'encrypted.json')

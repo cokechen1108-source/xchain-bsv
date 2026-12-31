@@ -5,9 +5,10 @@ import {fileURLToPath} from 'node:url'
 import {readFileSync, writeFileSync, mkdirSync, copyFileSync} from 'node:fs'
 
 const src = dirname(fileURLToPath(import.meta.url))
-import {buildNetwork} from '../../m2/wallet/build-network.mjs'
+import {buildNetwork,minimumRate} from '../../m2/wallet/build-network.mjs'
 const [modules, destination, ...args] = process.argv.slice(2)
 const {pin,label} = buildNetwork(args)
+const floor = minimumRate()
 if (!modules || !destination) throw Error('node build.mjs NODE_MODULES NEW_OUTPUT_DIRECTORY')
 const root = resolve(modules), outdir = resolve(destination)
 for (const [name, version] of Object.entries({
@@ -29,12 +30,12 @@ const manifest = {
 writeFileSync(join(outdir, 'manifest.json'), JSON.stringify(manifest,null,2))
 for (const file of ['popup.html','wallet.html','style.css']) {
   const page=readFileSync(join(src,file),'utf8')
-  writeFileSync(join(outdir,file),page.replace('本机测试链',label))
+  writeFileSync(join(outdir,file),page.replace('本机测试链',label).replace('MINIMUM_RATE',floor))
 }
 for (const pkg of ['post-quantum','hashes'])
   copyFileSync(join(root,'@noble',pkg,'LICENSE'),join(outdir,'LICENSE-noble-'+pkg+'.txt'))
 await createRequire(import.meta.url)(join(root,'esbuild')).build({
   entryPoints:['worker','wallet','popup'].map(n => join(src,n+'.mjs')),
   nodePaths:[root], outdir, bundle:true, platform:'browser', format:'esm', target:'chrome120',
-  minifyWhitespace:true, legalComments:'inline', define:{XCHAIN_FIELD_PIN:pin,ORIGINS:JSON.stringify(origins)}
+  minifyWhitespace:true, legalComments:'inline', define:{WALLET_MIN_RATE:floor,XCHAIN_FIELD_PIN:pin,ORIGINS:JSON.stringify(origins)}
 })

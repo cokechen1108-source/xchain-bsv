@@ -94,7 +94,7 @@ def watch_result(result, stage, expected, faults):
     log('watch_sample', stage=stage, states={
         key: value if value in ('WAIT_LOCK', 'READY', 'PAUSED', 'SENT', 'QUEUED', 'RETRY',
                                 'UNLOCK_REQUIRED', 'CHECK_REQUIRED', 'SPENT_UNKNOWN', 'PAID',
-                                'REFUNDED') else 'MISSING_OR_INVALID' for key, value in observed.items()
+                                'REFUNDED', 'REFUND_ONLY', 'SPLIT') else 'MISSING_OR_INVALID' for key, value in observed.items()
     }, diagnostics=diagnostics, unexpectedOutput=invalid, exitCode=result.returncode)
     assert not invalid and result.returncode == 0 and len(records) == len(CASES), stage
     assert states == expected, stage
@@ -329,20 +329,26 @@ def exercise(binary, path, buyer, seller):
         assert locked['state'] == 'UNLOCK_REQUIRED'
         auto = safe(backend.tick(sources['automatic']))
         assert auto['state'] == 'SENT' and auto['tip'] == H+30
+        race = safe(backend.tick(sources['race']))
+        assert race['state'] == 'SENT' and not race['missed']
+        assert race['claimId'] in rpc('getrawmempool')
         lab.mine(rpc, lock, [bytes.fromhex(rpc('getrawtransaction', auto['claimId'], False))])
         assert safe(backend.tick(sources['automatic']))['state'] == 'PAID'
         log('auto', sent=auto['tip'], deadline=auto['deadline'], confirmed=rpc('getblockcount'),
             lockedState=locked['state'])
-        advance(rpc, H+32, lock)
-        offline = safe(Seller(root, seller, rpc, receipt=external).tick(sources['offline']))
-        assert offline['state'] == 'SENT' and offline['missed'] and offline['notice'] == WARNING
-        lab.mine(rpc, lock, [bytes.fromhex(rpc('getrawtransaction', offline['claimId'], False))])
-        assert backend.tick(sources['offline'])['state'] == 'PAID'
-        log('seller_offline', lastSeen=H+5, recovered=offline['tip'], confirmed=rpc('getblockcount'),
+        # The old implementation signed after the deadline. Keep the competing
+        # transaction genuinely live by signing it just before the deadline instead.
+        with patch.object(sdk, 'sign_plan', wraps=sdk.sign_plan) as signing:
+            offline = safe(Seller(root, seller, rpc, receipt=external).tick(sources['offline']))
+            assert offline['state'] == 'REFUND_ONLY' and offline['missed'] and offline['notice'] == WARNING
+            assert offline['tip'] == offline['deadline'] and offline['claimId'] is None
+            denied(backend.freeze, sources['offline'])
+            denied(backend.checkout, sources['offline'])
+            advance(rpc, H+32, lock)
+            assert backend.tick(sources['offline'])['state'] == 'REFUND_ONLY'
+            assert not signing.called
+        log('seller_offline', lastSeen=H+5, recovered=offline['tip'], signatures=0,
             deadlineMissed=True, warning=offline['notice'])
-        race = safe(backend.tick(sources['race']))
-        assert race['state'] == 'SENT' and race['missed']
-        assert race['claimId'] in rpc('getrawmempool')
     with isolated(binary, data) as (rpc, port):
         assert not rpc('getrawmempool')
         backend = Seller(root, seller.address, rpc, receipt=external)
@@ -362,11 +368,11 @@ def exercise(binary, path, buyer, seller):
                 assert rpc('sendrawtransaction', refund['hex']) == refund['txid']
                 assert refund['txid'] in rpc('getrawmempool')
                 conflict = safe(backend.tick(sources['race']))
-                assert conflict['state'] == 'RETRY' and conflict['missed'] and conflict['attempts'] == 2
+                assert conflict['state'] == 'REFUND_ONLY' and conflict['missed'] and conflict['attempts'] == 1
             else:
                 lab.mine(rpc, lock, [bytes.fromhex(refunds['early']['hex']), bytes.fromhex(refund['hex'])])
                 after = safe(backend.tick(sources['race']))
-                assert after['state'] == 'REFUNDED' and after['attempts'] == 2
+                assert after['state'] == 'REFUNDED' and after['attempts'] == 1
                 check_receipt(rpc, refund['txid'], buyer.address, VALUE-7579)
                 assert not rpc('gettxout', race['claimId'], 0, False)
                 log('race', sellerQueuedBeforeRestart=True, refundFirstAfterRestart=True,

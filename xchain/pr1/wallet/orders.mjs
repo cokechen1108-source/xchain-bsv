@@ -1,6 +1,6 @@
-// Only the local wallet page can initiate these operations. A website never
-// receives the parent transaction, its unlocking script, or its signature.
-import {payment, jointAddress, refund, refundWindow, quote, combine, cumulative, cumulativeQuote,
+// A web caller receives only the refund offer until both signatures are
+// verified, the complete refund is durable and release is explicitly approved.
+import {payment, jointAddress, refund, refundWindow, quote, combine, cumulative, cumulativeQuote, proportional,
         signPlan, verifyTransaction, verifyShare} from '../../m2/sdk/sdk.mjs'
 import {verifyNode} from './journal.mjs'
 
@@ -51,13 +51,23 @@ export function orderDetails(base,r,journal) {
       refundFee:quote(preview).fee,earliest:window.earliest}
   }
   const {parent,sealed,amount:prior}=journal.order(source)
+  need(!parent?.result.withheld,'INCOMPLETE')
   need(sealed && parent.details.address===address && parent.details.seller===seller &&
-    parent.details.plan.rate===rate &&
+    (base.origin==='钱包内操作' || parent.origin===base.origin) &&
     sealed.source.value===source.value && sealed.source.address===source.address)
+  need(!journal.order(source).closed,'SETTLED')
+  const earliest=parent.result.refundPlan.locktime+1
+  if (op==='proportional') {
+    const plan=proportional(source,address,r.sellerBps,rate)
+    need(!journal.saved(source,'p'+r.sellerBps+'-'+rate),'ALREADY_SIGNED')
+    return {...base,plan,seller,prior,earliest,quote:quote(plan)}
+  }
+  need(op==='cumulative' && (rate===parent.details.plan.rate ||
+    r.previousRate===parent.details.plan.rate))
   const range=cumulativeQuote(source.value,rate)
   checkAmount(amount,prior,range)
   const plan=cumulative(source,seller,amount,rate)
-  return {...base,plan,seller,prior,range,quote:quote(plan),earliest:parent.result.refundPlan.locktime+1}
+  return {...base,plan,seller,prior,range,quote:quote(plan),earliest,previousRate:parent.details.plan.rate}
 }
 
 export async function verifyOrder(d,journal) {
@@ -74,10 +84,14 @@ export async function verifyOrder(d,journal) {
     need(confirmations>=6,'UNCONFIRMED')
     const window=refundWindow(parent.result.refundPlan,tip,parent.details.pause)
     // A late inclusion shortens the delivery window. Never move the signed refund.
-    if (window.paused || confirmations>31 || window.remaining<=6)
-      pauseOrder(window.earliest,'已低于暂停线或到达领款截止时间')
+    const height=tip-confirmations+1
+    const deadline=Math.min(height+31,window.earliest-6)
+    need(height>0 && (d.height===undefined || height===d.height),'HEIGHT')
+    if (tip>=deadline || (d.op==='cumulative' && window.paused))
+      pauseOrder(window.earliest,'已低于交付暂停线或到达领款截止时间')
     d.remaining=window.remaining
-    d.height=tip-confirmations+1
+    d.height=height
+    d.deadline=deadline
   }
   return confirmations
 }
@@ -107,7 +121,8 @@ export async function resume(parent,account,journal,save) {
   return result
 }
 
-export async function sealRefund(response,account,journal,save) {
+export function checkRefund(response,account,journal) {
+  need(response && Object.keys(response).sort().join()==='plan,shares,transaction','REFUND')
   const {plan,shares,transaction}=response
   const {parent,offer,sealed}=journal.order(plan.source)
   need(!parent?.result.withheld,'INCOMPLETE')
@@ -120,6 +135,13 @@ export async function sealRefund(response,account,journal,save) {
     verifyTransaction(plan,shares,transaction) && verifyTransaction(saved,shares,transaction) &&
     shares.some(s=>s.publicKey===account.publicKey &&
       s.signature===offer.result.buyerRefundShare.signature && verifyShare(saved,s)),'REFUND')
+  return parent
+}
+
+export async function sealRefund(response,account,journal,save) {
+  const parent=checkRefund(response,account,journal)
+  const {shares,transaction}=response
+  const saved=parent.result.refundPlan
   const live=await verifyNode(parent.source,true)
   checkWindow(saved,live.tip+1,parent.details.pause)
   await save({op:'sealed',origin:parent.origin,plan:saved},{plan:saved,shares,transaction})

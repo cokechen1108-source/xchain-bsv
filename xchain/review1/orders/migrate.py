@@ -14,7 +14,7 @@ import sys
 import warnings
 
 from xchain.m2 import sdk
-from .ledger import (Ledger, _exclusive, _external, _initial, _next, _private,
+from .ledger import (Ledger, _checkpoint, _exclusive, _external, _private,
                      _sync, encoded, key, require)
 from .network import check_domain
 from .seller import NOTICE, WARNING, _buyer
@@ -174,11 +174,9 @@ def migrate(legacy, address, *, password=None, root=None, receipt=None, confirm=
         _exclusive(pending, encoded(dict(digest=confirm, ledgerId=domain['ledgerId'])))
         for directory in (root/'orders', root/'guard'):
             directory.mkdir(mode=0o700)
-        latest = _initial(domain)
         # v1 has no chronological sequence. Use canonical lock-id order, never mtimes.
         for number, (txid, stamp) in enumerate(closed, 1):
             files['guard/' + txid + '-0.sealed'] = number.to_bytes(8, 'big') + stamp
-            latest = _next(latest, txid, stamp)
         for name, data in files.items():
             _exclusive(root/name, data)
         _exclusive(root/'identity', encoded(domain))
@@ -192,6 +190,7 @@ def migrate(legacy, address, *, password=None, root=None, receipt=None, confirm=
             _check(_file(root/name) == data)
         # A receipt can already be visible when fsync/read-back fails. Keep
         # the target blocked until the independent write actually returns.
+        latest = _checkpoint(domain, root/'guard')
         _exclusive(receipt, encoded(latest))
         _check(_file(receipt) == encoded(latest))
         _check(not os.path.lexists(root/'.migration-complete'))

@@ -1,4 +1,12 @@
 // Build-time only. Never read the selected network from a wallet, website or node.
+// Local operator setting, in minimum units per 1000 bytes. A website cannot
+// lower this floor. An invalid override aborts the build.
+export function minimumRate(value=process.env.XCHAIN_WALLET_MIN_RATE ?? '1000') {
+  if (!/^[1-9][0-9]{0,8}$/.test(value) || Number(value)>100000000)
+    throw Error('FEE_RATE')
+  return value
+}
+
 export function buildNetwork(args) {
   const field = process.env.XCHAIN_FIELD_GENESIS
   const name = args.length ? args[1] : field === undefined ? 'xchain-pq-fast-v4' : 'xchain-pq-v4'

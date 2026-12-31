@@ -66,7 +66,8 @@ try {
     const {header,fingerprint}=end.value
     const snapshot={...header,records}
     assert.equal(snapshot.count,active.count)
-    assert.equal(fingerprint,createHash('sha256').update(records.at(-1)).digest('hex'))
+    const oldHead=createHash('sha256').update(records.at(-1)).digest('hex')
+    assert.notEqual(fingerprint,oldHead)
     assert.deepEqual(records.slice(0,31),active.records.slice(0,31))
     for(let i=31;i<records.length;i++)assert(records[i]!==active.records[i])
     assert.deepEqual(await disk(),active)
@@ -79,10 +80,11 @@ try {
     if(snapshot.count>33)assert.deepEqual(copy.get(source(33)),journal.get(source(33)))
     const fresh=storage()
     const backup=await stage(fresh,snapshot)
-    const fence=await activate(fresh,backup,snapshot,owner,false)
+    const fence=await activate(fresh,backup,snapshot,owner,false,copy)
     assert(fence.readonly())
     await assert.rejects(fence.writable(),/UNVERIFIED/)
     await assert.rejects(fence.confirm(String(snapshot.count),'00'.repeat(32),true),/UNVERIFIED/)
+    await assert.rejects(fence.confirm(String(snapshot.count),oldHead,true),/UNVERIFIED/)
     await fence.confirm(String(snapshot.count),fingerprint,true)
     await fence.writable()
     assert(!fence.readonly() && !copy.needsFilter())
@@ -105,6 +107,9 @@ try {
   const plan=request.refundPlan
   const shares=[request.buyerRefundShare,sdk.signPlan(seller,plan)]
   const response={plan,shares,transaction:sdk.combine(plan,shares)}
+  const closed={op:'closed',origin,plan:{source:plan.source}}
+  const spent={reason:'spent',claimId:null}
+  await assert.rejects(journal.save(closed,spent,()=>assert.fail()),/ORDER/)
   failAt=35
   await assert.rejects(sealRefund(response,owner,journal,save),/injected failure/)
   const second=await inspect([32,2])
@@ -119,7 +124,64 @@ try {
   assert.deepEqual(complete.transaction,original.transaction)
   assert.deepEqual(complete.lockShare,original.share)
   assert(!journal.hasUnsealed() && journal.count()===35)
+  // Signed proposals are indexed by the agreed share AND fee rate. Changing
+  // either requires a new approval, and never resets the cumulative high mark.
+  const snapshot=await disk(), records=snapshot.records.slice()
+  let checked=await openJournal(snapshot,password), latest
+  const childSource=plan.source
+  const proposal=(sellerBps,rate=1000)=>orderDetails({origin,op:'proportional',address:owner.address},
+    {source:childSource,seller:seller.address,sellerBps,rate},checked)
+  const cumulative=(amount,rate=1000)=>orderDetails({origin,op:'cumulative',address:owner.address},
+    {source:childSource,seller:seller.address,amount,rate,previousRate:1000},checked)
+  const sign=async d=>{
+    const result={plan:d.plan,share:sdk.signPlan(owner,d.plan),transaction:null}
+    await checked.save(d,result,async(header,item)=>{records.push(item);latest={...header,records}})
+    return result
+  }
+  await sign(cumulative(50000))
+  const firstProposal=await sign(proposal(3000))
+  const newestProposal=await sign(proposal(3000,2000))
+  checked=await openJournal(latest,password)
+  assert.deepEqual(checked.saved(childSource,'p3000-1000').result,firstProposal)
+  assert.deepEqual(checked.order(childSource).proportional.result,newestProposal)
+  assert(checked.list().some(item=>item.op==='proportional' && item.amount==='p3000-2000'))
+  assert.throws(()=>proposal(3000),/ALREADY_SIGNED/)
+  assert.throws(()=>cumulative(49999),/AMOUNT/)
+  const alien={...proposal(1000),origin:'http://127.0.0.1:39567'}
+  await assert.rejects(checked.save(alien,firstProposal,()=>assert.fail()),/ORDER/)
+  await sign(cumulative(50001,2000))
+  assert.equal(checked.order(childSource).amount,50001)
+  const future=[cumulative(60000),proposal(5000)], before=checked.list()
+  for(const bad of [{reason:'wrong',claimId:null},{reason:'seller',claimId:'00'},
+                    {...spent,amount:123},{reason:'seller'}])
+    await assert.rejects(checked.save(closed,bad,()=>assert.fail()),/ORDER/)
+  await assert.rejects(checked.save({...closed,origin:alien.origin},spent,()=>assert.fail()),/ORDER/)
+  await assert.rejects(checked.save({...closed,plan:{source:{...childSource,value:1}}},
+    spent,()=>assert.fail()),/ORDER/)
+  for (const marker of [spent,{claimId:'a1'.repeat(32),reason:'seller'}]) {
+    checked=await openJournal(latest,password)
+    let marked
+    await checked.save(closed,marker,async(header,item)=>{marked={...header,records:[...records,item]}})
+    const {records:items,...header}=marked
+    const projection=await checked.exportReceipt(header)
+    const restored=await openJournal({...projection.vault,records:items},password)
+    for (const log of [checked,restored]) {
+      checked=log
+      assert.throws(()=>cumulative(60000),/SETTLED/)
+      assert.throws(()=>proposal(5000),/SETTLED/)
+      assert.deepEqual(log.order(childSource).closed.result,marker)
+      assert.deepEqual(log.order(childSource).sealed.result,response)
+      assert.deepEqual(log.list(),before)
+      await assert.rejects(log.save(closed,marker,()=>assert.fail()),/ALREADY_SIGNED/)
+      for(const d of future)
+        await assert.rejects(log.save(d,{plan:d.plan},()=>assert.fail()),/ALREADY_SIGNED/)
+    }
+  }
+  assert.equal(journal.count(),35)
   console.log(JSON.stringify({passed:true,node:'fixture',storage:'in-memory',broadcasts:0,
+    proportionalHistoryRestored:true,duplicateAndWrongOriginRefused:true,cumulativeHighMarkRetained:true,
+    closedBlocksBothAfterRestore:true,closedRefusedBeforeSigning:true,
+    closedKeepsOriginalRefund:true,malformedClosureRejected:true,
     interruptedAfterParent:true,failedSealStillWithheld:true,pages:[[32],[32,2]],
     prefixIdentical:31,subsequentPaymentPreserved:true,readonlyUntilReceipt:true,withheldParentStayedBlocked:true,
     wrongProofCountOrReplacedParentRejected:true,retainedCheckpointRejectedBoth:true,

@@ -192,7 +192,7 @@ def payments(a, b, c, rpc, opened, password, early_backup):
     a.immediate(dict(direct, source=dict(direct['source'], txid='00'*32)), 'SPENT')
     passed('independent-live-node-rejects-wrong-value-script-and-missing-input-before-prompt')
     a.immediate(dict(direct, source=dict(direct['source'], address=b.address)), 'INVALID')
-    a.immediate(dict(direct, rate=0), 'INVALID')
+    a.immediate(dict(direct, rate=0), 'FEE_RATE')
     a.immediate(dict(direct, extra=True), 'INVALID')
     immature = pay(FIRST_REWARD+3,b.address)
     mature = pay(FIRST_REWARD+2,b.address)

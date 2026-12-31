@@ -1,3 +1,4 @@
+import { network } from '../../m2/sdk/sdk.mjs'
 import { showOrder } from '../../pr1/wallet/order-popup.mjs'
 const el=id=>document.getElementById(id)
 const token=location.hash.slice(1)
@@ -15,6 +16,7 @@ try {
   el('origin').textContent=d.origin
   el('caption').textContent=({connect:'共享收款地址',signMessage:'签署网页消息',
     pay:'确认直接付款',release:'确认双方放款',split:'确认双方平分'})[d.op]
+  row('当前网络',network)
   row('我的地址',d.address)
   if (d.op==='connect') {
     el('hint').textContent='该网站将获得本次收款地址。'
@@ -22,7 +24,7 @@ try {
   } else if (d.op==='signMessage') {
     row('网页原文',d.message)
     el('hint').textContent='只签署这个网站的消息。不要签署自己看不懂的内容。'
-  } else if(d.op==='pair'||d.op==='cumulative') {
+  } else if(['pair','sealed','cumulative','proportional'].includes(d.op)) {
     showOrder(d,el,row,fmt)
   } else {
     const {source, outputs}=d.plan
@@ -48,7 +50,7 @@ try {
     el('hint').textContent='签前将再次查账，签后可导出原文。'+risk
   }
   if (d.plan) row('独立节点已核对金额和脚本', '未花费 · '+d.confirmations+' 次确认')
-  if (d.recovery) {
+  if (d.recovery && !d.action) {
     el('caption').textContent='取回已签原文'
     el('hint').textContent='将向原网页返回此前签署的同一份交易，网页可以广播。不会产生新签名。'
     el('approve').textContent='同意取回原文'

@@ -33,6 +33,21 @@ python3 -B check_interop.py --scratch "${SDK_SCRATCH:?请指定本轮测试临�
 
 离线测试用两个实现分别生成临时钱包，双向恢复、验网页签名和验交易签名，核对 6 笔交易的完整字节、费用和交易 ID，并检查无效输入。测试进程只通过本地管道传递加密备份和临时口令，日志仅记录结果。节点接收与出块由上层集成测试另验。
 
+从仓库根目录复测订单和分账。设置 `NODE_MODULES`，把 `S` 指向本轮独立的空目录。
+
+```sh
+python3 -B -m xchain.review1.orders.check_sdk
+python3 -B -m xchain.m2.sdk.check_proportional
+```
+
+## 订单分账
+
+两端均调用 `proportional(source, buyer, sellerBps, rate)`，Python 第三个参数名为 `seller_bps`。先用原订单核实共同锁款和买家地址，另一位持钥人收取卖家份额。调用人必须明确给出卖家占比，单位为万分之一，取值 1 到 9999 的整数。先按完整交易字节数扣费，卖家拿剩余金额乘以占比后向下取整的数额，买家拿其余全部金额，包含取整余数。一笔交易的第一笔输出给买家，第二笔给卖家。两笔都须至少 10 个最小单位。
+
+双方各确认一次后，钱包分别对同一份计划调用 `signPlan`。每份分账签字包含 `publicKey`、`signature` 和 `approval`，交接和存档时都要保留。最后一项单独签认约定比例、费率、原生交易签字与交易摘要。两个比例即使取整成相同金额，开发包也拒绝挪用原确认。链上只验证原生交易签字，比例确认留在订单中。收齐双方签字再调用 `combine`，核验原文后才能发送。旧 `split` 是共同地址平分示例，订单分账没有默认比例。
+
+开发包离线计算，不掌握订单是否已经结账。调用方须验证当前高度、确认数、订单状态与锁款是否仍可用，禁止重复结账。谈不拢时保留原退款单。已经签出的交易不可因费率调整而改写或重签。资金、钥匙、签名和脚本需独立专家审查。
+
 ## Python 直付示例
 
 在仓库根目录运行。示例中的交易号只用于检验序列化。实际付款前，应用必须从可信节点复核未花费输出、金额和收款锁，并让用户明确核对金额、地址、找零与费率。
@@ -84,7 +99,7 @@ try {
 - JS 的 `backupWallet(wallet, password)`、`restoreWallet(backup, password)` 需 `await`，Python 的 `backup_wallet`、`restore_wallet` 为同步调用。口令至少 12 个字符，UTF-8 不超过 1024 字节。备份使用随机 16 字节盐、PBKDF2-HMAC-SHA256 600000 轮、随机 12 字节 IV、AES-256-GCM 和 16 字节标签。仅持久化加密备份，口令单独保管。销毁钱包会释放句柄、清理可写私钥缓冲，无法保证运行时的临时副本全部擦除。
 - `members(address)` 校验前缀、长度、排序和校验码，返回一个或两个单签地址。`publicAddress(publicKey)` 从 1312 字节公钥生成单签地址，Python 名为 `public_address`。地址主体为本网络的单签前缀加一个摘要，或双签前缀加两个互异升序摘要。摘要为 SHA-256(01 字节拼接公钥) 的小写十六进制，主体后追加其 ASCII 字节的 SHA-256 前 8 个十六进制字符。`lockHex` 和 `lock_hex` 返回对应锁定脚本。
 - `signMessage(wallet, origin, message)` 和 `verifyMessage(origin, message, proof)` 对应 Python 的 `sign_message`、`verify_message`。网页签名域与交易签名域分开。来源必须取自浏览器实际页面，使用规范小写 HTTPS 来源或本机 localhost、127.0.0.1 的 HTTP 来源，不带路径。消息为 1 至 16384 字节 UTF-8。调用方还要核对 `publicAddress(proof.publicKey)` 与预期地址相同，并自行生成和消费一次性挑战。
-- 交易只接收普通 JSON。来源为单个未花费输出，交易号为显示顺序的小写十六进制，序号从 0 开始，金额用最小单位整数。费率为每 1000 字节的最小单位数，SDK 接受 1 至 100000000 整数，手续费按完整签名后的字节数向上取整。该范围是输入校验，节点接收和矿工打包仍受实际策略影响。
+- 交易只接收普通 JSON。来源为单个未花费输出，交易号为显示顺序的小写十六进制，序号从 0 开始，金额用最小单位整数。调用方提供有效配置费率，单位为每 1000 字节的最小单位数，SDK 接受 1 至 100000000 的整数，非法费率报 `FEE_RATE`。手续费等于完整签字后的字节数乘费率再除以 1000，向上取整。没有隐含默认值。费率 1000 即每字节 1 个最小单位，节点接收和矿工打包仍受实际策略影响。
 - `payment(source, to, amount, rate)` 支持支付至单签或双方地址，找零固定回付款地址。恰好付清金额和无找零交易费时省略找零。差额不够含找零交易费就拒绝。`release(source, to, rate)` 付给共签双方之一，`split(source, rate)` 扣费后对半分，余 1 单位时给排序靠后的地址。
 - 所有收款和找零至少 10 个最小单位。金额为 1 到 9 时，计划和签字前检查报 `DUST`，请调整付款金额或选择其他来源。不会自动增加手续费。
 - `refund(source, buyer, rate, expectedHeight, margin=6)` 仅向买家退回扣费后全部锁款。Python 参数名为 `expected_height`。计划固定版本 1、标记 `0xfffffffe` 和写入高度 `expectedHeight + margin + 36`。最早入块高度比写入值高 1。写入值须小于 500000000。调用方必须用原始订单核实买家身份和费率，双签地址本身无法区分买家、卖家。
@@ -92,5 +107,5 @@ try {
 - `refundWindow(plan, height, pause=30)` 对应 Python `refund_window`，返回 `earliest`、`remaining` 和 `paused`。先用实际入块高度核算，再按最新有效链高重算。低于暂停线停止新交付，已收单仍须及时结账。余量和暂停线是可配置试用值。
 - `cumulative(source, seller, amount, rate)` 第一笔输出是卖家累计金额，找零只退给另一方。整笔付清时无找零。签字顺序和最高金额由应用层核对。SDK 无状态，不能代替卖家结账锁。
 - `verifyTransaction(plan, shares, transaction)` 对应 Python `verify_transaction`，重建交易、核验双方签字、逐字节比对原文并检查交易号、费用和大小。原始预计高度和余量等业务字段仍需与双方约定核对。
-- `quote(plan)` 完整复算输出和费用。`signPlan` 与 `verifyShare` 对应 Python 的 `sign_plan` 与 `verify_share`。每份签名为 `{publicKey, signature}`，字段均为小写十六进制。`combine(plan, shares)` 复核签名和身份，按锁定脚本顺序的逆序组装，返回 `{hex, txid, bytes, fee}`，无自动广播。
+- `quote(plan)` 完整复算输出和费用。`signPlan` 与 `verifyShare` 对应 Python 的 `sign_plan` 与 `verify_share`。签名包含 `{publicKey, signature}`，订单分账还须附上 `approval`，字段均为小写十六进制。`combine(plan, shares)` 复核签名和身份，按锁定脚本顺序的逆序组装，返回 `{hex, txid, bytes, fee}`，无自动广播。
 - 单签锁长 37 字节，双方锁长 74 字节。双签中双方都签完整锁定脚本和同一笔交易，解锁区先放第二人的 3740 字节，再放第一人的 3740 字节。链上要求双方授权。放款对象和对半分规则由本 SDK 审核，双方若都同意可通过其他实现签出不同分配方案。缺少任何一份有效签名时资金继续锁定。

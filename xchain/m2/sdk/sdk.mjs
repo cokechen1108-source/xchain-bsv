@@ -13,13 +13,17 @@ const utf = text => new TextEncoder().encode(text)
 const twice = data => hash(hash(data))
 const txDomain = join(utf(network + '/v1\0'), hexToBytes(genesis).reverse())
 const webDomain = join(utf(network + '/web/v1\0'), hexToBytes(genesis).reverse())
+const splitDomain = join(utf(network + '/proportional/v1\0'), hexToBytes(genesis).reverse())
 const vaultDomain = utf(network + '/wallet/v1\0' + genesis)
 const maxMoney = 2100000000000000
 const check = (ok, msg) => { if (!ok) throw new Error(msg) }
 function fields(obj, names) {
   check(obj && typeof obj === 'object' && !Array.isArray(obj) &&
+    [null, Object.prototype].includes(Object.getPrototypeOf(obj)) &&
+    Reflect.ownKeys(obj).length === names.length &&
     Object.keys(obj).length === names.length &&
-    names.every(name => Object.hasOwn(obj, name)), '字段缺失或多余')
+    names.every(name => Object.hasOwn(obj, name) &&
+      Object.hasOwn(Object.getOwnPropertyDescriptor(obj, name), 'value')), '字段缺失或多余')
 }
 function digits(value, max = maxMoney, min = 1) {
   check(Number.isSafeInteger(value) && value >= min && value <= max, '数值不在允许范围')
@@ -176,11 +180,15 @@ const script = account => hexToBytes(lockHex(account))
 function price(source, targets, rate) {
   return cost(input(source).length, targets.map(to => script(to).length), rate)
 }
+export function feeForBytes(size, rate) {
+  digits(size, 1000000)
+  check(Number.isSafeInteger(rate) && rate >= 1 && rate <= 100000000, 'FEE_RATE')
+  return Number((BigInt(size) * BigInt(rate) + 999n) / 1000n)
+}
 function cost(owners, lengths, rate) {
-  digits(rate, 100000000)
   const size = 10 + 36 + 3 + 3740 * owners + 4 +
     lengths.reduce((n, length) => n + 9 + length, 0)
-  return { bytes: size, rate, fee: Math.ceil(size * rate / 1000) }
+  return { bytes: size, rate, fee: feeForBytes(size, rate) }
 }
 function outputValue(value) {
   check(digits(value) >= 10, 'DUST')
@@ -222,6 +230,21 @@ export function split(source, rate) {
   const first = digits(Math.floor(net / 2))
   return planOf(source, [{ address: who[0], value: first }, { address: who[1], value: net - first }], rate)
 }
+export function proportional(source, buyer, sellerBps, rate) {
+  const who = input(source)
+  check(who.length === 2 && who.includes(buyer), '买家须为共签双方之一')
+  check(Number.isSafeInteger(sellerBps) && sellerBps >= 1 && sellerBps <= 9999,
+    '卖家比例须为 1 到 9999 的整数万分比')
+  const seller = who.find(owner => owner !== buyer)
+  const net = source.value - price(source, who, rate).fee
+  check(net > 0, '余额不足以支付手续费')
+  // Multiplication can exceed Number.MAX_SAFE_INTEGER even for valid amounts.
+  const amount = Number(BigInt(net) * BigInt(sellerBps) / 10000n)
+  check(amount >= 10 && net - amount >= 10, 'DUST')
+  const outputs = [{ address: buyer, value: net - amount }, { address: seller, value: amount }]
+  return { ...planOf(source, outputs, rate), kind: 'proportional', buyer, sellerBps,
+    version: 1, sequence: 0xffffffff, locktime: 0 }
+}
 export function refund(source, buyer, rate, expectedHeight, margin = 6) {
   const locktime = digits(expectedHeight, 499999999) + digits(margin, 499999999, 0) + 36
   check(locktime < 500000000, '退款高度越界')
@@ -256,8 +279,9 @@ export function quote(plan) {
   const kind = plan?.kind
   if (kind === undefined) fields(plan, common)
   else {
-    check(['refund', 'cumulative'].includes(kind), '未知交易计划')
-    const extra = kind === 'refund' ? ['buyer', 'expectedHeight', 'margin'] : ['seller']
+    check(['refund', 'cumulative', 'proportional'].includes(kind), '未知交易计划')
+    const extra = { refund: ['buyer', 'expectedHeight', 'margin'], cumulative: ['seller'],
+      proportional: ['buyer', 'sellerBps'] }[kind]
     fields(plan, [...common, 'kind', 'version', 'sequence', 'locktime', ...extra])
   }
   const { source, outputs, rate } = plan
@@ -268,6 +292,7 @@ export function quote(plan) {
   let wanted
   if (kind === 'refund') wanted = refund(source, plan.buyer, rate, plan.expectedHeight, plan.margin)
   else if (kind === 'cumulative') wanted = cumulative(source, plan.seller, value, rate)
+  else if (kind === 'proportional') wanted = proportional(source, plan.buyer, plan.sellerBps, rate)
   else if (input(source).length === 1) wanted = payment(source, address, value, rate)
   else wanted = outputs.length === 1 ? release(source, address, rate) : split(source, rate)
   if (kind) check(['version', 'sequence', 'locktime'].every(k => wanted[k] === plan[k]) &&
@@ -290,10 +315,19 @@ function tx(plan, unlock, wireVersion = 1) {
     u64(source.value), seq, twice(pay), locktime, u32(0x41)))
   return join(txDomain, digest)
 }
+function approvalBytes(plan, message, signature) {
+  // Preserve the approved ratio even when two ratios round to the same outputs.
+  // Only native signatures go on chain. This second proof stays with the order.
+  return join(splitDomain, u32(plan.sellerBps), u32(plan.rate), message, bytes(signature, 2420))
+}
 export function signPlan(wallet, plan) {
   const message = tx(plan)
   check(members(plan.source.address).includes(wallet.address), '钱包不是此输入的持钥人')
-  return sign(wallet, message)
+  const proof = sign(wallet, message)
+  if (plan.kind === 'proportional') {
+    proof.approval = sign(wallet, approvalBytes(plan, message, proof.signature)).signature
+  }
+  return proof
 }
 // Verify the complete old payment using its original transaction version.
 // New signing and assembly have no public version option.
@@ -312,7 +346,15 @@ export function verifyArchivedPayment(plan, share, transaction) {
 }
 export function verifyShare(plan, proof) {
   try {
-    return members(plan.source.address).includes(publicAddress(proof.publicKey)) && verify(tx(plan), proof)
+    if (!members(plan.source.address).includes(publicAddress(proof.publicKey))) return false
+    const message = tx(plan)
+    if (plan.kind === 'proportional') {
+      fields(proof, ['publicKey', 'signature', 'approval'])
+      const { publicKey, signature, approval } = proof
+      return verify(approvalBytes(plan, message, signature), { publicKey, signature: approval }) &&
+        verify(message, { publicKey, signature })
+    }
+    return verify(message, proof)
   } catch { return false }
 }
 export function combine(plan, shares) {

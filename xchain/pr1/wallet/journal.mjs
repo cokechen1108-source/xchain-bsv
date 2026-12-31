@@ -73,6 +73,18 @@ async function open(key,kind,item) {
 }
 const link = row=>hex(sha256(utf(row)))
 const rowDomain = (index,prior)=>'entry/'+index+'/'+prior
+// The authenticated chain head alone is public to anyone with the backup.
+// Randomize each export's receipt and authenticate only its verifier in the
+// encrypted header. No material in that file can reproduce the independent
+// 64-digit receipt. The operator remains responsible for which one is latest.
+const receiptDigest = (kind,count,head,value)=>
+  link(JSON.stringify(['xchain/wallet-receipt/v1',kind,network,genesis,count,head,value]))
+async function exportProof(key,count,head) {
+  const fingerprint=receiptDigest('issue',count,head,hex(random(32)))
+  const receiptCheck=receiptDigest('check',count,head,fingerprint)
+  const proof=await seal(key,'header',{head,count,receiptCheck})
+  return {proof,fingerprint}
+}
 
 // Only the create path supplies a freshly generated SDK seed. Imports must
 // already carry their own authenticated history, including the empty head.
@@ -93,7 +105,7 @@ export async function openJournal(vault,password) {
   const seed=vault.seed
   const seedVault=await open(key,'seed',seed)
   require(seedVault.network===network && seedVault.version===1)
-  const entries=new Map(), parents=new Map(), last=new Map()
+  const entries=new Map(), parents=new Map(), last=new Map(), proposals=new Map()
   let incomplete=false
   // Only an encrypted, wallet-created pair can reserve a second input. Never
   // key ordinary spends by the request id, payment sequence or origin.
@@ -120,27 +132,47 @@ export async function openJournal(vault,password) {
     }
     if (parent) {
       const ref=parent.result.refundPlan.source
-      require(ref.value===source.value && ref.address===source.address)
+      require(ref.value===source.value && ref.address===source.address &&
+        (entry.origin===parent.origin || entry.origin==='钱包内操作'),'ORDER')
       if(op==='sealed') {
         require(!parent.result.withheld && entries.get(id)?.op==='offer')
         key+='@sealed'
-      } else if(op==='cumulative') {
+      } else if(op==='closed') {
+        // An authenticated local stop marker, never a spend or a replacement
+        // for the previously signed refund. Rebuild this fence on every open.
+        require(entries.has(id+'@sealed') && Object.keys(details.plan).join()==='source' &&
+          Object.keys(result).sort().join()==='claimId,reason' &&
+          ['seller','spent'].includes(result.reason) &&
+          (result.claimId===null || (typeof result.claimId==='string' &&
+            /^[a-f0-9]{64}$/.test(result.claimId))),'ORDER')
+        key+='@closed'
+      } else if(op==='cumulative'||op==='proportional') {
         const {seller,outputs,kind,rate}=details.plan
-        require(entries.has(id+'@sealed') && kind===op && seller===parent.details.seller &&
-          rate===parent.details.plan.rate && outputs[0].address===seller &&
-          Number.isSafeInteger(outputs[0].value) && outputs[0].value>(last.get(id)??0),'ORDER')
+        require(!entries.has(id+'@closed'),'ALREADY_SIGNED')
+        require(entries.has(id+'@sealed') && kind===op &&
+          Number.isSafeInteger(rate) && rate>0 && rate<=100000000,'ORDER')
+        if (op==='proportional') {
+          const {sellerBps,buyer}=details.plan
+          require(Number.isSafeInteger(sellerBps) && sellerBps>0 && sellerBps<10000 &&
+            buyer===parent.details.address && outputs.length===2 &&
+            outputs[0].address===buyer && outputs[1].address===parent.details.seller,'ORDER')
+          return {key:id+'@p'+sellerBps+'-'+rate,proposal:id}
+        }
+        require(seller===parent.details.seller && outputs[0].address===seller && Number.isSafeInteger(outputs[0].value) &&
+          outputs[0].value>(last.get(id)??0),'ORDER')
         return {key:id+'@'+outputs[0].value,order:id,amount:outputs[0].value}
       } else require(op==='offer','ALREADY_SIGNED')
     } else require(['pay','record','split','release'].includes(op))
     return {key}
   }
-  function insert(entry,{key,child,order,amount}) {
+  function insert(entry,{key,child,order,amount,proposal}) {
     entries.set(key,entry)
     if(child) {
       parents.set(child,entry)
       if(entry.result.withheld)incomplete=true
     }
     if(order)last.set(order,amount)
+    if(proposal)proposals.set(proposal,entry)
   }
   let head=link(seed)
   // Reserve space for the encrypted seed and proof. Never grow an archive
@@ -188,8 +220,8 @@ export async function openJournal(vault,password) {
       yield records
     }
     require(filtered && offset===count && prior===original && head===original,'OLD_BACKUP')
-    const proof=await seal(key,'header',{head:next,count})
-    return {header:{network,version:3,salt:hex(salt),seed,count,proof},fingerprint:next}
+    const {proof,fingerprint}=await exportProof(key,count,next)
+    return {header:{network,version:3,salt:hex(salt),seed,count,proof},fingerprint}
   }
   return {
     seedVault,
@@ -197,17 +229,29 @@ export async function openJournal(vault,password) {
     hasUnsealed:()=>Array.from(parents.values()).some(unsealed),
     needsFilter:()=>Array.from(parents.values()).some(e=>unsealed(e) && !e.result.withheld),
     filteredBackup,
+    async exportReceipt(header) {
+      require(header.count===entries.size && header.seed===seed && !this.needsFilter(),'OLD_BACKUP')
+      const {proof,fingerprint}=await exportProof(key,header.count,head)
+      return {vault:{...header,proof},
+        receipt:{network,genesis,serial:String(header.count),fingerprint}}
+    },
+    matchesReceipt(count,expectedHead,fingerprint) {
+      return proof.count===count && head===expectedHead && proof.head===head &&
+        typeof fingerprint==='string' && /^[0-9a-f]{64}$/.test(fingerprint) &&
+        proof.receiptCheck===receiptDigest('check',count,head,fingerprint)
+    },
     count:()=>entries.size,
     get:source=>entries.get(nameOf(source)),
     order(source) {
       const id=nameOf(source)
       return {parent:parents.get(id),offer:entries.get(id),sealed:entries.get(id+'@sealed'),
-        amount:last.get(id)??0}
+        amount:last.get(id)??0,proportional:proposals.get(id),closed:entries.get(id+'@closed')}
     },
     saved:(source,amount)=>entries.get(nameOf(source)+(amount===undefined?'':'@'+amount)),
-    list:()=>Array.from(entries.values()).filter(e=>e.op!=='offer').map(({op,source,origin,details,result})=>({
+    list:()=>Array.from(entries.values()).filter(e=>e.op!=='offer' && e.op!=='closed').map(({op,source,origin,details,result})=>({
       op,origin,withheld:result.withheld,txid:source.txid,vout:source.vout,
-      amount:op==='cumulative'?details.plan.outputs[0].value:op==='sealed'?'sealed':undefined
+      amount:op==='cumulative'?details.plan.outputs[0].value:
+        op==='proportional'?'p'+details.plan.sellerBps+'-'+details.plan.rate:op==='sealed'?'sealed':undefined
     })),
     async save(details,result,persist){
       const {op,origin,plan:{source}}=details

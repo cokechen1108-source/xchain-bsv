@@ -20,6 +20,7 @@ else:
     from pq_network import CHAIN as network, GENESIS as genesis
 TX_DOMAIN = (network + '/v1\0').encode() + bytes.fromhex(genesis)[::-1]
 WEB_DOMAIN = (network + '/web/v1\0').encode() + bytes.fromhex(genesis)[::-1]
+SPLIT_DOMAIN = (network + '/proportional/v1\0').encode() + bytes.fromhex(genesis)[::-1]
 VAULT_DOMAIN = (network + '/wallet/v1\0' + genesis).encode()
 MAX_MONEY = 2_100_000_000_000_000
 
@@ -214,10 +215,14 @@ def _price(source, targets, rate):
     return _cost(len(_input(source)), [len(_script(a)) for a in targets], rate)
 
 
+def _fee(size, rate):
+    _check(type(rate) is int and 1 <= rate <= 100_000_000, 'FEE_RATE')
+    return (size*rate + 999)//1000
+
+
 def _cost(owners, lengths, rate):
-    _number(rate, 100_000_000)
     size = 10 + 36 + 3 + 3740*owners + 4 + sum(9+n for n in lengths)
-    return dict(bytes=size, rate=rate, fee=(size*rate + 999)//1000)
+    return dict(bytes=size, rate=rate, fee=_fee(size, rate))
 
 
 def _output_value(value):
@@ -266,6 +271,21 @@ def split(source, rate):
                           dict(address=who[1], value=net-first)], rate)
 
 
+def proportional(source, buyer, seller_bps, rate):
+    """One native transaction. Seller receives floor(net * bps / 10000), buyer gets the rest."""
+    who = _input(source)
+    _check(len(who) == 2 and buyer in who, '买家须为共签双方之一')
+    _check(type(seller_bps) is int and 1 <= seller_bps <= 9999, '卖家比例须为 1 到 9999 的整数万分比')
+    seller, = [owner for owner in who if owner != buyer]
+    net = source['value'] - _price(source, who, rate)['fee']
+    _check(net > 0, '余额不足以支付手续费')
+    amount = net * seller_bps // 10000
+    _check(amount >= 10 and net-amount >= 10, 'DUST')
+    outputs = [dict(address=buyer, value=net-amount), dict(address=seller, value=amount)]
+    return dict(_plan(source, outputs, rate), kind='proportional', buyer=buyer, sellerBps=seller_bps,
+                version=1, sequence=0xffffffff, locktime=0)
+
+
 def _refund_locktime(expected_height, margin):
     """Height locks must stay below LOCKTIME_THRESHOLD (timestamp interpretation)."""
     locktime = _number(expected_height, 499_999_999) + _number(margin, 499_999_999, 0) + 36
@@ -312,8 +332,10 @@ def quote(plan):
     common = ('network', 'source', 'outputs', 'rate')
     _check(type(plan) is dict, '交易格式错误')
     if 'kind' in plan:
-        _check(plan['kind'] in ('refund', 'cumulative'), '未知交易计划')
-        extra = ('buyer', 'expectedHeight', 'margin') if plan['kind'] == 'refund' else ('seller',)
+        by_kind = {'refund': ('buyer', 'expectedHeight', 'margin'),
+                   'cumulative': ('seller',), 'proportional': ('buyer', 'sellerBps')}
+        _check(type(plan['kind']) is str and plan['kind'] in by_kind, '未知交易计划')
+        extra = by_kind[plan['kind']]
         _fields(plan, *common, 'kind', 'version', 'sequence', 'locktime', *extra)
         mismatch = '版本、输入标记或高度不匹配'
         try:
@@ -336,6 +358,8 @@ def quote(plan):
         wanted = refund(source, plan['buyer'], rate, plan['expectedHeight'], plan['margin'])
     elif plan.get('kind') == 'cumulative':
         wanted = cumulative(source, plan['seller'], outputs[0]['value'], rate)
+    elif plan.get('kind') == 'proportional':
+        wanted = proportional(source, plan['buyer'], plan['sellerBps'], rate)
     elif len(_input(source)) == 1:
         wanted = payment(source, outputs[0]['address'], outputs[0]['value'], rate)
     else:
@@ -367,10 +391,20 @@ def _tx(plan, unlock=None, *, wire_version=1):
     return TX_DOMAIN + digest
 
 
+def _approval(plan, message, signature):
+    # Different percentages may round to identical wire amounts. Bind each
+    # approval to this exact native signature as well as the displayed terms.
+    return (SPLIT_DOMAIN + _u32(plan['sellerBps']) + _u32(plan['rate']) +
+            message + _bytes(signature, 2420))
+
+
 def sign_plan(wallet, plan):
     message = _tx(plan)
     _check(wallet.address in members(plan['source']['address']), '钱包不是此输入的持钥人')
-    return _sign(wallet, message)
+    proof = _sign(wallet, message)
+    if plan.get('kind') == 'proportional':
+        proof['approval'] = _sign(wallet, _approval(plan, message, proof['signature']))['signature']
+    return proof
 
 
 def verify_archived_payment(plan, old, share, transaction):
@@ -395,8 +429,16 @@ def verify_archived_payment(plan, old, share, transaction):
 
 def verify_share(plan, proof):
     try:
-        return (public_address(proof['publicKey']) in members(plan['source']['address']) and
-                _verify(_tx(plan), proof))
+        if public_address(proof['publicKey']) not in members(plan['source']['address']):
+            return False
+        message = _tx(plan)
+        if plan.get('kind') == 'proportional':
+            _fields(proof, 'publicKey', 'signature', 'approval')
+            terms = _approval(plan, message, proof['signature'])
+            if not _verify(terms, dict(publicKey=proof['publicKey'], signature=proof['approval'])):
+                return False
+            proof = dict(publicKey=proof['publicKey'], signature=proof['signature'])
+        return _verify(message, proof)
     except (TypeError, ValueError, KeyError, RuntimeError):
         return False
 

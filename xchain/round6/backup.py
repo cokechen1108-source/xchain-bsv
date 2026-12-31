@@ -12,7 +12,7 @@ import time
 from ..round3.field.common import check, light, private_folder, save
 
 OLD = '恢复或签字已停止，备份早于本机记录或历史不一致。请核对最新完整备份，不得删除本机记录。'
-UNKNOWN = '本机无法证明备份最新，仅可只读核对。核实独立留存的最新签字序号和指纹后再执行 confirm-latest。'
+UNKNOWN = '本机无法证明备份最新，仅可只读核对。须从原机另存最新完整备份和当次独立回执，再执行 confirm-latest。'
 PENDING = '本机有未完成的签字预约，禁止恢复和签字。请保留原件并人工核账。'
 
 
@@ -34,6 +34,25 @@ def checkpoint(state, n=None):
         digest.update(bytes.fromhex(source))
         digest.update(bytes.fromhex(row['signed']['txid']))
     return n, digest.hexdigest()
+
+
+def content(state, n=None):
+    """Bind the seed envelope and entire ordered history, including all quotes."""
+    rows = state['records']
+    if n is None:
+        n = len(rows)
+    check(type(n) is int and 0 <= n <= len(rows), OLD)
+    digest = sha256(b'xchain/field-receipt/v2\0')
+
+    def add(value):
+        digest.update(json.dumps(value, sort_keys=True, separators=(',', ':')).encode() + b'\0')
+
+    add([light.CHAIN, light.GENESIS, state['seed'], n])
+    for index, item in enumerate(rows.items()):
+        if index == n:
+            break
+        add(item)
+    return digest.digest()
 
 
 @contextmanager
@@ -60,13 +79,15 @@ def locked_history(owner, state):
                   re.fullmatch('[0-9a-f]{64}', current.get('head','')), OLD)
             check(current['status'] != 'pending', PENDING)
             check(checkpoint(state,current['count'])[1] == current['head'], OLD)
+            if 'content' in current:
+                check(current['content'] == content(state, current['count']).hex(), OLD)
 
         def write(status, confirmed=None):
             nonlocal current
             count, head = checkpoint(state)
             if current:
                 check(count >= current['count'], OLD)
-            record = dict(identity=ident, count=count, head=head, status=status,
+            record = dict(identity=ident, count=count, head=head, content=content(state).hex(), status=status,
                           confirmation=confirmed or (current or {}).get('confirmation'))
             temporary = root/('pending-' + secrets.token_hex(16))
             save(temporary, record)
@@ -76,26 +97,30 @@ def locked_history(owner, state):
 
         confirmed = bool(current and current['status']=='active' and
                          current['count']==len(state['records']))
-        # A zero-history import is read-only even on the original machine.
-        yield confirmed and not state.get('unverifiedInitial'), write
+        # An imported copy always requires its own receipt confirmation,
+        # even with a matching high-water mark on the same machine.
+        yield confirmed and not (state.get('unverifiedInitial') or state.get('unverifiedRestore')), write
     finally:
         os.close(fd)
 
 
-def receipt(state):
-    if state['records']:
-        return checkpoint(state)
-    # The legacy empty prefix must stay stable for existing local histories.
-    # A portable zero-history receipt, however, must distinguish two wallets.
-    data = ['initial-v1', light.CHAIN, light.GENESIS, state['seed']]
-    return 0, sha256(json.dumps(data, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+def export_receipt(state):
+    """Issue only after checking the active wallet and independent local history."""
+    root = content(state)
+    fingerprint = sha256(b'issue\0' + root + secrets.token_bytes(32)).hexdigest()
+    verifier = sha256(b'check\0' + root + bytes.fromhex(fingerprint)).hexdigest()
+    return dict(state, receiptCheck=verifier), fingerprint
 
 
 def confirm(state, write):
     """Read independent operator values, not the values from this import."""
-    count, head = receipt(state)
-    check(input('从独立留存的最新导出回执输入签字序号 ') == str(count)
-          and input('从该回执输入完整历史指纹 ') == head
-          and input('已核实最新备份并停用其他副本，输入 LATEST 确认 ') == 'LATEST',
-          '独立记录不符或未确认，保持只读。')
-    write('active', dict(confirmed_utc=int(time.time()), count=count, head=head))
+    check(state.get('receiptCheck'), '旧版文件没有独立回执校验信息，保持只读。请从原设备重新导出。')
+    count = len(state['records'])
+    message = '独立记录不符或未确认，保持只读。'
+    check(input('从独立留存的最新导出回执输入签字序号 ') == str(count), message)
+    fingerprint = input('从该回执输入完整历史指纹 ')
+    check(re.fullmatch('[a-f0-9]{64}',fingerprint), message)
+    expected = sha256(b'check\0' + content(state) + bytes.fromhex(fingerprint)).hexdigest()
+    check(secrets.compare_digest(state['receiptCheck'], expected)
+          and input('已核实最新备份并停用其他副本，输入 LATEST 确认 ') == 'LATEST', message)
+    write('active', dict(confirmed_utc=int(time.time()), count=count, receiptCheck=expected))

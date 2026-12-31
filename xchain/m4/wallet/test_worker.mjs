@@ -97,8 +97,8 @@ const recipient=temp.address
 pq.destroyWallet(temp)
 const source={address,value:1000000,txid:'0a'.repeat(32),vout:1}
 const record={namespace:'xchain.credit',type:'identity',ref:'',content:{profile_hash:'ab'.repeat(32)}}
-const entry={op:'record',source,rate:137,record}
-const pay={op:'pay',source,to:recipient,amount:10000,rate:137}
+const entry={op:'record',source,rate:1000,record}
+const pay={op:'pay',source,to:recipient,amount:10000,rate:1000}
 let spent=false,badScript=false,failRPC=false,fakeGenesis=false,confirmations=1
 globalThis.fetch=async (endpoint,request)=>{
   assert.equal(endpoint,'http://127.0.0.1:39568/source')
@@ -127,10 +127,11 @@ for(const override of [
   {frameId:1},{id:'other-extension'}
 ]) await refused(request(entry,override))
 for(const altered of [
-  {network:'wrong'},{rate:0},{op:'unlock'},{amount:1},{id:'short'},
+  {network:'wrong'},{op:'unlock'},{amount:1},{id:'short'},
   {source:{...source,address:recipient}},{source:{...source,extra:1}},
   {record:{...record,extra:1}},{record:{...record,content:{label:'a\u202eb'}}}
 ]) await refused(request({...entry,...altered}))
+for (const rate of [undefined,0,999]) await refused(request({...entry,rate}),'FEE_RATE')
 assert.equal(windowsCreated,0)
 for(const action of [pay,entry]) {
   await refused(request({...action,source:{...source,value:source.value+1}}),'MISMATCH')
@@ -239,10 +240,15 @@ advance(300001)
 await refused(request(connect),'LOCKED')
 assert.equal((await internal({op:'unlock',password})).result.address,address)
 await refused(request(other),'ALREADY_SIGNED')
-const {fingerprint}=(await internal({op:'backup'})).result.receipt
+const exported=(await internal({op:'backup'})).result
+const {fingerprint}=exported.receipt
+const otherReceipt=(await internal({op:'backup'})).result.receipt
 await internal({op:'lock'})
-const backup=await readArchive(local,state.vault)
-assert.equal(fingerprint,createHash('sha256').update(backup.records.at(-1)).digest('hex'))
+const backup=await readArchive(local,exported.vault)
+const oldHead=createHash('sha256').update(backup.records.at(-1)).digest('hex')
+assert.notEqual(fingerprint,oldHead)
+assert.notEqual(fingerprint,otherReceipt.fingerprint)
+assert(!JSON.stringify(backup).includes(fingerprint))
 assert.equal(backup.version,3)
 assert.equal(backup.records.length,6)
 assert(!JSON.stringify(backup).includes(source.txid))
@@ -289,11 +295,16 @@ assert((await internal({op:'state'})).result.readonly)
 await refused(request(next(7)), 'UNVERIFIED')
 await refused(internal({op:'confirmLatest',serial:'5',acknowledged:true}),'UNVERIFIED')
 await refused(internal({op:'confirmLatest',serial:'6'}),'UNVERIFIED')
-for(const wrong of [undefined,flip(fingerprint),fingerprint.slice(0,63)]) {
+for(const wrong of [undefined,flip(fingerprint),fingerprint.slice(0,63),oldHead,otherReceipt.fingerprint]) {
   await refused(internal({op:'confirmLatest',serial:'6',fingerprint:wrong,acknowledged:true}),'UNVERIFIED')
 }
 await refused(internal({op:'confirmLatest',serial:'5',fingerprint,acknowledged:true}),'UNVERIFIED')
 await refused(internal({op:'confirmLatest',serial:'6',fingerprint,acknowledged:false}),'UNVERIFIED')
+const firstSlot='signed:'+state.vault.bank+':0'
+state[firstSlot]=flip(backup.records[0])
+await refused(internal({op:'confirmLatest',serial:'6',fingerprint,acknowledged:true}),'OLD_BACKUP')
+assert((await internal({op:'state'})).result.readonly)
+state[firstSlot]=backup.records[0]
 assert((await internal({op:'confirmLatest',serial:'6',fingerprint,acknowledged:true})).ok)
 assert.equal(state[checkpointKey].confirmation.count,6)
 const originalIds=[]
@@ -306,7 +317,8 @@ for(let n=7;n<=101;n++) {
   originalIds.push(signed.result.transaction.txid)
   if(n===100)hundred=await readArchive(local,state.vault)
 }
-const latest=await readArchive(local,state.vault)
+const latestExport=(await internal({op:'backup'})).result
+const latest=await readArchive(local,latestExport.vault)
 assert.equal(hundred.count,100)
 assert.equal(latest.count,101)
 assert.equal(state[checkpointKey].count,101)
@@ -321,7 +333,9 @@ assert.equal(state[checkpointKey].count,101)
 await discard(local,staleHeader)
 const current=await stage(local,latest)
 const restoredLatest=await internal({op:'restore',password,backup:current})
-assert(restoredLatest.ok && !restoredLatest.result.readonly)
+assert(restoredLatest.ok && restoredLatest.result.readonly)
+await refused(request(next(102)),'UNVERIFIED')
+assert((await internal({op:'confirmLatest',...latestExport.receipt,acknowledged:true})).ok)
 assert.deepEqual(await readArchive(local,state.vault),latest)
 assert.equal((await internal({op:'list'})).result.items.length,101)
 await refused(request(next(101)),'ALREADY_SIGNED')
@@ -336,6 +350,34 @@ await internal({op:'lock'})
 assert((await internal({op:'unlock',password})).result.readonly)
 await refused(request(next(101)),'UNVERIFIED')
 await internal({op:'lock'})
+// Interrupt the very first encrypted parent write, after the durable intent.
+// The simulated backend must not produce a portable clean history for this input.
+for(const k of Object.keys(state))delete state[k]
+const freshBuyer=(await internal({op:'create',password})).result.address
+const preservedFetch=globalThis.fetch
+const funding={...source,address:freshBuyer}
+globalThis.fetch=async(_,r)=>({ok:true,json:async()=>({
+  network:pq.network,genesis:pq.genesis,nonce:JSON.parse(r.body).nonce,
+  source:{...funding,script:pq.lockHex(freshBuyer),tip:650,coinbase:false,confirmations:2}
+})})
+const lockRequest={op:'pair',source:funding,seller:recipient,amount:200000,rate:1000,expectedHeight:651}
+const set=local.set
+local.set=async data=>{
+  if(data.vault?.count===1)throw Error('injected first write failure')
+  return set(data)
+}
+const interrupted=await prompt(lockRequest)
+await modal('approve')
+await refused(interrupted.pending,'STORAGE')
+local.set=set
+assert(state.pairIntent && state.vault.count===0)
+await internal({op:'lock'})
+assert((await internal({op:'unlock',password})).ok)
+await refused(request(lockRequest),'INTERRUPTED')
+await refused(request({...pay,source:funding}),'INTERRUPTED')
+await refused(internal({op:'backup'}),'INTERRUPTED')
+await internal({op:'lock'})
+globalThis.fetch=preservedFetch
 let legacyV2=null
 if(process.argv[3]) {
   // Explicitly supply the independently bundled fifth-round SDK and journal.
@@ -376,7 +418,9 @@ console.log(JSON.stringify({passed:true,chrome:'simulated',refusals,windowsCreat
   directPayment:true,record:true,timeout:true,autoLock:true,restore:true,
   snapshot:100,latestRestored:101,olderRejected:true,latestHistoryIdentical:true,
   latestDuplicateBlocked:true,blankProfileReadOnly:true,readonlyAfterRelock:true,
-  independentConfirmationRecorded:true,broadcasts:0,mempool:0,blocks:0,
+  independentConfirmationRecorded:true,derivedAndOtherExportRefused:true,sameHostImportReadOnly:true,
+  changedAfterUnlockRefused:true,failedParentWriteBlocksResignAndExport:true,
+  broadcasts:0,mempool:0,blocks:0,
   blockedTargetsPerLayer:targets.length,noSignatureOnStorageFailure:true,recovered:[...signed.keys()],
   alteredOrIncompleteBackupsRejected:6,seedOnlyImportRejected:true,seedOnlyUnlockRejected:true,
   seedOnlyCode:'SEED_ONLY',freshAuthenticatedEmptyJournal:true,newWalletSigns:true,

@@ -24,7 +24,7 @@
       <p>本机没有匹配的最新签字历史。请独立核对原设备、最新导出回执和未广播的签署记录，停用其他副本。只看链上余额不能证明备份最新。不能核实就保持只读。</p>
       <label>最新回执的签字序号<input id="serial" type="text" inputmode="numeric" autocomplete="off" required pattern="0|[1-9][0-9]{0,5}"></label>
       <label>最新回执上的完整历史指纹<input id="fingerprint" type="text" required autocomplete="off" pattern="[0-9a-f]{64}" maxlength="64"></label>
-      <p>只能从独立保存的最新回执输入，不能从正在恢复的备份读取。备份与回执一起回退时，本机无法识别。</p>
+      <p>请从原设备新版导出时单独保存的最新回执输入。仅有旧版指纹时保持只读。备份与回执一起回退时，本机无法识别。</p>
       <label><input id="acknowledged" type="checkbox" required>已核实这是最新备份，已核对全部签字历史，并已停用其他可签字副本。</label>
       <button id="enable" type="submit">记录人工确认并启用签字</button>
     </form>
@@ -37,6 +37,7 @@
       <label>用途<select id="mode">
         <option value="pay">直接付款</option><option value="pair">共签订单 · 一起签锁款和退款</option>
         <option value="cumulative">共签订单 · 新增累计付款单</option>
+        <option value="proportional">共签订单 · 按比例分账退款</option>
         <option value="joint">普通共同存款（没有预签退款）</option>
         <option value="release">双方同意放款</option><option value="split">双方同意平分</option>
       </select></label>
@@ -46,7 +47,11 @@
       <label id="peerbox" hidden>另一方单签地址<input id="other"></label>
       <label id="tobox">收款地址<input id="to"></label>
       <label id="amountbox">付款金额<input id="amount" type="number" min="1"></label>
-      <label>打包费率（每千字节）<input id="rate" type="number" min="1" value="1000" required></label>
+      <label id="bpsbox" hidden>卖家分得的万分比（1 至 9999）
+        <input id="bps" type="number" min="1" max="9999" step="1" disabled></label>
+      <label>打包费率（每千字节的最小单位）<input id="rate" type="number" min="MINIMUM_RATE" max="100000000" required></label>
+      <label id="oldratebox" hidden>调整新付款费率时填写原锁款费率
+        <input id="oldrate" type="number" min="1" max="100000000" disabled></label>
       <fieldset id="terms" hidden disabled>
         <legend>退款窗口（按块计）</legend>
         <label>预计锁款高度（本机当前高度加一）<input id="height" type="number" min="1" required></label>
@@ -61,6 +66,11 @@
       <p>导入对应的退款单，钱包会核对原文、退款高度和双方签字。保存成功后才可导出锁款原文。签后不改费重签。</p>
       <label>卖家返回的退款文件<input type="file" id="refundFile" accept=".json"></label>
       <button id="seal">验签并保存退款单</button>
+    </details>
+    <details><summary>收到卖家已补签的通知</summary>
+      <p>核验后永久停止本单新的付款和分账。不会删除原退款单。通知不能证明已经到账。</p>
+      <label>卖家结账通知<input type="file" id="closureFile" accept=".json"></label>
+      <button id="markClosed">核验通知并停止新签</button>
     </details>
     <div id="result" hidden><h2 id="outcome"></h2><output id="transaction"></output>
       <p class="warning">请保存本次签署结果并更新加密备份。未花费时可从原文记录取回同一份签名，旧备份不含晚于备份的签名。</p>

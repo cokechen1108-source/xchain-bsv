@@ -76,7 +76,7 @@ def _external(root, receipt):
 
 
 def _initial(identity):
-    return dict(identity, format='xchain-checkout-v1', closedCount=0, lockId=None,
+    return dict(identity, format='xchain-checkout-v2', closedCount=0, lockId=None,
                 digest=sha256(encoded(identity)).hexdigest())
 
 
@@ -84,6 +84,41 @@ def _next(previous, txid, stamp):
     count = previous['closedCount'] + 1
     digest = sha256(encoded([previous['digest'], count, txid, stamp.hex()])).hexdigest()
     return dict(previous, closedCount=count, lockId=txid, digest=digest)
+
+
+def _checkpoint(domain, guard):
+    """Bind the independent receipt to *all* order heads, even before checkout.
+
+    Heads already commit to the entire canonical order including the best accepted
+    bid, both signatures and (when sealed) exact wire bytes. An unreadable order
+    file can still be isolated by read(); a lost or rolled-back head stops writes.
+    """
+    reservations = []
+    for seal in guard.iterdir():
+        if not seal.name.endswith('.sealed'):
+            continue
+        _private(seal)
+        txid = seal.name[:64]
+        require(seal.name == key(dict(txid=txid, vout=0)) + '.sealed', REVIEW)
+        # Fixed-width checkout sequence followed by the original 32-byte order stamp.
+        blob = seal.read_bytes()
+        require(len(blob) == 40, REVIEW)
+        reservations.append((int.from_bytes(blob[:8], 'big'), txid, blob[8:]))
+    latest = _initial(domain)
+    for number, txid, stamp in sorted(reservations):
+        require(number == latest['closedCount'] + 1, REVIEW)
+        latest = _next(latest, txid, stamp)
+    heads = []
+    for path in sorted(guard.glob('*.head')):
+        _private(path)
+        txid = path.name[:64]
+        require(path.name == key(dict(txid=txid, vout=0)) + '.head', REVIEW)
+        stamp = path.read_bytes()
+        require(len(stamp) == 32, REVIEW)
+        heads.append((txid, stamp.hex()))
+    if heads:
+        latest['digest'] = sha256(encoded([latest['format'], latest['digest'], heads])).hexdigest()
+    return latest
 
 
 class Ledger:
@@ -138,7 +173,7 @@ class Ledger:
             os.close(parent)
 
     def _verify(self):
-        """Reconstruct only from immutable reservations, never from mutable order progress."""
+        """Reconstruct from all reservations and order heads under the same exclusive lock."""
         _external(self.root, self.receipt)
         require(not os.path.lexists(self.root/'.migration-pending'),
                 '迁移未完成，只读核对，禁止补签')
@@ -148,21 +183,7 @@ class Ledger:
         require(self.identity.read_bytes() == encoded(self.domain), REVIEW)
         require(os.path.lexists(self.receipt), REVIEW)
         _private(self.receipt)
-        reservations = []
-        for seal in self.guard.iterdir():
-            if not seal.name.endswith('.sealed'):
-                continue
-            _private(seal)
-            txid = seal.name[:64]
-            require(seal.name == key(dict(txid=txid, vout=0)) + '.sealed', REVIEW)
-            # Fixed-width checkout sequence followed by the original 32-byte order stamp.
-            blob = seal.read_bytes()
-            require(len(blob) == 40, REVIEW)
-            reservations.append((int.from_bytes(blob[:8], 'big'), txid, blob[8:]))
-        latest = _initial(self.domain)
-        for number, txid, stamp in sorted(reservations):
-            require(number == latest['closedCount'] + 1, REVIEW)
-            latest = _next(latest, txid, stamp)
+        latest = _checkpoint(self.domain, self.guard)
         require(self.receipt.read_bytes() == encoded(latest), REVIEW)
         return latest
 
@@ -175,6 +196,9 @@ class Ledger:
         data, head, seal = self._paths(source)
         if allow_new and not any(os.path.lexists(p) for p in (data, head, seal)):
             return None
+        if allow_new:
+            require(os.path.lexists(data) and os.path.lexists(head),
+                    '锁款退款签字已占用或记录损坏，禁止重新补签')
         for p in (data, head):
             _private(p)
         body = data.read_bytes()
@@ -191,30 +215,49 @@ class Ledger:
 
     @staticmethod
     def _stamp(row):
-        return sha256(encoded([row['owner'], row['anchor'], row['best']])).digest()
+        # Keep the historical cumulative stamp compatible with v1 migration.
+        fields = [row['owner'], row['anchor'], row['best']]
+        if 'split' in row:
+            fields.append(row['split'])
+        return sha256(encoded(fields)).digest()
+
+    def reserve_refund(self, source, lock, plan, buyer, pause):
+        # If the process dies after signing but before save(), the pending head
+        # stops a second signature. It is not itself a usable refund receipt.
+        previous = self._verify()
+        data, head, seal = self._paths(source)
+        require(not any(os.path.lexists(p) for p in (data, head, seal)), '该锁款已占用')
+        _exclusive(head, sha256(encoded(['pending-refund', lock, plan, buyer, pause])).digest())
+        self._refresh(previous)
 
     def reserve(self, source, row):
         """Permanent even on crash. Never remove, replace, retry signing or reinitialize."""
-        require(row['phase'] == 'FROZEN' and row['best'], '未冻结或无付款单')
+        require(row['phase'] == 'FROZEN' and (row['best'] or row.get('split')), '未冻结或无结账单')
         stamp = self._stamp(row)
         previous = self._verify()
-        latest = _next(previous, source['txid'], stamp)
-        _exclusive(self._paths(source)[2], latest['closedCount'].to_bytes(8, 'big') + stamp)
+        count = previous['closedCount'] + 1
+        _exclusive(self._paths(source)[2], count.to_bytes(8, 'big') + stamp)
         # Count reservations, including interrupted checkouts. Never sign before both writes
         # have been flushed and read back. An interruption between writes blocks the ledger.
+        self._refresh(previous)
+
+    def _refresh(self, previous):
         require(os.path.lexists(self.receipt), REVIEW)
         _private(self.receipt)
         require(self.receipt.read_bytes() == encoded(previous), REVIEW)
+        latest = _checkpoint(self.domain, self.guard)
         _replace(self.receipt, encoded(latest))
         require(self._verify() == latest, REVIEW)
 
     def save(self, source, row):
+        previous = self._verify()
         data, head, _ = self._paths(source)
         body = encoded(row)
         # Any interruption between writes is a read-only incident, never an invitation to sign.
         _replace(data, body)
         _replace(head, sha256(body).digest())
         require(self.read(source) == row, '卖家记录不一致，只读核对')
+        self._refresh(previous)
 
     def lock_ids(self):
         # Include orphan witnesses when an order is missing after recovery. Never print arbitrary

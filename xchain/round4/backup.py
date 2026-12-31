@@ -2,6 +2,7 @@
 import ctypes as c
 import json
 import os
+import re
 import secrets
 
 from ..m2 import sdk
@@ -57,7 +58,7 @@ def seal(payload, password, purpose, *, initial=False):
     if initial:
         # Only the wallet export path may attest an initial, reservation-free
         # history after checking its local vault and independent checkpoint.
-        check(purpose == 'export' and set(payload) == {'seed','records'}
+        check(purpose == 'export' and set(payload) - {'receiptCheck'} == {'seed','records'}
               and payload['records'] == {}, INVALID)
         payload = dict(payload, initial=empty_header())
     elif purpose == 'export':
@@ -97,7 +98,13 @@ def read(path, password, purpose):
         check(rows, LEGACY)
     if 'unverifiedInitial' in payload:
         check(purpose == 'local' and not rows and payload['unverifiedInitial'] is True, INVALID)
-    check(set(payload) - {'unverifiedInitial'} == {'seed','records'}, INVALID)
+    if 'unverifiedRestore' in payload:
+        check(purpose == 'local' and payload['unverifiedRestore'] is True, INVALID)
+    if 'receiptCheck' in payload:
+        check((purpose == 'export' or payload.get('unverifiedRestore')) and
+              isinstance(payload['receiptCheck'], str) and
+              re.fullmatch('[0-9a-f]{64}', payload['receiptCheck']), INVALID)
+    check(set(payload) - {'unverifiedInitial','unverifiedRestore','receiptCheck'} == {'seed','records'}, INVALID)
     for previous, record in rows.items():
         tx = record['signed']
         raw = bytes.fromhex(tx['hex'])

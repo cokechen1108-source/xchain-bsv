@@ -114,11 +114,10 @@ class InitialBackup(unittest.TestCase):
             original, copy = base/'created', base/'copy'
             path=base/'initial'
             wallet.create(original)
-            wallet.export_full(original,path)
+            count,head=wallet.export_full(original,path)
             state=backup.read(path,password.return_value,'export')
             self.assertEqual(state['records'],{})
             self.assertEqual(json.loads(path.read_text())['version'],4)
-            count,head=history.receipt(state)
             self.assertEqual(count,0)
             self.assertIn(head, stream.getvalue())
             with closing(wallet.open_vault(original)) as owner:

@@ -40,10 +40,18 @@ def inspect(archive, password, proof=None):
     for index, ciphertext in enumerate(archive['records']):
         rows.append(decode(f'entry/{index}/{head}', ciphertext))
         head = sha256(ciphertext.encode()).hexdigest()
+    verifier = header.pop('receiptCheck', None)
     check(header == dict(count=len(rows), head=head) and len(rows) == archive['count'], 'header')
     if proof:
         check(proof == dict(network=sdk.network, genesis=sdk.genesis, serial=str(len(rows)),
-                            fingerprint=head), 'receipt names this file')
+                            fingerprint=proof['fingerprint']), 'receipt network and count')
+        if verifier is None:
+            check(proof['fingerprint'] == head, 'prior release receipt')
+        else:
+            body = ['xchain/wallet-receipt/v1','check',sdk.network,sdk.genesis,
+                    len(rows),head,proof['fingerprint']]
+            check(verifier == sha256(json.dumps(body, separators=(',', ':')).encode()).hexdigest()
+                  and head != proof['fingerprint'], 'independent receipt authenticates full history')
     return rows, json.dumps([seed, header, rows])
 
 
@@ -73,7 +81,7 @@ def audit(a, password, local, withheld):
             check(rows[i] == dict(entry, result=safe), 'same reserved input and original lock id')
         else:
             check(rows[i] == entry, 'keep unrelated rows and all sealed signatures')
-    check((archive != local) == bool(withheld), 'only project when necessary')
+    check((archive['records'] != local['records']) == bool(withheld), 'only project when necessary')
     return raw, proof
 
 
@@ -135,13 +143,24 @@ def run(browser, root, rpc, old, ext, seller):
                         txid=qa.txid(qa.coinbase(qa.FIRST_REWARD+n, script))) for n in range(5)]
         expected = rpc('getblockcount') + 1
         first = buyer_form(a, 'pair', sources[0], seller.address, 10000000, expected)
-        legacy, ticket = receipt(a)
+        legacy, ticket = receipt(a, legacy=True)
+        # Simulate updating the extension in place using this temporary
+        # profile's entire state, including its genuine independent checkpoint.
+        profile_state = a.page.evaluate('()=>chrome.storage.local.get(null)')
+        check(any(k.startswith('checkpoint:') for k in profile_state), 'legacy local checkpoint')
         rows, _ = inspect(json.loads(legacy), password, ticket)
         check(rows[0]['result']['transaction']['hex'] and rows[0]['result']['share']['signature'],
               'baseline actually exports both before sealing')
         version = a.ctx.browser.version
+    with profile(browser, root/'legacy-file-only', ext) as a:
+        check(a.setup(password, backup=legacy) == address, 'legacy file readable')
+        check(message(a.page, 'confirmLatest', **ticket, acknowledged=True).get('code') == 'UNVERIFIED'
+              and a.page.is_hidden('#payments'), 'legacy file alone cannot authorize signing')
     with profile(browser, root/'active', ext) as a, qa.guard(rpc, a.ext):
-        verify_restore(a, legacy, password, ticket, address)
+        a.page.evaluate('state=>chrome.storage.local.set(state)',profile_state)
+        a.page.reload()
+        a.page.wait_for_selector('#enter:enabled')
+        check(a.setup(password,unlock=True) == address, 'original profile upgrade')
         check(json.loads(retrieve(a)) == dict(first,pause=30), 'same legacy signatures with default pause')
         audit(a, password, json.loads(legacy), {0})
         second = buyer_form(a, 'pair', sources[1], seller.address, 10000000, expected)
@@ -168,8 +187,9 @@ def run(browser, root, rpc, old, ext, seller):
                 check(a.setup(password, unlock=True) == address, 'same account after restart')
             restricted(a, sources[1], seller.address, responses[1])
             reexported, new_proof = receipt(a)
-            check(json.loads(reexported) == json.loads(before) and new_proof == proof,
-                  're-export keeps withheld marker and authenticated head')
+            check(json.loads(reexported)['records'] == json.loads(before)['records']
+                  and new_proof != proof, 're-export keeps records and uses its own independent receipt')
+            inspect(json.loads(reexported),password,new_proof)
             check(local_archive(a.page) == json.loads(before) and not rpc('getrawmempool'),
                   'no new lock id, signature or broadcast')
     with profile(browser, root/'active', ext) as a, qa.guard(rpc, a.ext):
@@ -233,7 +253,8 @@ def run(browser, root, rpc, old, ext, seller):
         verify_restore(a, renewed, password, proof, address)
         restricted(a, sources[0], seller.address, responses[0])
         check(json.loads(retrieve(a,'pair')) == package, 'new sealed package restored unchanged')
-    return dict(chrome=version, baselineUnsealedExportContainsLock=True, legacyRestoredAndFiltered=True,
+    return dict(chrome=version, baselineUnsealedExportContainsLock=True,
+                legacyFileReadonly=True, simulatedOriginalProfileUpgradeAndFilter=True,
                 wrongSerialAndFingerprintRejected=True, decodedAndAuthenticated=True,
                 initialOmittedParentsPerExport=[1, 2, 2, 1, 0], initialSerials=[2, 4, 4, 5, 6],
                 everyReceiptMatchesDownloadedBytes=True, receiptCannotOverrideMissingLock=True,
