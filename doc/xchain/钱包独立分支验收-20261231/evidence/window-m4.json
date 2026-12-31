@@ -1,0 +1,147 @@
+{
+  "variant": "m4",
+  "network": "xchain-pq-fast-v4",
+  "worker": "4b7c755ba809219a60f22568dcc3b5c1c199e19a9085d3d44e4212530b6a87f5",
+  "passed": true,
+  "realNode": true,
+  "peers": 0,
+  "chrome": "148.0.7778.96",
+  "expected": 508,
+  "earliest": 551,
+  "cases": [
+    {
+      "candidate": 508,
+      "signed": true,
+      "sealed": true,
+      "submitted": true,
+      "paymentAt": 513,
+      "remaining": 38
+    },
+    {
+      "candidate": 509,
+      "signed": true,
+      "sealed": true,
+      "submitted": true,
+      "paymentAt": 514,
+      "remaining": 37
+    },
+    {
+      "candidate": 510,
+      "signed": true,
+      "sealed": true,
+      "submitted": true,
+      "paymentAt": 515,
+      "remaining": 36
+    },
+    {
+      "candidate": 511,
+      "signed": true,
+      "sealed": true,
+      "submitted": true,
+      "paymentAt": 516,
+      "remaining": 35
+    },
+    {
+      "candidate": 512,
+      "signed": true,
+      "sealed": true,
+      "submitted": true,
+      "paymentAt": 517,
+      "remaining": 34
+    },
+    {
+      "candidate": 513,
+      "signed": true,
+      "sealed": true,
+      "submitted": true,
+      "paymentAt": 518,
+      "remaining": 33
+    },
+    {
+      "candidate": 514,
+      "signed": true,
+      "sealed": true,
+      "submitted": true,
+      "paymentAt": 519,
+      "remaining": 32
+    },
+    {
+      "candidate": 515,
+      "signed": true,
+      "sealed": true,
+      "submitted": true,
+      "paymentAt": 520,
+      "remaining": 31
+    },
+    {
+      "candidate": 516,
+      "signed": true,
+      "sealed": true,
+      "submitted": true,
+      "paymentAt": 521,
+      "remaining": 30
+    },
+    {
+      "candidate": 517,
+      "signed": false,
+      "sealed": false,
+      "submitted": false,
+      "unchangedHistory": true
+    },
+    {
+      "candidate": 518,
+      "signed": false,
+      "sealed": false,
+      "submitted": false,
+      "unchangedHistory": true
+    },
+    {
+      "candidate": 519,
+      "signed": false,
+      "sealed": false,
+      "submitted": false,
+      "unchangedHistory": true
+    },
+    {
+      "candidate": 520,
+      "signed": false,
+      "sealed": false,
+      "submitted": false,
+      "unchangedHistory": true
+    },
+    {
+      "candidate": 521,
+      "signed": false,
+      "sealed": false,
+      "submitted": false,
+      "unchangedHistory": true
+    },
+    {
+      "candidate": 522,
+      "signed": false,
+      "sealed": false,
+      "submitted": false,
+      "unchangedHistory": true
+    }
+  ],
+  "sellerSetting": 20,
+  "orderPause": 30,
+  "changedPauseRefused": true,
+  "bothPausedAt522": true,
+  "delayedLock": "f227ef190f73098cea4ed3d07dd41217dbfc76ebdd354c21c1ef5b657e85fb2d",
+  "delayedQueuedFrom": 507,
+  "delayedIncludedAt": 517,
+  "originalRefundConfirmed": 551,
+  "refundTxid": "03ff20874dc367234ebb669778a34b592d62b22e2a4715e063292d0f637d54fd",
+  "gapVisibleBeforeLock": true,
+  "refusedAmounts": [
+    9992366,
+    9992420
+  ],
+  "nearest": [
+    9992365,
+    9992421
+  ],
+  "changedAmount": false,
+  "generatedOnGap": false
+}

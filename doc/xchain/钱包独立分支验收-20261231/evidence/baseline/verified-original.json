@@ -1,0 +1,21 @@
+{
+  "lock_height": 520,
+  "cases": 11,
+  "distinct_signed_orders": 22,
+  "send_calls": 24,
+  "rejected_candidates": 5,
+  "receipts_checked": 22,
+  "settlement_units_once": {
+    "seller": 26000000,
+    "buyer": 83890000,
+    "fee": 110000
+  },
+  "same_tip": "154692ff4939ab5c7e0dac6ac523b35a452f564262aa9ca2a42cc6268899eb77",
+  "nonfinal_listed_on_A": [
+    "gate/refund",
+    "late/refund"
+  ],
+  "wallet_second_request": "ALREADY_SIGNED",
+  "node_log_sha256": "fe786774ec20642dac323dcb7926771c3d676779c6300f113ea54e5d57c38427",
+  "passed": true
+}

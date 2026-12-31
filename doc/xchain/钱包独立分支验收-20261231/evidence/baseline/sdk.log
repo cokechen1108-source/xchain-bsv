@@ -1,0 +1,8 @@
+{"backup_both_ways": true, "malformed_plans_per_sdk": 16, "matching_transactions": 6, "message_both_ways": true, "offline": true, "ok": true, "quotes": {"deposit": {"bytes": 3922, "fee": 538, "rate": 137}, "direct": {"bytes": 3885, "fee": 533, "rate": 137}, "exact": {"bytes": 3839, "fee": 3839, "rate": 1000}, "release": {"bytes": 7579, "fee": 1039, "rate": 137}, "split": {"bytes": 7625, "fee": 1045, "rate": 137}}}
+{"ok": true, "identical_orders": 5, "invalid_plans_per_sdk": 24, "checks": ["quote", "sign", "verify", "combine", "readback"], "dust_rejections_per_sdk": 63, "windows": [{"earliest": 563, "remaining": 43, "paused": false}, {"earliest": 563, "remaining": 30, "paused": false}, {"earliest": 563, "remaining": 29, "paused": true}, {"earliest": 563, "remaining": 29, "paused": false}, {"earliest": 563, "remaining": 0, "paused": true}, {"earliest": 563, "remaining": -6, "paused": true}]}
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 0.030s
+
+OK
+{"offline":true,"wireBytes":11504,"fee":1577,"invalidFramingOrJSON":10,"invalidAuth":10,"invalidNative":6,"maxContentBytes":8192,"invalidContent":15,"m2Restore":{"independentBackups":2,"sameIdentity":true,"signedChange":true,"rejectedWrongPassword":true,"rejectedTamper":true,"rejectedNetworkOrVersion":true,"rejectedAfterDestroy":true},"mockAdapter":true,"destroyed":true,"passed":true}

@@ -1,0 +1,150 @@
+{
+  "network": "xchain-pq-fast-v4",
+  "genesis": "071a2aca7be97cc7ac37533d3640a72d4acd9362d34a45cf5ce9a362d04b0908",
+  "profiles": 5,
+  "events": [
+    {
+      "case": "legacy-seed-only-import-rejected",
+      "warning": "\u7b2c 1 \u7248\u5907\u4efd\u53ea\u542b\u79cd\u5b50\uff0c\u7f3a\u5c11\u7b7e\u5b57\u8bb0\u5f55\uff0c\u5df2\u62d2\u7edd\u6062\u590d\u548c\u7b7e\u5b57\u3002\u8bf7\u5728\u7a7a\u767d\u914d\u7f6e\u4e2d\u4f7f\u7528\u5e26\u7b7e\u5b57\u8bb0\u5f55\u7684\u6700\u65b0\u7b2c 3 \u7248\u5b8c\u6574\u5907\u4efd\u3002",
+      "locked": true
+    },
+    {
+      "case": "new-wallet-v3-authenticated-empty-history-lock-wrong-password-unlock"
+    },
+    {
+      "case": "fresh-profile-readonly-before-independent-serial-and-fingerprint"
+    },
+    {
+      "case": "chrome-authenticated-zero-history-restore-and-independent-profiles"
+    },
+    {
+      "case": "origin-network-management-hidden-text-denied-and-popup-closed"
+    },
+    {
+      "case": "chrome-openssl-bidirectional-messages-tamper-and-replay"
+    },
+    {
+      "case": "reject-legacy-reversed-duplicate-raw-script-both-wallet-and-sdk",
+      "cases": 4
+    },
+    {
+      "case": "independent-live-node-rejects-wrong-value-script-and-missing-input-before-prompt"
+    },
+    {
+      "case": "reward-depth-499-blocked-500-approval-cancelled",
+      "refused": 499,
+      "allowed": 500
+    },
+    {
+      "case": "payment-invalid-address-owner-rate-unknown-field-and-cancel"
+    },
+    {
+      "case": "chrome-dashboard-to-node",
+      "txid": "165074345b3a77d70caa7d7182923012209fa4fa5a2e075a4b3f923004bfb486",
+      "block": "0b0d2f72d1b7b70cd0750954be17b0ac107171aa4cbc4f7de33c1a6206f2e840",
+      "height": 507,
+      "bytes": 3885,
+      "fee": 3885,
+      "rate": 1000,
+      "outputs": [
+        900001,
+        999096114
+      ]
+    },
+    {
+      "case": "duplicate-outpoint-refused"
+    },
+    {
+      "case": "earlier-v3-snapshot-spent-input-independently-refused"
+    },
+    {
+      "case": "native-single-receive-and-reuse",
+      "txid": "f4905ca4f3cb71913bf83d20975de7f12e6ef43e0073eff2830ddbf6f816cc9a",
+      "block": "1cbdc4baf86735ee1d5e0e71b09b423eb28a60e1f7dc41e42bb0427c1d11fcd5",
+      "height": 508,
+      "bytes": 3885,
+      "fee": 3885,
+      "rate": 1000,
+      "outputs": [
+        100000,
+        796116
+      ]
+    },
+    {
+      "case": "chrome-fund-joint",
+      "txid": "e9bb0b73bfebe48576f9db710333b2a29eadc13e25ca2272cbe24359a14e0cc4",
+      "block": "00c78b46d32c03e6cebbb8f7fa7620fa8d44dd1e74635ab6cb12d625be1f5848",
+      "height": 509,
+      "bytes": 3922,
+      "fee": 3922,
+      "rate": 1000,
+      "outputs": [
+        900001,
+        999096077
+      ]
+    },
+    {
+      "case": "restore-blocks-resigning-and-recovers-identical-first-share-without-rebroadcast"
+    },
+    {
+      "case": "one-share-no-spend-modified-plan-and-refusal"
+    },
+    {
+      "case": "two-chrome-profiles-split",
+      "txid": "6a94b6dbc9cc665c1846632c74e88f3b2dfbe8dec751a451baeb5af537aa6e48",
+      "block": "0a83a67c35a78fd1faba9b520d55c2f5a5b5fa01fe31e65ada7d3f4c36b61ad0",
+      "height": 510,
+      "bytes": 7625,
+      "fee": 7625,
+      "rate": 1000,
+      "outputs": [
+        446188,
+        446188
+      ]
+    },
+    {
+      "case": "chrome-fund-joint-openssl",
+      "txid": "781fa86a01d083233e67fd18813739537a968860ca9d6fdc315aadff0f0505bb",
+      "block": "062c4c76c68e451a64e62431deb982bd86ea1aa6371fc8493f376b98a07f1abb",
+      "height": 511,
+      "bytes": 3922,
+      "fee": 3922,
+      "rate": 1000,
+      "outputs": [
+        900001,
+        999096077
+      ]
+    },
+    {
+      "case": "openssl-first-chrome-second-release",
+      "txid": "9b2f972cc73dd39e8682441789562f8389262845cf1a67f93d8b92c99ede4e9c",
+      "block": "0cce5d71df2bd14fe9417c12756d1f8a2d90979aec1cf1ff93c2f0102900e494",
+      "height": 512,
+      "bytes": 7579,
+      "fee": 7579,
+      "rate": 1000,
+      "outputs": [
+        892422
+      ]
+    }
+  ],
+  "chrome": "148.0.7778.96",
+  "playwright": "1.60.0",
+  "binaries": {
+    "bitcoind": "6d01042f882538bcc97aa8a713d6037c2af1cf51cb8be8d7909651b27db9ca6e",
+    "sdk.mjs": "239bdd57248bcb2bc4fd11c703b5891fd69a333f49e79eaa134c785bf842c6bf",
+    "sdk.py": "fa0061be1c6547bca7d024db37bda078a416ed18df038f3c5f77e92cdc3bbdbb",
+    "_openssl.py": "43ac9e9605bfa4f0aa6eb93f5c5cbca7af3e17df306b69f3cb6f21cba17b7ef3"
+  },
+  "extension": {
+    "LICENSE-noble-hashes.txt": "4f221aee6e072336700c408c68ab3b96a3fc09f6aebe6f48f1bd99e5ef13faec",
+    "LICENSE-noble-post-quantum.txt": "0dea4b70b40ca57e3cfe30186e3dbd245147fe4d83ac566e92e70203aac59034",
+    "manifest.json": "baa09a3d193ef6f8216592ad15df60aca9cae8c203326a49b0f008e6d353759f",
+    "popup.html": "1288a49ab934e45e1bb2e3974e943c938c88b448de6dba31d39293d918086502",
+    "popup.js": "1b48a71526536aa1bebe832d8bb0b1083e1cfebc2a373240a19b37816079b994",
+    "style.css": "d4cc7611b4f2b69d6ab2017c4cf98c12ee3dd0c1a930f6be83650db60e35dc40",
+    "wallet.html": "2c2bf0fa4ea8ad902de6fa17d91af9c83d89f3b1d075e4f22a800c5aa9d0b126",
+    "wallet.js": "4d1b308d77021fc49226f8dc8432b9523b4b2d3ad2e44ce50b7312319bd5e151",
+    "worker.js": "dbc9da86db9597bb0acd9a66f1d1ae575c7f985c5863970d41a9be921244c804"
+  }
+}

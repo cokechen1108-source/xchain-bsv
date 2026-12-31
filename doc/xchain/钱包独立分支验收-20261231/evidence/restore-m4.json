@@ -1,0 +1,51 @@
+{
+  "passed": true,
+  "network": "xchain-pq-fast-v4",
+  "peers": 0,
+  "variant": "m4",
+  "binaries": {
+    "daemon": "6d01042f882538bcc97aa8a713d6037c2af1cf51cb8be8d7909651b27db9ca6e",
+    "baseline": "98d9dbb9f6f0517547553c520c55691e989c26b4ca9f443d7ca66811e3de7353",
+    "worker": "4b7c755ba809219a60f22568dcc3b5c1c199e19a9085d3d44e4212530b6a87f5",
+    "wallet": "4d1b308d77021fc49226f8dc8432b9523b4b2d3ad2e44ce50b7312319bd5e151"
+  },
+  "chrome": "148.0.7778.96",
+  "baselineUnsealedExportContainsLock": true,
+  "legacyFileReadonly": true,
+  "simulatedOriginalProfileUpgradeAndFilter": true,
+  "wrongSerialAndFingerprintRejected": true,
+  "decodedAndAuthenticated": true,
+  "initialOmittedParentsPerExport": [
+    1,
+    2,
+    2,
+    1,
+    0
+  ],
+  "initialSerials": [
+    2,
+    4,
+    4,
+    5,
+    6
+  ],
+  "everyReceiptMatchesDownloadedBytes": true,
+  "receiptCannotOverrideMissingLock": true,
+  "writableAfterReceiptAndRestart": true,
+  "missingOrderResignBlocked": true,
+  "noNewLockIdForMissingOrder": true,
+  "partialExportInvalidated": true,
+  "mixedSealedUnbroadcastPackageSubmitted": true,
+  "independentPaymentVerified": true,
+  "publicRecordSigned": true,
+  "newOrderSealedAndRestored": true,
+  "reexportedMissingLockStillWithheld": true,
+  "renewedCount": 10,
+  "mixedConfirmedLockRefundRecoveredExactly": true,
+  "mixedArchiveUnchangedAfterRecovery": true,
+  "activeBytesEqualAfterReloadAndRestart": true,
+  "sealedSignaturesAndWireEqual": true,
+  "submittedLock": "f3fb2067425cf8e0b9e6b842d8f17eb3c8dca5c9a1ffa266dbc26bd41ec8e14c",
+  "confirmedJointOutput": true,
+  "height": 510
+}
