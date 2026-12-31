@@ -380,3 +380,48 @@ export function verifyTransaction(plan, shares, transaction) {
     return Object.keys(expected).every(k => transaction[k] === expected[k])
   } catch { return false }
 }
+
+// Only validated orders (ASCII strings and safe integers) enter this digest.
+export function orderDigest(value) {
+  const canonical=JSON.stringify(value,(_,v)=>{
+    if(typeof v==='number') check(Number.isSafeInteger(v),'ORDER')
+    if(v && typeof v==='object' && !Array.isArray(v))
+      return Object.fromEntries(Object.keys(v).sort().map(key=>[key,v[key]]))
+    return v
+  })
+  return hex(hash(utf(canonical)))
+}
+const sellerNotices=['freeze','refund-only']
+function noticeBytes(body,kind,source,buyer,seller) {
+  fields(body,['network','genesis','kind','lockId','buyer','seller','amount','item','reply','device'])
+  input(source)
+  check([...sellerNotices,'ack','higher','payment','split','refund-request','refund-ack','device'].includes(kind) &&
+    body.kind===kind && body.network===network && body.genesis===genesis &&
+    body.lockId===source.txid && body.buyer===buyer && body.seller===seller &&
+    source.vout===0 && source.address===jointAddress(buyer,seller),'ORDER')
+  if(['freeze','ack','higher','payment','split'].includes(kind)){
+    digits(body.amount,source.value,10)
+    bytes(body.item,32)
+  } else check(body.amount===0 && body.item==='','ORDER')
+  if(['ack','higher','refund-ack'].includes(kind) || (kind==='refund-only' && body.reply!==''))bytes(body.reply,32)
+  else check(body.reply==='','ORDER')
+  digits(body.device,sellerNotices.includes(kind)?0:Number.MAX_SAFE_INTEGER,0)
+  return utf('xchain/order/v1/'+kind+'\0'+orderDigest([body,source]))
+}
+export function orderBody(address,kind,source,buyer,seller,{amount=0,item='',reply='',device=0}={}) {
+  const body={kind,network,genesis,lockId:source.txid,buyer,seller,amount,item,reply,device}
+  const data=noticeBytes(body,kind,source,buyer,seller)
+  check(address===(sellerNotices.includes(kind)?seller:buyer),'ORDER')
+  return {body,data}
+}
+export function orderMessage(wallet,...args) {
+  const {body,data}=orderBody(wallet.address,...args)
+  return {...body,proof:sign(wallet,data)}
+}
+export function verifyOrderMessage(message,kind,source,buyer,seller) {
+  try {
+    const {proof,...body}=message
+    return verify(noticeBytes(body,kind,source,buyer,seller),proof) &&
+      publicAddress(proof.publicKey)===(sellerNotices.includes(kind)?seller:buyer)
+  } catch {return false}
+}

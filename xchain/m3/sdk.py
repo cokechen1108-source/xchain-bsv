@@ -180,3 +180,8 @@ class Client:
 
     def snapshot(self):
         return self._index.snapshot()
+
+# Same off-chain purposes and validation as the transaction SDK.
+order_message = pq.order_message
+verify_order_message = pq.verify_order_message
+order_digest = pq.order_digest

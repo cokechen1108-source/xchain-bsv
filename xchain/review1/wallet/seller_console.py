@@ -11,6 +11,7 @@ from xchain.m2 import sdk
 from xchain.review1.orders.__main__ import LocalRPC
 from xchain.review1.orders.ledger import Ledger, _exclusive, _external, _private, encoded, require
 from xchain.review1.orders.seller import Seller, TEST_RATE
+from xchain.review1.orders.agreement import CAUTION, WAIT
 from xchain.review1.orders.window import DEFAULT_PAUSE, NoPaymentWindow
 from xchain.review1.orders.network import FIELD_NAME, check_domain, network_option, node_identity
 
@@ -40,6 +41,8 @@ def confirm_split(preview):
 
 
 def process(service, action, path=None, output=None):
+    if action in ('checkout', 'freeze', 'split', 'refund-only', 'watch', 'acknowledge'):
+        print(CAUTION, WAIT, file=sys.stderr, flush=True)
     if action == 'watch':
         service.watch(lambda state: print(json.dumps(state, ensure_ascii=False), flush=True))
         return
@@ -52,9 +55,43 @@ def process(service, action, path=None, output=None):
                                   pause=packet.get('pause', DEFAULT_PAUSE))
         _exclusive(output, encoded(receipt))
         return dict(refundSaved=True, lockId=receipt['plan']['source']['txid'])
-    if action in ('closure', 'checkout', 'split') and (output is not None or action == 'closure'):
+    if action == 'audit-refund':
+        require(set(packet) in ({'request'}, {'request', 'spent', 'height'}), '请选择原始请求与可选的链上花费证据')
+        return service.audit_refund(**packet)
+    if action == 'reconcile':
+        require(set(packet) == {'lockPlan', 'refund', 'pause'}, '请输入原锁款计划、原退款单与暂停线')
+        return service.reconcile_refund(packet['lockPlan'], packet['refund'], pause=packet['pause'])
+    if action in ('closure', 'checkout', 'split', 'freeze', 'refund-copy', 'refund-only',
+                  'refund-message', 'acknowledge') and (output is not None or action in
+                                                         ('closure', 'refund-copy', 'refund-message', 'freeze')):
         require(output is not None and not os.path.lexists(_external(service.store.root, output)),
                 '结账通知须另存到账本外的私有目录，禁止覆盖')
+    if action in ('acknowledge', 'refund-ack', 'device', 'refund-copy', 'refund-message', 'status'):
+        message = packet.get('message', packet)
+        with service.store.writer():
+            source = service.store.source_for(message['lockId'])
+        if action == 'device':
+            return service.register_device(source, message)
+        if action == 'status':
+            return service.status(source)
+        if action == 'refund-ack':
+            return service.confirm_refund(source, message)
+        if action == 'acknowledge':
+            result = service.acknowledge(source, message, higher=packet.get('higher'))
+            if output:
+                _exclusive(output, encoded(service.freeze_request(source)))
+            return result
+        saved = service.refund_copy(source) if action == 'refund-copy' else service.refund_message(source)
+        _exclusive(output, encoded(saved))
+        return dict(saved=True, lockId=source['txid'])
+    if action == 'refund-only' and packet.get('message', packet).get('kind') == 'refund-request':
+        request = packet.get('message', packet)
+        with service.store.writer():
+            source = service.store.source_for(request['lockId'])
+            service._message(service._read(source), request, 'refund-request')
+        packet = service.refund_copy(source)
+    else:
+        request = None
     if action in ('closure', 'refund-only'):
         require(set(packet) == {'plan', 'shares', 'transaction'} and
                 packet['plan'].get('kind') == 'refund' and
@@ -65,6 +102,10 @@ def process(service, action, path=None, output=None):
             notice = service.closure(source)
             _exclusive(output, encoded(notice))
             return dict(closureSaved=True, lockId=notice['lockId'], claimId=notice['claimId'])
+        status = service.status(source)
+        if status['claimId']:
+            print(f"卖家已经补签，交易编号 {status['claimId']}，最近核账状态 {status['state']}。"
+                  "等待确认或重新核账，无法承诺退款。", file=sys.stderr)
         preview = service.preview_refund_only(source)
         require(sys.stdin.isatty(), '须由卖家在本机终端确认')
         print(f"本机卖家 {preview['seller']} · {preview['network']} · 锁款 {preview['lockId']}\n"
@@ -74,22 +115,31 @@ def process(service, action, path=None, output=None):
               f"手续费 {preview['fee']}，金额均为最小单位。\n"
               "确认请手动输入 仅退款 ，其他输入取消。", file=sys.stderr, flush=True)
         require(input().strip() == '仅退款', '已取消，原订单保持不变')
-        return service.refund_only(source, confirmation=preview['confirmation'])
-    require(set(packet) == {'plan','share','transaction'} and packet['transaction'] is None,
+        result = service.refund_only(source, confirmation=preview['confirmation'], request=request)
+        if output:
+            _exclusive(output, encoded(service.refund_message(source)))
+        return result
+    if action == 'split' and 'frozen' in packet:
+        require(packet.pop('frozen') is True, '买家没有确认冻结')
+    require(set(packet) in ({'plan','share','transaction','message'}, {'plan','share','transaction'})
+            and packet['transaction'] is None,
             '只接收买家单独签署的付款单或分账单')
     if action == 'split':
-        preview = service.preview_split(packet['plan'], packet['share'])
+        preview = service.preview_split(packet['plan'], packet['share'], frozen=packet.get('message'))
         confirmation = confirm_split(preview)
-        result = service.split(packet['plan'], packet['share'], confirmation=confirmation)
+        result = service.split(packet['plan'], packet['share'], confirmation=confirmation, frozen=packet.get('message'))
     else:
         require(packet['plan'].get('kind') == 'cumulative', '此操作仅接收累计付款单')
         if action == 'accept':
-            return service.accept(packet['plan'], packet['share'])
+            return service.accept(packet['plan'], packet['share'], message=packet.get('message'))
         # The file chooses the outpoint only. Checkout always uses the highest
         # previously accepted amount. The console never passes a plan to checkout.
-        require(action == 'checkout', '未知操作')
+        require(action in ('freeze', 'checkout'), '未知操作')
         source = packet['plan']['source']
-        service.freeze(source)
+        if action == 'freeze':
+            result = service.freeze(source)
+            _exclusive(output, encoded(service.freeze_request(source)))
+            return result
         result = service.checkout(source)
     if output is not None:
         _exclusive(output, encoded(service.closure(packet['plan']['source'])))
@@ -108,7 +158,9 @@ def main():
     init=modes.add_parser('init')
     init.add_argument('--data',type=Path)
     init.add_argument('--port',type=int)
-    for mode in ('prepare','accept','checkout','split','refund-only','closure','watch'):
+    readonly = ('closure', 'refund-copy', 'refund-message', 'status')
+    for mode in ('prepare','accept','checkout','split','refund-only','watch','freeze','refund-ack',
+                 'acknowledge','device','reconcile','audit-refund',*readonly):
         cmd=modes.add_parser(mode)
         cmd.add_argument('--data',type=Path,required=True)
         cmd.add_argument('--port',type=int,required=True)
@@ -116,9 +168,11 @@ def main():
         cmd.add_argument('--pause',type=int,default=30,help='旧接口保留，实际使用每单暂停线，旧单按 30')
         if mode!='watch':
             cmd.add_argument('--input',type=Path,required=True)
-        if mode in ('prepare','closure','checkout','split'):
-            cmd.add_argument('--output',type=Path,required=mode in ('prepare','closure'))
-        if mode == 'closure':
+        if mode in ('prepare','closure','checkout','split','freeze','acknowledge',
+                    'refund-copy','refund-message','refund-only'):
+            cmd.add_argument('--output',type=Path,required=mode in
+                             ('prepare','closure','freeze','refund-copy','refund-message'))
+        if mode in readonly:
             cmd.add_argument('--address', required=True, help='卖家公开地址，只取原通知，无需解锁')
     args=parser.parse_args()
     check_domain(args.network)
@@ -139,9 +193,9 @@ def main():
         finally:
             sdk.destroy_wallet(owner)
         return
-    if args.action == 'closure':
+    if args.action in readonly:
         service = Seller(args.root, args.address, LocalRPC(args.data, args.port), receipt=args.receipt)
-        print(json.dumps(process(service, args.action, args.input, args.output), ensure_ascii=False))
+        print(json.dumps(process(service, args.action, args.input, getattr(args,'output',None)), ensure_ascii=False))
         return
     Ledger(args.root,receipt=args.receipt)
     _private(path)
@@ -161,4 +215,4 @@ if __name__=='__main__':
     except NoPaymentWindow as error:
         raise SystemExit(str(error)) from None
     except Exception:
-        raise SystemExit('停止操作，只读并人工核对最新独立结账回执、账本、结账锁和链上状态，禁止另建副本重签。') from None
+        raise SystemExit('暂停交付。若补签已开始或结果不明，禁止仅退款或重签。核对独立回执、结账锁和链上结果。开单中断请核对原请求或导入原始完整退款单。') from None

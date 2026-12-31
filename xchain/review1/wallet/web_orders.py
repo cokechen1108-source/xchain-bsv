@@ -101,7 +101,7 @@ def run(root, browser, ext, rpc, owner):
         approve(a, req, seller, '退款手续费', h+43, cancel=True)
         assert count(a.page)==2
         bundles = []
-        for i in range(3):
+        for i in (0,1,2,5,6):
             request = dict(req,source=reward(i))
             offer = approve(a, request, seller, '退款手续费', h+43, '10,000,001')
             assert set(offer) == {'buyerRefundShare','refundPlan','lockPlan','pause'}
@@ -125,7 +125,7 @@ def run(root, browser, ext, rpc, owner):
             assert package['transaction']['hex'].startswith('01000000')
             assert package['transaction']['fee']==package['transaction']['bytes']
             bundles.append(package)
-        assert count(a.page)==11
+        assert count(a.page)==2+8*len(bundles)
         archive,proof=receipt(a)
         a.page.click('#lock')
 
@@ -140,7 +140,7 @@ def run(root, browser, ext, rpc, owner):
         a.page.click('#enable')
         a.page.wait_for_selector('#payments')
         assert approve(a, recovery,'完整订单包') == bundles[0]
-        assert approve(a, req,'完整订单包') == bundles[0] and count(a.page)==11
+        assert approve(a, req,'完整订单包') == bundles[0] and count(a.page)==2+8*len(bundles)
         a.origin(qa.OTHER)
         expect(a,recovery,'MISSING')
         a.origin(qa.ORIGIN)
@@ -159,9 +159,21 @@ def run(root, browser, ext, rpc, owner):
         expect(a,prop,'UNCONFIRMED')
         qa.mine(rpc,lock)
         assert rpc('gettxout',sources[0]['txid'],0,True)['confirmations']==6
+        def state(i):
+            return a.immediate(dict(op='orderStatus',lockId=sources[i]['txid']))
+        dev=a.immediate(dict(op='device',lockId=sources[0]['txid']))
+        assert service.register_device(sources[0],dev['message'])['device']==1
+        page=a.page
+        page.click('#settlement summary')
+        page.wait_for_selector('#chosenOrder option',state='attached')
+        assert len(page.locator('#chosenOrder option').all())==len(bundles)
+        assert '钱包撤不回来' in page.inner_text('#settlement')
+        page.click('#settlement summary')
         for amt in (20_000,50_000):
-            half = approve(a,dict(pay,amount=amt),seller,format(amt,','))
-            assert half['transaction'] is None and service.accept(half['plan'], half['share'])['highest']==amt
+            half = approve(a,dict(pay,amount=amt),seller,format(amt,','),'钱包撤不回来')
+            assert half['transaction'] is None
+            if amt==20_000:  # final payment is still in transit
+                assert service.accept(half['plan'],half['share'],half['message'])['highest']==amt
             assert not rpc('getrawmempool')
         assert approve(a,dict(op='recover',step='cumulative',amount=50000,source=sources[0]),
                        '取回原买家签字')==half
@@ -171,22 +183,21 @@ def run(root, browser, ext, rpc, owner):
         expect(a,dict(prop,sellerBps=0),'INVALID')
         approve(a,prop,seller,'余数归买家','不会删除原退款单',cancel=True)
         split=approve(a,prop,seller,'3333 / 10000','余数归买家','不会删除原退款单')
-        assert split['transaction'] is None and not rpc('getrawmempool')
+        assert split['transaction'] is None and not rpc('getrawmempool') and state(1)['state']=='split'
+        assert approve(a,dict(op='resumeSplit',lockId=sources[1]['txid']),'交接原单')==split
+        assert approve(a,dict(op='resumePayment',lockId=sources[0]['txid']),'交接原单')==half
         plan,share=split['plan'],split['share']
         assert approve(a,dict(op='recover',step='proportional',source=sources[1],sellerBps=3333,
                               rate=rate),'取回原买家签字')==split
         expect(a,prop,'ALREADY_SIGNED')
+        expect(a,dict(prop,sellerBps=3334),'FROZEN')
         refused(lambda:sdk.combine(plan,[share]))
         for changed in (sdk.proportional(sources[1],buyer,3334,rate),
                         sdk.proportional(sources[1],buyer,3333,2000),dict(plan,version=2)):
-            refused(lambda:service.preview_split(changed,share))
-        preview=service.preview_split(plan,share)
-        refused(lambda:service.split(plan,share,confirmation=''))
-        declined = approve(a,dict(prop,source=sources[2]),seller,'余数归买家')
-        refused(lambda:service.split(declined['plan'],declined['share'],confirmation=None))
-        assert not rpc('getrawmempool')
-        # Use the wallet form for a different, freshly approved offer. It
-        # cannot reuse the previous seller confirmation or original signature.
+            refused(lambda:service.preview_split(changed,share,frozen=split['message']))
+        refused(lambda:service.preview_split(plan,share))
+        preview=service.preview_split(plan,share,frozen=split['message'])
+        refused(lambda:service.split(plan,share,confirmation='',frozen=split['message']))
         page=a.page
         page.select_option('#mode','proportional')
         assert page.input_value('#bps')==''
@@ -195,11 +206,72 @@ def run(root, browser, ext, rpc, owner):
             page.fill('#'+field,str(value))
         local=a.approve(dict(source=sources[2]),dashboard=True)
         assert local['transaction'] is None and local['plan']['sellerBps']==4000
-        refused(lambda:service.preview_split(local['plan'],declined['share']))
+        refused(lambda:service.preview_split(local['plan'],share,frozen=local['message']))
+        refused(lambda:service.split(local['plan'],local['share'],confirmation=None,frozen=local['message']))
         only=service.preview_refund_only(sources[2])
-        assert service.refund_only(sources[2],confirmation=only['confirmation'])['state']=='REFUND_ONLY'
-        refused(lambda:service.preview_split(local['plan'],local['share']))
-
+        pending=service.refund_only(sources[2],confirmation=only['confirmation'])
+        assert pending['state']=='REFUND_ONLY' and not pending['refundAgreed']
+        assert not service.tick(sources[2])['refundAgreed']
+        refused(lambda:service.checkout(sources[2]))
+        seller_note=service.refund_message(sources[2])
+        assert Seller(ledger,seller,rpc,receipt=ticket).refund_message(sources[2])==seller_note
+        decision=approve(a,dict(op='refundOnly',notice=seller_note),'钱包撤不回来')
+        assert service.confirm_refund(sources[2],decision['message'])['refundAgreed']
+        refused(lambda:service.preview_split(local['plan'],local['share'],frozen=local['message']))
+        assert state(2)['state']=='agreed'
+        for i in (3,4):
+            bid=approve(a,dict(pay,source=sources[i]),'钱包撤不回来')
+            service.accept(bid['plan'],bid['share'],bid['message'])
+        # Switch while the seller waits for a freeze reply.
+        service.freeze(sources[3])
+        old=a.immediate(dict(op='freeze',notice=service.freeze_request(sources[3])))
+        ask=approve(a,dict(op='refundRequest',lockId=sources[3]['txid']),'钱包撤不回来')
+        assert state(3)['state']=='requested'
+        expect(a,dict(pay,source=sources[3],amount=60000),'FROZEN')
+        only=service.preview_refund_only(sources[3])
+        assert service.refund_only(sources[3],confirmation=only['confirmation'],
+                                   request=ask['message'])['refundAgreed']
+        refused(lambda:service.acknowledge(sources[3],**old))
+        refused(lambda:service.checkout(sources[3]))
+        back=approve(a,dict(op='refundOnly',notice=service.refund_message(sources[3])),'钱包撤不回来')
+        assert service.confirm_refund(sources[3],**back)['refundAgreed']
+        assert state(3)['state']=='agreed'
+        service.freeze(sources[0])
+        initial=service.freeze_request(sources[0])
+        assert initial['amount']==20000 and not service.tick(sources[0])['claimId']
+        refused(lambda:service.checkout(sources[0]))
+        for bad in (dict(initial,network='wrong'),dict(initial,genesis='00'*32),
+                    dict(initial,lockId=sources[1]['txid']),dict(initial,amount=50000),
+                    dict(initial,kind='payment')):
+            expect(a,dict(op='freeze',notice=bad),'ORDER')
+        # The active approval must not race a valid incoming freeze.
+        with a.ctx.expect_page() as win:
+            a.site.evaluate('q=>{window.pendingBid=null;request(q).then(r=>window.pendingBid=r)}',dict(pay,amount=60000))
+        win.value.wait_for_selector('#approve:enabled')
+        higher=a.site.evaluate('q=>request(q)',dict(op='freeze',notice=initial))['result']
+        a.site.wait_for_function('!!window.pendingBid')
+        assert a.site.evaluate('window.pendingBid.code')=='FROZEN'
+        assert higher['higher']==half and state(0)['state']=='higher'
+        assert service.acknowledge(sources[0],**higher)['highest']==50000
+        final=service.freeze_request(sources[0])
+        assert final['amount']==50000 and final!=initial
+        ack=a.immediate(dict(op='freeze',notice=final))
+        serial=count(page)
+        assert a.immediate(dict(op='freeze',notice=final))==ack and count(page)==serial
+        assert state(0)['state']=='ack' and state(0).get('claimId') is None
+        assert not Seller(ledger,owner,rpc,receipt=ticket).tick(sources[0])['claimId']
+        expect(a,dict(pay,amount=60000),'FROZEN')
+        check_form=message(page,'request',request=dict(pay,network=sdk.network,id=secrets.token_hex(12),amount=60000))
+        assert check_form.get('code')=='FROZEN'
+        history,latest=receipt(a)
+        assert latest['fingerprint'].encode() not in history and not rpc('getrawmempool')
+        with profile(browser,root/'snapshot',ext) as copy:
+            assert copy.setup(buyer_password,backup=history)==buyer
+            assert count(copy.page)==serial and message(copy.page,'state')['result']['readonly']
+            assert [row['state'] for row in message(copy.page,'orders')['result']]==[
+                'ack','split','agreed','agreed','open']
+            assert count(copy.page)==serial and not rpc('getrawmempool')
+        assert service.acknowledge(sources[0],**ack)['state']=='ACKED'
         # Interrupt before the first send. The persisted seller notice must
         # block the buyer even though the node still sees an unspent input.
         def disconnected(method,*args):
@@ -207,12 +279,15 @@ def run(root, browser, ext, rpc, owner):
                 raise TimeoutError()
             return rpc(method,*args)
         first=Seller(ledger,owner,disconnected,receipt=ticket)
-        first.freeze(sources[0])
+        assert first.freeze_request(sources[0])==final
         paid=first.checkout(sources[0])
         assert paid['state']=='RETRY' and not rpc('getrawmempool')
-        settled=service.split(plan,share,confirmation=preview['confirmation'])
+        settled=service.split(plan,share,confirmation=preview['confirmation'],frozen=split['message'])
         refused(lambda:service.checkout(sources[0]))
-        refused(lambda:service.split(plan,share,confirmation=preview['confirmation']))
+        refused(lambda:service.split(plan,share,confirmation=preview['confirmation'],frozen=split['message']))
+        refused(lambda:service.preview_refund_only(sources[0]))
+        assert service.status(sources[0])['claimId']==paid['claimId']
+        expect(a,dict(pay,amount=60000),'FROZEN')
         note=service.closure(sources[0])
         expect(a,dict(op='closure',notice=dict(note,claimId='00'*32)),'ORDER')
         assert a.immediate(dict(op='closure',notice=note))=={'closed':True}
@@ -220,7 +295,8 @@ def run(root, browser, ext, rpc, owner):
         expect(a,dict(pay,amount=60000),'SETTLED')
         replay=Seller(ledger,seller,rpc,receipt=ticket).tick(sources[0])
         assert replay['claimId']==paid['claimId'] and replay['state']=='SENT'
-        expect(a,dict(prop,sellerBps=3334),'SPENT',markers=1)
+        expect(a,dict(prop,sellerBps=3334),'FROZEN')
+        a.immediate(dict(op='closure',notice=service.closure(sources[1])))
         ids=[paid['claimId'],settled['claimId']]
         assert set(ids)==set(rpc('getrawmempool'))
         wires=[bytes.fromhex(rpc('getrawtransaction',txid,False)) for txid in ids]
@@ -241,19 +317,50 @@ def run(root, browser, ext, rpc, owner):
         saved=approve(a,dict(op='recover',step='sealed',source=sources[2]),'完整退款单')
         assert saved==bundles[2]['refund']
         refused(lambda:relay(rpc,saved,'refund'))
+        assert not message(page,'inspectRefund',receipt=saved)['ok']
+        while rpc('getblockcount')<h+26:
+            qa.mine(rpc,lock)
+        assert service.tick(sources[4])['phase']=='FROZEN'
+        assert state(4)['state']=='paused' and state(4)['deadline']==h+31
+        expect(a,dict(prop,source=sources[4],sellerBps=4500),'PAUSED')
+        assert service.freeze_request(sources[4])['amount']==20000
+        assert state(2)['state']==state(3)['state']=='agreed'
+        expect(a,dict(prop,source=sources[2],sellerBps=4001),'FROZEN')
         while rpc('getblockcount')<h+31:
             qa.mine(rpc,lock)
-        expect(a,dict(prop,source=sources[2],sellerBps=4000),'ALREADY_SIGNED')
-        expect(a,dict(prop,source=sources[2],sellerBps=4001),'PAUSED')
-        refused(lambda:service.preview_split(declined['plan'],declined['share']))
+        assert service.tick(sources[4])['claimId'] is None
+        refused(lambda:service.checkout(sources[4]))
+        expect(a,dict(prop,source=sources[4],sellerBps=4001),'PAUSED')
         while rpc('getblockcount')<h+42:
             qa.mine(rpc,lock)
         for bundle in bundles[:2]:
             refused(lambda:relay(rpc,bundle,'refund'))
-        refund=relay(rpc,saved,'refund')
-        qa.mine(rpc,lock,[bytes.fromhex(saved['transaction']['hex'])])
-        assert rpc('getblockcount')==h+43 and service.tick(sources[2])['state']=='REFUNDED'
-        output(rpc,refund,0,buyer,req['amount']-saved['transaction']['fee'])
+        records=[service.refund_copy(s) for s in sources[2:]]
+        assert saved==records[0]
+        invalid=dict(saved,plan=dict(saved['plan'],buyer=seller))
+        assert not message(page,'inspectRefund',receipt=invalid)['ok']
+        # A separate device has no signing authority. Only the original child can leave.
+        with profile(browser,root/'readonly',ext) as lost:
+            assert lost.setup(buyer_password,backup=history)==buyer
+            assert message(lost.page,'state')['result']['readonly']
+            before=count(lost.page)
+            lost.page.get_by_text('只取回退款（只读也可用）',exact=True).click()
+            lost.page.set_input_files('#originalRefund',dict(name='original.json',mimeType='application/json',
+                                        buffer=json.dumps(saved).encode()))
+            assert json.loads(lost.download('#takeRefund'))==saved
+            assert not message(lost.page,'inspectRefund',receipt=invalid)['ok']
+            for rec in records:
+                assert message(lost.page,'inspectRefund',receipt=rec)['result']['txid']==rec['transaction']['txid']
+            assert count(lost.page)==before and not rpc('getrawmempool')
+        refused(lambda:relay(rpc,saved,'refund',expected_buyer=seller))
+        refunds=[relay(rpc,r,'refund',expected_buyer=buyer) for r in records]
+        refund=refunds[0]
+        qa.mine(rpc,lock,[bytes.fromhex(r['transaction']['hex']) for r in records])
+        assert rpc('getblockcount')==h+43
+        for s,txid,rec in zip(sources[2:],refunds,records):
+            assert service.tick(s)['state']=='REFUNDED'
+            output(rpc,txid,0,buyer,req['amount']-rec['transaction']['fee'])
+            refused(lambda:relay(rpc,rec,'refund'))
         assert not rpc('getconnectioncount') and not rpc('getrawmempool')
         return dict(network=sdk.network,genesis=sdk.genesis,peers=0,ratePerKB=rate,chrome=a.ctx.browser.version,
                     workerSha256=sha256((Path(ext)/'worker.js').read_bytes()).hexdigest(),
@@ -265,7 +372,11 @@ def run(root, browser, ext, rpc, owner):
                     payment=dict(txid=ids[0],highest=50000),split=dict(txid=ids[1],sellerBps=3333,
                     seller=part,buyer=net-part,fee=len(wires[1]),locked=req['amount']),
                     refusedSplitRefund=dict(txid=refund,buyer=req['amount']-saved['transaction']['fee']),
-                    conflictsStopped=True,sellerNoticeBeforePool=True,simulatedFirstSendTimeout=True,
+                    refundTxids=dict(seller=refunds[0],buyer=refunds[1],noAck=refunds[2]),
+                    refundOnlyDashboard=True,verifiedDevice=dev['message']['device'],savedStates=['ack','split','agreed','agreed','open'],
+                    higherReconciled=[initial['amount'],final['amount']],duplicateAckNoWrite=True,
+                    preemptedOpenApproval=True,automaticFreeze=h+26,readonlyRefunds=len(records),
+                    noCheckoutWithoutAck=True,lateAckAfterRefundBlocked=True,conflictsStopped=True,sellerNoticeBeforePool=True,simulatedFirstSendTimeout=True,
                     restartedWithoutSigningKey=True,manualSplitNoDefault=True,explicitRefundOnly=True)
 
 

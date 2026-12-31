@@ -100,11 +100,13 @@ def exercise(root, browser, ext, rpc, port, seller, control):
         sync()
         check(left.get(promise['txid'])['details']['amount']==50000,'promise accepted')
         log('registered', promise=promise['txid'], identities=2)
-        # The web page may request approval for a public statement. It may not
-        # perform dashboard-only operations, including recovering a signed lock.
+        # Pairing is available on the authorized site. Dashboard history and
+        # approvals are private, including recovery of a dashboard-only order.
+        a.origin('http://127.0.0.1:39569')
         a.immediate(dict(op='pair',source=sources[1],seller=seller.address,amount=10000000,
                          rate=1000,expectedHeight=rpc('getblockcount')+1,margin=6,pause=30),'INVALID')
-        for op in ('retrieve','sealRefund','approve','cumulative','backup'):
+        a.origin(qa.ORIGIN)
+        for op in ('retrieve','approve','backup','pairContinue','confirmLatest'):
             a.immediate(dict(op=op),'INVALID')
         before = count(a.page)
         a.approve(dict(op='pay',source=sources[1],to=seller.address,amount=100000,rate=1000),
@@ -128,7 +130,8 @@ def exercise(root, browser, ext, rpc, port, seller, control):
         lock = src['txid']
         a.immediate(dict(op='recover',source=sources[1],step='pay'),'MISSING')
         check(not rpc('getrawmempool'), 'no implicit broadcast')
-        log('permissions',dashboardOnlyDenied=6, cancelledWithoutSignature=True, webCouldRecoverParent=False)
+        a.immediate(dict(op='recover',source=sources[1],step='pair'),'MISSING')
+        log('permissions',dashboardOnlyDenied=5,untrustedOriginDenied=True, cancelledWithoutSignature=True, webCouldRecoverParent=False)
         check(relay(rpc,bundle,'lock') == lock, 'guarded lock')
         confirm(bundle['transaction'], True)
         for _ in range(5):
@@ -141,9 +144,12 @@ def exercise(root, browser, ext, rpc, port, seller, control):
         for amount in (20000,50000):
             item=buyer_form(a,'cumulative',src,seller.address,amount)
             check(item['transaction'] is None and
-                  service.accept(item['plan'],item['share'])['highest']==amount,'bid')
+                  service.accept(item['plan'],item['share'],item['message'])['highest']==amount,'bid')
             check(not rpc('getrawmempool'), 'not signed by seller during delivery')
         check(service.freeze(src)['highest']==50000,'frozen')
+        reply=message(a.page,'freeze',network=sdk.network,id=secrets.token_hex(12),
+                      notice=service.freeze_request(src))
+        service.acknowledge(src,**reply['result'])
         status=service.checkout(src)
         refused(lambda: service.checkout(src))
         with service.store.writer():

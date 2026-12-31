@@ -68,7 +68,8 @@ export async function verifyWebOrder(d,journal,checkpoint) {
     need(parent?.result.transaction?.txid===d.lockId)
     checkWindow(parent.result.refundPlan,live.tip+1,d.pause)
     d.candidate=live.tip+1
-    if(d.action==='seal'||d.action==='resume')await checkpoint.writable()
+    // Returning a parent or its refund request must first record the release.
+    await checkpoint.writable()
   } else if(d.op!=='sealed') {
     need(!journal.order(source).closed,'SETTLED')
     const height=live.tip-live.confirmations+1

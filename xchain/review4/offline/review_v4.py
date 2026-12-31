@@ -22,6 +22,7 @@ from xchain.m3 import sdk as records, credit, chain
 from xchain.m3.tests.test_index import Branch
 from xchain.m3.index import Index
 from xchain.review1.orders.seller import Seller
+from xchain.review1.orders import check_messages as msgs
 from xchain.review1.wallet.relay import relay
 from xchain.m4.r8.session import Session, digest
 from xchain.review1.orders.window import NoPaymentWindow
@@ -132,7 +133,7 @@ def scenario(h,finish=None):
         plan=sdk.cumulative(locked,seller.address,6_000_000,R)
         assert not state['paused'] and state['state']=='READY'
         if finish!='refund':
-            assert service.accept(plan,sdk.sign_plan(buyer,plan))['highest']==6_000_000
+            assert service.accept(plan,(share:=sdk.sign_plan(buyer,plan)),msgs.offer(buyer,plan,share))['highest']==6_000_000
         summary=dict(H=h,prepare_and_simulated_relay=True,tip6=rpc.tip,remaining=state['remaining'],
                      state6=state['state'],eligible_tip_count=max(0,min(h+30,E+13)-h-5+1))
         if not finish:
@@ -144,7 +145,7 @@ def scenario(h,finish=None):
             assert count==summary['eligible_tip_count']
             return summary
         if finish=='claim':
-            service.freeze(locked)
+            msgs.finish_freeze(service, locked, buyer)
             sent=service.checkout(locked)
             tid=sent['claimId']
             out=plan['outputs'][0]

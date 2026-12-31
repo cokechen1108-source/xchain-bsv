@@ -85,6 +85,7 @@ def export_full(folder, path):
 
 
 def restore_full(folder, path):
+    print('只接受同网现场钱包的完整导出文件。浏览器订单请回到原扩展升级。原件请保留，恢复不会发款或启用签字。')
     password = getpass('完整备份口令 ')
     state = backup.read(path, password, 'export')
     with closing(sdk.restore_wallet(state['seed'], password)) as owner, \
@@ -116,6 +117,7 @@ def restore_full(folder, path):
 
 
 def confirm_latest(folder):
+    print('原设备须已停签或确认不再使用。请核对另存的最新回执，不能只靠序号或备份本身。')
     with locked(folder) as fd:
         password = getpass('本机测试钱包口令 ')
         state = load(folder, password)

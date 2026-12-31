@@ -7,6 +7,7 @@ import tempfile
 from unittest.mock import patch
 
 from xchain.m2 import sdk
+from xchain.review1.orders import check_messages as msgs
 from xchain.review1.orders import ledger
 from xchain.review1.orders.check_node import H, RATE, VALUE, advance, isolated, lab, log
 from xchain.review1.orders.seller import Seller
@@ -73,7 +74,8 @@ def acceptance(path, binary, buyer, owner):
 
         def accept(source, amount):
             payment = sdk.cumulative(source, owner.address, amount, RATE)
-            assert service.accept(payment, sdk.sign_plan(buyer, payment))['highest'] == amount
+            share = sdk.sign_plan(buyer, payment)
+            assert service.accept(payment, share, msgs.offer(buyer, payment, share))['highest'] == amount
 
         accept(first, 20_000)
         # All files of this tiny, disposable, pre-checkout ledger. No wallet or node data.
@@ -81,7 +83,7 @@ def acceptance(path, binary, buyer, owner):
         snapshot = {p.relative_to(root): p.read_bytes() for p in root.rglob('*') if p.is_file()}
         for source in sources:
             accept(source, 50_000)
-            service.freeze(source)
+            msgs.finish_freeze(service, source, buyer)
         order, head, seal = service.store._paths(first)
         original_sign = sdk.sign_plan
 

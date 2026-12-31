@@ -186,7 +186,7 @@ def run(root,browser,ext,rpc,wallet,control):
         h=rpc('getblockcount')+1
         req=buyer_form(a,'pair',source,seller,10000000,h)
         check(set(req)=={'lockPlan','refundPlan','buyerRefundShare','pause'} and req['pause']==30 and
-              not rpc('getrawmempool') and count(a.page)==3, 'no broadcast or signed parent')
+              not rpc('getrawmempool') and count(a.page)==7, 'no broadcast or signed parent')
         a.immediate(dict(op='pay',source=source,to=seller,amount=9999000,rate=2000),'ALREADY_SIGNED')
         a.page.reload()
         a.page.wait_for_selector('#dashboard')
@@ -212,7 +212,7 @@ def run(root,browser,ext,rpc,wallet,control):
             else:
                 bad['plan'][label]=dict(sequence=0xffffffff,locktime=0,version=2)[label]
             check(not message(a.page,'sealRefund',response=bad)['ok'] and
-                  count(a.page)==3 and not rpc('getrawmempool'),label)
+                  count(a.page)==7 and not rpc('getrawmempool'),label)
         check(json.loads(retrieve(a))==req,'no parent released on invalid seller reply')
         record('7.4 invalid reply',blocked=['sequence','locktime','version','signature','outpoint','wire'],
                pool=0,unchanged=True)
@@ -226,7 +226,7 @@ def run(root,browser,ext,rpc,wallet,control):
         p.click('#seal')
         p.wait_for_selector('#result')
         bundle=json.loads(a.download('#download'))
-        check(count(p)==4 and bundle['refund']==reply and not rpc('getrawmempool'), 'durable before release')
+        check(count(p)==9 and bundle['refund']==reply and not rpc('getrawmempool'), 'durable before release')
         check(json.loads(retrieve(a,'pair'))==bundle,'original sealed bytes')
         p.reload()
         p.wait_for_selector('#dashboard')
@@ -241,7 +241,7 @@ def run(root,browser,ext,rpc,wallet,control):
         qa.mine(rpc,script,[bytes.fromhex(again['transaction']['hex'])])
         check(rpc('getblockcount')==h+delay, 'lock height')
         record('7.2 restart and timeout',parent=src['txid'],rawSha256=digest(again['transaction']['hex']),
-               pageReloadEqual=True,browserRestartEqual=True,rowsBeforeBroadcast=4,expected=h,lockHeight=h+delay)
+               pageReloadEqual=True,browserRestartEqual=True,rowsBeforeBroadcast=9,expected=h,lockHeight=h+delay)
         for _ in range(5):
             qa.mine(rpc,script)
         p=a.page
@@ -257,7 +257,7 @@ def run(root,browser,ext,rpc,wallet,control):
                              (seller,80000,2000)):
             result=message(p,'request',request=dict(network=sdk.network,id=secrets.token_hex(12),
                            op='cumulative',source=src,seller=who,amount=amt,rate=rate))
-            check(not result['ok'] and count(p)==6,'order mismatch')
+            check(not result['ok'] and count(p)==11,'order mismatch')
         record('4 buyer approvals',popups=2,highest=50000,blocked=['same','lower','seller','rate','release'])
         f=reply['plan']['locktime']+1
         while rpc('getblockcount')<f-2:
@@ -273,7 +273,7 @@ def run(root,browser,ext,rpc,wallet,control):
             check(restored.setup(pwd,backup=latest)==address,'recovered order owner')
             restored.page.wait_for_selector('#readonly')
             refund=json.loads(retrieve(restored,'sealed'))
-            check(count(restored.page)==6 and restored.page.is_hidden('#payments'),'no new signing')
+            check(count(restored.page)==11 and restored.page.is_hidden('#payments'),'no new signing')
         check(a.setup(pwd,unlock=True)==address,'original profile after read-only recovery')
         refused(lambda:relay(rpc,refund,'lock'))
         check(refund==reply and relay(rpc,refund,'refund')==refund['transaction']['txid'],'refund submission')

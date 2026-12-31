@@ -11,6 +11,7 @@ from unittest.mock import patch
 
 import xchain.m2 as m2
 from xchain.m2 import sdk
+from xchain.review1.orders import check_messages as msgs
 from xchain.review1.orders.check_node import RATE, VALUE, H, advance, isolated, lab, log
 from xchain.review1.orders.ledger import Ledger, _exclusive, encoded
 from xchain.review1.orders.migrate import migrate
@@ -193,8 +194,11 @@ def exercise(path, node, binary, v1, backend, buyer, owner):
             lab.mine(rpc, script, [bytes.fromhex(original)])
             assert seller.tick(queued)['state'] == 'PAID'
             offer = v1.cumulative(opened, address, 50_000, RATE)
-            assert seller.accept(offer, v1.sign_plan(buyer, offer))['highest'] == 50_000
-            seller.freeze(opened)
+            share = v1.sign_plan(buyer, offer)
+            assert seller.accept(offer, share, msgs.offer(buyer, offer, share))['highest'] == 50_000
+            msgs.finish_freeze(seller, opened, buyer)
+            refused(lambda: seller.checkout(frozen))
+            msgs.finish_freeze(seller, frozen, buyer)
             snapshot = {p.relative_to(root): p.read_bytes() for p in root.rglob('*') if p.is_file()}
             with patch.object(sdk, 'sign_plan', wraps=sdk.sign_plan) as signing:
                 sent = seller.checkout(opened)

@@ -1,6 +1,5 @@
 // Shared extension signer. Only its fixed loopback adapter can supply wallet inputs.
-import { sha256 } from '@noble/hashes/sha2.js'
-import { bytesToHex } from '@noble/hashes/utils.js'
+import { availableInput, readBack, reconcile, rememberLegacy } from './reconcile.mjs'
 import {
   genesis, publicAddress, backupWallet, combine, createWallet, destroyWallet, jointAddress, members, network,
   payment, quote, readLegacyAddress, release, restoreWallet, signMessage, signPlan, split,
@@ -17,6 +16,10 @@ import { activate } from './checkpoint.mjs'
 const historical = address=>/^xcpq[12]:/.test(address) ? readLegacyAddress(address) : address
 const originalSource = source=>({...source,address:historical(source.address)})
 
+import {freezeLead,assertOpen,controlDetails,inspectControl,exchange,inspectRefund,paymentMessage,status} from './settlement.mjs'
+
+const immediateControls=['freeze','orderStatus','pauseOrder','device']
+const decisions=['refundRequest','refundOnly','resumePayment','resumeSplit']
 export function install(xcai) {
   const app = chrome.runtime.getURL('wallet.html')
   const popup = chrome.runtime.getURL('popup.html')
@@ -52,11 +55,9 @@ export function install(xcai) {
     deadline = Date.now()+300000
     setTimeout(checkLock,300001)
   }
-  // Fail closed even if Chrome crashes between signing and journal commit.
-  const intent=s=>bytesToHex(sha256(new TextEncoder().encode([genesis,s.txid,s.vout].join('/'))))
-  async function available(source) {
-    const {pairIntent}=await local.get('pairIntent')
-    if(pairIntent!=null)need(source && pairIntent!==intent(source),'INTERRUPTED')
+  const available=source=>availableInput(local,journal,source)
+  async function migrateMarker(owner) {
+    if(!checkpoint.readonly())await rememberLegacy(local,journal,writer(()=>need(current()===owner,'LOCKED')))
   }
   async function closeOrder(order,reason,claimId=null) {
     if(order.closed)return
@@ -89,7 +90,25 @@ export function install(xcai) {
       return {closed:true}
     } finally {busy=false}
   }
+  function preempt(r,origin) {
+    need(!busy,'BUSY')
+    current()
+    const ctx=inspectControl(r,origin,journal)
+    if(!pending || r.op==='orderStatus')return
+    const d=pending.details
+    need(['cumulative','proportional'].includes(d.op) && d.plan.source.txid===ctx.source.txid,'BUSY')
+    finish(pending,fail('FROZEN'))
+  }
+  async function control(r,origin) {
+    preempt(r,origin)
+    const a=current()
+    busy=true
+    try {
+      return await exchange(r,origin,journal,a,checkpoint,writer(()=>need(a===current(),'LOCKED')))
+    } finally {busy=false}
+  }
   function present(origin, r, account) {
+    if(decisions.includes(r.op))return controlDetails(r,origin,journal)
     const {op, source, to, amount, rate} = r
     const keys={connect:[],recover:['source','step'],signMessage:['message'],record:['source','record','rate'],pay:['source','to','amount','rate'],
                 pair:['source','seller','amount','rate','expectedHeight','margin','pause'],
@@ -158,10 +177,20 @@ export function install(xcai) {
   }
   async function verify(d) {
     if (d.op==='connect') return
+    if (d.control) {
+      await checkpoint.writable()
+      d.confirmations=await verifyNode(d.plan.source)
+      return
+    }
+    if(!d.action)assertOpen(journal,d)
     if (d.action)return verifyWebOrder(d,journal,checkpoint)
     if (['pair','cumulative','proportional'].includes(d.op)) {
-      if(d.op==='pair')await available()
-      try { d.confirmations=await verifyOrder(d,journal) }
+      if(d.op==='pair' && !journal.get(d.plan.source))await available(d.plan.source)
+      try {
+        d.confirmations=await verifyOrder(d,journal)
+        // Do not rely on delivery of a file to know the automatic freeze window.
+        if(d.op!=='pair')need(d.height+d.confirmations-1<d.deadline-freezeLead,'PAUSED')
+      }
       catch(error) {
         // A missing output before the first confirmed bid can simply mean
         // the lock hasn't arrived. Don't close those orders prematurely.
@@ -196,11 +225,13 @@ export function install(xcai) {
     p.windowId=win.id
   }
   function start(r, sender, reply, origin) {
+    if(decisions.includes(r?.op))preempt(r,origin)
     need(!pending && !busy,'BUSY')
     need(r && typeof r.op==='string' && r.network===network && typeof r.id==='string' &&
          /^[a-zA-Z0-9_-]{12,64}$/.test(r.id) && JSON.stringify(r).length<=(r.op==='sealRefund'?41000:24000))
     const a=current()
     const details=present(origin,r,a)
+    if(!details.action)assertOpen(journal,details)
     const p={details,request:r,reply,account:a,tabId:sender.tab.id,
              ends:Date.now()+90000,token:crypto.randomUUID()}
     pending=p
@@ -211,7 +242,17 @@ export function install(xcai) {
     return (d,result)=>journal.save(d,result,async (vault,item)=>{
       validate()
       download=undefined
-      try {await append(checkpoint,bank,vault,item,d.op==='pair')} catch {throw Error('STORAGE')}
+      try {
+        await append(checkpoint,bank,vault,item)
+        if(['attempt','pair','offer','sealed','control','proportional','cumulative','closed'].includes(d.op)) {
+          try {await readBack(local,bank,vault,item)}
+          catch(error) {
+            // The storage commit may have succeeded. Never continue from stale memory.
+            lock()
+            throw error
+          }
+        }
+      } catch {throw Error('STORAGE')}
     })
   }
   async function authorize(p) {
@@ -219,7 +260,14 @@ export function install(xcai) {
     ensure(p)
     const d=p.details
     let result
-    if (d.op==='connect') result={address:p.account.address}
+    if(!d.action)assertOpen(journal,d)
+    if (d.control) {
+      busy=true
+      try {
+        result=await exchange(p.request,d.origin,journal,p.account,checkpoint,writer(()=>ensure(p)))
+      } finally {busy=false}
+    }
+    else if (d.op==='connect') result={address:p.account.address}
     else if (d.op==='signMessage') result=signMessage(p.account,d.origin,d.message)
     else if (d.action) {
       busy=true
@@ -234,7 +282,7 @@ export function install(xcai) {
     else if (d.op==='pair') {
       busy=true
       try {
-        await local.set({pairIntent:intent(d.plan.source)})
+        await available(d.plan.source)
         ensure(p)
         result=await reserve(d,p.account,journal,writer(()=>ensure(p)))
       } finally { busy=false }
@@ -252,8 +300,15 @@ export function install(xcai) {
       const complete=d.op==='pay'||prior!==undefined
       const transaction=complete ? combine(d.plan,prior?[prior,share]:[share]) : null
       result={share,plan:d.plan,transaction}
+      if(d.op==='cumulative')result.message=paymentMessage(p.account,journal,d.plan,share)
+      // One atomic journal row commits the buyer freeze and split proof.
+      // Neither can be exported if the row fails to commit.
+      if(d.op==='proportional'){
+        result.frozen=true
+        result.message=paymentMessage(p.account,journal,d.plan,share,'split')
+      }
     }
-    if (d.plan && !d.recovery && d.op!=='pair') {
+    if (d.plan && !d.control && !d.recovery && d.op!=='pair') {
       ensure(p)
       // Persist first. Closing the caller before the reply must not lose a half-signature.
       busy=true
@@ -267,54 +322,73 @@ export function install(xcai) {
   }
   async function backup(r) {
     const owner=current()
-    await available()
-    const receipt=await checkpoint.receipt()
+    if(r.op!=='backupStatus')await migrateMarker(owner)
+    need(r.op!=='handover'||r.acknowledged===true,'UNVERIFIED')
     const {vault}=await local.get('vault')
     need(owner===current() && vault.bank===bank && vault.count===journal.count(),'OLD_BACKUP')
-    const stamp=bank+'/'+vault.proof
+    if (r.op!=='backupStatus')await journal.verifyPages(readPages(local,vault))
+    const mode=await checkpoint.exportMode(r.op==='handover')
+    const stamp=bank+'/'+vault.proof+'/'+mode
     if (r.op==='backupStatus') {
       need(r.stamp===stamp,'OLD_BACKUP')
       return {}
     }
-    if (r.op==='backup') {
-      download=undefined
-      if (!journal.needsFilter())return {...await journal.exportReceipt(vault),stamp,withheld:journal.incomplete}
-      const token=crypto.randomUUID()
-      download={token,stamp,offset:0,pages:journal.filteredBackup(readPages(local,vault))}
-      return {token}
-    }
-    const stream=download
-    need(stream && stream.stamp===stamp && r.token===stream.token &&
-      r.offset===stream.offset,'OLD_BACKUP')
-    const {value,done}=await stream.pages.next()
-    need(owner===current() && stream===download,'OLD_BACKUP')
-    if (!done) {
-      stream.offset+=value.length
-      return {records:value}
-    }
-    download=undefined
-    return {header:value.header,receipt:{...receipt,fingerprint:value.fingerprint},stamp}
+    const exported=await journal.exportReceipt(vault,mode)
+    need(owner===current(),'LOCKED')
+    return {...exported,stamp,withheld:journal.incomplete}
   }
   function dashboard(r, sender, reply) {
     if (r.op==='state') {
       checkLock()
       return local.get('vault').then(({vault})=>({saved:!!vault,address:account?.address,
-        readonly:checkpoint?.readonly(),incomplete:journal?.incomplete}))
+        readonly:checkpoint?.readonly(),incomplete:journal?.incomplete,
+        retired:checkpoint?.retired(),device:journal?.device(),upgraded:checkpoint?.upgraded(),
+        recovery:journal?.recoveryInfo()}))
+    }
+    if (r.op==='restoreWithheld'){
+      const a=current()
+      need(!busy && !pending,'BUSY')
+      busy=true
+      return (async()=>{
+        await checkpoint.writable()
+        const source=r.packet?.refund?.plan?.source
+        need(source && JSON.stringify(r.packet).length<=65536,'REFUND')
+        const {parent}=journal.order(source)
+        need(parent?.result.withheld && parent.details.address===a.address,'INCOMPLETE')
+        await writer(()=>need(current()===a,'LOCKED'))(
+          {op:'restoreWithheld',origin:parent.origin,plan:{source}},{packet:r.packet})
+        return {restored:true}
+      })().finally(()=>{busy=false})
     }
     if (r.op==='confirmLatest'){
       current()
       need(!busy && !pending,'BUSY')
       busy=true
-      return available().then(()=>checkpoint.confirm(r.serial,r.fingerprint,r.acknowledged)).then(()=>({confirmed:true})).finally(()=>{busy=false})
+      return checkpoint.confirm(r.serial,r.fingerprint,r.acknowledged)
+        .then(()=>({confirmed:true,device:journal.device()})).finally(()=>{busy=false})
     }
     if (r.op==='lock') { need(!busy,'BUSY'); lock(); return {} }
-    if (['backup','backupPage','backupStatus'].includes(r.op)) {
+    if (['backup','handover','backupStatus'].includes(r.op)) {
       current()
       need(!busy && !pending,'BUSY')
       busy=true
       return backup(r).finally(()=>{busy=false})
     }
     if (r.op==='list') {current();return {items:journal.list()}}
+    if(['pairAudit','pairCheck','pairCancel','pairContinue','pairImport'].includes(r.op)) {
+      const owner=current()
+      if(r.op==='pairAudit')return reconcile(r,journal,owner,null)
+      need(!busy && !pending,'BUSY')
+      busy=true
+      return (async()=>{
+        await checkpoint.writable()
+        await migrateMarker(owner)
+        const check=()=>need(current()===owner,'LOCKED')
+        const result=await reconcile(r,journal,owner,writer(check))
+        check()
+        return result
+      })().finally(()=>{busy=false})
+    }
     if (r.op==='retrieve'||r.op==='sealRefund') {
       const a=current()
       need(!busy && !pending,'BUSY')
@@ -327,7 +401,7 @@ export function install(xcai) {
           return sealRefund(r.response,a,journal,writer(validate))
         }
         const entry=journal.saved(r.source,r.amount)
-        need(entry && !['offer','closed'].includes(entry.op),'MISSING')
+        need(entry && !['offer','closed','attempt','control','restoreWithheld'].includes(entry.op),'MISSING')
         need(!entry.result.withheld,'INCOMPLETE')
         if(['pair','cumulative','proportional'].includes(entry.op)) {
           await verifyWebOrder({...entry.details,lockId:entry.result.transaction?.txid},journal,checkpoint)
@@ -340,22 +414,33 @@ export function install(xcai) {
         return entry.result
       })().finally(()=>{busy=false})
     }
+    if (r.op==='orders') {
+      current()
+      return journal.orders().map(source=>({lockId:source.txid,...status(journal,source)}))
+    }
+    if(r.op==='inspectRefund'){
+      need(!busy && !pending && JSON.stringify(r.receipt).length<=40000,'REFUND')
+      return inspectRefund(r.receipt,current(),journal)
+    }
+    if(immediateControls.includes(r.op))return control(r,'钱包内操作')
     if (r.op==='closure')return closure(r,'钱包内操作')
     if (r.op==='joint') return {address:jointAddress(current().address,r.other)}
     if (r.op==='request') {
-      need(['pay','release','split','pair','cumulative','proportional'].includes(r.request?.op))
+      need(['pay','release','split','pair','cumulative','proportional',...decisions].includes(r.request?.op))
       start(r.request,sender,reply,'钱包内操作')
       return null
     }
-    need(['create','restore','unlock'].includes(r.op) && !account && !busy && !pending)
+    const upgrading=r.op==='upgrade'
+    need(!busy && !pending && (upgrading ? account && checkpoint.readonly() && !checkpoint.retired() :
+      ['create','restore','unlock'].includes(r.op) && !account))
     need(typeof r.password==='string' && r.password.length>=12 && r.password.length<=256)
     busy=true
     return (async()=>{
       let candidate, identity
       try {
         const {vault}=await local.get('vault')
-        need(!!vault===(r.op==='unlock'))
-        let encrypted=r.op==='restore' ? r.backup : vault
+        need(!!vault===(r.op==='unlock'||upgrading))
+        let encrypted=r.op==='restore'||upgrading ? r.backup : vault
         if (r.op==='create') {
           candidate=createWallet()
           const seed=await backupWallet(candidate,r.password)
@@ -368,12 +453,22 @@ export function install(xcai) {
           identity=await xcai.restoreWallet(log.seedVault,r.password)
           need(identity.publicKey===candidate.publicKey && identity.address===candidate.address)
         }
-        checkpoint=await activate(local,encrypted,archive,candidate,r.op==='create',log,r.op==='restore')
+        let prior
+        if (upgrading) {
+          need(candidate.publicKey===current().publicKey && encrypted.bank!==bank &&
+            log.importedMode()!=='legacy' && journal.coveredBy(log),'OLD_BACKUP')
+          prior=await checkpoint.importing()
+        }
+        const next=await activate(local,encrypted,archive,candidate,r.op==='create',log,r.op==='restore'||upgrading,prior)
+        if (upgrading)lock()
+        checkpoint=next
         account=candidate
         bank=encrypted.bank
         author=identity
         journal=log
         renew()
+        try {await migrateMarker(candidate)}
+        catch(error){lock();throw error}
         return {address:account.address,readonly:checkpoint.readonly(),incomplete:log.incomplete}
       } finally {
         if (candidate && candidate!==account) destroyWallet(candidate)
@@ -390,13 +485,17 @@ export function install(xcai) {
     return response
   }
   function errorCode(error) {
-    return ['INTERRUPTED','SETTLED','VERSION','FEE_RATE','ORDER','REFUND','HEIGHT','PAUSED','AMOUNT','DUST','LOCKED','BUSY','ALREADY_SIGNED','CLOSED','SPENT','NODE','UNCONFIRMED','INCOMPLETE',
+    return ['FROZEN','INTERRUPTED','SETTLED','VERSION','FEE_RATE','ORDER','REFUND','HEIGHT','PAUSED','AMOUNT','DUST','LOCKED','BUSY','ALREADY_SIGNED','CLOSED','SPENT','NODE','UNCONFIRMED','INCOMPLETE',
             'MISMATCH','MISSING','STORAGE','SEED_ONLY','INVALID_TARGET','OLD_BACKUP','UNVERIFIED'].includes(error.message)?error.message:'INVALID'
   }
   chrome.runtime.onMessageExternal.addListener((r,sender,reply)=>{
     try {
       need(sender.tab && sender.frameId===0 && !sender.id && ORIGINS.includes(sender.origin)
            && new URL(sender.url).origin===sender.origin)
+      if(immediateControls.includes(r?.op) && r.op!=='pauseOrder') {
+        control(r,sender.origin).then(v=>reply(ok(v)),e=>reply(failure(e)))
+        return true
+      }
       if(r?.op==='closure') {
         closure(r,sender.origin).then(v=>reply(ok(v)),e=>reply(failure(e)))
         return true
@@ -407,7 +506,7 @@ export function install(xcai) {
         reply(ok({verified:verifyMessage(sender.origin,r.message,r.proof)}))
         return false
       }
-      need(['connect','pay','pair','cumulative','proportional','sealRefund'].includes(r?.op) ||
+      need(['connect','pay','pair','cumulative','proportional','sealRefund',...decisions].includes(r?.op) ||
         (r?.op==='recover' && (xcai || orderSteps.includes(r.step))) ||
         (xcai ? ['record'] : ['split','release','signMessage']).includes(r?.op))
       start(r,sender,reply,sender.origin)

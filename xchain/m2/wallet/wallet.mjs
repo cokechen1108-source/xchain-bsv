@@ -1,5 +1,7 @@
+import {settlementPanel} from '../../pr1/wallet/settlement-panel.mjs'
 import { network, genesis } from '../sdk/sdk.mjs'
-import { downloadBackup, stage, discard, maxArchiveBytes } from '../../pr1/wallet/storage.mjs'
+import { downloadBackup, stage, discard } from '../../pr1/wallet/storage.mjs'
+import { recoveryUI,readRecoveryFile } from '../../pr1/wallet/recovery-ui.mjs'
 const el=id=>document.getElementById(id)
 el('chain').textContent=network+' · '+genesis
 el('rate').defaultValue=el('rate').min
@@ -10,7 +12,8 @@ const rpc=async msg=>{
 }
 let screen='create', signed, exported
 const explain=e=>e.hint||({
-  INTERRUPTED:'上次锁款写入中断。已冻结原来源和备份导出，请保留原设备并人工核账，禁止重签。',
+  INTERRUPTED:'原来源已保留。请在“锁款中断核账”核对原单，其他资金和加密备份不受影响。',
+  FROZEN:'本单已暂停付款和分账，请在结账冻结栏核对状态，等待双方确认。',
   SETTLED:'该订单已收到结账通知或查到锁款被占用，不能再签付款或分账。请核对链上结果。',
   VERSION:'新签署请求只接受第 1 版交易。',
   FEE_RATE:'缺少有效费率或低于钱包配置。请核对每千字节的最小单位数。',
@@ -19,10 +22,11 @@ const explain=e=>e.hint||({
   PAUSED:'退款剩余窗口不足或领款已截止，请暂停交付。',
   REFUND:'退款单不匹配、签名错误或该单已保存。请核对原始记录，不要重新签署。',
   DUST:'收款和找零都须至少 10 个最小单位。请调整金额，本次没有签字或增加手续费。',
-  UNVERIFIED:'本机无法证明备份最新，保持只读。请用原设备新版导出的备份和当次独立回执。只有旧版指纹时保持只读。',
+  UNVERIFIED:'本机无法证明备份最新，保持只读。请核对同次导出的独立回执序号、全部 64 位指纹和旧设备停用情况。只有旧版指纹时保持只读。',
   INCOMPLETE:'本单缺少锁款原文，已保留原交易号并锁定来源。请保留原设备并人工核对，切勿重新签锁款。',
   OLD_BACKUP:'备份早于本机记录或签字历史不一致，停止恢复和签字。请保留原件核对。',
-  SEED_ONLY:'第 1 版备份只含种子，缺少签字记录，已拒绝恢复和签字。请在空白配置中使用带签字记录的最新第 3 版完整备份。',
+  WRONG_NETWORK:'备份属于旧链或其他网络，本钱包不能导入。请检查页面顶部的链和网络。钱包未更改。',
+  SEED_ONLY:'第 1 版备份只含种子，无法列出缺少哪些签字或订单，已拒绝恢复和签字。请从原设备导出带签字记录的最新第 3 版完整备份，分开保存独立回执。原机丢失时可向卖家索取原始退款单。',
   ALREADY_SIGNED:'这笔来源已签署，请到下方取回原文，不要重新签署。', DENIED:'已取消签署。',
   CLOSED:'确认窗口已关闭。', LOCKED:'请先解锁钱包。', BUSY:'尚有其他操作，请稍后核对。',
   INVALID_TARGET:'收款目标必须是本链抗量子单签或公钥摘要不同且按升序排列的双签地址。',
@@ -53,6 +57,10 @@ function screenFor(mode,address='',readonly=false,incomplete=false) {
   el('title').textContent=({create:'创建测试钱包',restore:'恢复测试钱包',unlock:'解锁测试钱包'})[mode]||''
   el('enter').textContent=({create:'创建钱包',restore:'恢复钱包',unlock:'解锁钱包'})[mode]||''
   if (!address) {
+    el('settlement').open=false
+    el('chosenOrder').replaceChildren()
+    for(const id of ['controlFile','originalRefund'])el(id).value=''
+    for(const id of ['controlResult','orderState','refundResult'])el(id).textContent=''
     signed=undefined
     el('saved').replaceChildren()
     el('journal').hidden=true
@@ -65,11 +73,13 @@ function screenFor(mode,address='',readonly=false,incomplete=false) {
     modeChange()
   }
 }
+const showRecovery=recoveryUI({rpc,refresh,notice,explain})
 async function refresh(){
   const s=await rpc({op:'state'})
   if (s.address) screenFor('open',s.address,s.readonly,s.incomplete)
   else if(s.saved) screenFor('unlock')
   else screenFor('create')
+  showRecovery(s)
 }
 function save(data, name) {
   const a=document.createElement('a')
@@ -88,16 +98,14 @@ el('login').onsubmit=async e=>{
   let backup
   try {
     if (screen==='restore') {
-      const file=el('file').files[0]
-      if (!file || file.size>maxArchiveBytes)throw Error()
-      backup=await stage(chrome.storage.local,JSON.parse(await file.text()))
+      backup=await stage(chrome.storage.local,await readRecoveryFile(el('file').files[0]))
     }
-    const {address,readonly,incomplete}=await rpc({op:screen,password,backup})
-    screenFor('open',address,readonly,incomplete)
+    await rpc({op:screen,password,backup})
+    await refresh()
     notice()
   } catch(error) {
     await discard(chrome.storage.local,backup).catch(()=>{})
-    notice(['SEED_ONLY','OLD_BACKUP'].includes(error.message)?explain(error):'请检查备份文件、可用空间和密码，钱包未更改。')
+    notice(['SEED_ONLY','OLD_BACKUP','WRONG_NETWORK'].includes(error.message)?explain(error):'无法核验备份。请检查口令、文件完整性、网络和可用空间。钱包未更改。')
   }
   finally {
     el('password').value=el('confirm').value=''
@@ -110,25 +118,33 @@ el('confirmLatest').onsubmit=async event=>{
   try {
     await rpc({op:'confirmLatest',serial:el('serial').value,fingerprint:el('fingerprint').value,acknowledged:el('acknowledged').checked})
     await refresh()
-    notice('已记录本机人工确认，签字后请立即更新备份。')
+    notice('新设备已接替。请向卖家交接设备通知，立即更新备份和独立回执。')
   } catch(error) {notice(explain(error))}
   finally {el('enable').disabled=false}
 }
 el('copy').onclick=async()=>{await navigator.clipboard.writeText(el('address').textContent);notice('已复制收款地址。')}
 el('lock').onclick=async()=>{await rpc({op:'lock'});notice();await refresh()}
-el('backup').onclick=async()=>{
+el('backup').onclick=()=>exportFiles(false)
+el('handover').onclick=()=>{
+  if(!el('handoverAck').checked)return notice('请先阅读并确认停用旧设备。')
+  return exportFiles(true)
+}
+async function exportFiles(handover){
   exported=undefined
   el('receipt').disabled=true
   el('backup').disabled=true
+  el('handover').disabled=true
   try {
-    const {archive,receipt,stamp,withheld}=await downloadBackup(rpc,chrome.storage.local)
+    const {archive,receipt,stamp,withheld}=await downloadBackup(rpc,chrome.storage.local,handover)
+    if(handover)await refresh()
     save(archive,'xchain-pq-backup')
     exported={stamp,receipt}
     el('receipt').disabled=false
     el('backup').disabled=false
-    notice(withheld?'这份备份不含未封存订单的锁款原文和签字。核对回执后，只有缺原文的订单受限。请另存本次回执，保留原设备。退款单保存前不要广播锁款，否则卖家失联时钱可能卡住。':
-      '确认备份下载成功后，请点“另存独立回执”，将回执、密码与备份分开保存，作废旧备份。')
+    notice((handover?'本机已停止签字。':'')+(withheld?'仍有旧订单缺少原文，保留原机并核账。':'')+
+      '确认备份下载成功后，请点“另存独立回执”。将回执、密码与备份分开保存，旧备份作废。')
   } catch(e) {await refresh();notice(explain(e))}
+  finally {el('handover').disabled=false}
 }
 el('receipt').onclick=async()=>{
   try {
@@ -254,6 +270,9 @@ el('download').onclick=()=>{
     el('review').hidden=false
   }
 }
+import {installReconciliation} from '../../pr1/wallet/reconcile-ui.mjs'
+installReconciliation({el,rpc,save,explain})
+settlementPanel({rpc,save,el,explain})
 await refresh()
 setInterval(async()=>{
   if(screen==='open' && !(await rpc({op:'state'})).address) await refresh()

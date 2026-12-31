@@ -336,7 +336,9 @@ const restoredLatest=await internal({op:'restore',password,backup:current})
 assert(restoredLatest.ok && restoredLatest.result.readonly)
 await refused(request(next(102)),'UNVERIFIED')
 assert((await internal({op:'confirmLatest',...latestExport.receipt,acknowledged:true})).ok)
-assert.deepEqual(await readArchive(local,state.vault),latest)
+const afterActivation=await readArchive(local,state.vault)
+assert.deepEqual(afterActivation.records,latest.records)
+assert((await openJournal(afterActivation,password)).device()>(await openJournal(latest,password)).device())
 assert.equal((await internal({op:'list'})).result.items.length,101)
 await refused(request(next(101)),'ALREADY_SIGNED')
 assert.equal((await internal({op:'retrieve',source:next(101).source})).result.transaction.txid,
@@ -350,32 +352,62 @@ await internal({op:'lock'})
 assert((await internal({op:'unlock',password})).result.readonly)
 await refused(request(next(101)),'UNVERIFIED')
 await internal({op:'lock'})
-// Interrupt the very first encrypted parent write, after the durable intent.
-// The simulated backend must not produce a portable clean history for this input.
+// Fail after the first signature but before the parent ciphertext reaches storage.
+// A portable backup must contain the interrupted input and permit other spends.
 for(const k of Object.keys(state))delete state[k]
 const freshBuyer=(await internal({op:'create',password})).result.address
 const preservedFetch=globalThis.fetch
 const funding={...source,address:freshBuyer}
-globalThis.fetch=async(_,r)=>({ok:true,json:async()=>({
-  network:pq.network,genesis:pq.genesis,nonce:JSON.parse(r.body).nonce,
-  source:{...funding,script:pq.lockHex(freshBuyer),tip:650,coinbase:false,confirmations:2}
-})})
+globalThis.fetch=async(_,r)=>{
+  const {nonce,txid,vout,lockId}=JSON.parse(r.body)
+  return {ok:true,json:async()=>({
+    network:pq.network,genesis:pq.genesis,nonce,
+    audit:lockId?{lockId,head:'0c'.repeat(32),state:'available',tip:650}:undefined,
+    source:{...funding,txid,vout,script:pq.lockHex(freshBuyer),tip:650,coinbase:false,confirmations:2}
+  })}
+}
 const lockRequest={op:'pair',source:funding,seller:recipient,amount:200000,rate:1000,expectedHeight:651}
 const set=local.set
 local.set=async data=>{
-  if(data.vault?.count===1)throw Error('injected first write failure')
+  if(data.vault?.count===3)throw Error('injected first parent write failure')
   return set(data)
 }
 const interrupted=await prompt(lockRequest)
 await modal('approve')
 await refused(interrupted.pending,'STORAGE')
 local.set=set
-assert(state.pairIntent && state.vault.count===0)
+assert(!state.pairIntent && state.vault.count===2)
 await internal({op:'lock'})
 assert((await internal({op:'unlock',password})).ok)
 await refused(request(lockRequest),'INTERRUPTED')
 await refused(request({...pay,source:funding}),'INTERRUPTED')
-await refused(internal({op:'backup'}),'INTERRUPTED')
+const archive=(await internal({op:'backup'})).result
+const copy=await readArchive(local,archive.vault)
+assert.equal((await openJournal(copy,password)).attempt(funding).result.stage,'signing')
+await internal({op:'lock'})
+for(const k of Object.keys(state))delete state[k]
+const loadedCopy=await stage(local,copy)
+assert((await internal({op:'restore',password,backup:loadedCopy})).result.readonly)
+await refused(internal({op:'pairContinue',source:funding,acknowledged:true}),'UNVERIFIED')
+assert((await internal({op:'confirmLatest',...archive.receipt,acknowledged:true})).ok)
+await refused(request(lockRequest),'INTERRUPTED')
+await refused(internal({op:'pairContinue',source:funding}),'INTERRUPTED')
+await refused(internal({op:'pairCancel',source:funding}),'INTERRUPTED')
+const another=await prompt({...lockRequest,source:{...funding,vout:2}})
+await modal('approve')
+assert.ok((await another.pending).result.buyerRefundShare)
+const resumed=await internal({op:'pairContinue',source:funding,acknowledged:true})
+assert(resumed.ok && resumed.result.buyerRefundShare && !resumed.result.transaction)
+assert.deepEqual(await internal({op:'pairContinue',source:funding,acknowledged:true}),resumed)
+const legacySource={...funding,vout:3}
+state.pairIntent=createHash('sha256').update([pq.genesis,legacySource.txid,legacySource.vout].join('/')).digest('hex')
+await internal({op:'lock'})
+assert((await internal({op:'unlock',password})).ok)
+await refused(request({...lockRequest,source:legacySource}),'INTERRUPTED')
+const legacyReceipt=(await internal({op:'backup'})).result
+const copiedLog=await openJournal(await readArchive(local,legacyReceipt.vault),password)
+assert(copiedLog.attempts().some(r=>r.result.hash===state.pairIntent))
+assert.equal(copiedLog.get(funding).result.transaction.txid,resumed.result.refundPlan.source.txid)
 await internal({op:'lock'})
 globalThis.fetch=preservedFetch
 let legacyV2=null
@@ -419,7 +451,7 @@ console.log(JSON.stringify({passed:true,chrome:'simulated',refusals,windowsCreat
   snapshot:100,latestRestored:101,olderRejected:true,latestHistoryIdentical:true,
   latestDuplicateBlocked:true,blankProfileReadOnly:true,readonlyAfterRelock:true,
   independentConfirmationRecorded:true,derivedAndOtherExportRefused:true,sameHostImportReadOnly:true,
-  changedAfterUnlockRefused:true,failedParentWriteBlocksResignAndExport:true,
+  changedAfterUnlockRefused:true,failedParentWriteBlocksResignAndAllowsExport:true,legacyIntentRetained:true,otherLockAvailable:true,
   broadcasts:0,mempool:0,blocks:0,
   blockedTargetsPerLayer:targets.length,noSignatureOnStorageFailure:true,recovered:[...signed.keys()],
   alteredOrIncompleteBackupsRejected:6,seedOnlyImportRejected:true,seedOnlyUnlockRejected:true,

@@ -17,6 +17,7 @@ from xchain.m2 import sdk
 from xchain.review1.orders.ledger import Ledger
 from xchain.review1.orders.network import FIELD_NAME, check_domain
 from xchain.review1.orders.seller import Seller
+from xchain.review1.orders import check_messages as msgs
 from xchain.review1.wallet import seller_console
 from xchain.review1.wallet.relay import relay
 
@@ -153,8 +154,9 @@ def simulate(root, receipt, buyer, seller):
             continue
         for amount in (20000, 50000):
             pay = sdk.cumulative(source, seller.address, amount, 1000)
-            assert service.accept(pay, sdk.sign_plan(buyer, pay))['highest'] == amount
+            assert service.accept(pay, (share:=sdk.sign_plan(buyer, pay)), msgs.offer(buyer,pay,share))['highest'] == amount
         assert service.freeze(source)['phase'] == 'FROZEN'
+        msgs.finish_freeze(service, source, buyer)
         first = service.checkout(source)
         assert first['state'] == 'SENT' and first['tip'] < first['deadline']
         restarted = Seller(root, seller.address, rpc, receipt=receipt)

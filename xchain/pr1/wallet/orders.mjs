@@ -1,6 +1,6 @@
 // A web caller receives only the refund offer until both signatures are
 // verified, the complete refund is durable and release is explicitly approved.
-import {payment, jointAddress, refund, refundWindow, quote, combine, cumulative, cumulativeQuote, proportional,
+import {payment, jointAddress, refund, refundWindow, quote, combine, cumulative, cumulativeQuote, proportional, network, genesis,
         signPlan, verifyTransaction, verifyShare} from '../../m2/sdk/sdk.mjs'
 import {verifyNode} from './journal.mjs'
 
@@ -96,11 +96,52 @@ export async function verifyOrder(d,journal) {
   return confirmations
 }
 
-// Called under the same writer lock as normal approvals. Crash between the
-// two appends leaves a non-exportable parent and an authorized refund intent.
+// All transitions share the wallet's writer lock and encrypted, linked journal.
+// The extension writer reads the committed ciphertext back before resolving.
+export function mark(save,source,origin,stage,extra={}) {
+  return save({op:'attempt',origin,plan:{source}},{...extra,network,genesis,stage})
+}
+
+function checkApproved(d,account) {
+  const {plan,quote:cost,address,seller,expectedHeight,margin,pause}=d
+  const preview=refundFor(d,'00'.repeat(32))
+  const price=quote(plan)
+  need(d.op==='pair' && address===account.address && plan.source.address===address &&
+    jointAddress(address,seller)===plan.outputs[0].address && price.fee===cost.fee &&
+    price.bytes===cost.bytes && price.rate===cost.rate && d.refundNet===preview.outputs[0].value &&
+    d.refundFee===quote(preview).fee && d.earliest===expectedHeight+margin+37 &&
+    d.earliest===preview.locktime+1 && Number.isSafeInteger(pause),'ORDER')
+}
+
+async function fresh(d,account) {
+  checkApproved(d,account)
+  const live=await verifyNode(d.plan.source,true)
+  need(d.expectedHeight<=live.tip+1,'HEIGHT')
+  checkWindow(refundFor(d,'00'.repeat(32)),live.tip+1,d.pause)
+}
+
 export async function reserve(d,account,journal,save) {
   need(!journal.get(d.plan.source)?.result.withheld,'INCOMPLETE')
   need(!journal.get(d.plan.source) && !journal.order(d.plan.source).parent,'ALREADY_SIGNED')
+  const prior=journal.attempt(d.plan.source)
+  need(!prior || prior.result.stage==='cancelled','INTERRUPTED')
+  checkApproved(d,account)
+  await mark(save,d.plan.source,d.origin,'approved',{approved:d})
+  return continuePair(d.plan.source,account,journal,save,false)
+}
+
+// No caller-supplied terms are accepted here. "signing" without an encrypted
+// parent can only result from failure before any return to the caller.
+export async function continuePair(source,account,journal,save,acknowledged) {
+  const row=journal.attempt(source)
+  need(row && !journal.get(source) && !journal.order(source).parent,'INTERRUPTED')
+  const {stage,approved:d}=row.result
+  need((stage==='approved'||(stage==='signing' && acknowledged===true)) &&
+    row.result.network===network && row.result.genesis===genesis &&
+    d.origin===row.origin && d.plan.source.txid===source.txid && d.plan.source.vout===source.vout,'INTERRUPTED')
+  await fresh(d,account)
+  await mark(save,d.plan.source,d.origin,'signing',{approved:d})
+  await fresh(d,account)
   const share=signPlan(account,d.plan)
   const transaction=combine(d.plan,[share])
   const refundPlan=refundFor(d,transaction.txid)
@@ -108,16 +149,33 @@ export async function reserve(d,account,journal,save) {
   return resume(journal.get(d.plan.source),account,journal,save)
 }
 
-export async function resume(parent,account,journal,save) {
+export async function resume(parent,account,journal,save,acknowledged=false) {
   need(!parent.result.withheld,'INCOMPLETE')
   const {details:d,result:{refundPlan:plan,transaction}}=parent
   const {offer,sealed}=journal.order(plan.source)
   const pause=d.pause??30
-  if (sealed) return {transaction,lockShare:parent.result.share,refund:sealed.result,lockPlan:d.plan,pause}
-  if (offer) return {...offer.result,pause}
-  need(d.address===account.address && plan.source.txid===transaction.txid)
+  const source=d.plan.source
+  const stage=journal.attempt(source)?.result.stage
+  need(!['importing','confirmed','spent'].includes(stage),'INTERRUPTED')
+  need(d.address===account.address && plan.source.txid===transaction.txid &&
+    verifyTransaction(d.plan,[parent.result.share],transaction),'ORDER')
+  const live=await verifyNode(source,true)
+  checkWindow(plan,live.tip+1,pause)
+  if (sealed) {
+    need(verifyTransaction(plan,sealed.result.shares,sealed.result.transaction),'REFUND')
+    if(stage!=='sendingLock')await mark(save,source,d.origin,'sendingLock',{lockId:transaction.txid})
+    return {transaction,lockShare:parent.result.share,refund:sealed.result,lockPlan:d.plan,pause}
+  }
+  if (offer) {
+    need(verifyShare(plan,offer.result.buyerRefundShare),'REFUND')
+    if(stage!=='sendingOffer')await mark(save,source,d.origin,'sendingOffer',{lockId:transaction.txid})
+    return {...offer.result,pause}
+  }
+  need(stage!=='refundSigning' || acknowledged===true,'INTERRUPTED')
+  await mark(save,source,d.origin,'refundSigning',{lockId:transaction.txid})
   const result={lockPlan:d.plan,refundPlan:plan,pause,buyerRefundShare:signPlan(account,plan)}
   await save({op:'offer',origin:d.origin,plan},result)
+  await mark(save,source,d.origin,'sendingOffer',{lockId:transaction.txid})
   return result
 }
 
@@ -127,6 +185,7 @@ export function checkRefund(response,account,journal) {
   const {parent,offer,sealed}=journal.order(plan.source)
   need(!parent?.result.withheld,'INCOMPLETE')
   need(parent && offer && !sealed && parent.details.address===account.address,'REFUND')
+  need(journal.attempt(parent.source)?.result.stage!=='importing','INTERRUPTED')
   const saved=parent.result.refundPlan
   // Validate both the seller's supplied fields and the original approved terms.
   // Even height/margin substitutions producing identical wire bytes are refused.

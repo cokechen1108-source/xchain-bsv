@@ -34,49 +34,28 @@ export async function readArchive(local,header) {
   return {...fields,records}
 }
 
-// Only the worker may build the filtered stream. Never fall back to reading
-// the active bank if a page fails, the wallet locks or the history changes.
-export async function downloadBackup(rpc,local) {
-  const first=await rpc({op:'backup'})
-  let archive, receipt, stamp
-  if (first.token) {
-    const records=[]
-    for (;;) {
-      const part=await rpc({op:'backupPage',token:first.token,offset:records.length})
-      if (part.records) {
-        check(part.records.length>0 && part.records.length<=pageSize)
-        records.push(...part.records)
-        continue
-      }
-      check(records.length===part.header.count)
-      archive={...part.header,records}
-      receipt=part.receipt
-      stamp=part.stamp
-      break
-    }
-  } else {
-    archive=await readArchive(local,first.vault)
-    receipt=first.receipt
-    stamp=first.stamp
-  }
+// All entries are encrypted. Re-check the active bank before releasing
+// either download in case the history changed during the paginated read.
+export async function downloadBackup(rpc,local,handover=false) {
+  const {vault,receipt,stamp,withheld}=await rpc(handover?{op:'handover',acknowledged:true}:{op:'backup'})
+  const archive=await readArchive(local,vault)
   await rpc({op:'backupStatus',stamp})
-  return {archive,receipt,stamp,withheld:!!first.token || !!first.withheld}
+  return {archive,receipt,stamp,withheld}
 }
 
-export async function append(checkpoint,bank,header,item,committingPair=false) {
+export async function append(checkpoint,bank,header,item) {
   validate({...header,bank})
   // One storage mutation commits the encrypted entry and the updated proof.
   const mutation={vault:{...header,bank},[slot(bank,header.count-1)]:item}
-  if(committingPair)mutation.pairIntent=null
   await checkpoint.commit(header,item,mutation)
 }
 
 // Stage under a unique bank. Only a fully verified import can become active.
-export async function stage(local,archive) {
+export async function stage(local,archive,upgrade=false) {
   requireHistory(archive)
   const {records,network,version,salt,seed,count,proof}=archive
   check(Object.keys(archive).sort().join() === 'count,network,proof,records,salt,seed,version')
-  check(Array.isArray(records) && records.length===count && !(await local.get('vault')).vault)
+  check(Array.isArray(records) && records.length===count && !!(await local.get('vault')).vault===upgrade)
   const header={network,version,salt,seed,count,proof,bank:crypto.randomUUID()}
   validate(header)
   let offset=0

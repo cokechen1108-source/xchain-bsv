@@ -24,7 +24,7 @@ try {
   } else if (d.op==='signMessage') {
     row('网页原文',d.message)
     el('hint').textContent='只签署这个网站的消息。不要签署自己看不懂的内容。'
-  } else if(['pair','sealed','cumulative','proportional'].includes(d.op)) {
+  } else if(d.control || ['pair','sealed','cumulative','proportional'].includes(d.op)) {
     showOrder(d,el,row,fmt)
   } else {
     const {source, outputs}=d.plan

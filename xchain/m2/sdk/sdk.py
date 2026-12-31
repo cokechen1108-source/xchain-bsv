@@ -472,3 +472,55 @@ def verify_transaction(plan, shares, transaction):
         return transaction == combine(plan, shares)
     except (TypeError, ValueError, KeyError, RuntimeError):
         return False
+
+# Off-chain notices have their own purpose and never reuse a transaction or website preimage.
+_SELLER_NOTICES = {'freeze', 'refund-only'}
+_BUYER_NOTICES = {'ack', 'higher', 'payment', 'split', 'refund-request', 'refund-ack', 'device'}
+
+
+def order_digest(value):
+    """Canonical hash of the strictly validated order/plan fields (ASCII, integer amounts)."""
+    import json
+    return _hash(json.dumps(value, sort_keys=True, ensure_ascii=False,
+                            separators=(',', ':'), allow_nan=False).encode()).hex()
+
+
+def _order_bytes(body, kind, source, buyer, seller):
+    _fields(body, 'network', 'genesis', 'kind', 'lockId', 'buyer', 'seller', 'amount', 'item', 'reply', 'device')
+    _check(kind in _SELLER_NOTICES | _BUYER_NOTICES and
+           body['network'] == network and body['genesis'] == genesis and body['kind'] == kind and
+           body['lockId'] == source['txid'] and body['buyer'] == buyer and body['seller'] == seller and
+           source['vout'] == 0 and source['address'] == joint_address(buyer, seller), '订单身份不符')
+    _input(source)
+    priced = kind in ('freeze', 'ack', 'higher', 'payment', 'split')
+    if priced:
+        _number(body['amount'], source['value'], 10)
+        _bytes(body['item'], 32)
+    else:
+        _number(body['amount'], 0, 0)
+        _check(body['item'] == '', '通知包含无关交易')
+    if kind in ('ack', 'higher', 'refund-ack') or (kind == 'refund-only' and body['reply'] != ''):
+        _bytes(body['reply'], 32)
+    else:
+        _check(body['reply'] == '', '通知用途不符')
+    _number(body['device'], 0 if kind in _SELLER_NOTICES else 2**53-1, 0)
+    return ('xchain/order/v1/' + kind + '\0' + order_digest([body, source])).encode()
+
+
+def order_message(wallet, kind, source, buyer, seller, *, amount=0, item='', reply='', device=0):
+    body = dict(kind=kind, network=network, genesis=genesis, lockId=source['txid'], buyer=buyer,
+                seller=seller, amount=amount, item=item, reply=reply, device=device)
+    raw = _order_bytes(body, kind, source, buyer, seller)
+    _check(wallet.address == (seller if kind in _SELLER_NOTICES else buyer), '订单签署人不符')
+    return dict(body, proof=_sign(wallet, raw))
+
+
+def verify_order_message(message, kind, source, buyer, seller):
+    try:
+        _check(type(message) is dict, '无效订单消息')
+        body = message.copy()
+        proof = body.pop('proof')
+        return (_verify(_order_bytes(body, kind, source, buyer, seller), proof) and
+                public_address(proof['publicKey']) == (seller if kind in _SELLER_NOTICES else buyer))
+    except (ValueError, TypeError, RuntimeError, KeyError, OverflowError, AttributeError):
+        return False

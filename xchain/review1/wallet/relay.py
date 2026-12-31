@@ -15,7 +15,7 @@ def require(value):
         raise ValueError('订单、链上来源或退款窗口不匹配，暂停提交')
 
 
-def relay(rpc, bundle, action):
+def relay(rpc, bundle, action, *, expected_buyer=None):
     require(action in ('lock', 'refund'))
     node_identity(rpc)
     if action == 'refund' and set(bundle) == {'plan','shares','transaction'}:
@@ -31,7 +31,11 @@ def relay(rpc, bundle, action):
         require(plan['buyer'] == lock['source']['address'] and plan['rate'] == lock['rate']
                 and plan['source'] == dict(lock['outputs'][0], txid=parent['txid'], vout=0))
     plan = receipt['plan']
+    require(set(receipt) == {'plan', 'shares', 'transaction'})
     require(plan['kind'] == 'refund' and plan['source']['vout'] == 0 and
+            (expected_buyer is None or plan['buyer'] == expected_buyer) and
+            len(plan['outputs']) == 1 and plan['outputs'][0]['address'] == plan['buyer'] and
+            sdk.quote(plan)['fee'] == receipt['transaction']['fee'] and
             sdk.verify_transaction(plan, receipt['shares'], receipt['transaction']))
     source = (lock if action == 'lock' else plan)['source']
     coin = lookup(rpc, source['txid'], source['vout'])
@@ -44,14 +48,21 @@ def relay(rpc, bundle, action):
     else:
         require(sdk.refund_window(plan, coin['tip'] + 1)['remaining'] <= 0)
         tx = receipt['transaction']
-    require(rpc('sendrawtransaction', tx['hex']) == tx['txid'])
+    # lookup(..., include_mempool=True) above blocks spending an occupied source.
+    # Never schedule another send after a transport failure, even if no peer saw it.
+    try:
+        sent = rpc('sendrawtransaction', tx['hex'])
+    except (TimeoutError, OSError, RuntimeError):
+        raise ValueError('提交结果不明，请核对链和等待区，只能重交原单。原交易号 ' + tx['txid']) from None
+    require(sent == tx['txid'])
     return tx['txid']
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='只提交本人保存的完整订单。提交回执不等于确认。')
     parser.add_argument('action', choices=('lock', 'refund'))
-    parser.add_argument('pair', type=Path)
+    parser.add_argument('pair', type=Path, help='已封存订单包或只取回退款导出的双方完整原退款单')
+    parser.add_argument('--buyer', help='从独立资料核对的本人退款地址，错配时拒绝提交')
     parser.add_argument('--data', required=True, type=Path)
     parser.add_argument('--port', required=True, type=int)
     network_option(parser)
@@ -64,6 +75,6 @@ if __name__ == '__main__':
     else:
         rpc = LocalNode(args.data, args.port)
     try:
-        print(relay(rpc, json.loads(args.pair.read_text()), args.action))
+        print(relay(rpc, json.loads(args.pair.read_text()), args.action, expected_buyer=args.buyer))
     except NoPaymentWindow as error:
         raise SystemExit(str(error)) from None

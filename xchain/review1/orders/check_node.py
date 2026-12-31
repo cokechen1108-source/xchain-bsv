@@ -13,6 +13,7 @@ import threading
 from unittest.mock import patch
 
 from xchain.m2 import sdk
+from xchain.review1.orders import check_messages as msgs
 from .seller import Seller, WARNING, _WATCH_ERRORS
 from .check_sdk import denied
 
@@ -94,7 +95,7 @@ def watch_result(result, stage, expected, faults):
     log('watch_sample', stage=stage, states={
         key: value if value in ('WAIT_LOCK', 'READY', 'PAUSED', 'SENT', 'QUEUED', 'RETRY',
                                 'UNLOCK_REQUIRED', 'CHECK_REQUIRED', 'SPENT_UNKNOWN', 'PAID',
-                                'REFUNDED', 'REFUND_ONLY', 'SPLIT') else 'MISSING_OR_INVALID' for key, value in observed.items()
+                                'REFUNDED', 'REFUND_ONLY', 'CLAIM_UNRESOLVED', 'SPLIT', 'WAIT_ACK', 'ACKED') else 'MISSING_OR_INVALID' for key, value in observed.items()
     }, diagnostics=diagnostics, unexpectedOutput=invalid, exitCode=result.returncode)
     assert not invalid and result.returncode == 0 and len(records) == len(CASES), stage
     assert states == expected, stage
@@ -145,7 +146,8 @@ def exercise(binary, path, buyer, seller):
 
     def bid(name, amount, rate=RATE):
         plan = sdk.cumulative(sources[name], seller.address, amount, rate)
-        return plan, sdk.sign_plan(buyer, plan)
+        share = sdk.sign_plan(buyer, plan)
+        return plan, share, msgs.offer(buyer, plan, share)
 
     def recovered(port, stage, expected, faults=None):
         result = subprocess.run([sys.executable, '-m', 'xchain.review1.orders', '--root', root,
@@ -228,7 +230,7 @@ def exercise(binary, path, buyer, seller):
             assert safe(backend.accept(*high))['highest'] == 6_000_000
             denied(backend.accept, *low)
             if name not in ('automatic', 'offline', 'race'):
-                safe(backend.freeze(source))
+                safe(msgs.finish_freeze(backend, source, buyer))
                 denied(backend.accept, *bid(name, 7_000_000))
         assert not rpc('getrawmempool')
         log('delivery', accepts=16, openCheckoutRefused=True, lowerOrEqualRejected=True,
@@ -324,6 +326,13 @@ def exercise(binary, path, buyer, seller):
             wireSha256=sha256(bytes.fromhex(replay)).hexdigest(), attempts=status['attempts'],
             keylessWatcher=True, confirmed=rpc('getblockcount'))
         backend = Seller(root, seller, rpc, receipt=external)
+        advance(rpc, H+26, lock)
+        for name in ('automatic', 'race', 'offline'):
+            source = sources[name]
+            assert backend.tick(source)['state'] == 'WAIT_ACK'
+            denied(backend.checkout, source)
+            if name != 'offline':
+                msgs.finish_freeze(backend, source, buyer)
         advance(rpc, H+30, lock)
         locked = safe(Seller(root, seller.address, rpc, receipt=external).tick(sources['automatic']))
         assert locked['state'] == 'UNLOCK_REQUIRED'
@@ -368,7 +377,7 @@ def exercise(binary, path, buyer, seller):
                 assert rpc('sendrawtransaction', refund['hex']) == refund['txid']
                 assert refund['txid'] in rpc('getrawmempool')
                 conflict = safe(backend.tick(sources['race']))
-                assert conflict['state'] == 'REFUND_ONLY' and conflict['missed'] and conflict['attempts'] == 1
+                assert conflict['state'] == 'CLAIM_UNRESOLVED' and conflict['missed'] and conflict['attempts'] == 1
             else:
                 lab.mine(rpc, lock, [bytes.fromhex(refunds['early']['hex']), bytes.fromhex(refund['hex'])])
                 after = safe(backend.tick(sources['race']))

@@ -8,7 +8,7 @@
 <form id="login" hidden>
   <small>ML-DSA-44</small><h1 id="title">创建测试钱包</h1>
   <p>使用全新的测试密码，至少 12 个字符。只存储加密备份，丢失密码无法找回。</p>
-  <label id="filegroup" hidden>选择带签字记录的最新第 3 版备份。核对独立回执后，只有缺少原文的订单受限。<input type="file" id="file" accept=".json"></label>
+  <label id="filegroup" hidden>恢复或升级同一网络的第 3 版完整备份。保留原件，先只读核对。<input type="file" id="file" accept=".json"></label>
   <label>测试密码<input id="password" type="password" autocomplete="off" minlength="12" maxlength="256" required></label>
   <label id="again">再次输入<input id="confirm" type="password" autocomplete="off" maxlength="256"></label>
   <div class="actions"><button id="enter" type="submit">创建钱包</button><button type="button" class="quiet" id="restore">从备份恢复</button></div>
@@ -17,7 +17,18 @@
   <section class="account"><small>我的收款地址</small><output id="address"></output>
     <div class="actions"><button id="copy">复制地址</button><button class="muted" id="backup">下载加密备份</button><button class="muted" id="receipt" disabled>另存独立回执</button><button class="muted" id="lock">锁定</button></div>
   </section>
-  <p id="incomplete" class="warning" hidden>缺少锁款原文的订单仍占用原来源，不能取出或重签锁款。请保留原设备，遗失时请人工核对。核对回执后，其他订单和普通余额可照常使用。</p>
+  <div id="recoveryText" role="status"></div>
+  <details id="handoverArea">
+    <summary id="handoverToggle">换设备 · 停止本机签字并导出交接备份</summary>
+    <p>先确保口令可用。交接后本机不能再签字。链上钥匙不变，软件无法远程销毁遗失设备的钥匙。</p>
+    <label><input id="handoverAck" type="checkbox">确认永久停用本机签字，并将最新交接备份和回执分开保存。</label>
+    <button type="button" id="handover">停签并下载交接备份</button>
+  </details>
+  <p id="incomplete" class="warning" hidden>缺少锁款原文的旧订单仍占用原来源，请保留原设备并人工核对。核对回执后，其他订单和普通余额可照常使用。</p>
+  <form id="supplement" hidden>
+    <label>从另存的完整订单包补齐旧锁款<input required type="file" id="packetFile" accept=".json"></label>
+    <button id="supplementButton">核对并补齐这笔订单</button>
+  </form>
   <section id="readonly" hidden>
     <h1>已恢复为只读</h1>
     <form id="confirmLatest">
@@ -25,13 +36,20 @@
       <label>最新回执的签字序号<input id="serial" type="text" inputmode="numeric" autocomplete="off" required pattern="0|[1-9][0-9]{0,5}"></label>
       <label>最新回执上的完整历史指纹<input id="fingerprint" type="text" required autocomplete="off" pattern="[0-9a-f]{64}" maxlength="64"></label>
       <p>请从原设备新版导出时单独保存的最新回执输入。仅有旧版指纹时保持只读。备份与回执一起回退时，本机无法识别。</p>
-      <label><input id="acknowledged" type="checkbox" required>已核实这是最新备份，已核对全部签字历史，并已停用其他可签字副本。</label>
+      <label><input id="acknowledged" type="checkbox" required>我已核对最新完整历史和独立回执。旧设备已交接停签，或已损坏、遗失且不会再用。其他签字副本均已停用，软件无法远程销毁旧钥匙。</label>
       <button id="enable" type="submit">记录人工确认并启用签字</button>
+    </form>
+    <form id="upgrade">
+      <h2>升级旧备份或补充完整历史</h2>
+      <p>请保留旧文件。原机可用时，在原机升级钱包并停签交接，再导入新备份。只有种子或旧回执时无法证明历史完整。</p>
+      <label>原机最新加密备份<input type="file" id="upgradeFile" accept=".json" required></label>
+      <label>新备份口令<input type="password" id="upgradePassword" autocomplete="off" required minlength="12" maxlength="256"></label>
+      <button id="upgradeButton">核对并导入新副本</button>
     </form>
   </section>
   <section id="payments">
     <h1>测试转账</h1>
-    <p>每次签字后请下载最新备份，另存含序号和完整历史指纹的回执。退款单保存前，备份不含对应的锁款原文和锁款签字，恢复时仅该单受限。请保留本机资料。</p>
+    <p>每次签字后请下载最新加密备份并另存独立回执，旧备份作废。未完成锁款原文仅供本人恢复，拿到并保存完整退款单前不能交出或广播。切勿把备份、回执或口令交给网页。</p>
     <p>签字前由钱包独立核账。钱包不广播，签后须在本地节点另行提交。金额均为测试币最小单位。</p>
     <form id="send">
       <label>用途<select id="mode">
@@ -79,6 +97,29 @@
     <p id="feedback" role="status"></p>
   </section>
   <section>
+    <details id="settlement">
+  <summary>结账冻结、全额退款与换机</summary>
+  <p class="warning">已经签好并交出去的单据，钱包撤不回来。要全额退款，必须在卖家给收款单签字之前，让双方进入仅退款。</p>
+  <p>截止前五块开始自动冻结。没收到文件、发出无回复或对账不一致时，请立即暂停付款和交付，联系对方重新传递原件。到截止未确认，卖家停止结账。已发出的交易仍可能上链。</p>
+  <button id="updateOrders">核对本机状态</button>
+  <label>锁款编号<select id="chosenOrder"></select></label>
+  <p id="orderState" role="status"></p>
+  <button id="haltOrder">通信中断，暂停本单</button>
+  <button id="newDevice">导出接替设备证明给卖家</button>
+  <p>接替设备启用后，请先把设备证明交给卖家登记。需要续交旧单时，只更新设备证明，不改原交易。</p>
+  <button id="resumePayment">交接原最高付款单</button>
+  <button id="resumeSplit">冻结并交接原分账单</button>
+  <button id="askRefund">发起全额退款并停止付款</button>
+  <label>卖家的冻结请求或仅退款通知<input id="controlFile" type="file" accept=".json"></label>
+  <button id="processControl">核对文件并保存回复</button>
+  <p id="controlResult" role="status"></p>
+    </details>
+    <details><summary>只取回退款（只读也可用）</summary>
+      <p>导入原设备或卖家单独导出的双方完整退款单。到期核对锁款后下载，交本机转发程序原样提交。此操作不启用签字，不自动提交。没有原单请向卖家索取，双方都丢失则无法凭空恢复，不能保证退款。</p>
+      <label>完整退款单<input type="file" id="originalRefund" accept=".json"></label>
+      <button id="takeRefund">核验并另存原退款单</button>
+      <p id="refundResult" role="status"></p>
+    </details>
     <h2>取回签署原文</h2>
     <p>中断后可在此下载原半签或完整签署结果。先核对来源与收件方。不会重签或自动付款，已花费来源不能重播。</p>
     <button class="muted" id="history">查看已签记录</button>

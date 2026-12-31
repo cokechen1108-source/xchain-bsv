@@ -109,3 +109,7 @@ try {
 - `verifyTransaction(plan, shares, transaction)` 对应 Python `verify_transaction`，重建交易、核验双方签字、逐字节比对原文并检查交易号、费用和大小。原始预计高度和余量等业务字段仍需与双方约定核对。
 - `quote(plan)` 完整复算输出和费用。`signPlan` 与 `verifyShare` 对应 Python 的 `sign_plan` 与 `verify_share`。签名包含 `{publicKey, signature}`，订单分账还须附上 `approval`，字段均为小写十六进制。`combine(plan, shares)` 复核签名和身份，按锁定脚本顺序的逆序组装，返回 `{hex, txid, bytes, fee}`，无自动广播。
 - 单签锁长 37 字节，双方锁长 74 字节。双签中双方都签完整锁定脚本和同一笔交易，解锁区先放第二人的 3740 字节，再放第一人的 3740 字节。链上要求双方授权。放款对象和对半分规则由本 SDK 审核，双方若都同意可通过其他实现签出不同分配方案。缺少任何一份有效签名时资金继续锁定。
+
+## 买卖双方的文件消息
+
+M2 与 M3 共享 `orderMessage / order_message`、`verifyOrderMessage / verify_order_message`、`orderDigest / order_digest`。传入本地钱包、用途、原锁款输出、买家及卖家，额外参数按用途传金额、原单摘要、被回复消息的摘要和设备代次。只处理已核实的订单字段。付款和分账的原单摘要取 `[plan,share]`。不同用途、网络、创世、锁款、金额、原件或签署人不可替换。SDK 本身不存订单，不能用普通网页消息充当确认，也不能根据验签成功认定到账。持久化与顺序由[钱包](../../review1/wallet/web-orders.md)和[卖家程序](../../review1/orders/README.md)核对。互验用 `python3 -B -m xchain.m2.sdk.check_notices`，环境沿用钱包测试，另设空白 `LAB`。

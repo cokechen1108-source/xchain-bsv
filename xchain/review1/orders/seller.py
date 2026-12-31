@@ -9,7 +9,8 @@ import time
 import traceback
 
 from xchain.m2 import sdk
-from . import history
+from . import history, interrupt
+from .agreement import Agreement, FREEZE_LEAD, WAIT, terms, context
 from .ledger import Ledger, encoded, require
 from .network import node_identity
 from .window import DEFAULT_PAUSE, require_pause, require_window
@@ -18,7 +19,6 @@ from .window import DEFAULT_PAUSE, require_pause, require_window
 TEST_RATE = 1000  # smallest units per 1000 serialized bytes
 NOTICE = '提前发出不等于保证到账'
 WARNING = '已到领款截止高度，尚未确认，可能与退款竞争。' + NOTICE
-REFUND_ONLY = '卖家已停止结账，等待买家提交原退款单。'
 PENDING = '发现未确认的冲突交易，暂停收单、补签和重发，先核对交易池与链上状态。'
 CLOSURE_DOMAIN = 'https://checkout.xchain.invalid'
 
@@ -70,7 +70,9 @@ def _view(row):
                 if row['claim'] else None, **row['progress'])
 
 
-class Seller:
+class Seller(Agreement):
+    _view = staticmethod(_view)
+    audit_refund = interrupt.audit
     initialize = staticmethod(Ledger.initialize)
 
     def __init__(self, root, wallet, rpc, pause=30, *, receipt=None, rate=TEST_RATE):
@@ -87,6 +89,8 @@ class Seller:
     def _read(self, source):
         row = self.store.read(source)
         require(row['owner'] == self.owner, '卖家不符')
+        require(row['phase'] != 'ABANDONED', '原资金已被另一笔交易花费，禁止重签')
+        require(row['phase'] != 'PREPARING', '开单中断。请核对原买家请求，恢复原退款步骤或导入原单。')
         return row
 
     def _tip(self):
@@ -129,21 +133,79 @@ class Seller:
                 require(existing.get('pause', DEFAULT_PAUSE) == pause, '本单暂停线已固定，拒绝更改')
                 cached = existing['refund']
                 require(existing['owner'] == self.owner and existing['lock'] == lock and
-                        cached['plan'] == plan and cached['shares'][0] == share and
-                        sdk.verify_transaction(plan, cached['shares'], cached['transaction']),
+                        cached['plan'] == plan and cached['shares'][0] == share,
                         '同一锁款的退款已固定')
-                return cached
-            # Cached signatures above are immutable even when the operator changes fees.
+                if existing['phase'] != 'PREPARING':
+                    self._verify_refund(existing)
+                    return cached
+                require(existing.get('preparation') == 'private-intent-v1',
+                        '旧版中断无法证明未对外交出，请补充原始完整退款单核账')
             require(plan['rate'] == self.rate, '订单费率与本机配置不符，拒签')
             height = self._before_lock(lock, plan, pause)
-            self.store.reserve_refund(source, lock, plan, share, pause)
-            shares = [share, sdk.sign_plan(self.wallet, plan)]
-            refund = dict(plan=plan, shares=shares, transaction=sdk.combine(plan, shares))
-            row = dict(owner=self.owner, pause=pause, lock=lock, refund=refund, best=None, anchor=None,
-                       phase='OPEN', claim=None, progress=dict(state='WAIT_LOCK', tip=height,
-                       deadline=None, attempts=0, missed=False, notice=NOTICE))
-            self.store.save(source, row)
+            row = dict(owner=self.owner, pause=pause, lock=lock,
+                       refund=dict(plan=plan, shares=[share], transaction=None), best=None, anchor=None,
+                       phase='PREPARING', preparation='private-intent-v1', claim=None, workflow=2,
+                       progress=dict(state='WAIT_LOCK', tip=height, deadline=None,
+                                     attempts=0, missed=False, notice=NOTICE))
+            if not existing:
+                staged = self.store.staged(source)
+                if staged:
+                    require(staged.get('phase') == 'PREPARING' and
+                            all(staged[k] == row[k] for k in ('owner', 'pause', 'lock', 'refund')),
+                            '本机待签内容不一致，请核对原请求')
+                self.store.prepare_write(source, row)
+            else:
+                row = existing
+            # No signature is exposed before the complete refund has been read
+            # back under the corresponding independent receipt. Reuse even an
+            # uncommitted staged signature if it exactly matches the saved intent.
+            staged = self.store.staged(source)
+            if staged:
+                require(staged['phase'] == 'OPEN' and staged['owner'] == self.owner and
+                        staged['lock'] == lock and staged['pause'] == pause and
+                        staged['refund']['plan'] == plan and staged['refund']['shares'][0] == share,
+                        '本机中断记录冲突，停止并核账')
+                self._verify_refund(staged)
+                refund = staged['refund']
+            else:
+                shares = [share, sdk.sign_plan(self.wallet, plan)]
+                refund = dict(plan=plan, shares=shares, transaction=sdk.combine(plan, shares))
+            row.update(refund=refund, phase='OPEN', preparation='saved-before-release')
+            self.store.prepare_write(source, row)
             return refund
+
+    def reconcile_refund(self, lock, packet, *, pause=DEFAULT_PAUSE):
+        """Restore exact previously issued bytes, including a legacy head-only interruption."""
+        lock, packet = deepcopy((lock, packet))
+        plan = packet['plan']
+        source, buyer = plan['source'], plan['buyer']
+        share = packet['shares'][0]
+        require_pause(pause)
+        sdk.quote(lock)
+        require('kind' not in lock and lock['source']['address'] == buyer and lock['rate'] == plan['rate']
+                and lock['outputs'][0] == dict(value=source['value'], address=source['address']),
+                '原锁款条件不匹配')
+        _buyer(plan, share, buyer)
+        row = dict(owner=self.owner, pause=pause, lock=lock, refund=packet, best=None, anchor=None,
+                   phase='OPEN', preparation='reconciled', claim=None, workflow=2,
+                   progress=dict(state='WAIT_LOCK', tip=self._tip()[0], deadline=None,
+                                 attempts=0, missed=False, notice=NOTICE))
+        self._verify_refund(row)
+        with self.store.writer():
+            data, head, seal = self.store._paths(source)
+            require(head.exists() and not seal.exists(), '没有可核对的待签记录')
+            if data.exists():
+                original = self.store.read(source)
+                require(original['phase'] == 'PREPARING' and original['owner'] == self.owner
+                        and original['lock'] == lock and original['pause'] == pause
+                        and original['refund']['plan'] == plan and original['refund']['shares'] == [share],
+                        '原买家请求不符')
+            else:
+                marker = sha256(encoded(['pending-refund', lock, plan, share, pause])).digest()
+                require(head.read_bytes() == marker, '旧版中断指纹不符')
+                row['legacyMarker'] = marker.hex()
+            self.store.prepare_write(source, row)
+            return _view(row)
 
     def _observe(self, source, row):
         """Inspect confirmed UTXOs, independent of the node's volatile mempool."""
@@ -205,9 +267,11 @@ class Seller:
         else:
             progress['notice'] = WARNING if progress['missed'] else NOTICE
         if coin is not None:
-            if row.get('refundOnly') or progress['tip'] >= progress['deadline']:
-                progress.update(state='REFUND_ONLY', paused=True,
-                                notice=REFUND_ONLY if row.get('refundOnly') else WARNING)
+            if row.get('refundOnly'):
+                self._refund_state(row)
+            elif progress['tip'] >= progress['deadline']:
+                progress.update(state='CLAIM_UNRESOLVED' if row['claim'] else 'REFUND_ONLY',
+                                paused=True, notice=WARNING)
             elif not self._spendable(row):
                 # The confirmed UTXO remains visible even with a pending competing spend.
                 tx = row['claim'] and row['claim']['transaction']['txid']
@@ -216,6 +280,10 @@ class Seller:
                 else:
                     progress.update(state='CONFLICT_PENDING', paused=True, notice=PENDING)
                 return False
+            elif row['phase'] == 'FROZEN':
+                current = self._active_ack(row)
+                progress.update(state='ACKED' if current else 'WAIT_ACK', paused=True,
+                                notice='已收到买家冻结确认，尚未到账。暂停交付。' if current else WAIT)
         return coin is not None
 
     def _spendable(self, row):
@@ -230,7 +298,7 @@ class Seller:
                 '链头或锁款状态已变，请重新核账')
         return True
 
-    def accept(self, plan, buyer_share):
+    def accept(self, plan, buyer_share, message=None):
         """Only the buyer signs during delivery. Amount, never sequence number, determines latest."""
         plan, share = deepcopy((plan, buyer_share))
         sdk.quote(plan)
@@ -242,19 +310,12 @@ class Seller:
                     plan['seller'] == self.owner and plan['rate'] == self.rate,
                     '未开放交付或订单收款人、费率不符')
             _buyer(plan, share, refund['buyer'])
+            message = deepcopy(message)
+            self._message(row, message, 'payment', **terms(plan, share))
             require(plan['outputs'][0]['value'] > _view(row)['highest'], '累计付款额必须递增')
             require(self._observe(source, row) and not row['progress']['paused'],
                     '锁款未确认、已花费或交付时间不足')
-            row['best'] = dict(plan=plan, buyer=share, approvedRate=self.rate)
-            self.store.save(source, row)
-            return _view(row)
-
-    def freeze(self, source):
-        with self.store.writer():
-            row = self._read(source)
-            require(row['phase'] == 'OPEN' and row['best'], '无法冻结，未收单或已冻结')
-            self._settleable(source, row)
-            row['phase'] = 'FROZEN'
+            row['best'] = dict(plan=plan, buyer=share, approvedRate=self.rate, device=message)
             self.store.save(source, row)
             return _view(row)
 
@@ -270,6 +331,7 @@ class Seller:
                     plan['seller'] == self.owner and plan['rate'] == best.get('approvedRate', refund['rate']),
                     '付款单绑定不符')
             _buyer(plan, best['buyer'], refund['buyer'])
+            self._verify_ack(row, row.get('ack'))
             self._seal(source, row, plan, best['buyer'])
         return self.tick(source)
 
@@ -281,6 +343,7 @@ class Seller:
 
     def _seal(self, source, row, plan, buyer):
         """All claim kinds share one durable reservation. No naked signature escapes."""
+        require(not row.get('refundOnly') and not row.get('refundMessage'), '卖家已停止结账')
         self.store.reserve(source, row)
         self._same_tip(row)
         shares = [buyer, sdk.sign_plan(self.wallet, plan)]
@@ -289,6 +352,7 @@ class Seller:
         proof = sdk.sign_message(self.wallet, CLOSURE_DOMAIN, _closure_text(lock_id, claim_id))
         row['notice'] = dict(lockId=lock_id, claimId=claim_id, proof=proof)
         row['phase'] = 'SEALED'
+        row['progress'].update(state='SEALED', paused=True, notice='已补签，暂停交付，请核账。')
         self.store.save(source, row)
 
     def closure(self, source):
@@ -312,47 +376,50 @@ class Seller:
         require(self._spendable(row) and self._tip() == (progress['tip'], progress['tipBlock']) and
                 progress['tip'] < progress['deadline'], '链头已变或已到截止，停止并重新核账')
 
-    def _split_preview(self, row, plan, share):
+    def _split_preview(self, row, plan, share, frozen):
         quote = sdk.quote(plan)
         refund = row['refund']['plan']
+        require(row['phase'] != 'FROZEN', '已发起付款冻结，不能改为分账。若买家已先冻结分账，请停止交付，协商仅退款或等待到期。')
         require(row['phase'] == 'OPEN' and plan.get('kind') == 'proportional' and
                 plan['source'] == refund['source'] and plan['buyer'] == refund['buyer'] and
                 plan['rate'] == self.rate and plan['outputs'][1]['address'] == self.owner,
                 '未开放分账或锁款、双方地址、手续费不符')
         _buyer(plan, share, refund['buyer'])
+        self._message(row, frozen, 'split', **terms(plan, share))
         self._settleable(plan['source'], row)
         # A newer accepted payment invalidates even an otherwise unchanged proposal.
         digest = sha256(encoded(['xchain-split-approval-v1', sdk.genesis, self.store.domain,
                                  row['anchor'], row['best'], row['refund']['transaction']['txid'],
-                                 plan, share])).hexdigest()
+                                 plan, share, frozen])).hexdigest()
         return dict(network=sdk.network, lockId=plan['source']['txid'],
                     locked=plan['source']['value'], rate=plan['rate'], fee=quote['fee'],
                     buyer=plan['outputs'][0], seller=plan['outputs'][1], sellerBps=plan['sellerBps'],
                     highest=_view(row)['highest'], deadline=row['progress']['deadline'],
                     refundHeight=refund['locktime'] + 1, confirmation=digest)
 
-    def preview_split(self, plan, buyer_share):
+    def preview_split(self, plan, buyer_share, *, frozen=None):
         """Render locally and obtain an explicit decision before calling split."""
         plan, share = deepcopy((plan, buyer_share))
         with self.store.writer():
-            return self._split_preview(self._read(plan['source']), plan, share)
+            return self._split_preview(self._read(plan['source']), plan, share, deepcopy(frozen))
 
-    def split(self, plan, buyer_share, *, confirmation):
+    def split(self, plan, buyer_share, *, confirmation, frozen=None):
         """An explicit, transaction-bound seller decision. Never called by automatic checkout."""
         plan, share = deepcopy((plan, buyer_share))
         source = plan['source']
         with self.store.writer():
             row = self._read(source)
-            preview = self._split_preview(row, plan, share)
+            frozen = deepcopy(frozen)
+            preview = self._split_preview(row, plan, share, frozen)
             require(self.wallet and type(confirmation) is str and confirmation == preview['confirmation'],
                     '分账未确认或内容已变更，请双方重新确认')
-            row['split'] = dict(plan=plan, buyer=share, confirmation=confirmation)
+            row['split'] = dict(plan=plan, buyer=share, confirmation=confirmation, frozen=frozen)
             row['phase'] = 'FROZEN'
             self._seal(source, row, plan, share)
         return self.tick(source)
 
     def _refund_preview(self, row):
-        require(row['phase'] in ('OPEN', 'FROZEN') and not row.get('refundOnly')
+        require(row['phase'] in ('OPEN', 'FROZEN') and not row.get('refundMessage')
                 and row['claim'] is None and row['progress']['state'] != 'CHECK_REQUIRED',
                 '已有结账记录、已经停止或状态待核对')
         packet = row['refund']
@@ -369,16 +436,24 @@ class Seller:
         with self.store.writer():
             return self._refund_preview(self._read(source))
 
-    def refund_only(self, source, *, confirmation):
+    def refund_only(self, source, *, confirmation, request=None):
         """Local seller decision only. No new signature, transfer or refund broadcast."""
         with self.store.writer():
             row = self._read(source)
+            request = deepcopy(request)
+            if row.get('refundOnly') and row.get('refundMessage') and row.get('refundRequest') == request:
+                return _view(row)
             preview = self._refund_preview(row)
             require(self.wallet and type(confirmation) is str and confirmation == preview['confirmation'],
                     '未确认停止结账或收单进度已变，请重新核对')
             require(self._observe(source, row), '未确认锁款仍可用，停止操作')
+            if request is not None:
+                self._message(row, request, 'refund-request')
             row['refundOnly'] = True
-            row['progress'].update(state='REFUND_ONLY', paused=True, notice=REFUND_ONLY)
+            row['refundRequest'] = request
+            row['refundMessage'] = sdk.order_message(self.wallet, 'refund-only', *context(row),
+                                                    reply=sdk.order_digest(request) if request else '')
+            self._refund_state(row)
             self.store.save(source, row)
             return _view(row)
 
@@ -391,7 +466,7 @@ class Seller:
                 '领款原文或签字不符，只读核对')
         progress = row['progress']
         if transaction['txid'] in self.rpc('getrawmempool'):
-            progress['state'] = 'QUEUED'
+            progress.update(state='QUEUED', paused=True, notice='已在交易池中，暂停交付并等待链上确认。')
             return
         self._same_tip(row)
         progress['attempts'] += 1
@@ -401,6 +476,8 @@ class Seller:
             # A failed transport may have sent the bytes. Do not log raw RPC errors.
             result = None
         progress['state'] = 'SENT' if result == transaction['txid'] else 'RETRY'
+        progress.update(paused=True, notice=('已提交，等待链上确认。暂停交付。' if progress['state']=='SENT'
+                                          else '结果未知，暂停交付。先查链和交易池，只可在截止前重发原文。'))
 
     def tick(self, source):
         """One event-loop iteration, also the only restart, manual retry or replay path."""
@@ -411,13 +488,17 @@ class Seller:
             progress = row['progress']
             open_window = (unspent and not row.get('refundOnly') and progress['confirmations'] >= 6
                            and progress['tip'] < progress['deadline'])
-            due = open_window and row['best'] and progress['tip'] >= progress['deadline'] - 1
-            if due and row['phase'] == 'OPEN':
+            due = open_window and row['best'] and progress['tip'] >= progress['deadline'] - FREEZE_LEAD
+            if (due and row['phase'] == 'OPEN') or (open_window and row['phase'] == 'FROZEN'
+                                                   and not row.get('freeze')):
                 row['phase'] = 'FROZEN'
-            close = open_window and row['phase'] == 'FROZEN' and self.wallet
+                progress.update(paused=True, notice=WAIT)
+                if self.wallet:
+                    self._freeze(row)
+            close = open_window and row['phase'] == 'FROZEN' and self._active_ack(row) and self.wallet
             if open_window and row['phase'] == 'SEALED':
                 self._relay(row)
-            elif open_window and row['phase'] == 'FROZEN' and not self.wallet:
+            elif open_window and row['phase'] == 'FROZEN' and not self.wallet and (not row.get('freeze') or self._active_ack(row)):
                 progress['state'] = 'UNLOCK_REQUIRED'
             if row != before and progress['state'] != 'CHECK_REQUIRED':
                 self.store.save(source, row)
@@ -427,6 +508,16 @@ class Seller:
     def status(self, source):
         """Last durable observation only. Call tick to refresh."""
         with self.store.writer():
+            row = self.store.refund_record(source)
+            require(row['owner'] == self.owner, '卖家不符')
+            if row['phase'] == 'ABANDONED':
+                return _view(row)
+            if row['phase'] == 'PREPARING':
+                return dict(phase='PREPARING', state='CHECK_REQUIRED', paused=True, claimId=None,
+                            notice='退款请求已保存，尚未交出签字。核对原请求后继续，或导入原始退款单。')
+            if row['phase'] != 'SEALED' and self.store._paths(source)[2].exists():
+                return dict(phase='RESERVED', state='CHECK_REQUIRED', paused=True, claimId=None,
+                            notice='已开始补签，交易编号未知。停止交付与新签字，请核对链上记录。')
             return _view(self._read(source))
 
     def watch(self, emit, *, interval=5, once=False):
@@ -440,7 +531,8 @@ class Seller:
             for txid in txids:
                 try:
                     source = self.store.source_for(txid)
-                    status = self.tick(source)
+                    snapshot = self.status(source)
+                    status = snapshot if snapshot['phase'] in ('PREPARING', 'ABANDONED') else self.tick(source)
                 except Exception as error:
                     _watch_error(txid, error)
                     status = dict(state='CHECK_REQUIRED', notice='未能安全核账，只读核对。' + NOTICE)

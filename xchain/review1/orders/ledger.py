@@ -86,7 +86,7 @@ def _next(previous, txid, stamp):
     return dict(previous, closedCount=count, lockId=txid, digest=digest)
 
 
-def _checkpoint(domain, guard):
+def _checkpoint(domain, guard, pending=None):
     """Bind the independent receipt to *all* order heads, even before checkout.
 
     Heads already commit to the entire canonical order including the best accepted
@@ -116,6 +116,11 @@ def _checkpoint(domain, guard):
         stamp = path.read_bytes()
         require(len(stamp) == 32, REVIEW)
         heads.append((txid, stamp.hex()))
+    if pending:
+        heads = sorted([(name, value) for name, value in heads if name != pending[0]] + [pending])
+    for path in sorted(guard.glob('*.device')):
+        _private(path)
+        heads.append((path.name, sha256(path.read_bytes()).hexdigest()))
     if heads:
         latest['digest'] = sha256(encoded([latest['format'], latest['digest'], heads])).hexdigest()
     return latest
@@ -184,6 +189,41 @@ class Ledger:
         require(os.path.lexists(self.receipt), REVIEW)
         _private(self.receipt)
         latest = _checkpoint(self.domain, self.guard)
+        # Publish a first-refund write only if the independently persisted receipt
+        # already matches the exact next image. Never rebuild or rewind the receipt.
+        for pending in self.orders.glob('*.refund-write'):
+            _private(pending)
+            txid = pending.name[:64]
+            source = dict(txid=txid, vout=0)
+            require(pending.name == key(source) + '.refund-write', REVIEW)
+            data, head, seal = self._paths(source)
+            require(not seal.exists(), REVIEW)
+            digest = sha256(pending.read_bytes()).digest()
+            checkpoint = _checkpoint(self.domain, self.guard, (txid, digest.hex()))
+            if self.receipt.read_bytes() == encoded(checkpoint):
+                # A stale copy of an older independent receipt must never roll
+                # an active order back. Only a fresh order or the exact private
+                # intent named by this first write can be its predecessor.
+                value = json.loads(pending.read_bytes())
+                require(value['workflow'] == 2 and value['phase'] in ('PREPARING', 'OPEN', 'ABANDONED')
+                        and value['refund']['plan']['source']['txid'] == txid, REVIEW)
+                predecessor = value.get('intentHead')
+                if data.exists():
+                    _private(data)
+                    before = data.read_bytes()
+                    require(json.loads(before)['phase'] == 'PREPARING' and
+                            sha256(before).hexdigest() == predecessor, REVIEW)
+                else:
+                    require((not predecessor and value['phase'] == 'PREPARING') or
+                            (predecessor and predecessor == value.get('legacyMarker')), REVIEW)
+                if head.exists():
+                    require(head.read_bytes().hex() in (predecessor, digest.hex()), REVIEW)
+                else:
+                    require(not predecessor, REVIEW)
+                _replace(head, digest)
+                os.replace(pending, data)
+                _sync(self.orders)
+                latest = _checkpoint(self.domain, self.guard)
         require(self.receipt.read_bytes() == encoded(latest), REVIEW)
         return latest
 
@@ -192,6 +232,18 @@ class Ledger:
         return (self.orders / (name + '.json'), self.guard / (name + '.head'),
                 self.guard / (name + '.sealed'))
 
+    def refund_record(self, source):
+        # A reserved checkout with unknown outcome still has a complete refund.
+        # Read this packet only. This method never clears a reservation.
+        data, head, _ = self._paths(source)
+        _private(data)
+        _private(head)
+        body = data.read_bytes()
+        require(sha256(body).digest() == head.read_bytes(), REVIEW)
+        row = json.loads(body)
+        require(encoded(row['refund']['plan']['source']) == encoded(source), '锁款来源不符')
+        return row
+
     def read(self, source, *, allow_new=False):
         data, head, seal = self._paths(source)
         if allow_new and not any(os.path.lexists(p) for p in (data, head, seal)):
@@ -199,18 +251,13 @@ class Ledger:
         if allow_new:
             require(os.path.lexists(data) and os.path.lexists(head),
                     '锁款退款签字已占用或记录损坏，禁止重新补签')
-        for p in (data, head):
-            _private(p)
-        body = data.read_bytes()
-        require(sha256(body).digest() == head.read_bytes(), '账本回退或写盘未完成，只读核对')
-        row = json.loads(body)
-        require(encoded(row['refund']['plan']['source']) == encoded(source), '锁款来源不符')
+        row = self.refund_record(source)
         if os.path.lexists(seal):
             _private(seal)
             require(row['phase'] == 'SEALED' and seal.read_bytes()[8:] == self._stamp(row),
                     '结账已占用，签字状态不明，只读核对')
         else:
-            require(row['phase'] in ('OPEN', 'FROZEN'), '结账锁缺失，只读核对')
+            require(row['phase'] in ('OPEN', 'FROZEN', 'PREPARING', 'ABANDONED'), '结账锁缺失，只读核对')
         return row
 
     @staticmethod
@@ -221,13 +268,41 @@ class Ledger:
             fields.append(row['split'])
         return sha256(encoded(fields)).digest()
 
-    def reserve_refund(self, source, lock, plan, buyer, pause):
-        # If the process dies after signing but before save(), the pending head
-        # stops a second signature. It is not itself a usable refund receipt.
+    def prepare_write(self, source, row):
+        """Crash-safe first refund. The external receipt alone selects the committed image."""
         previous = self._verify()
         data, head, seal = self._paths(source)
-        require(not any(os.path.lexists(p) for p in (data, head, seal)), '该锁款已占用')
-        _exclusive(head, sha256(encoded(['pending-refund', lock, plan, buyer, pause])).digest())
+        require(not seal.exists(), REVIEW)
+        pending = self.orders / (key(source) + '.refund-write')
+        row['intentHead'] = head.read_bytes().hex() if head.exists() else None
+        body = encoded(row)
+        _replace(pending, body)
+        require(pending.read_bytes() == body, REVIEW)
+        latest = _checkpoint(self.domain, self.guard, (source['txid'], sha256(body).hexdigest()))
+        require(self.receipt.read_bytes() == encoded(previous), REVIEW)
+        _replace(self.receipt, encoded(latest))
+        require(self._verify() == latest and self.read(source) == row, REVIEW)
+
+    def staged(self, source):
+        path = self.orders / (key(source) + '.refund-write')
+        if not os.path.lexists(path):
+            return None
+        _private(path)
+        return json.loads(path.read_bytes())
+
+    def _device(self, buyer, seller):
+        return self.guard / (sha256(encoded([buyer, seller])).hexdigest() + '.device')
+
+    def device(self, buyer, seller):
+        path = self._device(buyer, seller)
+        if not os.path.lexists(path):
+            return 0
+        _private(path)
+        return json.loads(path.read_bytes())['device']
+
+    def register(self, buyer, seller, message):
+        previous = self._verify()
+        _replace(self._device(buyer, seller), encoded(message))
         self._refresh(previous)
 
     def reserve(self, source, row):
@@ -252,6 +327,18 @@ class Ledger:
     def save(self, source, row):
         previous = self._verify()
         data, head, _ = self._paths(source)
+        if row.get('workflow') != 2:
+            # A v2 receipt already covers this old record. Preserve its exact
+            # pre-upgrade bytes and record the transition before any mutation.
+            before = data.read_bytes()
+            old = data.with_suffix('.before-handshake')
+            require(sha256(before).digest() == head.read_bytes(), REVIEW)
+            if not old.exists():
+                _exclusive(old, before)
+            _private(old)
+            require(old.read_bytes() == before, REVIEW)
+            row.update(workflow=2, upgrade=dict(original=sha256(before).hexdigest(),
+                       phase=json.loads(before)['phase'], requiresAck=row['phase'] != 'SEALED'))
         body = encoded(row)
         # Any interruption between writes is a read-only incident, never an invitation to sign.
         _replace(data, body)

@@ -6,3 +6,4 @@ from .sdk import (
     joint_address, lock_hex, members, network, payment, proportional, public_address, quote,
     release, restore_wallet, sign_message, sign_plan, split, verify_message, verify_share,
 )
+from .sdk import order_digest, order_message, verify_order_message

@@ -42,7 +42,7 @@ try {
     el('hint').textContent=(claim?'这是你的公开指控，需自行核实证据。':'')+
       '本次签署将花费手续费并授权以你的身份发布。公开后不可撤回，请核实内容和资金来源，勿披露隐私。'
     el('approve').textContent='确认签名并公开'
-  } else if(['pair','sealed','cumulative','proportional'].includes(d.op)) {
+  } else if(d.control || ['pair','sealed','cumulative','proportional'].includes(d.op)) {
     showOrder(d,el,row,fmt)
   } else {
     const {source, outputs}=d.plan

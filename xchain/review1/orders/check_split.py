@@ -11,6 +11,7 @@ from threading import Barrier
 from unittest.mock import patch
 
 from xchain.m2 import sdk
+from xchain.review1.orders import check_messages as msgs
 from xchain.review1.wallet import seller_console
 from xchain.review2.field.check import Fixture
 from .check_sdk import denied
@@ -58,7 +59,12 @@ def run(path, buyer, owner):
         share = sdk.sign_plan(buyer, plan)
         args = (lock, plan, share)
         if index == 8:
-            with patch.object(service.store, 'save', side_effect=OSError()), \
+            original = service.store.prepare_write
+            def fault(src, value):
+                if value['phase'] == 'OPEN':
+                    raise OSError()
+                return original(src, value)
+            with patch.object(service.store, 'prepare_write', side_effect=fault), \
                     patch.object(sdk, 'sign_plan', wraps=sdk.sign_plan) as signing:
                 try:
                     service.prepare(*args)
@@ -66,8 +72,11 @@ def run(path, buyer, owner):
                     pass
                 else:
                     raise AssertionError('fault injection failed')
-                denied(restart().prepare, *args)
-                assert signing.call_count == 1
+                # No signature was ever returned. The complete saved request
+                # authorizes resumption, and every later retry returns those bytes.
+                recovered = restart().prepare(*args)
+                assert restart().prepare(*args) == recovered
+                assert signing.call_count == 2
             break
         with patch.object(sdk, 'sign_plan', wraps=sdk.sign_plan) as signing:
             for invalid in (dict(plan, version=2), dict(plan, locktime=0), dict(plan, sequence=0xffffffff),
@@ -97,33 +106,38 @@ def run(path, buyer, owner):
 
     def bid(source, amount, rate=1000):
         plan = sdk.cumulative(source, owner.address, amount, rate)
-        return plan, sdk.sign_plan(buyer, plan)
+        share = sdk.sign_plan(buyer, plan)
+        return plan, share, msgs.offer(buyer, plan, share)
+
+    def frozen(plan, share):
+        return msgs.message(buyer, plan, share, "split")
 
     plan, share = proposal(first)
     denied(service.preview_split, plan, share)
     chain.height += 1
-    preview = service.preview_split(plan, share)
+    proof = frozen(plan, share)
+    preview = service.preview_split(plan, share, frozen=proof)
     assert preview['highest'] == 0 and preview['fee'] == 7625
     assert preview['seller']['value'] == (first['value'] - 7625) * 3333 // 10000
     assert preview['seller']['value'] + preview['buyer']['value'] == first['value'] - 7625
     wrong, other = proposal(first, 4000)
     denied(service.preview_split, wrong, share)
     denied(service.preview_split, dict(plan, version=2), share)
-    denied(lambda: service.split(wrong, other, confirmation=preview['confirmation']))
-    denied(lambda: service.split(plan, share, confirmation=None))
+    denied(lambda: service.split(wrong, other, frozen=frozen(wrong, other), confirmation=preview['confirmation']))
+    denied(lambda: service.split(plan, share, frozen=proof, confirmation=None))
     assert not chain.sent and not service.store._paths(first)[2].exists()
     chain.conflict = first['txid']
     assert service.tick(first)['state'] == 'CONFLICT_PENDING'
-    denied(lambda: service.split(plan, share, confirmation=preview['confirmation']))
+    denied(lambda: service.split(plan, share, frozen=proof, confirmation=preview['confirmation']))
     denied(service.accept, *bid(first, 20_000))
     assert not service.store._paths(first)[2].exists()
     chain.conflict = None
 
     # A new bid while the operator is reading the summary invalidates that approval.
     service.accept(*bid(first, 30_000))
-    denied(lambda: service.split(plan, share, confirmation=preview['confirmation']))
+    denied(lambda: service.split(plan, share, frozen=proof, confirmation=preview['confirmation']))
     request = path/'buyer-proposal.json'
-    request.write_bytes(encoded(dict(plan=plan, share=share, transaction=None)))
+    request.write_bytes(encoded(dict(plan=plan, share=share, transaction=None, message=proof)))
     notification = path/'closure.json'
     denied(service.closure, first)
     with patch.object(sys.stdin, 'isatty', return_value=True), redirect_stderr(StringIO()) as prompt:
@@ -199,7 +213,7 @@ def run(path, buyer, owner):
     data.write_bytes(current[0])
     head.write_bytes(current[1])
     assert restart().status(second)['highest'] == 50_000
-    service.freeze(second)
+    msgs.finish_freeze(service, second, buyer)
     chain.conflict = second['txid']
     denied(service.checkout, second)
     assert not seal.exists()
@@ -224,7 +238,8 @@ def run(path, buyer, owner):
     pay = bid(third, 60_000, 2000)
     denied(service.accept, *pay)
     assert updated.accept(*pay)['highest'] == 60_000
-    assert updated.preview_split(*proposal(third, rate=2000))['fee'] == 2 * 7625
+    changed = proposal(third, rate=2000)
+    assert updated.preview_split(*changed, frozen=frozen(*changed))['fee'] == 2 * 7625
 
     # Only an explicit seller decision can give up existing accepted payments.
     denied(service.preview_refund_only, second)
@@ -243,14 +258,15 @@ def run(path, buyer, owner):
     denied(restart().preview_split, *proposal(sixth))
 
     proposals = [proposal(fourth, bps) for bps in (1000, 8000)]
-    approvals = [service.preview_split(*offer)['confirmation'] for offer in proposals]
+    proofs = {p["sellerBps"]: frozen(p, s) for p,s in proposals}
+    approvals = [service.preview_split(*offer, frozen=proofs[offer[0]["sellerBps"]])['confirmation'] for offer in proposals]
     barrier = Barrier(2)
 
     def split(index):
         local = restart()
         barrier.wait(timeout=5)
         try:
-            return local.split(*proposals[index], confirmation=approvals[index])
+            return local.split(*proposals[index], frozen=proofs[proposals[index][0]["sellerBps"]], confirmation=approvals[index])
         except ValueError:
             return None
 
@@ -261,7 +277,8 @@ def run(path, buyer, owner):
     # A split and a normal checkout race on exactly the same seller ledger.
     service.accept(*bid(seventh, 50_000))
     offer = proposal(seventh)
-    approval = service.preview_split(*offer)['confirmation']
+    proofs[offer[0]["sellerBps"]] = frozen(*offer)
+    approval = service.preview_split(*offer, frozen=proofs[offer[0]["sellerBps"]])['confirmation']
     barrier = Barrier(2)
 
     def compete(is_split):
@@ -269,8 +286,8 @@ def run(path, buyer, owner):
         barrier.wait(timeout=5)
         try:
             if is_split:
-                return local.split(*offer, confirmation=approval)
-            local.freeze(seventh)
+                return local.split(*offer, frozen=proofs[offer[0]["sellerBps"]], confirmation=approval)
+            msgs.finish_freeze(local, seventh, buyer)
             return local.checkout(seventh)
         except ValueError:
             return None
@@ -280,17 +297,19 @@ def run(path, buyer, owner):
         assert len(wins) == signing.call_count == 1 and wins[0]['state'] == 'SENT'
         assert service.closure(seventh)['claimId'] == wins[0]['claimId']
     pending = proposal(fifth)
-    token = service.preview_split(*pending)['confirmation']
+    pending_proof = frozen(*pending)
+    token = service.preview_split(*pending, frozen=pending_proof)['confirmation']
     service.freeze(third)
     chain.height = height + 30
     assert restart().tick(sixth)['state'] == 'REFUND_ONLY'
     chain.height = height + 31
     count = len(chain.sent)
     with patch.object(sdk, 'sign_plan', wraps=sdk.sign_plan) as signing:
-        denied(lambda: service.split(*pending, confirmation=token))
+        denied(lambda: service.split(*pending, frozen=pending_proof, confirmation=token))
         denied(service.checkout, third)
         for source in (second, third, fourth, fifth, sixth):
-            assert restart().tick(source)['state'] == 'REFUND_ONLY'
+            expected = 'CLAIM_UNRESOLVED' if source in (second, fourth) else 'REFUND_ONLY'
+            assert restart().tick(source)['state'] == expected
         assert not signing.called and len(chain.sent) == count
     return dict(offline=True, realTestSignatures=True, staleUnsealedBidBlocked=True,
                 concurrentCheckoutSignatures=1, concurrentSplitSignatures=1,
@@ -298,7 +317,7 @@ def run(path, buyer, owner):
                 pendingConflictBlocked=True, ownQueuedRecognized=True, explicitRefundOnly=True,
                 sameClosureAfterTimeout=True, noProofInStatus=True, mixedCheckoutSignatures=1,
                 changedFee=15250, splitFee=7625, splitRejectedByOperator=True,
-                staleConfirmationRejected=True, interruptedRefundSignatures=1)
+                staleConfirmationRejected=True, interruptedRefundAttempts=2, issuedRefundVariants=1)
 
 
 if __name__ == '__main__':

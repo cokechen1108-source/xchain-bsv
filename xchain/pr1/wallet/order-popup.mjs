@@ -1,3 +1,4 @@
+import {warning} from './settlement.mjs'
 export function showOrder(d,el,row,fmt) {
   const pair=d.op==='pair', split=d.op==='proportional', refund=d.op==='sealed'
   const {source,outputs,rate}=d.plan
@@ -16,6 +17,18 @@ export function showOrder(d,el,row,fmt) {
   if(pair)row('若到期退款，两笔合计手续费',fmt(d.quote.fee+d.refundFee))
   row('最早可退款区块',d.earliest)
   if(d.lockId)row('原锁款编号',d.lockId)
+  if(d.control) {
+    if(['resumePayment','resumeSplit'].includes(d.op)){
+      caption('换机或升级后交接原单')
+      row('原单卖家所得',fmt(outputs[d.op==='resumeSplit'?1:0].value))
+      if(d.op==='resumeSplit')row('原单卖家比例',d.plan.sellerBps+' / 10000')
+      return decision(warning+' 仅补设备证明，不改交易。交接分账会冻结此单。','同意交出原单')
+    }
+    caption(d.op==='refundOnly'?'确认卖家发来的仅退款通知':'申请全额退款')
+    row('退回买家',fmt(outputs[0].value))
+    return decision(warning+' 确认后停止付款、分账和交付。等待对方确认，仅退款通知不代表到账。','确认停止收款并等待到期退款')
+  }
+  if(!pair)row('结账前请核对',warning+' 截止前五块自动发起冻结，到截止未确认则卖家停止结账。')
   if(refund) {
     row('退回买家的净额',fmt(outputs[0].value))
     caption('取回已保存的完整退款单')
@@ -34,7 +47,7 @@ export function showOrder(d,el,row,fmt) {
     row('买家拿回',fmt(outputs[0].value))
     row('卖家获得',fmt(outputs[1].value))
     row('取整规则','扣费后按比例计算，卖家向下取整，全部余数归买家。')
-    decision('卖家也确认同一笔交易后将自动提交。分账不会删除原退款单。分账、领款和到期退款只能有一笔上链。','同意本次分账')
+    decision('确认后立即冻结该订单，停止签新付款单和分账单。卖家也确认同一笔交易后将自动提交。分账不会删除原退款单。分账、领款和到期退款只能有一笔上链。','同意本次分账')
   } else {
     if(!pair)row('本次增加',fmt(outputs[0].value-d.prior))
     row(pair?'锁款金额':'本次累计支付给卖家',fmt(outputs[0].value))
@@ -54,7 +67,7 @@ export function showOrder(d,el,row,fmt) {
       decision('先封存锁款，再签退款。只交出退款请求。收到并保存有效的完整退款单后才能提交原锁款。','同意一起签署')
     } else {
       caption('确认新的累计付款总额')
-      decision('旧付款单不会自动作废。卖家可在结账时补签最高单并提交。提前发出不等于保证到账。','同意本笔累计金额')
+      decision('旧付款单不会自动作废。买家确认冻结后卖家才能补签最高单并提交。提前发出不等于保证到账。','同意本笔累计金额')
     }
   }
   if(!d.action)return

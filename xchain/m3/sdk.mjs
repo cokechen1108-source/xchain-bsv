@@ -248,3 +248,12 @@ export async function history(query, filters = {}) {
   check(Array.isArray(rows), '索引返回格式错误')
   return rows
 }
+
+import { orderBody } from '../m2/sdk/sdk.mjs'
+export { orderDigest, verifyOrderMessage } from '../m2/sdk/sdk.mjs'
+export function orderMessage(wallet,...args) {
+  const {body,data}=orderBody(wallet.address,...args)
+  const secret=secrets.get(wallet)
+  check(secret,'请先解锁钱包')
+  return {...body,proof:{publicKey:wallet.publicKey,signature:hex(ml.sign(data,secret))}}
+}

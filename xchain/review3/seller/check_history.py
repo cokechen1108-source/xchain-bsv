@@ -6,6 +6,7 @@ import tempfile
 from unittest.mock import patch
 
 from xchain.m2 import sdk
+from xchain.review1.orders import check_messages as msgs
 from xchain.review1.orders.check_node import RATE, VALUE, advance, isolated, lab, log, safe
 from xchain.review1.orders.seller import Seller
 from xchain.review1.orders.window import NoPaymentWindow
@@ -37,7 +38,8 @@ def exercise(path, binary, buyer, owner):
 
     def payment(source, amount):
         offer = sdk.cumulative(source, owner.address, amount, RATE)
-        return offer, sdk.sign_plan(buyer, offer)
+        share = sdk.sign_plan(buyer, offer)
+        return offer, share, msgs.offer(buyer, offer, share)
 
     def must_be_late(fn, *args):
         try:
@@ -113,7 +115,7 @@ def exercise(path, binary, buyer, owner):
         refused(lambda: service.accept(*payment(late, 20_000)))
         log('fixedPause', startup=20, order=30, latestAccepted=521, refusedAt=522,
             changedRejected=True, latePaymentRejected=True)
-        service.freeze(paid)
+        msgs.finish_freeze(service, paid, buyer)
         claim = service.checkout(paid)
         assert claim['highest'] == 50_000 and claim['state'] == 'SENT'
         raw = rpc('getrawtransaction', claim['claimId'], False)

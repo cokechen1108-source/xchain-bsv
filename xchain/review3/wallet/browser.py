@@ -69,7 +69,7 @@ def pay(a, service, source):
     fill(a,'cumulative',source,service.owner,20_000)
     part = a.approve(dict(source=source),dashboard=True)
     check(part['transaction'] is None and sdk.verify_share(part['plan'],part['share']), 'buyer share')
-    row = service.accept(part['plan'],part['share'])
+    row = service.accept(part['plan'],part['share'],part['message'])
     check(row['pause']==30 and row['highest']==20_000 and row['confirmations']==6, 'seller accepts')
     return row['remaining']
 
@@ -93,7 +93,8 @@ def fast(browser, root, ext, seller):
     daemon = Path(os.environ['DAEMON']).resolve(strict=True)
     with qa.node(daemon,root/'node') as rpc, profile(browser,root/'buyer',ext) as a, qa.guard(rpc,a.ext):
         check(not rpc('getconnectioncount') and rpc('getblockhash',0)==sdk.genesis,'local fast only')
-        address = a.setup(secrets.token_hex(24))
+        password = secrets.token_hex(24)
+        address = a.setup(password)
         script = bytes.fromhex(sdk.lock_hex(address))
         service = seller_at(root,seller,rpc)
         with closing(Key()) as funding:
@@ -168,7 +169,33 @@ def fast(browser, root, ext, seller):
         check(rpc('getblockcount')==551 and coin['scriptPubKey']['hex']==script.hex()
               and not rpc('gettxout',delayed_id,0,False) and not rpc('getconnectioncount'),
               'real confirmed refund')
+        # Hand over the actual multi-order profile. The retired device remains
+        # usable for reading the original refund, never for another signature.
+        before=count(a.page)
+        a.page.click('#handoverToggle')
+        a.page.check('#handoverAck')
+        complete=a.download('#handover')
+        proof=json.loads(a.download('#receipt'))
+        state=message(a.page,'state')['result']
+        check(state['retired'] and state['readonly'] and state['device']==0, 'device not retired')
+        check(not message(a.page,'confirmLatest',**proof,acknowledged=True)['ok'], 'retired device reactivated')
+        check(proof['fingerprint'].encode() not in complete, 'credential must remain separate')
+        with profile(browser,root/'replacement',ext) as b:
+            check(b.setup(password,backup=complete)==address,'transfer identity')
+            state=message(b.page,'state')['result']
+            check(state['readonly'] and state['recovery']['mode']=='handover' and
+                  state['recovery']['gapCount']>=1 and count(b.page)==before,'unsealed retained')
+            b.page.fill('#serial',proof['serial'])
+            b.page.fill('#fingerprint',proof['fingerprint'])
+            b.page.check('#acknowledged')
+            b.page.click('#enable')
+            b.page.wait_for_selector('#payments')
+            b.page.wait_for_selector('#pairAudit > div')
+            check(message(b.page,'state')['result']['device']==1 and count(b.page)==before,
+                  'transfer changed transaction history')
         return dict(passed=True, realNode=True, peers=0, chrome=a.ctx.browser.version,
+                    oldDeviceRetired=True,newGeneration=1,encryptedHistoryAndUnsealedOrders=True,
+                    unchangedRecordCount=before,credentialSeparate=True,
                     expected=508, earliest=551, cases=cases, sellerSetting=20, orderPause=30,
                     changedPauseRefused=True, bothPausedAt522=True, delayedLock=delayed_id,
                     delayedQueuedFrom=507, delayedIncludedAt=517, originalRefundConfirmed=551,

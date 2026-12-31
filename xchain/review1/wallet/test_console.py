@@ -11,6 +11,7 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from xchain.m2 import sdk
+from xchain.review1.orders import check_messages as msgs
 from xchain.m3.local import LocalNode
 from xchain.review1.orders.check_node import advance, isolated, lab
 from . import seller_console as console
@@ -70,9 +71,16 @@ def execute(root, buyer, binary):
         for amount in (20000,50000):
             pay=sdk.cumulative(child,address,amount,1000)
             path=root/str(amount)
-            path.write_text(json.dumps(dict(plan=pay,share=sdk.sign_plan(buyer,pay),transaction=None)))
+            share = sdk.sign_plan(buyer,pay)
+            path.write_text(json.dumps(dict(plan=pay,share=share,transaction=None,message=msgs.offer(buyer,pay,share))))
             status = invoke('accept','--input',path)
             lab.check(status['highest']==amount and status['pause']==31,'accept buyer')
+        freeze = root/'freeze.json'
+        assert invoke('freeze','--input',root/'20000','--output',freeze)['state'] == 'WAIT_ACK'
+        request = json.loads(freeze.read_bytes())
+        reply = root/'ack.json'
+        reply.write_text(json.dumps(msgs.message(buyer, pay, share, 'ack', sdk.order_digest(request))))
+        assert invoke('acknowledge','--input',reply)['state'] == 'ACKED'
         result=invoke('checkout','--input',root/'20000')
         lab.check(result['highest']==50000 and result['claimId'] in rpc('getrawmempool'),'highest only')
         raw=rpc('getrawtransaction',result['claimId'])

@@ -41,6 +41,8 @@ def inspect(archive, password, proof=None):
         rows.append(decode(f'entry/{index}/{head}', ciphertext))
         head = sha256(ciphertext.encode()).hexdigest()
     verifier = header.pop('receiptCheck', None)
+    device = header.pop('device', 0)
+    mode = header.pop('mode', None)
     check(header == dict(count=len(rows), head=head) and len(rows) == archive['count'], 'header')
     if proof:
         check(proof == dict(network=sdk.network, genesis=sdk.genesis, serial=str(len(rows)),
@@ -50,6 +52,9 @@ def inspect(archive, password, proof=None):
         else:
             body = ['xchain/wallet-receipt/v1','check',sdk.network,sdk.genesis,
                     len(rows),head,proof['fingerprint']]
+            if mode:
+                body = ['xchain/wallet-receipt/v2','check',sdk.network,sdk.genesis,
+                        len(rows),head,device,mode,proof['fingerprint']]
             check(verifier == sha256(json.dumps(body, separators=(',', ':')).encode()).hexdigest()
                   and head != proof['fingerprint'], 'independent receipt authenticates full history')
     return rows, json.dumps([seed, header, rows])
@@ -65,23 +70,15 @@ def local_archive(p):
     }""")
 
 
-def audit(a, password, local, withheld):
+def audit(a, password, local):
     raw, proof = receipt(a)
     archive = json.loads(raw)
     rows, plain = inspect(archive, password, proof)
     check(local_archive(a.page) == local, 'export never changes active history')
     original, _ = inspect(local, password)
     check(len(rows) == len(original), 'same count')
-    for i, entry in enumerate(original):
-        if i in withheld:
-            result = entry['result']
-            check(result['transaction']['hex'] not in plain and result['share']['signature'] not in plain,
-                  'no lock wire or lock signature in any decrypted field')
-            safe = dict(withheld=True, lockId=result['transaction']['txid'], refundPlan=result['refundPlan'])
-            check(rows[i] == dict(entry, result=safe), 'same reserved input and original lock id')
-        else:
-            check(rows[i] == entry, 'keep unrelated rows and all sealed signatures')
-    check((archive['records'] != local['records']) == bool(withheld), 'only project when necessary')
+    check(rows == original and archive['records'] == local['records'], 'entire encrypted history retained')
+    check(proof['fingerprint'] not in plain and proof['fingerprint'] not in raw.decode(), 'separate receipt')
     return raw, proof
 
 
@@ -98,23 +95,11 @@ def verify_restore(a, backup, password, proof, address):
     p.check('#acknowledged')
     p.click('#enable')
     p.wait_for_selector('#payments')
-
-
-def restricted(a, source, seller, response):
-    p = a.page
-    p.wait_for_selector('#incomplete')
-    check(p.is_visible('#payments') and p.is_enabled('#backup') and
-          '人工核对' in p.inner_text('#incomplete'), 'order warning survives activation')
-    before = local_archive(p)
-    request = dict(op='pair', source=source, seller=seller, amount=10000000, rate=1000,
-                   expectedHeight=response['plan']['expectedHeight'], network=sdk.network,
-                   id=secrets.token_hex(12))
-    for op, args in [
-            ('request', dict(request=request)), ('request', dict(request=dict(request, rate=2000))),
-            ('retrieve', dict(source=source)), ('sealRefund', dict(response=response))]:
-        check(message(p, op, **args) == dict(ok=False, code='INCOMPLETE'), op)
-    a.immediate(dict(op='pay', source=source, to=seller, amount=100000, rate=1000), 'ALREADY_SIGNED')
-    check(not message(p, 'state')['result']['readonly'] and local_archive(p) == before, 'no new rows')
+    # Wait for the passive audit of the restored attempts before clicking
+    # anything in history. It reads the same loopback node as retrieval.
+    p.wait_for_selector('#pairAudit > div')
+    check(not p.locator('#pairAudit').get_by_text('查账程序暂不可用',exact=False).count(),
+          'passive audit failed on the isolated node')
 
 
 def seal(a, response):
@@ -156,75 +141,101 @@ def run(browser, root, rpc, old, ext, seller):
         check(a.setup(password, backup=legacy) == address, 'legacy file readable')
         check(message(a.page, 'confirmLatest', **ticket, acknowledged=True).get('code') == 'UNVERIFIED'
               and a.page.is_hidden('#payments'), 'legacy file alone cannot authorize signing')
-    with profile(browser, root/'active', ext) as a, qa.guard(rpc, a.ext):
+    calls = 0
+
+    def network_failure(name, *args):
+        nonlocal calls
+        # The fifth source lookup follows the durable parent append and
+        # precedes any refund proof or outgoing packet. Never change node data.
+        if name == 'gettxout' and args[0] == sources[1]['txid']:
+            calls += 1
+            if calls == 5:
+                raise ConnectionError('injected interruption')
+        return rpc(name, *args)
+
+    with profile(browser, root/'active', ext) as a, qa.guard(network_failure, a.ext):
         a.page.evaluate('state=>chrome.storage.local.set(state)',profile_state)
         a.page.reload()
         a.page.wait_for_selector('#enter:enabled')
         check(a.setup(password,unlock=True) == address, 'original profile upgrade')
         check(json.loads(retrieve(a)) == dict(first,pause=30), 'same legacy signatures with default pause')
-        audit(a, password, json.loads(legacy), {0})
-        second = buyer_form(a, 'pair', sources[1], seller.address, 10000000, expected)
-        check(set(second) == {'lockPlan','refundPlan','buyerRefundShare','pause'} and second['pause'] == 30, 'request only')
+        audit(a, password, local_archive(a.page))
+        with a.ctx.expect_page() as popup:
+            a.site.evaluate("r=>{window.answer=null;request(r).then(reply=>window.answer=reply)}",
+                            dict(op='pair', source=sources[1], seller=seller.address,
+                                 amount=10000000, rate=1000, expectedHeight=expected))
+        page = popup.value
+        page.wait_for_selector('#approve:enabled')
+        check(seller.address in page.inner_text('#rows'), 'seller shown')
+        with page.expect_event('close'):
+            page.click('#approve')
+        a.site.wait_for_function('!!window.answer')
+        check(a.site.evaluate('()=>window.answer') == dict(ok=False,code='NODE') and calls == 5,
+              'failure before first outbound packet')
         local = local_archive(a.page)
-        original, _ = inspect(local, password)
-        before, proof = audit(a, password, local, {0, 2})
-        again, other = audit(a, password, local, {0, 2})
+        rows, _ = inspect(local, password)
+        parent = rows[-1]
+        check(parent['op'] == 'pair' and parent['source'] == sources[1] and
+              [row['result']['stage'] for row in rows[-3:-1]] == ['approved','signing'],
+              'only signed parent and interruption records')
+        before, proof = audit(a, password, local)
+        again, other = audit(a, password, local)
         check(again != before and proof['fingerprint'] != other['fingerprint'] and
-              proof['serial'] == other['serial'] == '4', 'each independent receipt matches its export')
-        a.page.reload()
-        a.page.wait_for_selector('#dashboard')
-        check(json.loads(retrieve(a)) == second and local_archive(a.page) == local, 'page reload')
-    responses = []
-    for request in (first, second):
-        plan = request['refundPlan']
-        shares = [request['buyerRefundShare'], sdk.sign_plan(seller, plan)]
-        responses.append(dict(plan=plan, shares=shares, transaction=sdk.combine(plan, shares)))
-    for i in range(2):
-        with profile(browser, root/'missing', ext) as a, qa.guard(rpc, a.ext):
-            if not i:
-                verify_restore(a, before, password, proof, address)
-            else:
-                check(a.setup(password, unlock=True) == address, 'same account after restart')
-            restricted(a, sources[1], seller.address, responses[1])
-            reexported, new_proof = receipt(a)
-            check(json.loads(reexported)['records'] == json.loads(before)['records']
-                  and new_proof != proof, 're-export keeps records and uses its own independent receipt')
-            inspect(json.loads(reexported),password,new_proof)
-            check(local_archive(a.page) == json.loads(before) and not rpc('getrawmempool'),
-                  'no new lock id, signature or broadcast')
-    with profile(browser, root/'active', ext) as a, qa.guard(rpc, a.ext):
-        check(a.setup(password, unlock=True) == address and local_archive(a.page) == local and
-              json.loads(retrieve(a)) == second, 'restart keeps original local bytes')
-        session = message(a.page, 'backup')['result']['token']
-        bundle = seal(a, responses[1])
-        check(message(a.page, 'backupPage', token=session, offset=0).get('code') == 'OLD_BACKUP',
-              'concurrent history change stops pending export')
-        mixed, mixed_proof = audit(a, password, local_archive(a.page), {0})
-        old_bundle = seal(a, responses[0])
-        for i, item in [(0, old_bundle), (2, bundle)]:
-            check(item['transaction'] == original[i]['result']['transaction'] and
-                  item['lockShare'] == original[i]['result']['share'], 'identical lock and signature')
-        after, ticket = audit(a, password, local_archive(a.page), set())
-    with profile(browser, root/'complete', ext) as a, qa.guard(rpc, a.ext):
-        verify_restore(a, after, password, ticket, address)
-        check(json.loads(retrieve(a, 'pair')) == bundle, 'recover sealed package without re-signing')
+              proof['serial'] == other['serial'] == str(len(rows)), 'each export has its own receipt')
+        check(not rpc('getrawmempool'), 'no submission on failure')
+        a.page.click('#lock')
+
+    with profile(browser, root/'recover', ext) as a, qa.guard(rpc, a.ext):
+        verify_restore(a, before, password, proof, address)
+        check(local_archive(a.page)['records'] == local['records'] and not rpc('getrawmempool'),
+              'no signing or broadcast on restore')
+        row = a.page.locator('#pairAudit > div',has_text=sources[1]['txid'])
+        row.locator('input[type=checkbox]').check()
+        with a.page.expect_download() as item:
+            row.get_by_text('按原条件继续或取回原文').click()
+        second = json.loads(Path(item.value.path()).read_bytes())
+        check(set(second) == {'lockPlan','refundPlan','buyerRefundShare','pause'} and
+              second['refundPlan']['source']['txid'] == parent['result']['transaction']['txid'],
+              'only refund request returned for the original parent')
+        local = local_archive(a.page)
+        check(json.loads(retrieve(a, 'pair')) == second and local_archive(a.page) == local,
+              'byte-identical request after retry')
+        partial, partial_proof = audit(a,password,local)
+        a.page.click('#lock')
+
+    with profile(browser, root/'finish', ext) as a, qa.guard(rpc, a.ext):
+        verify_restore(a,partial,password,partial_proof,address)
+        check(json.loads(retrieve(a,'pair')) == second, 'same refund request after second restore')
+        session = message(a.page,'backup')['result']['stamp']
+        plan = second['refundPlan']
+        shares = [second['buyerRefundShare'], sdk.sign_plan(seller,plan)]
+        response = dict(plan=plan,shares=shares,transaction=sdk.combine(plan,shares))
+        bundle = seal(a,response)
+        check(message(a.page, 'backupStatus', stamp=session).get('code') == 'OLD_BACKUP',
+              'history change invalidates pending export')
+        check(bundle['transaction'] == parent['result']['transaction'] and
+              bundle['lockShare'] == parent['result']['share'], 'identical lock and signature')
+        mixed, mixed_proof = audit(a, password, local_archive(a.page))
+        a.page.click('#lock')
+
     with profile(browser, root/'mixed', ext) as a, qa.guard(rpc, a.ext):
         verify_restore(a, mixed, password, mixed_proof, address)
-        restricted(a, sources[0], seller.address, responses[0])
         recovered = json.loads(retrieve(a, 'pair'))
         check(recovered == bundle, 'sealed unbroadcast package available unchanged')
         tx = recovered['transaction']
         check(not rpc('getrawmempool') and relay(rpc, recovered, 'lock') == tx['txid']
-              and tx['txid'] in rpc('getrawmempool'), 'real local lock submission from mixed archive')
+              and tx['txid'] in rpc('getrawmempool'), 'real local submission after interruption')
+        check(message(a.page,'pairCheck',source=sources[1])['result']['state']=='pending',
+              'pending lock observed')
         qa.mine(rpc, script, [bytes.fromhex(tx['hex'])])
+        check(message(a.page,'pairCheck',source=sources[1])['result']['state']=='confirmed',
+              'confirmed lock observed')
         coin = rpc('gettxout', tx['txid'], 0, False)
         check(coin['confirmations'] == 1 and coin['scriptPubKey']['hex'] ==
               sdk.lock_hex(bundle['lockPlan']['outputs'][0]['address']), 'confirmed joint output')
     with profile(browser, root/'mixed', ext) as a, qa.guard(rpc, a.ext):
         check(a.setup(password, unlock=True) == address, 'reopen mixed archive after lock confirmation')
-        restricted(a, sources[0], seller.address, responses[0])
-        check(json.loads(retrieve(a, 'sealed')) == responses[1] and
-              local_archive(a.page) == json.loads(mixed) and not rpc('getrawmempool'),
+        check(json.loads(retrieve(a, 'sealed')) == response and not rpc('getrawmempool'),
               'exact refund only, no new signature or submission')
         pay = a.approve(dict(op='pay', source=sources[2], to=seller.address, amount=100000, rate=1000))
         check(sdk.verify_transaction(pay['plan'],[pay['share']],pay['transaction']), 'payment verified')
@@ -236,35 +247,27 @@ def run(browser, root, rpc, old, ext, seller):
                   'public record signed in M4')
         start = count(a.page)
         third = buyer_form(a, 'pair', sources[3], seller.address, 10000000, rpc('getblockcount')+1)
-        projected, updated = audit(a, password, local_archive(a.page), {start})
-        rows, plain = inspect(json.loads(projected),password,updated)
-        check(rows[0]['result']['lockId'] == first['refundPlan']['source']['txid'] and
-              original[0]['result']['transaction']['hex'] not in plain and
-              original[0]['result']['share']['signature'] not in plain, 'old reservation retained')
         plan = third['refundPlan']
         shares = [third['buyerRefundShare'], sdk.sign_plan(seller,plan)]
         package = seal(a,dict(plan=plan,shares=shares,transaction=sdk.combine(plan,shares)))
         check(package['transaction']['txid'] == plan['source']['txid'], 'new order sealed')
-        restricted(a, sources[0], seller.address, responses[0])
-        renewed, proof = receipt(a)
+        renewed, proof = audit(a,password,local_archive(a.page))
         rows, _ = inspect(json.loads(renewed),password,proof)
-        check(rows[0]['result']['withheld'] and count(a.page) == start+3, 'mixed backup renewable')
+        check(rows[0]['result']['transaction']['txid'] == first['refundPlan']['source']['txid']
+              and count(a.page) == start+8, 'mixed backup renewable')
+        a.page.click('#lock')
     with profile(browser, root/'renewed', ext) as a, qa.guard(rpc, a.ext):
         verify_restore(a, renewed, password, proof, address)
-        restricted(a, sources[0], seller.address, responses[0])
         check(json.loads(retrieve(a,'pair')) == package, 'new sealed package restored unchanged')
     return dict(chrome=version, baselineUnsealedExportContainsLock=True,
-                legacyFileReadonly=True, simulatedOriginalProfileUpgradeAndFilter=True,
+                legacyFileReadonly=True, simulatedOriginalProfileUpgrade=True,
                 wrongSerialAndFingerprintRejected=True, decodedAndAuthenticated=True,
-                initialOmittedParentsPerExport=[1, 2, 2, 1, 0], initialSerials=[2, 4, 4, 5, 6],
-                everyReceiptMatchesDownloadedBytes=True, receiptCannotOverrideMissingLock=True,
-                writableAfterReceiptAndRestart=True, missingOrderResignBlocked=True,
-                noNewLockIdForMissingOrder=True, partialExportInvalidated=True,
+                everyReceiptMatchesDownloadedBytes=True, restoredOriginalOffer=True,
+                simulatedInterruptionAfterParent=True, originalLockUnchanged=True,
                 mixedSealedUnbroadcastPackageSubmitted=True, independentPaymentVerified=True,
                 publicRecordSigned=public if public else None, newOrderSealedAndRestored=True,
-                reexportedMissingLockStillWithheld=True, renewedCount=len(rows),
-                mixedConfirmedLockRefundRecoveredExactly=True, mixedArchiveUnchangedAfterRecovery=True,
-                activeBytesEqualAfterReloadAndRestart=True, sealedSignaturesAndWireEqual=True,
+                mixedConfirmedLockRefundRecoveredExactly=True, renewedCount=len(rows),
+                waitingPoolObserved=True, confirmedStateObserved=True,
                 submittedLock=tx['txid'], confirmedJointOutput=True, height=rpc('getblockcount'))
 
 
