@@ -9,11 +9,11 @@ import sys
 import time
 
 from ...round5.identity import prompt_pair
-from ...review8.start.permit import MeasurementPending, reason
+from ...review8.start.permit import reason
 from ...review1.ops.start import clock_options, pool_gate
 from ...round4.field import check_time, compare, live_identity, pair_args
 
-from .common import BLOCK_METHODS, MINING_TIMEOUT, check, journal, local_args, local_node, stopping
+from .common import BLOCK_METHODS, MINING_TIMEOUT, MiningPaused, check, journal, local_args, local_node, stopping
 
 
 def check_start(rpc, args, *, journal=None, gate=None):
@@ -126,6 +126,6 @@ def launch(serve, interface, difficulty, argv=None):
             while not stop.wait(5):
                 try:
                     guarded.field_gate()
-                except MeasurementPending:
+                except MiningPaused:
                     continue
                 log('pulse', peers=rpc('getconnectioncount'))

@@ -10,7 +10,34 @@ import tempfile
 import time
 
 from xchain.review5.blocks import check, lab, log
+from xchain.round3.field.common import MiningPaused
+from xchain.round3.field.pool import guarded_mining_rpc
 from .permit import process_identity
+
+
+def pause_probe(source, peer, lock):
+    """Synthetic mining pause on the receiver only. Both fast nodes and reads are real."""
+    def paused():
+        raise MiningPaused('模拟暂停出块')
+
+    stamp = peer('getblockheader', lab.GENESIS)['time']
+    read = guarded_mining_rpc(peer, stamp, gate=paused)
+    for height in (6, 7):
+        try:
+            read('getblocktemplate')
+        except MiningPaused:
+            pass
+        else:
+            raise AssertionError('paused receiver acquired a template')
+        txid = lab.double(lab.coinbase(height, lock))[::-1].hex()
+        coin = read('gettxout', txid, 0, False)
+        check(read('getblockcount') == height and coin and coin['confirmations'] == 1,
+              'paused receiver must still read the local test reward')
+        if height == 6:
+            tip = lab.mine(source, lock)
+            lab.wait(lambda: read('getbestblockhash') == tip, 'paused receiver must sync')
+    log('fast-mining-pause', gate='simulated', transport='loopback', heights=[6, 7],
+        blockedTemplates=2, confirmedRewardReads=2, sameTip=True)
 
 
 def main():
@@ -66,6 +93,7 @@ def main():
                   'reopened node cannot build on the synchronized tip')
             log('fast-restart', sameDirectory=True, blocks=6, templateHeight=template['height'],
                 templateBuildsOnSyncedTip=True)
+            pause_probe(source, restarted, lab.keylock(key))
     log('shutdown', cleanExit=True, nodes=2, processes=3)
 
 

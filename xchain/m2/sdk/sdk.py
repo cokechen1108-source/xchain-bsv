@@ -119,6 +119,11 @@ class _Wallet:
     def address(self):
         return public_address(self.public_key)
 
+    @property
+    def unlocked(self):
+        """Local availability only. close() clears the seed, but retains the public address."""
+        return bool(self._seed)
+
     def close(self):
         self._key.close()
         self._seed[:] = bytes(len(self._seed))

@@ -5,7 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from ...round3.field.common import check
+from ...round3.field.common import MiningPaused, check
 from ...round5 import clock
 
 
@@ -25,7 +25,7 @@ def neighbor(peer):
     return None
 
 
-def verify(args):
+def verify(args, *, expected=None):
     from .permit import private_read
 
     _, peer = clock.hosts(args.pqlan, args.peer)
@@ -42,10 +42,13 @@ def verify(args):
           and isinstance(row['mac'], str) and re.fullmatch(r'(?:[\da-f]{2}:){5}[\da-f]{2}', row['mac'])
           and not int(row['mac'][:2], 16) & 1 and row['mac'] != '00:00:00:00:00:00',
           '请仅登记允许的对端、设备名称和线下核实的硬件地址')
+    registered = dict(path=str(path), **row)
+    check(expected is None or expected == registered, '设备登记变化，停止出块')
     try:
         actual = neighbor(peer)
     except (OSError, ValueError, subprocess.SubprocessError) as exc:
-        raise ValueError('无法核对对端设备，禁止开工') from exc
-    check(actual is not None, '无法核对对端设备，禁止开工')
+        raise MiningPaused('无法核对对端设备，禁止开工') from exc
+    if actual is None:
+        raise MiningPaused('无法核对对端设备，禁止开工')
     check(row['mac'] == actual, '设备硬件地址不符，停止出块')
-    return dict(path=str(path), **row)
+    return registered

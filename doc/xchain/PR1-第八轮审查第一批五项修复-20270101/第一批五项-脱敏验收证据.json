@@ -1,0 +1,1814 @@
+{
+  "基准": {
+    "branch": "dev/minimal-pq-bsv",
+    "start": "7e706696371d4d12bc9a800a6dfbbd8ce1958824",
+    "end": "7e706696371d4d12bc9a800a6dfbbd8ce1958824",
+    "committed": false,
+    "staged": false,
+    "reviewSHA256": "04bdba2db305bfb9b503c3236335ebc11c2fd8b618fc5db794f60fa2f5b890d9",
+    "issues": [
+      [
+        1,
+        "S-02 逾期首次补签",
+        "卖家后台"
+      ],
+      [
+        2,
+        "S-03 自动锁定导致结账失败",
+        "卖家监控及提示"
+      ],
+      [
+        3,
+        "S-01 对时异常关闭整个节点",
+        "启动程序、矿池"
+      ],
+      [
+        4,
+        "S-04 买卖双方付款窗口不一致",
+        "订单外围程序及钱包接口协调"
+      ],
+      [
+        5,
+        "E-02 部分测试仍正常退出",
+        "测试工具"
+      ]
+    ]
+  },
+  "环境": {
+    "date": "2027-01-01T12:14:28+08:00",
+    "python": "3.9.6",
+    "node": "v22.23.2",
+    "binaries": {
+      "bitcoind": "c155d4bfed7951c7aecbff7a992635a58e754d3143f15be7f4ea38cf01d629f0",
+      "chrome": "2447c7bdea8e8ad38b52594f1ba53e18821c05445e8a07ad1cf3b0f23931d89d",
+      "libcrypto": "0cb9990216b529ccf9c94ed7432bfe9402e3d6775cb817369a0b3fa049e546ef",
+      "esbuild": "183d6ead2dbc3af51aec767d5395f86fe54fbbc2d2aa8e54feb4e31d76a62f7e"
+    },
+    "network": "xchain-pq-fast-v4 / 本机回环，封闭网仅模拟",
+    "preflightAvailableBytes": 25130385408,
+    "additionalPeakEstimateBytes": 1610612736,
+    "reservedBytes": 21474836480
+  },
+  "变更": {
+    "xchain/m2/sdk/sdk.py": {
+      "change": "modified",
+      "sha256": "f122d14c1851ddaf9f28f281378efaff2c1453df31a2aa99e850d74869ae880c"
+    },
+    "xchain/pr1/wallet/order-popup.mjs": {
+      "change": "modified",
+      "sha256": "8db4070df2cfe5d536d7359b784c716162a3a23dea4cc820e9f7201fc1a2d906"
+    },
+    "xchain/pr1/wallet/orders.mjs": {
+      "change": "modified",
+      "sha256": "503108d663a5568cf3432a4d69ab85e1ad45fad4771c83fc999134521c687967"
+    },
+    "xchain/review1/ops/README.md": {
+      "change": "modified",
+      "sha256": "7766f79f8532b6904d57d7cfb1016a8754a8ff3f55bbe18e98570ee4f7007f17"
+    },
+    "xchain/review1/ops/start.py": {
+      "change": "modified",
+      "sha256": "803f433d8966d7d67e772b7c41c5ac38f5fad6ff3b697ca87a3d7b34a883e93b"
+    },
+    "xchain/review1/orders/README.md": {
+      "change": "modified",
+      "sha256": "1fab7c78c12fa0619e3f1e9e88825a2886c17ba0d0a00d35c80ff0a612dca467"
+    },
+    "xchain/review1/orders/seller.py": {
+      "change": "modified",
+      "sha256": "51bcf9e3f90f59cbadc84d59c9e105648333f6cdd768cd47eadace72ec197ee5"
+    },
+    "xchain/review1/wallet/README.md": {
+      "change": "modified",
+      "sha256": "7657e3d962cc823a410136d6e3f8ead7954bc058b4d1e8febc169be938818073"
+    },
+    "xchain/review7/orders/window.mjs": {
+      "change": "modified",
+      "sha256": "32090e2b75edba364d6eba54bc0cc87381a74359ec63899637b868ca74c2334b"
+    },
+    "xchain/review8/README.md": {
+      "change": "modified",
+      "sha256": "fe2897eb288efaa309d64b47a825fa306ee49dbbef9be20e2562d3d63270ab74"
+    },
+    "xchain/review8/regress.py": {
+      "change": "modified",
+      "sha256": "6bcae15e2aa729bacd21fc810c0527234edbcf8cb56812429fd957d62a1a7c1f"
+    },
+    "xchain/review8/seller/check.py": {
+      "change": "modified",
+      "sha256": "1f94e0c2e4b5edf3b78f62f0cd0614cd179859de798bec6bf84224c7cc848df6"
+    },
+    "xchain/review8/seller/node.py": {
+      "change": "modified",
+      "sha256": "d67e9ec668c2f7a8967640ba419f22db67d6a51efcd617b13c79497ba5b9a83f"
+    },
+    "xchain/review8/seller/window_browser.py": {
+      "change": "new",
+      "sha256": "c1bc8c38c7c8b547f9d706a01266e799970e088e1048ece5f05106ae163e26b5"
+    },
+    "xchain/review8/start/checks.py": {
+      "change": "modified",
+      "sha256": "a7f1faff10422019d09e9b148a317780357b4055d74af30abb3f338f239143a1"
+    },
+    "xchain/review8/start/devices.py": {
+      "change": "modified",
+      "sha256": "27e05a5b2968f50ddd390c1a97b10ac455711a9aa2c7591d17ac7f0ad1397c93"
+    },
+    "xchain/review8/start/permit.py": {
+      "change": "modified",
+      "sha256": "02c68e5a5593c40fd28639d3b72021530cd10661c7f6f13f954349a77a3c1440"
+    },
+    "xchain/review8/start/run.py": {
+      "change": "modified",
+      "sha256": "3ad4566a466b77b1349da7fa7b712dfe90c8253f25841b9af162896ec62f6d3e"
+    },
+    "xchain/review8/test_regress.py": {
+      "change": "new",
+      "sha256": "c78019e15ac43e6893304506d0abfc67bdbfe0fac9465033235ee5acc27f1baa"
+    },
+    "xchain/review8/wall/README.md": {
+      "change": "modified",
+      "sha256": "51c9c534901c1d62402a466e8313159080dc2aa876b1ae2eb43e8250b25ecd55"
+    },
+    "xchain/review8/wall/run.py": {
+      "change": "modified",
+      "sha256": "3e984eea0773cdc5d1861a8670c9112f59cd5c747cf687075c40b8826d55fa2a"
+    },
+    "xchain/round3/field/common.py": {
+      "change": "modified",
+      "sha256": "3b43fd37eaf6f524b7f5c7a9f1615ac92190e964dfe7192920637b39da7cee34"
+    },
+    "xchain/round3/field/pool.py": {
+      "change": "modified",
+      "sha256": "a7e463ad0b443b95e844375d29143a497d05210cf4818d5954726fa00d625072"
+    },
+    "xchain/round5/clock.py": {
+      "change": "modified",
+      "sha256": "66a53c887fb4d9f79845d43bfcb072cecd3f0efacb3018e5bfbc21f5909ad388"
+    }
+  },
+  "运行批次": {
+    "wall1": {
+      "dir": "r8-2rcbvc60",
+      "summary": {
+        "wall": [
+          {
+            "test": "wall",
+            "result": "passed",
+            "exit": 0,
+            "seconds": 136.256,
+            "stdout": "3885afbb6ff68a2d6a15f3d08eb372f3bfe8148b104be493341d6a3d157e75b9",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        ]
+      },
+      "classification": {
+        "scope": "focused",
+        "groups": [
+          "wall"
+        ],
+        "only": [],
+        "wallFocus": false,
+        "passedGroups": [
+          "wall"
+        ],
+        "exit": 3,
+        "result": "incomplete",
+        "历史校验": {
+          "history": "not-run"
+        },
+        "现行测试": {
+          "self": "not-run",
+          "node": "not-run",
+          "start": "not-run",
+          "seller": "not-run",
+          "wall": "passed",
+          "core": "not-run",
+          "original": "not-run",
+          "probe": "not-run",
+          "single": "not-run",
+          "joint": "not-run",
+          "manual": "not-run",
+          "load": "not-run",
+          "pool6": "not-run",
+          "route": "not-run",
+          "spill": "not-run"
+        },
+        "同事原命令": {
+          "application": "not-run",
+          "tests": {}
+        }
+      }
+    },
+    "isolation1": {
+      "dir": "r8-ft4w9b84",
+      "summary": {
+        "start": [
+          {
+            "test": "start",
+            "result": "passed",
+            "exit": 0,
+            "seconds": 8.334,
+            "stdout": "a6ee5f153a8d2714d9cd4eea6e4ead488711022fdd8dc9baf1f6d803b3a0e198",
+            "stderr": "f7c1208b44680656018fd485ad204cea98358bcb942e675f41ece33db7706cfe"
+          }
+        ],
+        "seller": [
+          {
+            "test": "seller",
+            "result": "passed",
+            "exit": 0,
+            "seconds": 25.482,
+            "stdout": "c2162b97989d7eaeb5a35970ac8442d0eb3711b855aaccf81f327087f92ff9cf",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        ],
+        "original": [
+          {
+            "test": "size-field",
+            "result": "passed",
+            "exit": 0,
+            "seconds": 0.097,
+            "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr": "a5c92bd6b799122559618dc922d1c5b71bf5fb47d220e615257830258057b7bb",
+            "tests": 5
+          },
+          {
+            "test": "size-fast",
+            "result": "passed",
+            "exit": 0,
+            "seconds": 0.084,
+            "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr": "a5c92bd6b799122559618dc922d1c5b71bf5fb47d220e615257830258057b7bb",
+            "tests": 5
+          },
+          {
+            "test": "size-load",
+            "result": "passed",
+            "exit": 0,
+            "seconds": 0.082,
+            "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr": "a5c92bd6b799122559618dc922d1c5b71bf5fb47d220e615257830258057b7bb",
+            "tests": 5
+          },
+          {
+            "test": "field",
+            "result": "passed",
+            "exit": 0,
+            "seconds": 25.137,
+            "stdout": "962ca5919f0663ecf7cd5029be861feae3ecb4938a7a8e454c58e97d7e12f994",
+            "stderr": "a2f1524b50aa6f022fa374e8a445396c648246cf3ff4fb4e7c881ec3d08ceeb7",
+            "tests": 55
+          },
+          {
+            "test": "window",
+            "result": "passed",
+            "exit": 0,
+            "seconds": 0.102,
+            "stdout": "e208cdedac02df0332a036ce47e7c91d59a74cffef648936aa80121489a1f4ff",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "test": "channel",
+            "result": "passed",
+            "exit": 0,
+            "seconds": 0.175,
+            "stdout": "a241bf789002e83cfb5bce48b1d1d859b5d8acc2556eb696769ffb0b6c55c43c",
+            "stderr": "ae2474bb92d03d8547904b15c2ba1fb9d7e8edd3775e0814287333b01b850adc",
+            "tests": 1
+          },
+          {
+            "test": "field-wait",
+            "result": "passed",
+            "exit": 0,
+            "seconds": 0.189,
+            "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr": "0549fba91b6388b6a4bef696ba100f07cf2cc123a867c9a4211f215a0e63fc09",
+            "tests": 5
+          },
+          {
+            "test": "gateway-wait",
+            "result": "passed",
+            "exit": 0,
+            "seconds": 0.136,
+            "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr": "afeb3e0c389669e432b46623925a49a334cd7c4614ddf3abc600089aa5b8e0ac",
+            "tests": 1
+          },
+          {
+            "test": "sessions-1",
+            "result": "passed",
+            "exit": 0,
+            "seconds": 1.404,
+            "stdout": "cac9a5c624ac0701f045ce56a432ddbc781247b3421d7af5d7221aca088ea3c2",
+            "stderr": "e46967c8cd672a70ff1d333021f1dcca2ef70a2213cda8702c93643d007b2f45",
+            "tests": 3
+          },
+          {
+            "test": "sessions-2",
+            "result": "passed",
+            "exit": 0,
+            "seconds": 1.372,
+            "stdout": "cac9a5c624ac0701f045ce56a432ddbc781247b3421d7af5d7221aca088ea3c2",
+            "stderr": "a90fa78c5e1f9414ce29c0d4851e6ba56f8ed5fb2695c72a312bc04f0886233b",
+            "tests": 3
+          },
+          {
+            "test": "sessions-3",
+            "result": "passed",
+            "exit": 0,
+            "seconds": 1.374,
+            "stdout": "cac9a5c624ac0701f045ce56a432ddbc781247b3421d7af5d7221aca088ea3c2",
+            "stderr": "067e73c84ca2395e034297b132f1b0e3e763905ab6af2b56fcb5dde0835b70fa",
+            "tests": 3
+          },
+          {
+            "test": "pool-0",
+            "result": "passed",
+            "exit": 0,
+            "seconds": 23.031,
+            "stdout": "0bd3187ee9f6377927b80c598bf8cfda4ab6fef1330be8fde18bfa295028801f",
+            "stderr": "405472e86a7089a1705be3ece1f9d81fa7d7be4cf2b197a9367f4ad19de56352"
+          },
+          {
+            "test": "pool-1",
+            "result": "passed",
+            "exit": 0,
+            "seconds": 22.808,
+            "stdout": "711b628de5c9e1b723f7f6b3536a85b4cf8a6160a91fd9bbf39ffba8e77d7545",
+            "stderr": "c7dc617a444fbccf04627b4e9b4cf037f6ae08f7769730afef9e38ba2a9d3f15"
+          },
+          {
+            "test": "gateway",
+            "result": "passed",
+            "exit": 0,
+            "seconds": 6.344,
+            "stdout": "04f148cf051e967eec6e3f5c18fde599358aff3bf7791551ad89cba7fa7c17fb",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "test": "paths",
+            "result": "passed",
+            "exit": 0,
+            "seconds": 0.144,
+            "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr": "7c354582f749d3de30fe821bbab4bf0189cce7a910d0682170f592b86e92bfba",
+            "tests": 7
+          },
+          {
+            "test": "m3",
+            "result": "passed",
+            "exit": 0,
+            "seconds": 0.394,
+            "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr": "8bbc3a45fe1d7f49847c4c6046b094ea515ebe913d0722edcb1a905b060ee6c7",
+            "tests": 29
+          },
+          {
+            "test": "m3js-build",
+            "result": "passed",
+            "exit": 0,
+            "seconds": 0.072,
+            "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "test": "m3js",
+            "result": "passed",
+            "exit": 0,
+            "seconds": 0.544,
+            "stdout": "e16cb50b136f71e18b08db9d0339d495ef32bd77ea9b328162e317451306578c",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "test": "adapt9-build",
+            "result": "passed",
+            "exit": 0,
+            "seconds": 0.047,
+            "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "test": "adapt9",
+            "result": "passed",
+            "exit": 0,
+            "seconds": 0.203,
+            "stdout": "3aa104c547949cbe8231ddaa6c7c4310eaaf1d6d3c3464c42639050a7300bad8",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "test": "adapt7",
+            "result": "passed",
+            "exit": 0,
+            "seconds": 3.701,
+            "stdout": "ad2300e55888be15bc8053b527d20988dcf2aa738fc1c873294db2d1d7eab0f0",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "test": "index",
+            "result": "passed",
+            "exit": 0,
+            "seconds": 26.352,
+            "stdout": "374de79e83f2657f29c08a25b0b92044ad4f447786393af91cd12823dfc3bb64",
+            "stderr": "e788093cfa0631215d3b8c5adf2f968a37bf2e4154a318cc0b7e3f77bce34e7e"
+          },
+          {
+            "test": "longpoll",
+            "result": "passed",
+            "exit": 0,
+            "seconds": 37.375,
+            "stdout": "00912377369845aee98ae3663335f3dcc1c0ccdabb8044178c650486b6efb570",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        ]
+      },
+      "classification": {
+        "scope": "focused",
+        "groups": [
+          "start",
+          "seller",
+          "original"
+        ],
+        "only": [],
+        "wallFocus": false,
+        "passedGroups": [
+          "start",
+          "seller",
+          "original"
+        ],
+        "exit": 3,
+        "result": "incomplete",
+        "历史校验": {
+          "history": "not-run"
+        },
+        "现行测试": {
+          "self": "not-run",
+          "node": "not-run",
+          "start": "passed",
+          "seller": "passed",
+          "wall": "not-run",
+          "core": "not-run",
+          "original": "passed",
+          "probe": "not-run",
+          "single": "not-run",
+          "joint": "not-run",
+          "manual": "not-run",
+          "load": "not-run",
+          "pool6": "not-run",
+          "route": "not-run",
+          "spill": "not-run"
+        },
+        "同事原命令": {
+          "application": "not-run",
+          "tests": {}
+        }
+      }
+    },
+    "core1": {
+      "dir": "r8-3p57cwos",
+      "summary": {
+        "core": [
+          {
+            "test": "core",
+            "result": "passed",
+            "exit": 0,
+            "seconds": 13.542,
+            "stdout": "20f5d115bcd7ef44fe0513453c617fc11d6feeb90b4f4c9c198e6c4572e1de2b",
+            "stderr": "ba898ed2f92e7cac375e2509b2207f15c2f23fd46bfba5f2eb4b844b2e3e324d"
+          }
+        ]
+      },
+      "classification": {
+        "scope": "focused",
+        "groups": [
+          "core"
+        ],
+        "only": [],
+        "wallFocus": false,
+        "passedGroups": [
+          "core"
+        ],
+        "exit": 3,
+        "result": "incomplete",
+        "历史校验": {
+          "history": "not-run"
+        },
+        "现行测试": {
+          "self": "not-run",
+          "node": "not-run",
+          "start": "not-run",
+          "seller": "not-run",
+          "wall": "not-run",
+          "core": "passed",
+          "original": "not-run",
+          "probe": "not-run",
+          "single": "not-run",
+          "joint": "not-run",
+          "manual": "not-run",
+          "load": "not-run",
+          "pool6": "not-run",
+          "route": "not-run",
+          "spill": "not-run"
+        },
+        "同事原命令": {
+          "application": "not-run",
+          "tests": {}
+        }
+      }
+    },
+    "negative1": {
+      "dir": "r8-1t16mxti",
+      "summary": {
+        "self": [
+          {
+            "test": "controls",
+            "result": "passed",
+            "detected": [
+              "failed",
+              "missing",
+              "failed"
+            ]
+          }
+        ]
+      },
+      "classification": {
+        "scope": "focused",
+        "groups": [
+          "self"
+        ],
+        "only": [],
+        "wallFocus": false,
+        "passedGroups": [
+          "self"
+        ],
+        "exit": 3,
+        "result": "incomplete",
+        "历史校验": {
+          "history": "not-run"
+        },
+        "现行测试": {
+          "self": "passed",
+          "node": "not-run",
+          "start": "not-run",
+          "seller": "not-run",
+          "wall": "not-run",
+          "core": "not-run",
+          "original": "not-run",
+          "probe": "not-run",
+          "single": "not-run",
+          "joint": "not-run",
+          "manual": "not-run",
+          "load": "not-run",
+          "pool6": "not-run",
+          "route": "not-run",
+          "spill": "not-run"
+        },
+        "同事原命令": {
+          "application": "not-run",
+          "tests": {}
+        }
+      }
+    },
+    "partial1": {
+      "dir": "r8-npy6r36d",
+      "summary": {
+        "wall": [
+          {
+            "test": "wall",
+            "result": "partial",
+            "exit": 3,
+            "seconds": 9.714,
+            "stdout": "5b1bcce045ab7bf95d4d24f96b0fdb4f1ee7fbbeca22e93b676f4d7c32cd3407",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        ]
+      },
+      "classification": {
+        "scope": "focused",
+        "groups": [
+          "wall"
+        ],
+        "only": [],
+        "wallFocus": true,
+        "passedGroups": [],
+        "exit": 3,
+        "result": "incomplete",
+        "历史校验": {
+          "history": "not-run"
+        },
+        "现行测试": {
+          "self": "not-run",
+          "node": "not-run",
+          "start": "not-run",
+          "seller": "not-run",
+          "wall": "partial",
+          "core": "not-run",
+          "original": "not-run",
+          "probe": "not-run",
+          "single": "not-run",
+          "joint": "not-run",
+          "manual": "not-run",
+          "load": "not-run",
+          "pool6": "not-run",
+          "route": "not-run",
+          "spill": "not-run"
+        },
+        "同事原命令": {
+          "application": "not-run",
+          "tests": {}
+        }
+      }
+    }
+  },
+  "修前卖家模拟": [
+    {
+      "case": "auto",
+      "tip": 632,
+      "deadline": 632,
+      "signs": 1,
+      "state": "SENT",
+      "unlockPrompt": false
+    },
+    {
+      "case": "manual",
+      "tip": 632,
+      "deadline": 632,
+      "signs": 1,
+      "state": "SENT",
+      "unlockPrompt": false
+    },
+    {
+      "case": "locked",
+      "tip": 627,
+      "deadline": 632,
+      "signs": 0,
+      "state": "READY",
+      "unlockPrompt": false
+    }
+  ],
+  "启动与同步": [
+    {
+      "case": "offline-field",
+      "tests": 30,
+      "socket": false,
+      "submissionsDuringFailedChecks": 0,
+      "checks": [
+        "test_clock_expired",
+        "test_clock_skew",
+        "test_device_swapped",
+        "test_device_table",
+        "test_expiry_after_build_before_notify",
+        "test_first_window_closed",
+        "test_live_pool_stops_on_device_change",
+        "test_missing_peer_blocks_only_mining",
+        "test_no_receipt",
+        "test_normal",
+        "test_pool_pauses_and_rechecks_after_refresh",
+        "test_previous_receipt",
+        "test_read_only_audit",
+        "test_refresh_being_written_or_started_mid_check",
+        "test_refresh_gap_then_valid_measurement",
+        "test_same_pid_reused",
+        "test_supervisor_changed",
+        "test_swapped_after_build_before_notify",
+        "test_unsupervised_daemon",
+        "test_clock_tamper_is_fatal_even_if_expired_and_no_neighbor",
+        "test_device_mismatch_before_spawn",
+        "test_empty_only",
+        "test_join_then_normal_restart",
+        "test_missing_neighbor_cannot_hide_registration_change",
+        "test_monitor_device_swap",
+        "test_monitor_keeps_node_alive_until_operator_stop",
+        "test_no_first_block_and_interrupt",
+        "test_start_missing_peer_is_still_blocked",
+        "test_sync_continues_without_ready_during_check_failure",
+        "test_wrong_genesis"
+      ]
+    },
+    {
+      "binary": "c155d4bfed7951c7aecbff7a992635a58e754d3143f15be7f4ea38cf01d629f0",
+      "blocks": 6,
+      "case": "fast-join",
+      "chain": "xchain-pq-fast-v4",
+      "connected": 1,
+      "headers": 6,
+      "joinSeconds": 0.408,
+      "joiningDirectoryEmpty": true,
+      "originalPeers": 0,
+      "sameFirstBlock": true,
+      "sameGenesis": true,
+      "sameTip": "04c489672ab4f217fbf494ca9ccc4aacc39b3e68ddbbdb12d1f1b86f2ac79764",
+      "sourceBeforeJoin": 6,
+      "verifiedChildren": 2
+    },
+    {
+      "blocks": 6,
+      "case": "fast-restart",
+      "sameDirectory": true,
+      "templateBuildsOnSyncedTip": true,
+      "templateHeight": 7
+    },
+    {
+      "blockedTemplates": 2,
+      "case": "fast-mining-pause",
+      "confirmedRewardReads": 2,
+      "gate": "simulated",
+      "heights": [
+        6,
+        7
+      ],
+      "sameTip": true,
+      "transport": "loopback"
+    },
+    {
+      "case": "shutdown",
+      "cleanExit": true,
+      "nodes": 2,
+      "processes": 3
+    }
+  ],
+  "卖家组": [
+    {
+      "test": "seller",
+      "passed": true,
+      "code": 0,
+      "seconds": 3.099
+    },
+    {
+      "test": "field-order",
+      "passed": true,
+      "code": 0,
+      "seconds": 1.863
+    },
+    {
+      "test": "handoff",
+      "passed": true,
+      "code": 0,
+      "seconds": 0.215
+    },
+    {
+      "test": "watch",
+      "passed": true,
+      "code": 0,
+      "seconds": 0.117
+    },
+    {
+      "test": "fixture",
+      "passed": true,
+      "code": 0,
+      "seconds": 0.424
+    },
+    {
+      "test": "different",
+      "passed": true,
+      "code": 0,
+      "seconds": 0.118
+    },
+    {
+      "test": "node",
+      "passed": true,
+      "code": 0,
+      "seconds": 11.185
+    },
+    {
+      "test": "receipt",
+      "passed": true,
+      "code": 0,
+      "seconds": 3.67
+    },
+    {
+      "test": "history",
+      "passed": true,
+      "code": 0,
+      "seconds": 4.732
+    }
+  ],
+  "卖家模拟": {
+    "seller": [
+      {
+        "case": "S-02-cutoff",
+        "delay": 0,
+        "deadline": 632,
+        "tip": 632,
+        "frozen": false,
+        "manualDenied": true,
+        "automaticDenied": true,
+        "newSigns": 0,
+        "newSends": 0
+      },
+      {
+        "case": "S-02-cutoff",
+        "delay": 0,
+        "deadline": 632,
+        "tip": 633,
+        "frozen": false,
+        "manualDenied": true,
+        "automaticDenied": true,
+        "newSigns": 0,
+        "newSends": 0
+      },
+      {
+        "case": "S-02-cutoff",
+        "delay": 0,
+        "deadline": 632,
+        "tip": 632,
+        "frozen": true,
+        "manualDenied": true,
+        "automaticDenied": true,
+        "newSigns": 0,
+        "newSends": 0
+      },
+      {
+        "case": "S-02-cutoff",
+        "delay": 0,
+        "deadline": 632,
+        "tip": 633,
+        "frozen": true,
+        "manualDenied": true,
+        "automaticDenied": true,
+        "newSigns": 0,
+        "newSends": 0
+      },
+      {
+        "case": "S-02-cutoff",
+        "delay": 30,
+        "deadline": 638,
+        "tip": 638,
+        "frozen": false,
+        "manualDenied": true,
+        "automaticDenied": true,
+        "newSigns": 0,
+        "newSends": 0
+      },
+      {
+        "case": "S-02-cutoff",
+        "delay": 30,
+        "deadline": 638,
+        "tip": 639,
+        "frozen": false,
+        "manualDenied": true,
+        "automaticDenied": true,
+        "newSigns": 0,
+        "newSends": 0
+      },
+      {
+        "case": "S-02-cutoff",
+        "delay": 30,
+        "deadline": 638,
+        "tip": 638,
+        "frozen": true,
+        "manualDenied": true,
+        "automaticDenied": true,
+        "newSigns": 0,
+        "newSends": 0
+      },
+      {
+        "case": "S-02-cutoff",
+        "delay": 30,
+        "deadline": 638,
+        "tip": 639,
+        "frozen": true,
+        "manualDenied": true,
+        "automaticDenied": true,
+        "newSigns": 0,
+        "newSends": 0
+      },
+      {
+        "case": "S-02-moving",
+        "stage": "verification",
+        "signs": 0,
+        "deadline": 632,
+        "tip": 632
+      },
+      {
+        "case": "S-02-moving",
+        "stage": "reservation",
+        "signs": 0,
+        "deadline": 632,
+        "tip": 632
+      },
+      {
+        "case": "S-02-moving",
+        "stage": "still-open",
+        "signs": 1,
+        "deadline": 632,
+        "tip": 631
+      },
+      {
+        "case": "S-04-add",
+        "left": 4,
+        "highest": 50000
+      },
+      {
+        "case": "S-04-add",
+        "left": 3,
+        "highest": 20000
+      },
+      {
+        "case": "S-04-add",
+        "left": 2,
+        "highest": 20000
+      },
+      {
+        "case": "S-04-add",
+        "left": 1,
+        "highest": 20000
+      },
+      {
+        "case": "S-04-first",
+        "left": 1,
+        "accepted": true,
+        "furtherDenied": true
+      },
+      {
+        "case": "S-03-remind",
+        "lockedAt": 600,
+        "warnedAt": [
+          5,
+          4,
+          3
+        ],
+        "newSigns": 0,
+        "newSends": 0
+      },
+      {
+        "case": "S-03-closed",
+        "retainedPublicAddress": true,
+        "prompted": true
+      },
+      {
+        "case": "F16-seller",
+        "alreadySigned": false,
+        "unlockedAt": 599,
+        "lockedAt": 600,
+        "finalState": "UNLOCK_REQUIRED",
+        "newSigns": 0,
+        "keyHandleClosed": true
+      },
+      {
+        "case": "F16-seller",
+        "alreadySigned": true,
+        "unlockedAt": 599,
+        "lockedAt": 600,
+        "finalState": "SENT",
+        "newSigns": 0,
+        "keyHandleClosed": true
+      }
+    ],
+    "field-order": [
+      {
+        "case": "S-02-cutoff",
+        "delay": 0,
+        "deadline": 632,
+        "tip": 632,
+        "frozen": false,
+        "manualDenied": true,
+        "automaticDenied": true,
+        "newSigns": 0,
+        "newSends": 0
+      },
+      {
+        "case": "S-02-cutoff",
+        "delay": 0,
+        "deadline": 632,
+        "tip": 633,
+        "frozen": false,
+        "manualDenied": true,
+        "automaticDenied": true,
+        "newSigns": 0,
+        "newSends": 0
+      },
+      {
+        "case": "S-02-cutoff",
+        "delay": 0,
+        "deadline": 632,
+        "tip": 632,
+        "frozen": true,
+        "manualDenied": true,
+        "automaticDenied": true,
+        "newSigns": 0,
+        "newSends": 0
+      },
+      {
+        "case": "S-02-cutoff",
+        "delay": 0,
+        "deadline": 632,
+        "tip": 633,
+        "frozen": true,
+        "manualDenied": true,
+        "automaticDenied": true,
+        "newSigns": 0,
+        "newSends": 0
+      },
+      {
+        "case": "S-02-cutoff",
+        "delay": 30,
+        "deadline": 638,
+        "tip": 638,
+        "frozen": false,
+        "manualDenied": true,
+        "automaticDenied": true,
+        "newSigns": 0,
+        "newSends": 0
+      },
+      {
+        "case": "S-02-cutoff",
+        "delay": 30,
+        "deadline": 638,
+        "tip": 639,
+        "frozen": false,
+        "manualDenied": true,
+        "automaticDenied": true,
+        "newSigns": 0,
+        "newSends": 0
+      },
+      {
+        "case": "S-02-cutoff",
+        "delay": 30,
+        "deadline": 638,
+        "tip": 638,
+        "frozen": true,
+        "manualDenied": true,
+        "automaticDenied": true,
+        "newSigns": 0,
+        "newSends": 0
+      },
+      {
+        "case": "S-02-cutoff",
+        "delay": 30,
+        "deadline": 638,
+        "tip": 639,
+        "frozen": true,
+        "manualDenied": true,
+        "automaticDenied": true,
+        "newSigns": 0,
+        "newSends": 0
+      },
+      {
+        "case": "S-02-moving",
+        "stage": "verification",
+        "signs": 0,
+        "deadline": 632,
+        "tip": 632
+      },
+      {
+        "case": "S-02-moving",
+        "stage": "reservation",
+        "signs": 0,
+        "deadline": 632,
+        "tip": 632
+      },
+      {
+        "case": "S-02-moving",
+        "stage": "still-open",
+        "signs": 1,
+        "deadline": 632,
+        "tip": 631
+      },
+      {
+        "case": "S-04-add",
+        "left": 4,
+        "highest": 50000
+      },
+      {
+        "case": "S-04-add",
+        "left": 3,
+        "highest": 20000
+      },
+      {
+        "case": "S-04-add",
+        "left": 2,
+        "highest": 20000
+      },
+      {
+        "case": "S-04-add",
+        "left": 1,
+        "highest": 20000
+      },
+      {
+        "case": "S-04-first",
+        "left": 1,
+        "accepted": true,
+        "furtherDenied": true
+      },
+      {
+        "case": "S-03-remind",
+        "lockedAt": 600,
+        "warnedAt": [
+          5,
+          4,
+          3
+        ],
+        "newSigns": 0,
+        "newSends": 0
+      },
+      {
+        "case": "S-03-closed",
+        "retainedPublicAddress": true,
+        "prompted": true
+      }
+    ]
+  },
+  "快测链结账": [
+    {
+      "event": "disk_fault",
+      "localSigns": 0,
+      "returnedSignature": false,
+      "sent": false,
+      "stage": "reserve"
+    },
+    {
+      "event": "unlock_prompt",
+      "height": 556,
+      "left": 5,
+      "localStatusOnly": true,
+      "lockedState": "UNLOCK_REQUIRED"
+    },
+    {
+      "confirmed": 559,
+      "deadline": 561,
+      "event": "auto",
+      "lockedState": "UNLOCK_REQUIRED",
+      "sent": 558
+    },
+    {
+      "automaticDenied": true,
+      "deadline": 561,
+      "earlierClaimStillQueued": true,
+      "event": "seller_offline",
+      "lastSeen": 535,
+      "manualDenied": true,
+      "newSends": 0,
+      "newSigns": 0,
+      "recovered": 561
+    },
+    {
+      "automaticDenied": true,
+      "deadline": 561,
+      "earlierClaimStillQueued": true,
+      "event": "seller_offline",
+      "lastSeen": 535,
+      "manualDenied": true,
+      "newSends": 0,
+      "newSigns": 0,
+      "recovered": 562
+    },
+    {
+      "attempts": 2,
+      "confirmed": 567,
+      "event": "race",
+      "outcome": "曾经已退款，停止重发领钱单。提前发出不等于保证到账",
+      "refundFirstAfterRestart": true,
+      "result": "REFUNDED",
+      "retry": "RETRY",
+      "sellerQueuedBeforeRestart": true,
+      "warning": "自动结账高度 558，距提前结账还剩 0 块，距最终截止还剩 0 块。已到领款截止高度，尚未确认，可能与退款竞争。提前发出不等于保证到账"
+    },
+    {
+      "event": "disk_fault",
+      "localSigns": 1,
+      "restartRefused": true,
+      "returnedSignature": false,
+      "sent": false,
+      "stage": "save"
+    },
+    {
+      "event": "complete",
+      "keysInMemoryOnly": true,
+      "passed": true,
+      "stopped": true
+    }
+  ],
+  "浏览器跨高度": {
+    "lockHeight": 530,
+    "earliestRefund": 573,
+    "pause": 10,
+    "deadline": 561,
+    "lastAddition": 557,
+    "opened": 557,
+    "clicked": 558,
+    "blocked": true,
+    "noJournalGrowth": true,
+    "unlockNoticeVisible": true,
+    "firstAccepted": 558,
+    "paidAt": 559,
+    "paidAmounts": [
+      30000,
+      20000
+    ],
+    "passed": true,
+    "network": "xchain-pq-fast-v4",
+    "peers": 0,
+    "stopped": true
+  },
+  "付款窗口模拟": {
+    "offline": true,
+    "reads": 429,
+    "rows": [
+      {
+        "expectedHeight": 508,
+        "earliest": 551,
+        "height": 508,
+        "pause": 30,
+        "rejected": 11,
+        "sealed": true,
+        "deadline": 539,
+        "eligible": [
+          513,
+          514,
+          515,
+          516,
+          517,
+          518,
+          519,
+          520,
+          521
+        ],
+        "additional": [
+          513,
+          514,
+          515,
+          516,
+          517,
+          518,
+          519,
+          520,
+          521
+        ]
+      },
+      {
+        "expectedHeight": 508,
+        "earliest": 551,
+        "height": 514,
+        "pause": 30,
+        "rejected": 11,
+        "sealed": true,
+        "deadline": 545,
+        "eligible": [
+          519,
+          520,
+          521
+        ],
+        "additional": [
+          519,
+          520,
+          521
+        ]
+      },
+      {
+        "expectedHeight": 508,
+        "earliest": 551,
+        "height": 516,
+        "pause": 30,
+        "rejected": 11,
+        "sealed": true,
+        "deadline": 545,
+        "eligible": [
+          521
+        ],
+        "additional": [
+          521
+        ]
+      },
+      {
+        "expectedHeight": 508,
+        "earliest": 551,
+        "height": 517,
+        "pause": 30,
+        "rejected": 11,
+        "sealed": false
+      },
+      {
+        "expectedHeight": 508,
+        "earliest": 551,
+        "height": 521,
+        "pause": 30,
+        "rejected": 11,
+        "sealed": false
+      },
+      {
+        "expectedHeight": 508,
+        "earliest": 551,
+        "height": 522,
+        "pause": 30,
+        "rejected": 11,
+        "sealed": false
+      },
+      {
+        "expectedHeight": 508,
+        "earliest": 551,
+        "height": 508,
+        "pause": 1,
+        "rejected": 11,
+        "sealed": true,
+        "deadline": 539,
+        "eligible": [
+          513,
+          514,
+          515,
+          516,
+          517,
+          518,
+          519,
+          520,
+          521,
+          522,
+          523,
+          524,
+          525,
+          526,
+          527,
+          528,
+          529,
+          530,
+          531,
+          532,
+          533,
+          534,
+          535,
+          536,
+          537,
+          538
+        ],
+        "additional": [
+          513,
+          514,
+          515,
+          516,
+          517,
+          518,
+          519,
+          520,
+          521,
+          522,
+          523,
+          524,
+          525,
+          526,
+          527,
+          528,
+          529,
+          530,
+          531,
+          532,
+          533,
+          534,
+          535
+        ]
+      },
+      {
+        "expectedHeight": 508,
+        "earliest": 551,
+        "height": 516,
+        "pause": 1,
+        "rejected": 11,
+        "sealed": true,
+        "deadline": 545,
+        "eligible": [
+          521,
+          522,
+          523,
+          524,
+          525,
+          526,
+          527,
+          528,
+          529,
+          530,
+          531,
+          532,
+          533,
+          534,
+          535,
+          536,
+          537,
+          538,
+          539,
+          540,
+          541,
+          542,
+          543,
+          544
+        ],
+        "additional": [
+          521,
+          522,
+          523,
+          524,
+          525,
+          526,
+          527,
+          528,
+          529,
+          530,
+          531,
+          532,
+          533,
+          534,
+          535,
+          536,
+          537,
+          538,
+          539,
+          540,
+          541
+        ]
+      },
+      {
+        "expectedHeight": 530,
+        "earliest": 573,
+        "height": 530,
+        "pause": 10,
+        "rejected": 11,
+        "sealed": true,
+        "deadline": 561,
+        "eligible": [
+          535,
+          536,
+          537,
+          538,
+          539,
+          540,
+          541,
+          542,
+          543,
+          544,
+          545,
+          546,
+          547,
+          548,
+          549,
+          550,
+          551,
+          552,
+          553,
+          554,
+          555,
+          556,
+          557,
+          558,
+          559,
+          560
+        ],
+        "additional": [
+          535,
+          536,
+          537,
+          538,
+          539,
+          540,
+          541,
+          542,
+          543,
+          544,
+          545,
+          546,
+          547,
+          548,
+          549,
+          550,
+          551,
+          552,
+          553,
+          554,
+          555,
+          556,
+          557
+        ]
+      }
+    ],
+    "passed": true
+  },
+  "浏览器组": {
+    "wall1": {
+      "rows": [
+        {
+          "test": "core-limits",
+          "status": 0,
+          "seconds": 0.39
+        },
+        {
+          "test": "controls",
+          "status": 0,
+          "seconds": 1.19
+        },
+        {
+          "test": "network",
+          "status": 0,
+          "seconds": 0.74
+        },
+        {
+          "test": "interop",
+          "status": 0,
+          "seconds": 1.5
+        },
+        {
+          "test": "bundle-base",
+          "status": 0,
+          "seconds": 0.05
+        },
+        {
+          "test": "bundle-previous",
+          "status": 0,
+          "seconds": 0.05
+        },
+        {
+          "test": "bundle-check",
+          "status": 0,
+          "seconds": 0.05
+        },
+        {
+          "test": "bundle-faults",
+          "status": 0,
+          "seconds": 0.05
+        },
+        {
+          "test": "bundle-interruption",
+          "status": 0,
+          "seconds": 0.05
+        },
+        {
+          "test": "bundle-test_worker",
+          "status": 0,
+          "seconds": 0.05
+        },
+        {
+          "test": "bundle-measure",
+          "status": 0,
+          "seconds": 0.05
+        },
+        {
+          "test": "check",
+          "status": 0,
+          "seconds": 1.84
+        },
+        {
+          "test": "faults",
+          "status": 0,
+          "seconds": 0.56
+        },
+        {
+          "test": "interruption",
+          "status": 0,
+          "seconds": 1.03
+        },
+        {
+          "test": "measure",
+          "status": 0,
+          "seconds": 5.52
+        },
+        {
+          "test": "build-m2",
+          "status": 0,
+          "seconds": 0.07
+        },
+        {
+          "test": "build-m2-field",
+          "status": 0,
+          "seconds": 0.06
+        },
+        {
+          "test": "build-m2-other",
+          "status": 0,
+          "seconds": 0.06
+        },
+        {
+          "test": "build-m4",
+          "status": 0,
+          "seconds": 0.06
+        },
+        {
+          "test": "build-m4-field",
+          "status": 0,
+          "seconds": 0.06
+        },
+        {
+          "test": "build-m4-other",
+          "status": 0,
+          "seconds": 0.06
+        },
+        {
+          "test": "worker",
+          "status": 0,
+          "seconds": 2.96
+        },
+        {
+          "test": "build-demo",
+          "status": 0,
+          "seconds": 0.07
+        },
+        {
+          "test": "m2-extension",
+          "status": 0,
+          "seconds": 7.11
+        },
+        {
+          "test": "m2-field-launch",
+          "status": 0,
+          "seconds": 9.35
+        },
+        {
+          "test": "m2-field-r7",
+          "status": 0,
+          "seconds": 14.91
+        },
+        {
+          "test": "m2-fast-launch",
+          "status": 0,
+          "seconds": 13.5
+        },
+        {
+          "test": "m2-fast-r7",
+          "status": 0,
+          "seconds": 13.89
+        },
+        {
+          "test": "m4-extension",
+          "status": 0,
+          "seconds": 5.6
+        },
+        {
+          "test": "m4-field-launch",
+          "status": 0,
+          "seconds": 9.08
+        },
+        {
+          "test": "m4-field-r7",
+          "status": 0,
+          "seconds": 11.77
+        },
+        {
+          "test": "m4-fast-launch",
+          "status": 0,
+          "seconds": 21.18
+        },
+        {
+          "test": "m4-fast-r7",
+          "status": 0,
+          "seconds": 13.25
+        }
+      ],
+      "end": {
+        "scope": "full",
+        "result": "passed",
+        "tests": 33,
+        "skipped": [],
+        "omitted": [],
+        "actualField": "没有数据",
+        "offlineMedia": "没有数据"
+      }
+    },
+    "partial1": {
+      "rows": [
+        {
+          "test": "build-m2",
+          "status": 0,
+          "seconds": 0.06
+        },
+        {
+          "test": "build-m2-field",
+          "status": 0,
+          "seconds": 0.06
+        },
+        {
+          "test": "build-m2-other",
+          "status": 0,
+          "seconds": 0.06
+        },
+        {
+          "test": "build-m4",
+          "status": 0,
+          "seconds": 0.06
+        },
+        {
+          "test": "build-m4-field",
+          "status": 0,
+          "seconds": 0.06
+        },
+        {
+          "test": "build-m4-other",
+          "status": 0,
+          "seconds": 0.06
+        },
+        {
+          "test": "build-demo",
+          "status": 0,
+          "seconds": 0.06
+        },
+        {
+          "test": "m2-field-launch",
+          "status": 0,
+          "seconds": 9.21
+        }
+      ],
+      "end": {
+        "scope": "focused",
+        "result": "partial",
+        "tests": 8,
+        "skipped": [
+          "core-limits",
+          "controls",
+          "network",
+          "interop",
+          "bundle-base",
+          "bundle-previous",
+          "bundle-check",
+          "bundle-faults",
+          "bundle-interruption",
+          "bundle-test_worker",
+          "bundle-measure",
+          "check",
+          "faults",
+          "interruption",
+          "measure",
+          "worker",
+          "m2-extension",
+          "m2-field-r7",
+          "m2-fast-launch",
+          "m2-fast-r7",
+          "m4-extension",
+          "m4-field-launch",
+          "m4-field-r7",
+          "m4-fast-launch",
+          "m4-fast-r7"
+        ],
+        "omitted": [],
+        "actualField": "没有数据",
+        "offlineMedia": "没有数据"
+      }
+    }
+  },
+  "验收工具离线用例": [
+    "test_command_status",
+    "test_complete_wall",
+    "test_failures_take_priority",
+    "test_focused_groups",
+    "test_focused_wall_and_legacy_zero_exit",
+    "test_inherited_focus_cannot_be_full",
+    "test_known_difference_does_not_pass",
+    "test_only_full_pass_can_return_zero",
+    "test_only_one_command",
+    "test_skips_missing_dependencies_and_omitted_rows",
+    "test_wall_dropped_step",
+    "test_wall_misleading_success_and_invalid_evidence"
+  ],
+  "附加快测": {
+    "fastSample": true,
+    "transactions": {
+      "single": 1,
+      "joint": 1,
+      "manual": 1
+    },
+    "peer": true,
+    "index": true,
+    "historicalWarning": true,
+    "fullSize": false
+  },
+  "没有数据": [
+    "真实封闭网",
+    "跨机",
+    "真实矿机",
+    "Linux",
+    "全套17组一次执行",
+    "本次大区块压力复跑",
+    "真实资金",
+    "独立专家审查结论"
+  ],
+  "原始证据SHA256_相对本任务scratch": {
+    "lab/wall1.log": "f0d3280ddf77eaf5d23678155bf583d34331457ca5bfe36b1c358a20fcec9b2c",
+    "lab/wall1.exit": "1121cfccd5913f0a63fec40a6ffd44ea64f9dc135c66634ba001d10bcf4302a2",
+    "lab/r8-2rcbvc60/categories.json": "4d08564b4ae2812471b82f2fa900320b79d943b967ab7b4681d4a4c5372e59f5",
+    "lab/r8-2rcbvc60/summary.json": "c2ff67b03bc7133d73ca7b1b89f0d488998bb3b458c1d35656ad2ffe20123706",
+    "lab/isolation1.log": "cfaa2c8675a4cf25034e3424504e2780f23f4e4c06183538486699c79fc0a744",
+    "lab/isolation1.exit": "1121cfccd5913f0a63fec40a6ffd44ea64f9dc135c66634ba001d10bcf4302a2",
+    "lab/r8-ft4w9b84/categories.json": "915e98ea108791b769bdbbbf892320a732069e4b9ce79a901612b7207922c583",
+    "lab/r8-ft4w9b84/summary.json": "2cf34d27990ae3a7fdc24d792fba722ad4ca74e0eb32508b0d48171cbfc0c25c",
+    "lab/core1.log": "52ac90d61b8b198ffd845a9faef7d4e7267364aab5dc4e31628419356b222fc5",
+    "lab/core1.exit": "1121cfccd5913f0a63fec40a6ffd44ea64f9dc135c66634ba001d10bcf4302a2",
+    "lab/r8-3p57cwos/categories.json": "9cf2fe699e2af8f21aec4b520af670856918e57c17e776be25aafdf74a6ce2a8",
+    "lab/r8-3p57cwos/summary.json": "3e0e47ee79c18e3b0a2e00f04c5dd55bab895fce809f0371e7101b1416c64dac",
+    "lab/negative1.log": "ed7b22f27c7d633271c6e8411dd359af439838e2f8ccdeb72fcc8aec79347090",
+    "lab/negative1.exit": "1121cfccd5913f0a63fec40a6ffd44ea64f9dc135c66634ba001d10bcf4302a2",
+    "lab/r8-1t16mxti/categories.json": "6a9cd4621545da2439be696047de5d8857d7f62b3cf7ed42c5e88bdfa5c30d45",
+    "lab/r8-1t16mxti/summary.json": "5766972c23b4af8a7a74350eb0694acda5402eef5d6735002f9753dbcfb4f7d6",
+    "lab/partial1.log": "9fbf98ed2868ff313e4610c71b8981659b979cc461edfeee3ae94c872fb62e93",
+    "lab/partial1.exit": "1121cfccd5913f0a63fec40a6ffd44ea64f9dc135c66634ba001d10bcf4302a2",
+    "lab/r8-npy6r36d/categories.json": "7b643d244a5a506dbc0c72feb10e8e9d748d054d70c0b7250a879d48e18ad7e9",
+    "lab/r8-npy6r36d/summary.json": "98e5da7dd7fa280257dd555ad7dc0d679700f987bb011b0fbe060aa258dc0528",
+    "lab/r8-ft4w9b84/start-7lc_ah5y/start.jsonl": "a6ee5f153a8d2714d9cd4eea6e4ead488711022fdd8dc9baf1f6d803b3a0e198",
+    "lab/r8-ft4w9b84/seller-u9r9i79t/seller.jsonl": "c2162b97989d7eaeb5a35970ac8442d0eb3711b855aaccf81f327087f92ff9cf",
+    "lab/r8-ft4w9b84/seller-u9r9i79t/orders-z3uj0aj9/node.jsonl": "cd821934a81dfb5b214f616927d16ab143ac02cf3cdfde904adaeebcc3e5c70d",
+    "lab/r8-ft4w9b84/seller-u9r9i79t/orders-z3uj0aj9/seller.jsonl": "1f07a12f65ae7b93d9ae1970895c3c4b97f64e9b55a83ebe9e396dc936d71d3b",
+    "lab/r8-ft4w9b84/seller-u9r9i79t/orders-z3uj0aj9/field-order.jsonl": "618af38c99400e3d63ba8b7371fe062079e74e79d8cc7a14e3b8ec3b42757ef7",
+    "window1/report.json": "5281d1811b06a7e72e6ce30531de7cf700ba2d721ebabd13b22f2db2789d7c0e",
+    "lab/r8-ft4w9b84/original-kef683y9/adapt9.jsonl": "3aa104c547949cbe8231ddaa6c7c4310eaaf1d6d3c3464c42639050a7300bad8",
+    "lab/r8-2rcbvc60/wall-rg5a9bhj/wall.jsonl": "3885afbb6ff68a2d6a15f3d08eb372f3bfe8148b104be493341d6a3d157e75b9",
+    "lab/r8-npy6r36d/wall-cqxr2uc5/wall.jsonl": "5b1bcce045ab7bf95d4d24f96b0fdb4f1ee7fbbeca22e93b676f4d7c32cd3407",
+    "lab/e02.log": "7598c3596b90358640a853f244cfce3cc4ff22628fd593db6daf0a4a39c7c73f",
+    "prechecks/before.jsonl": "e2aa2cb680088968f5936a76c94446595211f87070b5443daad2467733ea8c5f",
+    "buyerfix/before-ui.err": "3fdd18fa25ecf5a871cb30c633d08be4c9fad521dcf3034c349d2241c47a4567",
+    "buyerfix/before-cutoff.err": "217f33c90edc833b47286e3a5b96bbc0c1a1ec86782cefd091305acfae4edf72",
+    "startfix/regression-2.err": "ffdfa14b12f5ace70a522365fc8eda5031b6f2e9c575459a51fbad2f078cdb0a",
+    "lab/r8-3p57cwos/core-ajee73oj/core.jsonl": "20f5d115bcd7ef44fe0513453c617fc11d6feeb90b4f4c9c198e6c4572e1de2b"
+  }
+}

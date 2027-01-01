@@ -15,6 +15,10 @@ import time
 from ...m2.mining import light
 
 
+class MiningPaused(ValueError):
+    """Temporary observation failure. Only an already verified run may keep syncing."""
+
+
 def check(condition, message):
     if not condition:
         raise ValueError(message)

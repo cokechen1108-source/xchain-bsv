@@ -74,10 +74,17 @@ export async function verifyOrder(d,journal,noteRate) {
     need(confirmations>=6,'UNCONFIRMED')
     const window=refundWindow(parent.result.refundPlan,tip,parent.details.pause)
     // A late inclusion shortens the delivery window. Never move the signed refund.
-    if (window.paused || confirmations>31 || window.remaining<=6)
+    const height=tip-confirmations+1
+    const deadline=Math.min(height+31,window.earliest-6)
+    if (window.paused || tip>=deadline)
       pauseOrder(window.earliest,'已低于暂停线或到达领款截止时间')
+    // The same check runs at preview and approval. A short window can still
+    // admit one first offer, never an increase after automatic checkout starts.
+    if (amount>0 && tip>=deadline-3)
+      pauseOrder(window.earliest,'已到提前结账高度 '+(deadline-3)+'，停止追加付款单')
+    need(d.height===undefined || d.height===height,'HEIGHT')
     d.remaining=window.remaining
-    d.height=tip-confirmations+1
+    d.height=height
   }
   return confirmations
 }

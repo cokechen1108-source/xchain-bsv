@@ -17,7 +17,7 @@
 1. 首次使用[卖家控制台](../wallet/seller_console.py)创建测试身份、私有账本和零次结账的独立回执，记录地址。已有身份须使用唯一原账本和最新回执，禁止为重试重新初始化。第一轮旧账本缺少独立身份和回执，须按下文单独迁移，禁止运行 `init`。
 2. 买家一次确认锁款与退款。卖家只获得 `REQUEST`，内容为锁款计划、退款计划、买家退款签字和本单暂停线。不要接收买家的锁款原文或锁款签字。卖家核对原始资金、共签地址、费率和有效窗口，输出双方签好的退款 `REPLY`。买家本机验签并保存后才发出原始锁款。
 3. 本机只保留一个可签字的卖家实例。单独运行 `watch`，保持卖家解锁和节点在线。需要执行其他签字命令时，先停下该实例，完成后立即恢复监控。每张 `BID` 只包含买家的累计付款计划和签字，完整交易字段为空。每次收到后运行 `accept`。至少六次确认，金额须严格大于上一张。交付中不会给付款单补签。
-4. 结账时使用 `checkout`。输入文件只指定锁款。后台冻结后只选账本已验收的最高金额，准备一次签字并立即尝试发出。若未手工结账，在线且已解锁的后台从最终截止前 **5 块**起提示结账高度和剩余区块，从截止前 **3 块**起尝试冻结并只给最高付款单补签一次。已经冻结的单由 `watch` 继续处理。
+4. 结账时使用 `checkout`。输入文件只指定锁款。后台冻结后只选账本已验收的最高金额，准备一次签字并立即尝试发出。自动结账要求卖家在线、后台运行且钱包已解锁，平台不保管钥匙、不代签。从最终截止前 **5 块**起检查本进程能否签字并提醒，从截止前 **3 块**起停止追加并尝试结账。手工和自动结账都必须在最终截止高度之前首次补签，提前冻结也不能延长时间。
 
 ```sh
 umask 077
@@ -31,13 +31,15 @@ python3 -B -m xchain.review8.wall.launch seller --root "$ROOT" --receipt "$RECEI
 
 签字监控连续 10 分钟没有补签就自动锁定，普通查账不延长计时。程序在轮询和补签前检查，正在进行的查询可能延后锁定。提示 `LOCKED` 后仍会查账和重发原文，待补签时提示 `UNLOCK_REQUIRED`。卖家须留意监控状态，到结账提醒时确认仍已解锁。重新解锁请先停原签字监控，再从同一账本运行上面的 `watch` 并输入口令。一次性命令结束时销毁本次钱包引用。程序无法保证口令或临时明文从内存彻底消失。
 
-无需再次签字时，可以只用本机卖家公开地址 `SELLER` 启动查链与原文重发。去掉 `--once` 会每隔 5 秒轮询一次。到期尚未签字时会显示 `UNLOCK_REQUIRED`，须用原账本在卖家控制台解锁。重启后先核查链上锁款和收款状态，池中已有原单则等待，缺失则重发原文。手工重试也使用相同入口。不要从正在运行的另一份副本签字。
+无需再次签字时，可以只用本机卖家公开地址 `SELLER` 启动查链与原文重发。去掉 `--once` 会每隔 5 秒轮询一次。已收单且未补签时，地址监控在提醒期会显示 `UNLOCK_REQUIRED`，它不能判断其他进程是否解锁。请卖家本人在唯一的签字后台核对。到达最终截止高度后不再提示解锁补签，改为核对退款和链上结果。已双签交易不会因业务截止自动失效，池中已有原单则等待，缺失则按原规则重发原文。不要从正在运行的另一份副本签字。
+
+冻结前、占用结账名额前、写盘后实际签字前都要核对链上高度。若在永久占用后跨过截止、失去解锁状态或核对中断，停止补签，保留结账锁，整本按原有中断规则停用并人工核对。不得删除结账锁或另起副本重签。
 
 ```sh
 python3 -m xchain.review1.orders --root "$ROOT" --receipt "$RECEIPT" --journal "$JOURNAL" --datadir "$DATA" --port "$PORT" --address "$SELLER" --once
 ```
 
-Python 集成首次初始化使用 `Seller.initialize(root, receipt=receipt, journal=journal)`，每次打开使用 `Seller(root, wallet, rpc, pause=30, receipt=receipt, journal=journal)`。调用 `prepare(lock_plan, refund_plan, buyer_share, pause=30)` 获得退款包，暂停线须取自本单退款请求，`accept(plan, buyer_share)` 验收付款单，`freeze(source)` 冻结，`checkout(source)` 结账，`tick(source)` 核账并在需要时重发，`watch(emit)` 持续处理全部订单。`status(source)` 只读上次记录。`source` 是原共签输出，固定第 0 项。库不托管资金，生产环境不得直接使用此试验程序。
+Python 集成首次初始化使用 `Seller.initialize(root, receipt=receipt, journal=journal)`，每次打开使用 `Seller(root, wallet, rpc, pause=30, receipt=receipt, journal=journal)`。调用 `prepare(lock_plan, refund_plan, buyer_share, pause=30)` 获得退款包，暂停线须取自本单退款请求，`accept(plan, buyer_share)` 验收付款单，`freeze(source)` 冻结，`checkout(source)` 结账，`tick(source)` 核账并在需要时重发，`watch(emit, idle_lock=True)` 持续处理全部订单并启用空闲锁。`status(source)` 读取上次链上记录，同时检查本进程是否仍解锁，不延长解锁期限。`source` 是原共签输出，固定第 0 项。库不托管资金，生产环境不得直接使用此试验程序。
 
 ## 第一轮卖家旧账本只迁移一次
 
@@ -104,4 +106,16 @@ seller_checkpoint() {
 
 ```sh
 python3 -B -m xchain.review8.regress --scratch "$S" --groups seller
+```
+
+这是定向回归。单组通过时也返回 3，在本次 `categories.json` 核对 `seller` 为 `passed`。返回 0 仅表示整套规定项目全部通过。
+
+另有独立的浏览器跨高度用例，按[回归说明](../../review8/README.md)设置本机快测依赖，先确认 39568 端口空闲，`LAB` 使用全新、本人独占的绝对路径。测试仅使用临时身份和测试币，包含 557 块打开追加付款、558 块才确认时拦截，以及同高度另一笔首单通过。
+
+```sh
+umask 077
+unset XCHAIN_FIELD_GENESIS XCHAIN_BENCH8336 PYTHONOPTIMIZE
+export LAB NODE_PATH="$NODE_MODULES"
+node xchain/m2/wallet/build.mjs "$NODE_MODULES" "$LAB/m2"
+"${WALL_PYTHON:-python3}" -B -m xchain.review8.seller.window_browser
 ```

@@ -17,8 +17,11 @@ NOTICE = '提前发出不等于保证到账'
 EARLY = 3
 REMIND = 5
 IDLE_SECONDS = 600
-TERMS = '锁款满六次确认并已收单时，卖家将在最终截止前 3 块尝试自动结账，提前 5 块提醒。短窗口首单在下次检查结账。' + NOTICE
+TERMS = ('自动结账需要卖家在线、后台运行、钱包已解锁。平台不保管卖家钥匙，不代签。'
+         '锁款满六次确认并已收单时，最终截止前 5 块提醒，前 3 块停止追加并尝试结账。'
+         '短窗口首单在下次检查结账。到达截止高度即禁止首次补签，已双签交易不会自动失效。' + NOTICE)
 WARNING = '已到领款截止高度，尚未确认，可能与退款竞争。' + NOTICE
+EXPIRED = '已到领款截止高度，禁止首次补签，请核对退款和链上结果。'
 
 
 # Log only a known category, the public lock ID and the innermost application
@@ -56,7 +59,13 @@ def _amount(coin):
     return Decimal(str(coin['value'])) * 100_000_000
 
 
-def _view(row):
+def _before_cutoff(progress):
+    # The delivery pause can precede checkout. It must not prevent settlement of an
+    # accepted bid. Once a missed deadline was observed, a shorter tip cannot reopen it.
+    return not progress['missed'] and progress['tip'] < progress['deadline']
+
+
+def _view(row, *, unlocked=None):
     # Explicit allowlist. Never return the buyer proof, seller proof, or signed claim.
     progress = dict(row['progress'])
     deadline = progress['deadline']
@@ -67,8 +76,19 @@ def _view(row):
         if left <= REMIND and progress['state'] not in ('PAID', 'REFUNDED', 'CHECK_REQUIRED', 'SPENT_UNKNOWN'):
             progress['notice'] = (f'自动结账高度 {deadline-EARLY}，距提前结账还剩 {max(0, left-EARLY)} 块，'
                                   f'距最终截止还剩 {max(0, left)} 块。' + progress['notice'])
-    if progress['state'] == 'UNLOCK_REQUIRED':
-        progress['notice'] = '请解锁卖家钱包。' + progress['notice']
+        if (row['best'] and row['phase'] != 'SEALED' and
+                progress['state'] in ('READY', 'PAUSED', 'UNLOCK_REQUIRED')):
+            if not _before_cutoff(progress):
+                progress.update(state='PAUSED', paused=True, notice=EXPIRED)
+            elif unlocked is not None and (left <= REMIND or row['phase'] == 'FROZEN'):
+                # A watch-only process must not overwrite another process's unlock status.
+                if not unlocked:
+                    progress['state'] = 'UNLOCK_REQUIRED'
+                    progress['notice'] = '请解锁卖家钱包，须卖家本人重新解锁才能补签。' + progress['notice']
+                else:
+                    if progress['state'] == 'UNLOCK_REQUIRED':
+                        progress['state'] = 'PAUSED' if progress['paused'] else 'READY'
+                    progress['notice'] = '当前已解锁，10 分钟未补签会自动锁定，请保持在线并留意后台。' + progress['notice']
     return dict(phase=row['phase'], pause=row.get('pause', DEFAULT_PAUSE),
                 highest=row['best']['plan']['outputs'][0]['value']
                 if row['best'] else 0, claimId=row['claim']['transaction']['txid']
@@ -91,10 +111,16 @@ class Seller:
         self._idle_until = None
 
     def _expire_if_idle(self):
+        if self.wallet is not None and not self.wallet.unlocked:
+            self.wallet = self._idle_until = None
         if self._idle_until is not None and time.monotonic() >= self._idle_until:
             self._idle_until = None
             wallet, self.wallet = self.wallet, None
             sdk.destroy_wallet(wallet)
+
+    def _status(self, row):
+        self._expire_if_idle()
+        return _view(row, unlocked=self.wallet is not None)
 
     def _read(self, source, *, allow_new=False):
         row = self.store.read(source, allow_new=allow_new)
@@ -167,7 +193,7 @@ class Seller:
             return refund
 
     def _observe(self, source, row):
-        """Inspect confirmed UTXOs, independent of the node's volatile mempool."""
+        """Return the verified tip hash for a live lock, independent of the volatile mempool."""
         tip, block = self._tip()
         coin = self.rpc('gettxout', source['txid'], source['vout'], False)
         progress = row['progress']
@@ -206,7 +232,7 @@ class Seller:
             row['anchor'] = observed
             window = sdk.refund_window(row['refund']['plan'], tip, row.get('pause', DEFAULT_PAUSE))
             deadline = min(height + 31, window['earliest'] - 6)
-            paused = window['paused'] or confirmations < 6 or tip >= deadline
+            paused = window['paused'] or confirmations < 6 or tip >= deadline or progress['missed']
             progress.update(state='PAUSED' if paused else 'READY', height=height,
                             confirmations=confirmations, deadline=deadline,
                             remaining=window['remaining'], paused=paused)
@@ -223,7 +249,7 @@ class Seller:
             progress['notice'] = '锁款已不可用，停止重发并人工核对。' + NOTICE
         else:
             progress['notice'] = WARNING if progress['missed'] else NOTICE
-        return coin is not None
+        return block if coin is not None else None
 
     def accept(self, plan, buyer_share):
         """Only the buyer signs during delivery. Amount, never sequence number, determines latest."""
@@ -246,23 +272,39 @@ class Seller:
             row['best'] = dict(plan=plan, buyer=share)
             self.store.save(source, row)
             self._open_highest[source['txid']] = plan['outputs'][0]['value']
-            return _view(row)
+            return self._status(row)
 
     def freeze(self, source):
         with self.store.writer():
             row = self._read(source)
             require(row['phase'] == 'OPEN' and row['best'], '无法冻结，未收单或已冻结')
             require(self._observe(source, row), '无法确认锁款仍可用')
+            require(_before_cutoff(row['progress']), EXPIRED)
             row['phase'] = 'FROZEN'
             self.store.save(source, row)
-            return _view(row)
+            return self._status(row)
+
+    def _check_signing(self, source, row, block):
+        progress = row['progress']
+        tip, current = self._tip()
+        require(tip < progress['deadline'] and _before_cutoff(progress), EXPIRED)
+        if (tip, current) != (progress['tip'], block):
+            # Recheck the lock and anchor on a moving chain, never mix two snapshots.
+            block = self._observe(source, row)
+            require(block and progress['confirmations'] >= 6, '锁款已变化，禁止补签')
+            require(_before_cutoff(progress), EXPIRED)
+        self._expire_if_idle()
+        require(self.wallet, '卖家已自动锁定，请重新解锁')
+        return block
 
     def checkout(self, source):
         """No caller-supplied payment. Exactly one durable reservation before the only signing path."""
         with self.store.writer():
             row = self._read(source)
-            require(self._observe(source, row) and row['progress']['confirmations'] >= 6,
+            block = self._observe(source, row)
+            require(block and row['progress']['confirmations'] >= 6,
                     '锁款未确认或已花费，禁止补签')
+            require(_before_cutoff(row['progress']), EXPIRED)
             self._expire_if_idle()
             require(self.wallet and row['phase'] == 'FROZEN', '只允许已冻结订单解锁结账一次')
             best, refund = row['best'], row['refund']['plan']
@@ -270,10 +312,12 @@ class Seller:
             require(plan['source'] == source and plan['kind'] == 'cumulative' and
                     plan['seller'] == self.owner and plan['rate'] == refund['rate'], '付款单绑定不符')
             _buyer(plan, best['buyer'], refund['buyer'])
-            self._expire_if_idle()
-            require(self.wallet, '卖家已自动锁定，请重新解锁')
+            block = self._check_signing(source, row, block)
             self.store.reserve(source, row)
             self.store.confirm(reserved=True)
+            # Disk sync can cross the deadline. On interruption keep the permanent
+            # reservation and the ledger's existing fail-closed recovery rules.
+            self._check_signing(source, row, block)
             shares = [best['buyer'], sdk.sign_plan(self.wallet, plan)]
             if self._idle_until is not None:
                 self._idle_until = time.monotonic() + IDLE_SECONDS
@@ -308,25 +352,23 @@ class Seller:
             before = deepcopy(row)
             unspent = self._observe(source, row)
             progress = row['progress']
-            confirmed = unspent and progress['confirmations'] >= 6
-            due = confirmed and row['best'] and progress['tip'] >= progress['deadline'] - EARLY
+            eligible = unspent and progress['confirmations'] >= 6 and _before_cutoff(progress)
+            due = eligible and row['best'] and progress['tip'] >= progress['deadline'] - EARLY
             if due and row['phase'] == 'OPEN':
                 row['phase'] = 'FROZEN'
             self._expire_if_idle()
-            close = confirmed and row['phase'] == 'FROZEN' and self.wallet
+            close = eligible and row['phase'] == 'FROZEN' and self.wallet
             if unspent and row['phase'] == 'SEALED':
                 self._relay(row)
-            elif unspent and row['phase'] == 'FROZEN' and not self.wallet:
-                progress['state'] = 'UNLOCK_REQUIRED'
             if row != before and progress['state'] != 'CHECK_REQUIRED':
                 self.store.save(source, row)
-            status = _view(row)
+            status = self._status(row)
         return self.checkout(source) if close else status
 
     def status(self, source):
-        """Last durable observation only. Call tick to refresh."""
+        """Last durable chain observation plus this process's current unlock state."""
         with self.store.writer():
-            return _view(self._read(source))
+            return self._status(self._read(source))
 
     def watch(self, emit, *, interval=5, once=False, idle_lock=False):
         """Start with an unlocked test wallet, or an address for tracking and exact retries."""

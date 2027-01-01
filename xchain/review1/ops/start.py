@@ -12,7 +12,7 @@ import time
 from types import SimpleNamespace
 
 from ...m2.mining import light, stratum
-from ...round3.field.common import (check, exclusive, guard, local_node, pool_account,
+from ...round3.field.common import (MiningPaused, check, exclusive, guard, local_node, pool_account,
                                     save, stopping)
 from ...round4 import field
 from ...round5 import clock
@@ -57,6 +57,17 @@ def issue(args, log, observed):
     return receipt
 
 
+def recheck(args, device, measurement):
+    """Never allow one unavailable observation to hide an identity change."""
+    check(type(device) is dict and type(measurement) is dict, permit.RESTART)
+    try:
+        devices.verify(args, expected=device)
+    except MiningPaused:
+        permit.current_clock(args, measurement)
+        raise
+    permit.current_clock(args, measurement)
+
+
 def audit(args, log, *, initial=True, expected=None):
     pool_account()
     guard()
@@ -69,8 +80,7 @@ def audit(args, log, *, initial=True, expected=None):
         check(type(receipt) is dict and receipt.get('session') == current and
               (expected is None or expected == receipt), permit.RESTART)
         check(permit.running(args, log) == receipt['process'], permit.RESTART)
-        check(devices.verify(args) == receipt['device'], '设备登记变化，停止出块')
-        permit.current_clock(args, receipt['clock'])
+        recheck(args, receipt['device'], receipt['clock'])
     except (OSError, TypeError, KeyError, json.JSONDecodeError) as exc:
         raise ValueError(permit.RESTART) from exc
     return receipt
@@ -112,11 +122,11 @@ def sync_existing(args, node, stop, rpc, observed):
     initial = permit.current_clock(args)
     while not stop.is_set():
         check(node.poll() is None and session(args) == current, '同步进程或凭据已变更')
-        check(devices.verify(args) == observed, '设备登记变化，停止同步')
         seen = field.live_identity(rpc, sync_only=True)
         try:
-            permit.current_clock(args, initial)
-        except permit.MeasurementPending:
+            recheck(args, observed, initial)
+        except MiningPaused as exc:
+            print(permit.reason(exc) + '。继续同步，暂不确认同步完成。', file=sys.stderr, flush=True)
             stop.wait(5)
             continue
         info = rpc('getblockchaininfo')
@@ -172,9 +182,9 @@ def supervise(args):
                 try:
                     field.live_identity(rpc)
                     audit(args, args.log, initial=False, expected=receipt)
-                except permit.MeasurementPending as exc:
-                    # An operator may refresh before expiry. Never issue work in the gap.
-                    print(str(exc), file=sys.stderr, flush=True)
+                except MiningPaused as exc:
+                    # Every mining step independently repeats the full gate.
+                    print(permit.reason(exc) + '。暂停出块，保留查账和同步。', file=sys.stderr, flush=True)
                 except Exception as exc:
                     # Never log RPC or process arguments, cookies or untrusted node errors.
                     save(args.log/'node.stop', dict(reason=permit.reason(exc), unix_ns=time.time_ns()))

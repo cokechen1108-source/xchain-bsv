@@ -11,6 +11,11 @@ import sys
 import tempfile
 import time
 
+if __package__:
+    from .wall.run import INCOMPLETE, REQUIRED as WALL_TESTS
+else:
+    from wall.run import INCOMPLETE, REQUIRED as WALL_TESTS
+
 ROOT = Path(__file__).resolve().parents[2]
 DOC = 'doc/xchain/'
 D1 = DOC+'PR1-第一轮审查修复-20261230'
@@ -28,6 +33,52 @@ APP = Path.home()/'Downloads'/'xChain-fbb1a41-评审与复现实验'
 GROUPS = ('history','self','application','node','start','seller','wall','core','original',
           'probe','single','joint','manual','load','pool6','route','spill')
 LARGE = dict(probe=.20,single=.90,joint=1.2,manual=.85,load=1.55,pool6=1.55,route=1.6,spill=7.2)
+# Expected events, independent of what a run happened to emit.
+REQUIRED = {
+    'history': {'verify-1','verify-2','verify-3','verify-4','source-one','source-five-six','source-seven'},
+    'self': {'controls'},
+    'application': {'app'+str(i) for i in range(1,10)} | {'immutable'},
+    'node': {'policy-0','policy-1','comparison','checks','limits-0','limits-1','pressure-1',
+             'pressure-2','pressure-3','m1-isolation','m1-accept','m1-budget','m1-policy',
+             'm1-authorization','joint_node','check_peer','joint_peer','build-guard','contexts',
+             'fees-0','fees-1'},
+    'original': {'size-field','size-fast','size-load','field','window','channel','field-wait',
+                 'gateway-wait','sessions-1','sessions-2','sessions-3','pool-0','pool-1','gateway',
+                 'paths','m3','m3js-build','m3js','adapt9-build','adapt9','adapt7','index','longpoll'},
+}
+
+
+def wall_result(log, code, focused):
+    """Require a complete, consistent final summary and one success per expected step."""
+    try:
+        *steps, final = [json.loads(line) for line in log.read_text().splitlines()]
+        if final['result']=='partial':
+            return 'partial'
+        if final['result']!='passed' or code or any(row['status']!=0 for row in steps):
+            return 'failed'
+        names = {row['test'] for row in steps}
+        if names - WALL_TESTS or len(names)!=len(steps) or final['tests']!=len(steps):
+            return 'failed'
+        if focused or final['scope']!='full' or final['skipped']!=[] or final['omitted']!=[] or names!=WALL_TESTS:
+            return 'partial'
+        return 'passed'
+    except (ValueError,KeyError,TypeError):
+        return 'failed'
+
+
+def group_result(group, events):
+    if not events:
+        return 'not-run'
+    required = REQUIRED.get(group, {group})
+    names = {row['test'] for row in events}
+    statuses = {row['result'] for row in events}
+    incomplete = {'partial','not-run','missing','insufficient-space'}
+    if (statuses - incomplete - {'passed','known-difference'} or
+            len(names)!=len(events) or names - required):
+        return 'failed'
+    if names!=required or statuses & incomplete:
+        return 'partial'
+    return 'differences' if 'known-difference' in statuses else 'passed'
 
 
 def digest(file):
@@ -103,20 +154,14 @@ class Run:
             result='missing'
         elif ret==1 and known and known(failure):
             result='known-difference'
-        if name=='wall' and not ret:
-            try:
-                final=json.loads(log.read_text().splitlines()[-1])
-                if final.get('result')=='partial':
-                    result='not-run'
-                    info['partial']=True
-                elif final.get('result')!='passed' or final.get('skipped'):
-                    result='failed'
-            except (ValueError,IndexError):
-                result='failed'
-        if unit is not None:
+        if name=='wall' and ret in (0, INCOMPLETE):
+            result=wall_result(log,ret,self.env.get('WALL_FOCUS'))
+        if unit is not None and not ret:
             count=re.search(r'^Ran (\d+) tests? in ',failure,re.M)
             info['tests']=int(count[1]) if count else 0
-            if info['tests']<unit or not failure.rstrip().endswith('OK') or 'skipped=' in failure:
+            if 'skipped=' in failure or (count and info['tests']<unit):
+                result='partial'
+            elif not count or not failure.rstrip().endswith('OK'):
                 result='failed'
         return self.record(name,result,**info)
 
@@ -299,6 +344,8 @@ def main():
     cli.add_argument('--groups',nargs='+',choices=GROUPS,default=GROUPS)
     cli.add_argument('--only', nargs='+', help='Focused rerun in original, node or application. Other entries stay not-run.')
     args=cli.parse_args()
+    if len(args.groups)!=len(set(args.groups)):
+        cli.error('duplicate groups')
     if args.only and (len(args.groups)!=1 or args.groups[0] not in ('application','original','node')):
         cli.error('select one of original, node, application')
     os.umask(0o077)
@@ -315,12 +362,19 @@ def main():
             run.record('unknown-test','failed')
         report[group]=run.events
         (job/'summary.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
-    results={g:('not-run' if g not in report else 'failed' if not report[g] or
-                any(r['result'] not in ('passed','known-difference','not-run') for r in report[g]) else
-                'partial' if any(r['result']=='not-run' for r in report[g]) else
-                'differences' if any(r['result']=='known-difference' for r in report[g]) else 'passed')
-             for g in GROUPS}
+    results={g:group_result(g,report.get(g)) for g in GROUPS}
+    wall_focus=bool('wall' in args.groups and os.getenv('WALL_FOCUS'))
+    if wall_focus and results['wall']=='passed':
+        results['wall']='partial'
+    focused=bool(set(args.groups)!=set(GROUPS) or args.only or wall_focus)
+    passed=[g for g in GROUPS if results[g]=='passed']
+    code=INCOMPLETE if focused or len(passed)!=len(GROUPS) else 0
+    if 'failed' in results.values():
+        code=1
     breakdown = {
+        'scope': 'focused' if focused else 'full', 'groups': args.groups, 'only': args.only or [],
+        'wallFocus': wall_focus, 'passedGroups': passed, 'exit': code,
+        'result': {0:'passed',1:'failed',INCOMPLETE:'incomplete'}[code],
         '历史校验': {'history': results['history']},
         '现行测试': {g:v for g,v in results.items() if g not in ('history','application')},
         '同事原命令': {'application': results['application'],
@@ -328,8 +382,8 @@ def main():
     }
     (job/'categories.json').write_text(json.dumps(breakdown,ensure_ascii=False,indent=2)+'\n')
     print(json.dumps(breakdown, ensure_ascii=False),flush=True)
-    if 'failed' in results.values():
-        raise SystemExit(1)
+    if code:
+        raise SystemExit(code)
 
 
 if __name__=='__main__':

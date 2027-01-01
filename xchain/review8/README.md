@@ -8,7 +8,7 @@
 
 ```sh
 umask 077
-unset XCHAIN_FIELD_GENESIS XCHAIN_BENCH8336 PYTHONOPTIMIZE
+unset XCHAIN_FIELD_GENESIS XCHAIN_BENCH8336 PYTHONOPTIMIZE WALL_FOCUS
 export PYTHONDONTWRITEBYTECODE=1 NODE_PATH="$NODE_MODULES"
 python3 -B -m xchain.review8.regress --scratch "$LAB"
 ```
@@ -20,6 +20,18 @@ python3 -B -m xchain.review8.regress --scratch "$LAB"
 - `node` 覆盖限额、压力、隔离与费率等回归。`start` 为启动和对时，`seller` 为卖家账本，`wall` 为钱包与浏览器，`core` 为输出检查、费用、连接、断点及额外快测样本。`original` 包括现场门禁、矿池、网关、长轮询、索引、适配副本等第七轮现行测试。
 - 大块用 `probe single joint manual load pool6 route spill`。依次为探针、单签、共签、直接入块、压测网普通打包、第六轮矿池、约 242 MB 和约 507 MB 完整流程。`single joint manual probe load pool6` 沿用高于 22 GiB 门槛，`spill` 预留 27.2 GiB 以上，`route` 至少按 21.6 GiB。每次先在工作区按实际新增峰值复查容量，可用 `--groups spill` 等分组运行。保留已运行组的节点状态和原始证据，不能为了跑下一组降低门槛。
 - 输出在新建的 `r8-*/summary.json` 和 `categories.json`。三类分列，`known-difference` 是已重现差异，`not-run` 没有数据，`partial` 仅部分运行，均不得折算为通过。`--groups original --only field longpoll` 只复测指定项，其他保留未运行。运行中的原始输出只留在本人本机，禁止原样上传。
+
+## 怎样读验收结果
+
+看 `categories.json` 的 `scope`、`result`、`passedGroups` 和 `exit`。完整运行标为 `full`。只选部分组、指定 `--only` 或钱包组继承了非空 `WALL_FOCUS` 时标为 `focused`。分批记录保留各自结果，不能相加当作一次完整验收。
+
+| 统一入口退出码 | 结论 |
+| --- | --- |
+| 0 | `passed`，全部规定组、组内规定项目都通过。 |
+| 3 | `incomplete`，定向补测或未全部通过。未运行、漏项、缺依赖、空间不足、已知差异都不能算通过。 |
+| 1 | `failed`，有实际失败、校验不符或证据无效。即使同时有漏项，失败也优先。 |
+
+例如 `--groups start seller` 两组全部通过时，两组会列入 `passedGroups`，总退出码仍为 3。若入口未生成本次结果文件，不能据此判断通过。维护时增减用例需同步更新入口及钱包组的规定项目清单。用 `python3 -B -m unittest -v xchain.review8.test_regress` 可离线核对退出规则，仅模拟子任务，不代表跑过真实回归。
 
 ## 现场入口
 

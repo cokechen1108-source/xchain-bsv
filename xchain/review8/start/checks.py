@@ -3,7 +3,7 @@ import io
 import json
 import os
 import unittest
-from contextlib import contextmanager, redirect_stdout
+from contextlib import contextmanager, redirect_stderr, redirect_stdout
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -14,6 +14,14 @@ from ...round3.field import common, pool
 from ...round4 import field, field_tests
 from ...round5 import clock
 from . import devices
+
+
+def refresh(case):
+    latest = case.root/'renewed.json'
+    now = clock.time.time_ns()
+    record = dict(case.record, attempt=clock.attempt(latest, 'measure'))
+    record.update(clock.evaluate(now-2, now, now-1, 2, 1))
+    common.save(latest, record)
 
 
 class Operator(unittest.TestCase):
@@ -106,6 +114,24 @@ class Operator(unittest.TestCase):
         self.rpc('submitblock', 'test')
         self.assertEqual(self.calls.count('submitblock'), 1)
 
+    def test_refresh_being_written_or_started_mid_check(self):
+        path = self.root/'new.json'
+        def begin(*args):
+            clock.attempt(path, 'measure')
+            raise ValueError('measurement superseded')
+        with patch.object(clock, 'require_latest', side_effect=begin):
+            with self.assertRaises(start.permit.MeasurementPending):
+                self.rpc.field_gate()
+        with common.exclusive(path) as out:
+            self.blocked()
+            self.assertEqual(self.events[-1][1]['reason'], '新对时尚未完成')
+            out.write('{')
+            out.flush()
+            self.blocked()
+            self.assertEqual(self.events[-1][1]['reason'], '新对时尚未完成')
+        refresh(self.case)
+        self.rpc.field_gate()
+
     def test_first_window_closed(self):
         self.case.lab.height = 0
         field.time.time.return_value += 86401
@@ -116,6 +142,53 @@ class Operator(unittest.TestCase):
         self.case.neighbor.return_value = '02:00:00:00:00:12'
         self.blocked()
         self.assertIn('设备', self.events[-1][1]['reason'])
+
+    def test_missing_peer_blocks_only_mining(self):
+        for failure in (None, TimeoutError('discard-this-detail')):
+            self.case.neighbor.side_effect = failure
+            self.case.neighbor.return_value = None
+            self.blocked()
+            self.assertEqual(self.events[-1][1]['reason'], '暂时无法核对对端设备')
+            self.rpc('getinfo')
+            self.assertEqual(self.calls[-1], 'getinfo')
+        self.case.neighbor.side_effect = None
+        self.case.neighbor.return_value = self.case.devices[0]['mac']
+        self.rpc('getblocktemplate')
+        self.assertEqual(self.calls.count('getblocktemplate'), 1)
+
+    def test_expiry_after_build_before_notify(self):
+        worker = start.stratum.Session.__new__(start.stratum.Session)
+        worker.authorized, worker.job = True, None
+        worker.server = SimpleNamespace(rpc=self.rpc, payout=None, ttl=30)
+
+        def build(*args):
+            clock.time.time_ns.return_value += clock.EXPIRY
+            return object()
+        with patch.object(worker, 'send') as send, patch.object(start.stratum.Work, 'build', build):
+            with self.assertRaises(common.MiningPaused):
+                worker.update()
+        send.assert_not_called()
+
+    def test_pool_pauses_and_rechecks_after_refresh(self):
+        @contextmanager
+        def listen(rpc, *args, **kwargs):
+            clock.time.time_ns.return_value += clock.EXPIRY
+            yield ('simulated', 3333)
+            rpc.field_gate()
+        pulses = iter(('pause', 'refresh', 'stop'))
+
+        def monitor(seconds):
+            step = next(pulses)
+            if step == 'refresh':
+                refresh(self.case)
+            return step == 'stop'
+        self.case.mock(pool, 'local_node', return_value=self.fixture.answer)
+        pool.stopping.return_value.wait.side_effect = monitor
+        with patch.object(start.stratum, 'serve', listen):
+            start.main(self.case.pool_cli)
+        records = [json.loads(line) for line in self.args.log.read_text().splitlines()]
+        self.assertEqual([row['kind'] for row in records], ['start', 'safety_stop', 'pulse', 'end'])
+        self.assertEqual(records[1]['reason'], '对时过期')
 
     def test_swapped_after_build_before_notify(self):
         worker = start.stratum.Session.__new__(start.stratum.Session)
@@ -285,18 +358,91 @@ class Joining(unittest.TestCase):
         with self.assertRaises(ValueError):
             start.pool_gate(self.case.args)
 
-    def test_monitor_expired_clock(self):
+    def test_start_missing_peer_is_still_blocked(self):
+        self.case.neighbor.return_value = None
+        with self.assertRaisesRegex(common.MiningPaused, '无法核对'):
+            self.sync()
+        self.old.proc.assert_not_called()
+
+    def test_sync_continues_without_ready_during_check_failure(self):
+        checks = iter(('lose', 'renew'))
+
+        def advance(seconds):
+            self.node.terminate.assert_not_called()
+            self.assertFalse((self.case.root/'node.ready').exists())
+            if next(checks) == 'lose':
+                self.case.neighbor.return_value = None
+                self.case.lab.height = 6
+            else:
+                self.case.neighbor.return_value = self.case.devices[0]['mac']
+        self.stop.wait.side_effect = advance
+        with redirect_stderr(io.StringIO()) as log:
+            self.sync()
+        self.assertIn('暂不确认同步完成', log.getvalue())
+        self.node.terminate.assert_called_once()
+
+    def test_monitor_keeps_node_alive_until_operator_stop(self):
+        self.network.mkdir()
+        self.case.lab.height = 6
+        phases = iter(('expire', 'advance', 'lose', 'recover', 'stop'))
+
+        def monitor(seconds):
+            phase = next(phases)
+            self.node.terminate.assert_not_called()
+            self.assertFalse((self.case.root/'node.stop').exists())
+            if phase == 'expire':
+                clock.time.time_ns.return_value += clock.EXPIRY
+            elif phase == 'advance':
+                self.case.lab.height += 1
+            elif phase == 'lose':
+                self.assertEqual(self.case.lab.rpc('getblockcount'), 7)
+                refresh(self.case)
+                self.case.neighbor.side_effect = TimeoutError('discard-this-detail')
+            else:
+                self.case.neighbor.side_effect = None
+                start.pool_gate(self.case.args, initial=False)
+                return phase == 'stop'
+            with self.assertRaises(common.MiningPaused):
+                start.pool_gate(self.case.args, initial=False)
+            return False
+        self.stop.wait.side_effect = monitor
+        with redirect_stderr(io.StringIO()) as log:
+            start.main(self.cli)
+        self.assertIn('对时过期', log.getvalue())
+        self.assertIn('暂时无法核对对端设备', log.getvalue())
+        self.assertNotIn('discard-this-detail', log.getvalue())
+        self.assertFalse((self.case.root/'node.stop').exists())
+        self.node.terminate.assert_called_once()
+
+    def test_missing_neighbor_cannot_hide_registration_change(self):
         self.network.mkdir()
         self.case.lab.height = 6
 
-        def expire(seconds):
-            clock.time.time_ns.return_value += clock.EXPIRY
+        def replace(seconds):
+            self.case.neighbor.return_value = None
+            row, = self.case.devices
+            (self.case.root/'devices.json').write_text(json.dumps([dict(row, name='replacement')]))
             return False
-        self.stop.wait.side_effect = expire
-        with self.assertRaisesRegex(ValueError, '30 分钟'):
+        self.stop.wait.side_effect = replace
+        with self.assertRaisesRegex(ValueError, '登记变化'):
             start.main(self.cli)
         self.node.terminate.assert_called_once()
-        self.assertEqual(json.loads((self.case.root/'node.stop').read_text())['reason'], '对时过期')
+        self.assertTrue((self.case.root/'node.stop').exists())
+
+    def test_clock_tamper_is_fatal_even_if_expired_and_no_neighbor(self):
+        self.network.mkdir()
+        self.case.lab.height = 6
+
+        def tamper(seconds):
+            self.case.neighbor.return_value = None
+            clock.time.time_ns.return_value += clock.EXPIRY
+            self.case.args.record.write_text(json.dumps(self.case.record, indent=2))
+            return False
+        self.stop.wait.side_effect = tamper
+        with self.assertRaisesRegex(ValueError, '对时记录不一致'):
+            start.main(self.cli)
+        self.node.terminate.assert_called_once()
+        self.assertTrue((self.case.root/'node.stop').exists())
 
     def test_monitor_device_swap(self):
         self.network.mkdir()
@@ -317,7 +463,7 @@ if __name__ == '__main__':
                                for cls in (Operator, Joining))
     with redirect_stdout(io.StringIO()):
         result = unittest.TextTestRunner(verbosity=2).run(suite)
-    if not result.wasSuccessful() or result.skipped or result.testsRun < 22:
+    if not result.wasSuccessful() or result.skipped or result.testsRun < 30:
         raise SystemExit(1)
     print(json.dumps(dict(case='offline-field', tests=result.testsRun, socket=False,
                           submissionsDuringFailedChecks=0, checks=[name for cls in (Operator, Joining)

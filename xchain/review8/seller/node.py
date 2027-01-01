@@ -13,7 +13,7 @@ from xchain.m2 import sdk
 from xchain.review1.orders.check_node import (
     CASES, H, RATE, VALUE, advance, check_receipt, denied, isolated, lab, log, manual_final,
     reject_block, safe, watch_result)
-from xchain.review1.orders.seller import Seller, WARNING
+from xchain.review1.orders.seller import Seller, EXPIRED
 
 
 def exercise(binary, path, buyer, seller):
@@ -204,6 +204,14 @@ def exercise(binary, path, buyer, seller):
             wireSha256=sha256(bytes.fromhex(replay)).hexdigest(), attempts=status['attempts'],
             keylessWatcher=True, confirmed=rpc('getblockcount'))
         backend = Seller(root, seller, rpc, receipt=external)
+        advance(rpc, H+26, lock)
+        watching = Seller(root, seller.address, rpc, receipt=external)
+        warning = safe(watching.tick(sources['automatic']))
+        assert warning['phase'] == 'OPEN' and warning['state'] == 'UNLOCK_REQUIRED'
+        assert '本人重新解锁' in warning['notice'] and not rpc('getrawmempool')
+        assert '当前已解锁' in backend.status(sources['automatic'])['notice']
+        log('unlock_prompt', height=warning['tip'], left=warning['blocksToDeadline'],
+            lockedState=warning['state'], localStatusOnly=True)
         advance(rpc, H+28, lock)
         locked = safe(Seller(root, seller.address, rpc, receipt=external).tick(sources['automatic']))
         assert locked['state'] == 'UNLOCK_REQUIRED'
@@ -213,16 +221,27 @@ def exercise(binary, path, buyer, seller):
         assert safe(backend.tick(sources['automatic']))['state'] == 'PAID'
         log('auto', sent=auto['tip'], deadline=auto['deadline'], confirmed=rpc('getblockcount'),
             lockedState=locked['state'])
-        advance(rpc, H+32, lock)
-        offline = safe(Seller(root, seller, rpc, receipt=external).tick(sources['offline']))
-        assert offline['state'] == 'SENT' and offline['missed'] and offline['notice'].endswith(WARNING)
-        lab.mine(rpc, lock, [bytes.fromhex(rpc('getrawtransaction', offline['claimId'], False))])
-        assert backend.tick(sources['offline'])['state'] == 'PAID'
-        log('seller_offline', lastSeen=H+5, recovered=offline['tip'], confirmed=rpc('getblockcount'),
-            deadlineMissed=True, warning=offline['notice'])
+        # A previously signed transaction can still race the refund. Sign it on
+        # the last valid tip and keep it out of the next two mined blocks.
+        advance(rpc, H+30, lock)
         race = safe(backend.tick(sources['race']))
-        assert race['state'] == 'SENT' and race['missed']
+        assert race['state'] == 'SENT' and not race['missed'] and race['blocksToDeadline'] == 1
         assert race['claimId'] in rpc('getrawmempool')
+        with patch.object(sdk, 'sign_plan', wraps=sdk.sign_plan) as signer:
+            for height in (H+31, H+32):
+                advance(rpc, height, lock)
+                service = Seller(root, seller, rpc, receipt=external)
+                denied(service.freeze, sources['offline'])
+                denied(service.checkout, sources['write'])
+                for name, phase in [('offline', 'OPEN'), ('write', 'FROZEN')]:
+                    result = safe(service.tick(sources[name]))
+                    assert result['phase'] == phase and result['state'] == 'PAUSED'
+                    assert result['missed'] and result['notice'] == EXPIRED and not result['claimId']
+                    assert not service.store._paths(sources[name])[2].exists()
+                assert not signer.called and rpc('getrawmempool') == [race['claimId']]
+                log('seller_offline', lastSeen=H+5, recovered=height, deadline=H+31,
+                    manualDenied=True, automaticDenied=True, newSigns=0, newSends=0,
+                    earlierClaimStillQueued=True)
     with isolated(binary, data) as (rpc, port):
         assert not rpc('getrawmempool')
         backend = Seller(root, seller.address, rpc, receipt=external)
@@ -259,20 +278,32 @@ def exercise(binary, path, buyer, seller):
                 log('refund_confirmed', locktime=H+37, height=rpc('getblockcount'), verified=True)
 
 
-        # Run this destructive fault last. A reservation without a saved signature now
-        # leaves the entire test ledger read-only, including after a fresh restart.
+        # Use a fresh lock so the final disk fault is exercised *before* its own
+        # cutoff. A reservation without a saved signature still stops the ledger.
         backend = Seller(root, seller, rpc, receipt=external)
+        parent = sdk.payment(reward(len(CASES)+1), joint, VALUE, RATE)
+        tx = sdk.combine(parent, [sdk.sign_plan(buyer, parent)])
+        source = dict(txid=tx['txid'], vout=0, value=VALUE, address=joint)
+        height = rpc('getblockcount') + 1
+        plan = sdk.refund(source, buyer.address, RATE, height)
+        backend.prepare(parent, plan, sdk.sign_plan(buyer, plan))
+        assert rpc('sendrawtransaction', tx['hex']) == tx['txid']
+        lab.mine(rpc, lock, [bytes.fromhex(tx['hex'])])
+        advance(rpc, height+5, lock)
+        payment = sdk.cumulative(source, seller.address, 6_000_000, RATE)
+        backend.accept(payment, sdk.sign_plan(buyer, payment))
+        backend.freeze(source)
         before = set(rpc('getrawmempool'))
         with patch.object(sdk, 'sign_plan', wraps=sdk.sign_plan) as signer, \
                 patch.object(backend.store, 'save', side_effect=OSError('simulated write failure')):
             try:
-                backend.checkout(sources['write'])
+                backend.checkout(source)
             except OSError:
                 pass
             else:
                 raise AssertionError('disk fault unexpectedly accepted')
             denied(lambda: Seller(root, seller, rpc, receipt=external))
-            denied(backend.checkout, sources['write'])
+            denied(backend.checkout, source)
             assert signer.call_count == 1 and set(rpc('getrawmempool')) == before
             log('disk_fault', stage='save', localSigns=1, sent=False, returnedSignature=False,
                 restartRefused=True)

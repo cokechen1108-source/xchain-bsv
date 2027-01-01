@@ -141,6 +141,106 @@ def timing(a, b):
         shortWindowFirstBidClosedNextPoll=True, rejectedFurtherBids=True)
 
 
+def cutoff(a, b):
+    for delay in (0, 30):
+        for frozen in (False, True):
+            for offset in (0, 1):
+                o = Order(a, b, delay=delay)
+                o.receive(50_000)
+                if frozen:
+                    o.live.freeze(o.coin)
+                o.rpc.height = o.deadline + offset
+                with patch.object(sdk, 'sign_plan', wraps=sdk.sign_plan) as sign:
+                    reject(o.live.freeze, o.coin)
+                    reject(o.live.checkout, o.coin)
+                    for watch in (True, False):
+                        row = o.start(watch).tick(o.coin)
+                        assert row['missed'] and row['state'] == 'PAUSED' and row['claimId'] is None
+                        assert '禁止首次补签' in row['notice'] and '解锁' not in row['notice']
+                        assert row['phase'] == ('FROZEN' if frozen else 'OPEN')
+                        assert not o.live.store._paths(o.coin)[2].exists()
+                    assert not sign.called and len(o.rpc.sent) == 1
+                log('S-02-cutoff', delay=delay, deadline=o.deadline, tip=o.rpc.height,
+                    frozen=frozen, manualDenied=True, automaticDenied=True, newSigns=0, newSends=0)
+
+    # Simulate a new tip while validating the bid and during the durable reservation.
+    for stage in ('verification', 'reservation', 'still-open'):
+        o = Order(a, b)
+        o.receive(50_000)
+        o.live.freeze(o.coin)
+        o.rpc.height = o.deadline - 2
+        before = stage == 'verification'
+        target, method = (sdk, 'verify_share') if before else (o.live.store, 'reserve')
+        original = getattr(target, method)
+
+        def advance(*args, **kwargs):
+            result = original(*args, **kwargs)
+            o.rpc.height = o.deadline - int(stage == 'still-open')
+            return result
+
+        with patch.object(target, method, side_effect=advance), \
+                patch.object(sdk, 'sign_plan', wraps=sdk.sign_plan) as sign:
+            if stage == 'still-open':
+                assert o.live.checkout(o.coin)['state'] == 'SENT' and sign.call_count == 1
+            else:
+                reject(o.live.checkout, o.coin)
+                assert not sign.called and len(o.rpc.sent) == 1
+                assert o.live.store._paths(o.coin)[2].exists() == (not before)
+                if not before:
+                    reject(o.start)  # No reopening an interrupted checkout reservation.
+        log('S-02-moving', stage=stage, signs=sign.call_count, deadline=o.deadline, tip=o.rpc.height)
+
+    for left in (4, 3, 2, 1):
+        o = Order(a, b)
+        o.receive(20_000)
+        o.rpc.height = o.deadline - left
+        if left > 3:
+            o.receive(50_000)
+        else:
+            reject(o.receive, 50_000)
+        log('S-04-add', left=left, highest=o.live.status(o.coin)['highest'])
+    o = Order(a, b)
+    o.rpc.height = o.deadline - 1
+    o.receive(20_000)
+    reject(o.receive, 50_000)
+    assert o.live.tick(o.coin)['state'] == 'SENT'
+    log('S-04-first', left=1, accepted=True, furtherDenied=True)
+
+
+def reminders(a):
+    from xchain.review1.orders import seller
+    for text in ('卖家在线', '后台运行', '钱包已解锁', '不保管', '不代签', '不会自动失效'):
+        assert text in seller.TERMS
+    with closing(sdk.create_wallet()) as owner:
+        o = Order(a, owner)
+        o.receive(50_000)
+        now = [100]
+        states = []
+        with patch.object(seller.time, 'monotonic', side_effect=lambda: now[0]), \
+                patch.object(sdk, 'sign_plan', wraps=sdk.sign_plan) as sign:
+            o.live.watch(states.append, once=True, idle_lock=True)
+            o.rpc.height = o.deadline - 5
+            now[0] += 599
+            assert '当前已解锁' in o.live.tick(o.coin)['notice']
+            assert o.start(True).status(o.coin)['state'] == 'UNLOCK_REQUIRED'
+            now[0] += 1
+            for left in (5, 4, 3):
+                o.rpc.height = o.deadline - left
+                state = o.live.tick(o.coin)
+                assert state['state'] == 'UNLOCK_REQUIRED' and '本人重新解锁' in state['notice']
+                assert state['phase'] == ('FROZEN' if left == 3 else 'OPEN')
+                assert o.live.status(o.coin) == state and not owner.unlocked
+            assert not sign.called and len(o.rpc.sent) == 1
+            log('S-03-remind', lockedAt=600, warnedAt=[5,4,3], newSigns=0, newSends=0)
+    with closing(sdk.create_wallet()) as owner:
+        o = Order(a, owner)
+        o.receive(20_000)
+        o.rpc.height = o.deadline - 5
+        owner.close()
+        assert o.live.tick(o.coin)['state'] == 'UNLOCK_REQUIRED'
+        log('S-03-closed', retainedPublicAddress=True, prompted=True)
+
+
 def restore_files(snapshot):
     for p, data in snapshot.items():
         p.write_bytes(data)
@@ -454,6 +554,8 @@ if __name__ == '__main__':
     os.umask(0o077)
     with closing(sdk.create_wallet()) as buyer, closing(sdk.create_wallet()) as owner:
         timing(buyer, owner)
+        cutoff(buyer, owner)
+        reminders(buyer)
         if sdk.network == 'xchain-pq-v4':
             field_guards(buyer, owner)
         rollback(buyer, owner)

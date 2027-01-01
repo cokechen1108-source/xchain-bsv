@@ -48,4 +48,6 @@ python3 -B -m xchain.review8.regress --scratch "$LAB" --groups wall
 
 仅需复查浏览器子项时，可在命令前加 `WALL_FOCUS=m2-field-launch,m4-fast-r7` 等指定列表。每项取 `m2` 或 `m4`、`field` 或 `fast`、`launch` 或 `r7`，用短横线连接。它只重新构建临时扩展和演示并执行指定用例，末行列出未运行项，不能按全组通过处理。
 
+统一入口只选 `--groups wall` 时属于定向补测，即使钱包组全过也返回 3，查看本次 `categories.json` 中的 `现行测试.wall`。设置 `WALL_FOCUS` 后，钱包组自身也按 `partial` 返回 3，末行的 `skipped` 列出主动跳过项，`omitted` 列出漏项。实际失败优先。详见[退出码说明](../README.md#怎样读验收结果)。
+
 封闭网测试只使用内存替身。快测网使用本机节点。选择文件窗口由测试替身控制，浏览器私有文件系统实际写入、读回。未操作真实外接离线介质。

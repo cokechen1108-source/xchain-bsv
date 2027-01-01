@@ -14,6 +14,16 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 PREVIOUS = 'b7349a80aa8cc09ae92b7c9f6ca0dc099f911c7d'
 CONTROL = '6a306ad56d0fa497d9707ac8505a053ca924a0d6'
+INCOMPLETE = 3
+BROWSER_CASES = {v+'-'+chain+'-'+case for v in ('m2','m4') for chain in ('field','fast')
+                 for case in ('r7','launch')}
+# Keep an independent list so dropping a call cannot turn a shorter run green.
+REQUIRED = BROWSER_CASES | {
+    'core-limits','controls','network','interop','bundle-base','bundle-previous','bundle-check',
+    'bundle-faults','bundle-interruption','bundle-test_worker','bundle-measure','check','faults',
+    'interruption','measure','worker','build-demo','m2-extension','m4-extension',
+    *('build-'+v+s for v in ('m2','m4') for s in ('','-field','-other'))
+}
 
 
 def report(**data):
@@ -38,9 +48,7 @@ def main():
     env.pop('VARIANT',None)
     passed, skipped = [], []
     focus = set(env.get('WALL_FOCUS','').split(',')) if env.get('WALL_FOCUS') else set()
-    allowed = {v+'-'+chain+'-'+case for v in ('m2','m4') for chain in ('field','fast')
-               for case in ('r7','launch')}
-    if focus - allowed:
+    if focus - BROWSER_CASES:
         raise SystemExit('未知浏览器复验项')
 
     def run(name, argv, *, cwd=ROOT, stdin=None, admit=False, **extra):
@@ -111,10 +119,17 @@ def main():
             group = variant+('-field' if simulated else '-fast')
             module(group+'-launch','review8.wall.accept',**opts)
             module(group+'-r7','review3.wallet.browser',**opts)
+    if len(set(passed)) != len(passed) or set(passed) - REQUIRED:
+        raise SystemExit('测试记录重复或项目不明')
     if not focus.issubset(passed):
         raise SystemExit('指定测试未全部执行')
-    report(result='partial' if skipped else 'passed', tests=len(passed), skipped=skipped,
+    omitted = sorted(REQUIRED - set(passed) - set(skipped))
+    partial = bool(focus or skipped or omitted)
+    report(scope='focused' if focus else 'full', result='partial' if partial else 'passed',
+           tests=len(passed), skipped=skipped, omitted=omitted,
            actualField='没有数据', offlineMedia='没有数据')
+    if partial:
+        raise SystemExit(INCOMPLETE)
 
 
 if __name__ == '__main__':

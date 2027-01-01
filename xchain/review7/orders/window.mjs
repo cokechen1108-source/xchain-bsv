@@ -4,9 +4,10 @@ import assert from 'node:assert/strict'
 import {randomBytes} from 'node:crypto'
 import * as sdk from '../../m2/sdk/sdk.mjs'
 import {orderDetails, reserve, resume, sealRefund, verifyOrder} from '../../pr1/wallet/orders.mjs'
+import {showOrder} from '../../pr1/wallet/order-popup.mjs'
 
 const buyer = sdk.createWallet(), seller = sdk.createWallet()
-const expectedHeight = 508, rate = 1000, earliest = 551
+const rate = 1000
 const credential = randomBytes(32).toString('hex')
 let ready = false, reads = 0
 globalThis.chrome = {
@@ -17,10 +18,19 @@ globalThis.chrome = {
   }}}
 }
 
-async function exercise(delay, pause, id) {
+function checkPopup(details, ahead) {
+  const rows = [], elements = {caption:{}, hint:{}, approve:{}}
+  showOrder(details, id => elements[id], (name, value) => rows.push(name+' '+value), String)
+  const text = rows.join('\n')
+  for (const label of ['第 '+ahead+' 块', '停止追加', '首张', '卖家在线', '后台运行', '钱包已解锁',
+                        '平台不保管', '不代签', '不会因截止自动失效']) assert(text.includes(label),label)
+}
+
+async function exercise(delay, pause, id, expectedHeight = 508) {
+  const earliest = expectedHeight + 43
   const height = expectedHeight + delay
   const source = {address: buyer.address, value: 20000000, vout: 0, txid: id.toString(16).padStart(64, '0')}
-  let tip = expectedHeight - 1
+  let tip = expectedHeight - 1, confirmedAt = height
   const row = {amount: 0}, writes = []
   const journal = {
     get: input => input.txid === source.txid ? row.parent : undefined,
@@ -44,7 +54,7 @@ async function exercise(delay, pause, id) {
     return {ok: true, json: async () => ({
       network: sdk.network, genesis: sdk.genesis, nonce,
       source: {...input, script: sdk.lockHex(input.address), coinbase: false,
-        confirmations: input === source ? 20 : tip - height + 1, tip}
+        confirmations: input === source ? 20 : tip - confirmedAt + 1, tip}
     })}
   }
   const pair = orderDetails({address: buyer.address, op: 'pair', origin: 'test'},
@@ -55,6 +65,7 @@ async function exercise(delay, pause, id) {
     ready = true
   }
   await verifyOrder(pair, journal)
+  checkPopup(pair, expectedHeight + 28)
   const offer = await reserve(pair, buyer, journal, save)
   const stored = row.parent.result.transaction.hex
   assert(!offer.transaction && !offer.lockShare)
@@ -85,7 +96,7 @@ async function exercise(delay, pause, id) {
   await assert.rejects(seal({}, async () => { throw Error('write failed') }), /write failed/)
   assert.deepEqual(await recover(), offer)
   assert.deepEqual(writes, ['parent', 'offer'])
-  const record = {height, pause, rejected: rejected.length, sealed: false}
+  const record = {expectedHeight, earliest, height, pause, rejected: rejected.length, sealed: false}
   tip = height - 1
   if (height + 5 > earliest - pause) {
     await assert.rejects(seal(), /PAUSED/)
@@ -110,13 +121,36 @@ async function exercise(delay, pause, id) {
     else {
       await verifyOrder(next, journal)
       assert.equal(next.height, height)
+      if (tip === deadline - 3) checkPopup(next, deadline - 3)
       eligible.push(tip)
     }
   }
   row.amount = 6000000
   for (const n of [5999999, 6000000]) assert.throws(() => payment(n), /AMOUNT/)
-  assert.equal(payment(6000001).prior, row.amount)
-  return {...record, sealed: true, deadline, eligible}
+  const extra = payment(6000001), additional = []
+  assert.equal(extra.prior, row.amount)
+  // A single approval may be opened before the cutoff and confirmed after it.
+  for (tip = height + 5; tip <= deadline; tip++) {
+    if (tip >= deadline || earliest - tip < pause)
+      await assert.rejects(verifyOrder(extra, journal), /PAUSED/)
+    else if (tip >= deadline - 3)
+      await assert.rejects(verifyOrder(extra, journal), e =>
+        e.message === 'PAUSED' && e.hint.includes('停止追加') && e.hint.includes(String(earliest)))
+    else {
+      await verifyOrder(extra, journal)
+      additional.push(tip)
+    }
+  }
+  assert.deepEqual(additional, eligible.filter(h => h < deadline - 3))
+  if (pause === 10) {
+    tip = deadline - 4
+    const pending = payment(6000001)
+    await verifyOrder(pending, journal)
+    confirmedAt++
+    await assert.rejects(verifyOrder(pending, journal), /HEIGHT/)
+  }
+  assert.deepEqual(writes, ['parent', 'offer', 'sealed'])
+  return {...record, sealed: true, deadline, eligible, additional}
 }
 
 try {
@@ -125,7 +159,13 @@ try {
   assert.deepEqual(rows.map(row => row.eligible?.length ?? null), [9, 3, 1, null, null, null])
   for (const delay of [0, 8]) rows.push(await exercise(delay, 1, rows.length + 1))
   assert.deepEqual(rows.slice(-2).map(row => row.eligible.at(-1)), [538, 544])
-  console.log(JSON.stringify({offline: true, expectedHeight, earliest, reads, rows, passed: true}))
+  assert.deepEqual(rows.slice(-2).map(row => row.additional.at(-1)), [535, 541])
+  const example = await exercise(0, 10, rows.length + 1, 530)
+  assert.equal(example.deadline, 561)
+  assert.equal(example.additional.at(-1), 557)
+  assert.deepEqual(example.eligible.slice(-3), [558, 559, 560])
+  rows.push(example)
+  console.log(JSON.stringify({offline: true, reads, rows, passed: true}))
 } finally {
   sdk.destroyWallet(buyer)
   sdk.destroyWallet(seller)

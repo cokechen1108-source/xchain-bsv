@@ -15,7 +15,7 @@ import time
 
 from ..round6 import time_auth as auth
 from ..m2.mining.stratum import interface
-from ..round3.field.common import check, private_folder, save
+from ..round3.field.common import MiningPaused, check, private_folder, save
 
 NS = 1_000_000_000
 LIMIT = 2 * NS
@@ -55,9 +55,10 @@ def evaluate(a0, a1, b, elapsed, tick):
     # between wall and monotonic elapsed times against the same limit.
     bound = (max(wall, elapsed)+1)//2 + abs(wall-elapsed) + tick
     delta = b-mid
-    check(bound <= LIMIT, f'{UNTRUSTED}，误差界 {bound/NS:.9f} 秒超过 2 秒')
-    check(abs(delta)+bound <= LIMIT,
-          f'{TOO_FAR}。B 减 A 为 {delta/NS:+.9f} 秒，误差界 {bound/NS:.9f} 秒')
+    if bound > LIMIT:
+        raise MiningPaused(f'{UNTRUSTED}，误差界 {bound/NS:.9f} 秒超过 2 秒')
+    if abs(delta)+bound > LIMIT:
+        raise MiningPaused(f'{TOO_FAR}。B 减 A 为 {delta/NS:+.9f} 秒，误差界 {bound/NS:.9f} 秒')
     return dict(a_start_ns=a0, a_end_ns=a1, b_ns=b, elapsed_ns=elapsed, tick_ns=tick,
                 a_mid_utc=utc(mid), b_utc=utc(b), b_minus_a_ns=delta, bound_ns=bound,
                 threshold_ns=LIMIT)
@@ -170,7 +171,8 @@ def validate(record, role, lan, peer):
     check(record == dict(**result,role=role,pqlan=lan,peer=peer,port=PORT,auth=auth.METHOD) and raw[4]>0,
           '对时记录内容不一致')
     age = time.time_ns() - (result['a_end_ns'] if role=='A' else result['b_ns'])
-    check(0 <= age < EXPIRY, '对时记录在未来或已满 30 分钟，请两机重新测量')
+    if not 0 <= age < EXPIRY:
+        raise MiningPaused('对时记录在未来或已满 30 分钟，请两机重新测量')
     return result
 
 
