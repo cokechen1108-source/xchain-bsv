@@ -23,7 +23,7 @@ try {
   } else if (d.op==='signMessage') {
     row('网页原文',d.message)
     el('hint').textContent='只签署这个网站的消息。不要签署自己看不懂的内容。'
-  } else if(d.op==='pair'||d.op==='cumulative') {
+  } else if(['pair','cumulative','negotiated'].includes(d.op)) {
     showOrder(d,el,row,fmt)
   } else {
     const {source, outputs}=d.plan

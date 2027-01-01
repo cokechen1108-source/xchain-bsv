@@ -246,6 +246,12 @@ export function cumulative(source, seller, amount, rate) {
   return { ...pay(source, seller, amount, rate, who.find(a => a !== seller)), kind: 'cumulative',
     seller, version: 1, sequence: 0xffffffff, locktime: 0 }
 }
+// Local approval only. Ordinary bids always pay the seller first, even for equal amounts.
+export function negotiated(source, seller, amount, rate) {
+  const plan = cumulative(source, seller, amount, rate)
+  check(plan.outputs.length === 2, '协商分账须双方分别收款')
+  return {...plan, kind:'negotiated', outputs:plan.outputs.reverse()}
+}
 export function refundWindow(plan, height, pause = 30) {
   quote(plan)
   check(plan.kind === 'refund', '需要退款计划')
@@ -257,7 +263,7 @@ export function quote(plan) {
   const kind = plan?.kind
   if (kind === undefined) fields(plan, common)
   else {
-    check(['refund', 'cumulative'].includes(kind), '未知交易计划')
+    check(['refund', 'cumulative', 'negotiated'].includes(kind), '未知交易计划')
     const extra = kind === 'refund' ? ['buyer', 'expectedHeight', 'margin'] : ['seller']
     fields(plan, [...common, 'kind', 'version', 'sequence', 'locktime', ...extra])
   }
@@ -269,6 +275,10 @@ export function quote(plan) {
   let wanted
   if (kind === 'refund') wanted = refund(source, plan.buyer, rate, plan.expectedHeight, plan.margin)
   else if (kind === 'cumulative') wanted = cumulative(source, plan.seller, value, rate)
+  else if (kind === 'negotiated') {
+    check(outputs.length === 2, '协商分账须双方分别收款')
+    wanted = negotiated(source, plan.seller, outputs[1].value, rate)
+  }
   else if (input(source).length === 1) wanted = payment(source, address, value, rate)
   else wanted = outputs.length === 1 ? release(source, address, rate) : split(source, rate)
   if (kind) check(['version', 'sequence', 'locktime'].every(k => wanted[k] === plan[k]) &&

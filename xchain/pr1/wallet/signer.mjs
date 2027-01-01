@@ -55,6 +55,7 @@ export function install(xcai) {
     const keys={connect:[],recover:['source','step'],signMessage:['message'],record:['source','record','rate'],pay:['source','to','amount','rate'],
                 pair:['source','seller','amount','rate','expectedHeight','margin','pause'],
                 cumulative:['source','seller','amount','rate'],
+                negotiated:['source','seller','rate','agreement'],
                 release:['source','to','rate','share'],split:['source','rate','share']}
     need(Object.hasOwn(keys,op) && Object.keys(r).every(k=>['id','network','op',...keys[op]].includes(k)))
     const details = {origin, op, address:account.address}
@@ -85,7 +86,7 @@ export function install(xcai) {
       need(!/[\p{Cf}\u2028\u2029]/u.test(JSON.stringify(r.record.content)))
       return {...details,plan:{source,rate},record:r.record,quote:cost}
     }
-    if (op==='pair'||op==='cumulative') return orderDetails(details,r,journal)
+    if (['pair','cumulative','negotiated'].includes(op)) return orderDetails(details,r,journal)
     need(['pay','release','split'].includes(op))
     need(Object.keys(source).sort().join() === 'address,txid,value,vout')
     const owners = members(source.address)
@@ -107,7 +108,7 @@ export function install(xcai) {
     if (d.op==='connect') return []
     let minimum
     const noteRate=value=>{ minimum=value }
-    if (d.op==='pair'||d.op==='cumulative') {
+    if (['pair','cumulative','negotiated'].includes(d.op)) {
       d.confirmations=await verifyOrder(d,journal,noteRate)
     } else if (d.plan) {
       const source=d.plan.source
@@ -162,6 +163,10 @@ export function install(xcai) {
       busy=true
       try { result=await reserve(d,p.account,journal,writer(()=>ensure(p))) }
       finally { busy=false }
+    }
+    else if (d.op==='negotiated') {
+      const shares=[signPlan(p.account,d.plan),p.request.agreement.share]
+      result={plan:d.plan,shares,transaction:combine(d.plan,shares)}
     }
     else if (d.op==='record') {
       const {source,rate}=d.plan
@@ -273,7 +278,7 @@ export function install(xcai) {
     }
     if (r.op==='joint') return {address:jointAddress(current().address,r.other)}
     if (r.op==='request') {
-      need(['pay','release','split','pair','cumulative'].includes(r.request?.op))
+      need(['pay','release','split','pair','cumulative','negotiated'].includes(r.request?.op))
       start(r.request,sender,reply,'钱包内操作')
       return null
     }

@@ -192,6 +192,39 @@ def malformed(branch, key, alice, client, rewards):
     report('valid-spends-invalid-memos', confirmed=len(raws), filtered=cases)
 
 
+def refund_case(branch, seller, buyer, stranger, client):
+    """Pre-sign a test-only return. Mine to its first legal height, then record a dispute."""
+    b, s = buyer.address, seller.address
+    src = branch.funds[b]
+    plan = pq.payment(src, pq.joint_address(b, s), 2_000_000, RATE)
+    funding = pq.combine(plan, [pq.sign_plan(buyer, plan)])
+    coin = dict(plan['outputs'][0], txid=funding['txid'], vout=0)
+    refund = pq.refund(coin, b, RATE, branch.rpc('getblockcount') + 1, margin=0)
+    signed = pq.combine(refund, [pq.sign_plan(w, refund) for w in (buyer, seller)])
+    check(branch.rpc('sendrawtransaction', funding['hex']) == funding['txid'], 'joint lock')
+    branch.confirm(funding)
+    branch.funds[b] = dict(plan['outputs'][1], txid=funding['txid'], vout=1)
+    while branch.rpc('getblockcount') < refund['locktime']:
+        mine(branch.rpc, branch.lock)
+    check(branch.rpc('sendrawtransaction', signed['hex']) == signed['txid'], 'mature return')
+    branch.confirm(signed)
+    claim = credit.refund_dispute(signed['txid'], digest('test refund evidence'))
+    valid = branch.event(buyer, claim)
+    invalid = [branch.event(stranger, claim), branch.event(buyer, claim),
+               branch.event(seller, credit.honest(signed['txid'], digest('not a sale')))]
+    client.sync()
+    fact = client.settlement(funding['txid'])
+    check(fact['kind'] == 'refund' and fact['refund_height'] == fact['height'] and
+          client.lookup(signed['txid'], 0) is None, 'refund is not a payment')
+    check([e['txid'] for e in client.disputes(b)] == [valid] and
+          client.disputes(b) == client.disputes(s) and not client.disputes(stranger.address),
+          'dispute linked to refund signers')
+    check(all(client.get(t) is None for t in invalid), 'unauthorized or duplicate dispute')
+    report('refund-dispute', lock=funding['txid'], refund=signed['txid'],
+           height=fact['height'], accepted=valid, rejected=invalid, counted_as_sale=False)
+    return invalid
+
+
 def commerce(branch, seller, buyer, stranger, client):
     post = branch.event
     s, b = seller.address, buyer.address
@@ -236,17 +269,23 @@ def commerce(branch, seller, buyer, stranger, client):
     second, _ = order(2)
     invalid.append(post(stranger,credit.fraud(second,digest('third party'))))
     exposure = post(buyer,credit.fraud(second,digest('buyer allegation 2')))
+    reverse = post(seller,credit.honest(second,digest('seller review without delivery')))
+    invalid.append(post(seller,credit.fraud(second,digest('duplicate seller review'))))
+    invalid.extend(refund_case(branch, seller, buyer, stranger, client))
     # Same type name in another namespace cannot create a credit review.
     unrelated = post(stranger,custom('user.chosen', {'subject':s},second,'honest'))
     client.sync()
     check(client.get(unrelated)['namespace'] == 'user.chosen', 'unrelated data')
     check([e['txid'] for e in client.reviews(s)] == [positive,exposure], 'two signed claims')
-    check(not client.reviews(b), 'author is not subject')
+    check([e['txid'] for e in client.reviews(b)] == [reverse] and
+          client.get(reverse)['details']['payment_txid'] == client.get(exposure)['details']['payment_txid'],
+          'mutual reviews on one payment without delivery')
     check(client.get(positive)['details']['payment_txid'] == client.get(first)['details']['payment_txid'],
           'history linkage')
     blocked = {e['txid'] for e in client.snapshot()['rejected'] if e['reason']=='credit'}
     check(set(invalid) == blocked, 'no invalid credit')
     report('reviews', delivery=delivered, honest=positive, allegation=exposure,
+           seller_review=reverse, mutual_without_delivery=True,
            invalid_credit=len(blocked), other_namespace=unrelated, isolation=True)
     return order(3)
 
@@ -255,7 +294,8 @@ def views(client, seller, buyer):
     return [client.history(), client.identities(seller),client.identities(buyer),
             client.history(address=seller), client.history(address=buyer),
             client.reviews(seller), client.reviews(seller,'honest'),client.reviews(seller,'fraud'),
-            client.history(namespace='demo.local'), client.history(namespace='independent.example')]
+            client.history(namespace='demo.local'), client.history(namespace='independent.example'),
+            client.reviews(buyer), client.disputes(buyer), client.disputes(seller)]
 
 
 def external(daemon, root, port, active, owner, subject):
@@ -345,7 +385,7 @@ def consistency(a, b, db, root, former, orphaned, winner, seller, buyer, js):
         check(info['added']==info['height']+1 and snapshot==state, 'all logical rows')
         check(views(rebuilt,seller,buyer)==queries, 'query equivalence')
     with sdk.Client(None,db) as reader:
-        for kind in ('identity','honest','fraud'):
+        for kind in ('identity','honest','fraud','refund_dispute'):
             f = dict(address=seller, namespace=credit.NAMESPACE,kind=kind)
             rows = reader.history(**f)
             check(rows and js('query',filters=f)==rows, 'JS subject filter '+kind)
@@ -358,7 +398,8 @@ def consistency(a, b, db, root, former, orphaned, winner, seller, buyer, js):
     hashes = {k:sha256(canonical(snapshot[k])).hexdigest() for k in tables}
     report('replay', tables=counts, table_hashes=hashes, recovered=sha256(left).hexdigest(),
            rebuilt=sha256(right).hexdigest(), logical_bytes=len(left), equal=True,
-           fresh_node=True, query_groups=len(queries), js_query_types=['identity','honest','fraud'])
+           fresh_node=True, query_groups=len(queries),
+           js_query_types=['identity','honest','fraud','refund_dispute'])
 
 
 def run(daemon,root):

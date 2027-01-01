@@ -1,4 +1,4 @@
-"""Private local launcher for the existing wallets, seller and R8. No site receives a credential."""
+"""Private local launcher for the existing wallets and seller. No site receives a credential."""
 import argparse
 from contextlib import contextmanager, ExitStack
 from hashlib import sha256
@@ -9,8 +9,6 @@ import re
 import resource
 import signal
 import sys
-import tempfile
-from urllib.parse import urlsplit
 
 COMMANDS = {'wallet': 'xchain.round3.field.wallet', 'seller': 'xchain.review1.wallet.seller_console'}
 FAST = 'xchain-pq-fast-v4'
@@ -89,7 +87,7 @@ def extension_id(path):
 
 
 @contextmanager
-def dedicated(play, args, role='wallet'):
+def dedicated(play, args):
     from xchain.m2 import sdk
     ext = args.extension.resolve(strict=True)
     manifest = json.loads((ext/'manifest.json').read_text())
@@ -99,8 +97,7 @@ def dedicated(play, args, role='wallet'):
             not manifest.get('host_permissions'), '请核对本地构建的测试钱包目录')
     ident = extension_id(ext)
     origin = 'chrome-extension://'+ident
-    folder = args.profile if role == 'wallet' else args.profile/role
-    profile_dir(folder, ext, role)
+    folder = profile_dir(args.profile, ext, 'wallet')
     ctx = play.chromium.launch_persistent_context(
         str(folder), executable_path=str(args.chrome.resolve(strict=True)), headless=args.check,
         handle_sigint=False, handle_sigterm=False, handle_sighup=False,
@@ -110,13 +107,8 @@ def dedicated(play, args, role='wallet'):
               '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1'])
     try:
         ctx.set_default_timeout(15000)
-        def restrict(route):
-            url = urlsplit(route.request.url)
-            if url.scheme == 'http' and url.netloc in ('127.0.0.1:39566','127.0.0.1:39567'):
-                return route.continue_()
-            route.abort()
         # Keep the read adapter's bearer header out of interception callbacks.
-        ctx.route(re.compile(r'^(?!http://127\.0\.0\.1:39568/source$)https?://'), restrict)
+        ctx.route(re.compile(r'^(?!http://127\.0\.0\.1:39568/source$)https?://'), lambda route: route.abort())
         # Opening the extension document also wakes a dormant service worker.
         page = ctx.new_page()
         page.goto(origin+'/wallet.html')
@@ -158,48 +150,18 @@ def connected(play, args, rpc):
             yield [page]
 
 
-@contextmanager
-def demo(play, args):
-    from xchain.m4.r8.session import start, PORTS, RATE
-    from xchain.review1.orders.network import check_domain
-    from xchain.round3.field.common import private_folder
-    check_domain(FAST)
-    args.profile.mkdir(mode=0o700, exist_ok=True)
-    private_folder(args.profile)
-    root = Path(tempfile.mkdtemp(prefix='market-', dir=args.scratch.resolve(strict=True)))
-    with ExitStack() as stack:
-        pages = [stack.enter_context(dedicated(play, args, role)) for role in PORTS]
-        require(len({ident for _, ident in pages}) == 1, '两端请使用同一个演示扩展')
-        def deliver(token):
-            for page, _ in pages:
-                pair(page, token)
-        stack.enter_context(start(args.daemon.resolve(strict=True), root,
-                                  args.web.resolve(strict=True), pages[0][1], pair=deliver))
-        for (page, _), port in zip(pages, PORTS.values()):
-            site = page.context.new_page()
-            require(site.goto(f'http://127.0.0.1:{port}/').ok, '未加载本机演示')
-            page.bring_to_front()
-        print(f'演示每千字节 {RATE}，低于默认 1000，可能一直没人打包。', flush=True)
-        yield [p for p, _ in pages]
-
-
 def parser():
     p = argparse.ArgumentParser(description=__doc__)
     modes = p.add_subparsers(dest='mode', required=True)
     for name in COMMANDS:
         modes.add_parser(name, help='继续使用原工具参数，在子命令后加 --help 查看')
-    for mode in ('browser', 'demo'):
-        sub = modes.add_parser(mode)
-        for path in ('chrome', 'extension', 'profile'):
-            sub.add_argument('--'+path, required=True, type=Path)
-        sub.add_argument('--check', action='store_true', help='无界面配对自检后退出')
-        if mode == 'browser':
-            sub.add_argument('--network', choices=(FAST, FIELD), required=True)
-            sub.add_argument('--data', type=Path, required=True)
-            sub.add_argument('--port', type=int, required=True)
-        else:
-            for path in ('web', 'daemon', 'scratch'):
-                sub.add_argument('--'+path, type=Path, required=True)
+    sub = modes.add_parser('browser')
+    for path in ('chrome', 'extension', 'profile'):
+        sub.add_argument('--'+path, required=True, type=Path)
+    sub.add_argument('--check', action='store_true', help='无界面配对自检后退出')
+    sub.add_argument('--network', choices=(FAST, FIELD), required=True)
+    sub.add_argument('--data', type=Path, required=True)
+    sub.add_argument('--port', type=int, required=True)
     return p
 
 
@@ -221,14 +183,11 @@ def main():
     for signum in (signal.SIGHUP, signal.SIGTERM):
         signal.signal(signum, stop)
     with ExitStack() as stack:
-        if args.mode == 'browser':
-            check_domain(args.network)
-            rpc = loopback(args.data, args.port, sdk.network, sdk.genesis)
-            if hasattr(rpc, 'close'):
-                stack.callback(rpc.close)
-            session = connected(stack.enter_context(sync_playwright()), args, rpc)
-        else:
-            session = demo(stack.enter_context(sync_playwright()), args)
+        check_domain(args.network)
+        rpc = loopback(args.data, args.port, sdk.network, sdk.genesis)
+        if hasattr(rpc, 'close'):
+            stack.callback(rpc.close)
+        session = connected(stack.enter_context(sync_playwright()), args, rpc)
         pages = stack.enter_context(session)
         print('已核对网络、创世身份和本次查账配对。按 Ctrl+C 退出。', flush=True)
         while not args.check and all(p.context.pages for p in pages):

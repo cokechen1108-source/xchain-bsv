@@ -137,7 +137,15 @@ export async function openJournal(vault,password) {
       if(op==='sealed') {
         require(!parent.result.withheld && entries.get(id)?.op==='offer')
         key+='@sealed'
+      } else if(op==='negotiated') {
+        const {seller,outputs,kind,rate}=details.plan
+        require(entries.has(id+'@sealed') && kind==='negotiated' && seller===parent.details.seller &&
+          rate===parent.details.plan.rate && outputs.length===2 && outputs[1].address===seller &&
+          outputs[0].address===parent.details.address && details.prior===(last.get(id)??0) &&
+          result.shares.length===2 && result.transaction.hex,'ORDER')
+        key+='@negotiated'
       } else if(op==='cumulative') {
+        require(!entries.has(id+'@negotiated'),'ALREADY_SIGNED')
         const {seller,outputs,kind,rate}=details.plan
         require(entries.has(id+'@sealed') && kind===op && seller===parent.details.seller &&
           rate===parent.details.plan.rate && outputs[0].address===seller &&
@@ -234,12 +242,12 @@ export async function openJournal(vault,password) {
     order(source) {
       const id=nameOf(source)
       return {parent:parents.get(id),offer:entries.get(id),sealed:entries.get(id+'@sealed'),
-        amount:last.get(id)??0}
+        amount:last.get(id)??0,negotiated:entries.get(id+'@negotiated')}
     },
     saved:(source,amount)=>entries.get(nameOf(source)+(amount===undefined?'':'@'+amount)),
     list:()=>Array.from(entries.values()).filter(e=>e.op!=='offer').map(({op,source,origin,details,result})=>({
       op,origin,withheld:result.withheld,txid:source.txid,vout:source.vout,
-      amount:op==='cumulative'?details.plan.outputs[0].value:op==='sealed'?'sealed':undefined
+      amount:op==='cumulative'?details.plan.outputs[0].value:['sealed','negotiated'].includes(op)?op:undefined
     })),
     async save(details,result,persist){
       const {op,origin,plan:{source}}=details

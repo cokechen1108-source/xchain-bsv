@@ -12,7 +12,7 @@ import tempfile
 import time
 from unittest.mock import patch
 
-from xchain.m2.mining import stratum
+from xchain.m2.mining import standard, stratum
 from xchain.m3 import chain
 from xchain.m3.local import LocalNode
 
@@ -20,15 +20,22 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'm1'))
 import accept as lab
 
 LIMIT = 1_000_000_000
+LOAD_TX_SIZE = 163_506
+SPILL_COUNT = 3104
 SHAPES = {
     # tx count, payment outputs, script bytes for one data output
-    'probe': (24, 8999, 65536),
-    'load': (500, 8999, 65536),
+    'probe': (24, 2047, 65536),
+    'load': (1478, 2047, 65536),
     'joint': (900, 2047, 65536),
     'single': (830, 2047, 65536),
     'manual': (500, 64, 440000),
 }
 clock = time.monotonic
+
+
+def load_size(count):
+    # Fixed load and spill fixtures: 80-byte header + 3-byte count + 133-byte coinbase.
+    return count * LOAD_TX_SIZE + 216
 
 
 def log(case, **facts):
@@ -57,6 +64,8 @@ def spend(key, source_height, payments, pay_script, data_size):
 
 def populate(rpc, key, other, case):
     n, payments, data_size = SHAPES[case]
+    check(0 < payments < standard.MAX_OUTPUTS, 'one slot required for data')
+    check(0 < n <= (8336 if lab.LOAD == '1' else 1024), 'one signature per transaction')
     owner = lab.keylock(key)
     pay_script = lab.keylock(other)
     if case == 'joint':
@@ -93,10 +102,13 @@ def populate(rpc, key, other, case):
             batch.clear()
     size, = sizes
     check(len(ids) == n and size < 1_000_000, 'unique bounded transactions')
+    if case in ('probe', 'load', 'spill'):
+        check(size == LOAD_TX_SIZE, 'unexpected load transaction size')
     pool = memory(rpc)
     check(set(rpc('getrawmempool')) == (set() if direct else ids), 'exact pool')
     log('prepared', seconds=clock()-start, count=n, checks=n, inputsPerTx=1,
-        paymentOutputs=payments, paymentScriptBytes=len(pay_script), dataScriptBytes=data_size,
+        paymentOutputs=payments, totalOutputs=payments+1,
+        paymentScriptBytes=len(pay_script), dataScriptBytes=data_size,
         txBytes=size, wireBytes=size*n, pool=pool, ordinary=not direct,
         paidFromHeights=[lab.FIRST_REWARD, lab.FIRST_REWARD+n-1])
     return parent, height, ids, direct

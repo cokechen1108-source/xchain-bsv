@@ -34,8 +34,9 @@ _SCHEMA = {
     'paid': ('promise', {'payment_txid': _hash,
                          'vout': lambda x: type(x) is int and 0 <= x <= 0xfffffffe}),
     'deliver': ('paid', {'data_hash': _hash}),
-    'honest': ('deliver', {'evidence_hash': _hash}),
+    'honest': ('paid', {'evidence_hash': _hash}),
     'fraud': ('paid', {'evidence_hash': _hash}),
+    'refund_dispute': ('refund', {'evidence_hash': _hash}),
 }
 
 
@@ -78,12 +79,19 @@ def deliver(paid_txid, data_hash):
     return _record('deliver', paid_txid, data_hash=data_hash)
 
 
-def honest(deliver_txid, evidence_hash):
-    return _record('honest', deliver_txid, evidence_hash=evidence_hash)
+def honest(paid_txid=None, evidence_hash=None, *, deliver_txid=None):
+    """Prefer a paid record. Preserve old buyers' deliver_txid keyword."""
+    _require((paid_txid is None) != (deliver_txid is None), 'credit-ref')
+    ref = deliver_txid if paid_txid is None else paid_txid
+    return _record('honest', ref, evidence_hash=evidence_hash)
 
 
 def fraud(paid_txid, evidence_hash):
     return _record('fraud', paid_txid, evidence_hash=evidence_hash)
+
+
+def refund_dispute(refund_txid, evidence_hash):
+    return _record('refund_dispute', refund_txid, evidence_hash=evidence_hash)
 
 
 def _position(output):
@@ -106,8 +114,9 @@ class State:
         self._funded = set()
         self._delivered = set()
         self._reviewed = set()
+        self._disputed = set()
 
-    def _derive(self, txid, author, kind, ref, data, lookup):
+    def _derive(self, txid, author, kind, ref, data, lookup, refund_lookup):
         previous = _validate(kind, ref, data)
         if kind == 'identity':
             _require(self._profiles.get(author) != data['profile_hash'], 'credit-same-profile')
@@ -123,9 +132,24 @@ class State:
             buyer = data['buyer']
             _require(buyer in self._profiles and buyer != author, 'credit-buyer')
             return dict(data, seller=author, promise_txid=txid), [author, buyer]
+        if kind == 'refund_dispute':
+            # A confirmed delayed return has no seller payment to rate.
+            fact = refund_lookup(ref) if refund_lookup else None
+            _require(fact and fact['txid'] == ref and fact['kind'] == 'refund' and
+                     fact.get('refund_height') and fact['refund_height'] <= fact['height'] and
+                     [fact['height'], fact['pos']] < _position(lookup(txid, 0)),
+                     'credit-unconfirmed-refund')
+            buyer, seller = fact['buyer'], fact['seller']
+            _require(author in (buyer, seller) and buyer != seller and
+                     fact['joint_address'] == sdk.joint_address(buyer, seller) and
+                     fact['buyer_amount'] > 0 and fact['seller_amount'] == 0, 'credit-refund')
+            _require((ref, author) not in self._disputed, 'credit-repeat-dispute')
+            return dict(data, buyer=buyer, seller=seller, reporter=author, refund_txid=ref,
+                        lock_txid=fact['lock_txid'], lock_vout=fact['lock_vout']), [buyer, seller]
 
         parent, facts = self._events.get(ref, (None, None))
-        _require(parent == previous, 'credit-unknown-predecessor')
+        legacy = kind == 'honest' and parent == 'deliver'
+        _require(parent == previous or legacy, 'credit-unknown-predecessor')
         if kind == 'accept_link':
             _require(author == facts['other'], 'credit-wrong-invitee')
             parties = [facts['requester'], author]
@@ -133,8 +157,8 @@ class State:
             return dict(facts, confirmed=True), parties
 
         buyer, seller = facts['buyer'], facts['seller']
-        _require(author == (seller if kind == 'deliver' else buyer), 'credit-wrong-signer')
         if kind == 'paid':
+            _require(author == buyer, 'credit-wrong-signer')
             payment = data['payment_txid'], data['vout']
             _require(payment not in self._payments and ref not in self._funded,
                      'credit-repeat-payment')
@@ -148,8 +172,10 @@ class State:
             result = dict(facts, paid_txid=txid, **data)
             settled = out.get('settlement') if joint else None
             if settled:
-                _require(settled['kind'] in ('full', 'partial') and data['vout'] == 0 and
+                _require(settled['kind'] in ('full', 'partial') and
                          (settled['buyer'], settled['seller']) == (buyer, seller) and
+                         data['vout'] < len(settled['outputs']) and
+                         settled['outputs'][data['vout']] == dict(address=seller, value=out['value']) and
                          settled['seller_amount'] == out['value'], 'credit-settlement')
                 result.update(amount=out['value'], promised_amount=facts['amount'],
                               amount_mismatch=out['value'] != facts['amount'],
@@ -161,25 +187,33 @@ class State:
                 result['joint_address'] = out['payer']
             return result, [buyer, seller]
         if kind == 'deliver':
+            _require(author == seller, 'credit-wrong-signer')
             _require(ref not in self._delivered, 'credit-repeat-delivery')
             _require(data['data_hash'] == facts['data_hash'], 'credit-wrong-delivery-hash')
             return dict(facts, delivery_txid=txid), [buyer, seller]
 
-        # The two remaining types are buyer statements, never a factual verdict.
-        _require(facts['paid_txid'] not in self._reviewed, 'credit-repeat-review')
-        return dict(facts, reviewer=buyer, subject=seller, **data), [buyer, seller]
+        # Legacy delivery-based praise was buyer-only. Both paths share one
+        # review per signer and actual seller output, regardless of opinion.
+        _require(author in (buyer, seller) and (not legacy or author == buyer),
+                 'credit-wrong-signer')
+        _require((facts['payment_txid'], facts['vout'], author) not in self._reviewed,
+                 'credit-repeat-review')
+        subject = seller if author == buyer else buyer
+        return dict(facts, reviewer=author, subject=subject, **data), [buyer, seller]
 
-    def apply(self, txid, author, kind, ref, content, lookup):
+    def apply(self, txid, author, kind, ref, content, lookup, refund_lookup=None):
         """Accept one verified record or raise ValueError without changing state.
 
         lookup(txid, vout) must provide a confirmed output with a single-key
         payee, a direct or joint payer, value and [height, transaction_index]
         position, or None. The payer of a release is the actual joint address.
         An unspent-only view cannot serve as the source of historical payments.
+        refund_lookup(txid) reads the confirmed joint spend separately. Never
+        expose a return to the buyer as an eligible payment.
         """
         _require(_hash(txid) and txid not in self._events, 'credit-event-id')
         _require(_identity(author), 'credit-author')
-        facts, parties = self._derive(txid, author, kind, ref, content, lookup)
+        facts, parties = self._derive(txid, author, kind, ref, content, lookup, refund_lookup)
         participants = sorted(set(parties))
         # No caller-supplied mutable containers are retained.
         if kind == 'identity':
@@ -194,6 +228,8 @@ class State:
         elif kind == 'deliver':
             self._delivered.add(ref)
         elif kind in ('honest', 'fraud'):
-            self._reviewed.add(facts['paid_txid'])
+            self._reviewed.add((facts['payment_txid'], facts['vout'], author))
+        elif kind == 'refund_dispute':
+            self._disputed.add((ref, author))
         self._events[txid] = kind, facts
         return dict(facts, participants=participants)

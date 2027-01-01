@@ -215,19 +215,25 @@ class Ledger:
         require(encoded(row['refund']['plan']['source']) == encoded(source), '锁款来源不符')
         if os.path.lexists(seal):
             _private(seal)
-            require(row['phase'] == 'SEALED' and seal.read_bytes()[8:] == self._stamp(row),
+            require(row['phase'] in ('SEALED', 'OFFERED') and
+                    (row['phase'] != 'OFFERED' or row.get('negotiation') and row.get('sellerShare')) and
+                    seal.read_bytes()[8:] == self._stamp(row),
                     '结账已占用，签字状态不明，只读核对')
         else:
-            require(row['phase'] in ('OPEN', 'FROZEN'), '结账锁缺失，只读核对')
+            require(row['phase'] in ('OPEN', 'FROZEN') and 'negotiation' not in row,
+                    '结账锁缺失，只读核对')
         return row
 
     @staticmethod
     def _stamp(row):
-        return sha256(encoded([row['owner'], row['anchor'], row['best']])).digest()
+        fields = [row['owner'], row['anchor'], row['best']]
+        if 'negotiation' in row:
+            fields.append(row['negotiation'])
+        return sha256(encoded(fields)).digest()
 
     def reserve(self, source, row):
         """Permanent even on crash. Never remove, replace, retry signing or reinitialize."""
-        require(row['phase'] == 'FROZEN' and row['best'], '未冻结或无付款单')
+        require(row['phase'] == 'FROZEN' and (row['best'] or row.get('negotiation')), '未冻结或无付款单')
         stamp = self._stamp(row)
         previous = self._verify()
         self.journal.verify()
@@ -244,7 +250,7 @@ class Ledger:
 
     def save(self, source, row):
         data, head, _ = self._paths(source)
-        self.confirm(reserved=row['phase'] == 'SEALED')
+        self.confirm(reserved=row['phase'] in ('SEALED', 'OFFERED'))
         body = encoded(row)
         # Any interruption between writes is a read-only incident, never an invitation to sign.
         _replace(data, body)
@@ -263,6 +269,35 @@ class Ledger:
                 if len(txid) == 64 and all(c in '0123456789abcdef' for c in txid):
                     ids.add(txid)
         return sorted(ids)
+
+    def save_observations(self, changes):
+        """Under writer(). Only chain observations, never a new bid, seal, signature or relay."""
+        if not changes:
+            self.confirm()
+            return
+        writes = {}
+        for source, row in changes:
+            previous = self.read(source)
+            for field in ('progress', 'anchor', 'disputed', 'scan'):
+                if field in row:
+                    previous[field] = row[field]
+                else:
+                    previous.pop(field, None)
+            body = encoded(row)
+            require(encoded(previous) == body, REVIEW)
+            data, head, _ = self._paths(source)
+            require(data not in writes, REVIEW)
+            writes[data], writes[head] = body, sha256(body).digest()
+        self._verify()
+        expected = self.journal.verify(replacements={
+            path.name: sha256(body).hexdigest() for path, body in writes.items()})
+        for path, body in writes.items():
+            _replace(path, body)
+        for source, row in changes:
+            require(self.read(source) == row, REVIEW)
+        # A torn write or concurrent modification must stop the whole ledger.
+        self._verify()
+        self.journal.append('observe', expected=expected)
 
     def source_for(self, txid):
         path = self._paths(dict(txid=txid, vout=0))[0]

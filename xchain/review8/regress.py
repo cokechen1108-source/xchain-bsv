@@ -42,7 +42,8 @@ REQUIRED = {
              'pressure-2','pressure-3','m1-isolation','m1-accept','m1-budget','m1-policy',
              'm1-authorization','joint_node','check_peer','joint_peer','build-guard','contexts',
              'fees-0','fees-1'},
-    'original': {'size-field','size-fast','size-load','field','window','channel','field-wait',
+    'original': {'size-field','size-fast','size-load','capacity-field','capacity-fast','capacity-load',
+                 'field','window','channel','field-wait',
                  'gateway-wait','sessions-1','sessions-2','sessions-3','pool-0','pool-1','gateway',
                  'paths','m3','m3js-build','m3js','adapt9-build','adapt9','adapt7','index','longpoll'},
 }
@@ -203,7 +204,7 @@ class Run:
         self.command('app1',PY+[D1+'/verify.py'],known=source)
         self.command('app2',PY+['xchain/tests/cosign-lock-20261230/verify.py',DOC+'PR1-共签锁款核对-20261230/evidence'])
         self.command('app3',PY+['-m','unittest','-v']+['xchain.m3.tests.test_'+x for x in
-                     ('envelope','credit','index','incremental','compactsize')],unit=29)
+                     ('envelope','credit','index','incremental','compactsize')],unit=34)
         self.command('app4',PY+['-m','unittest','-v']+['xchain.'+x for x in
                      ('review1.ops.test_start','round4.field_tests','round4.backup_test',
                       'round5.identity_tests','round5.wallet_directory','round6.backup_test')],
@@ -290,6 +291,7 @@ except AssertionError as exc:
             self.command(name,PY+['-m','unittest','-v']+['xchain.'+m for m in mods],env=env,unit=count)
         for mode,env in [('field',field),('fast',{}),('load',{'XCHAIN_BENCH8336':'1'})]:
             unit('size-'+mode,5,'review5.pool.test_limits',env=env)
+            unit('capacity-'+mode,8,'review8.core.test_capacity',env=env)
         unit('field',55,*modules,env=field)
         self.command('window',PY+['-m','xchain.round6.pool_window'],env=field)
         self.command('channel',[self.env.get('CHANNEL_PYTHON',sys.executable),'-B','-m','xchain.review1.ops.test_channel'],unit=1)
@@ -301,7 +303,7 @@ except AssertionError as exc:
             self.command('pool-'+n,PY+['xchain/m2/mining/check_pool.py']+base,env={'XCHAIN_BENCH8336':n})
         self.command('gateway',PY+['-m','xchain.review1.ops.exercise']+base)
         unit('paths',7,'review7.core.test_path')
-        unit('m3',29,*['m3.tests.test_'+x for x in ('envelope','index','credit','incremental','compactsize')])
+        unit('m3',34,*['m3.tests.test_'+x for x in ('envelope','index','credit','incremental','compactsize')])
         for name,path in [('m3js','m3/tests/test_js'),('adapt9','review7/orders/window')]:
             out=self.dir/(name+'.mjs')
             self.command(name+'-build',[Path(self.env['NODE_PATH'])/'esbuild/bin/esbuild','--bundle','--format=esm',

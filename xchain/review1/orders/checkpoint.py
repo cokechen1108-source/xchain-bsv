@@ -52,6 +52,7 @@ def upgrade(root, receipt, journal, owner, rpc):
         for txid in ledger.lock_ids():
             source = ledger.source_for(txid)
             row = ledger.read(source)
+            require('negotiation' not in row, STOP)  # Never a legacy order.
             require(encoded(row) == ledger._paths(source)[0].read_bytes(), STOP)
             _verify_packets(row, key(source), owner)
             require_pause(row.get('pause', DEFAULT_PAUSE))

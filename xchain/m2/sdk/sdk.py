@@ -305,6 +305,13 @@ def cumulative(source, seller, amount, rate):
                 seller=seller, version=1, sequence=0xffffffff, locktime=0)
 
 
+def negotiated(source, seller, amount, rate):
+    """Local order intent only. Buyer first keeps every ordinary bid's signature distinct."""
+    plan = cumulative(source, seller, amount, rate)
+    _check(len(plan['outputs']) == 2, '协商分账须双方分别收款')
+    return dict(plan, kind='negotiated', outputs=plan['outputs'][::-1])
+
+
 def refund_window(plan, height, pause=30):
     quote(plan)
     _check(plan.get('kind') == 'refund', '需要退款计划')
@@ -317,7 +324,7 @@ def quote(plan):
     common = ('network', 'source', 'outputs', 'rate')
     _check(type(plan) is dict, '交易格式错误')
     if 'kind' in plan:
-        _check(plan['kind'] in ('refund', 'cumulative'), '未知交易计划')
+        _check(plan['kind'] in ('refund', 'cumulative', 'negotiated'), '未知交易计划')
         extra = ('buyer', 'expectedHeight', 'margin') if plan['kind'] == 'refund' else ('seller',)
         _fields(plan, *common, 'kind', 'version', 'sequence', 'locktime', *extra)
         mismatch = '版本、输入标记或高度不匹配'
@@ -341,6 +348,9 @@ def quote(plan):
         wanted = refund(source, plan['buyer'], rate, plan['expectedHeight'], plan['margin'])
     elif plan.get('kind') == 'cumulative':
         wanted = cumulative(source, plan['seller'], outputs[0]['value'], rate)
+    elif plan.get('kind') == 'negotiated':
+        _check(len(outputs) == 2, '协商分账须双方分别收款')
+        wanted = negotiated(source, plan['seller'], outputs[1]['value'], rate)
     elif len(_input(source)) == 1:
         wanted = payment(source, outputs[0]['address'], outputs[0]['value'], rate)
     else:

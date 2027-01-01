@@ -110,6 +110,23 @@ def _transaction(raw):
     return inputs, outs
 
 
+def refund_height(raw):
+    """Earliest block for the SDK's delayed return, after scan() checked framing.
+
+    Only called for a single-input, two-signer return to the original funder.
+    The chain cannot prove when the parties signed or why they returned funds.
+    """
+    take, number, compact, _ = _reader(raw)
+    if number(4) != 1 or compact() != 1:
+        return None
+    take(36)
+    take(compact())
+    if number(4) != 0xfffffffe:
+        return None
+    locktime = int.from_bytes(raw[-4:], 'little')
+    return locktime + 1 if 37 <= locktime < 500_000_000 else None
+
+
 def _joint_signers(script):
     if len(script) != 7480:
         return None
@@ -149,7 +166,7 @@ def settlement(lock, inputs, outs):
         elif recipients == pair and values[1]-values[0] in (0, 1):
             # sdk.split pays the odd unit to the second ordered member.
             kind = 'split'
-        elif recipients == [seller, buyer]:
+        elif recipients in ([seller, buyer], [buyer, seller]):
             kind = 'partial'
 
     def amount(address):

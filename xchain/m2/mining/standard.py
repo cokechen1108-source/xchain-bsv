@@ -4,9 +4,21 @@ if __package__:
 else:
     from light import outputs
 
+MAX_OUTPUTS = 2048  # Includes change and data, even on the isolated load chain.
+
 
 class OutputError(ValueError):
     pass
+
+
+def subsidy(height):
+    """Pool-side check of the existing five-block distribution for non-genesis blocks."""
+    if type(height) is not int or not 1 <= height <= 0x7fffffff:
+        raise OutputError('reward')
+    if height < 5:
+        return 0
+    base, extra = divmod(5_000_000_000 >> (height // 1_050_000), 5)
+    return base + int(height % 5 < extra)
 
 
 def key(script):
@@ -26,11 +38,15 @@ def check_outputs(raw, *, reward=None):
         raise OutputError('framing') from None
     if not rows:
         raise OutputError('empty')
+    if len(rows) > MAX_OUTPUTS:
+        raise OutputError('count')
     if reward is not None:
         height, amount, payout = reward
-        # Only the four mandatory zero-subsidy bootstrap blocks have no payment.
-        if (not key(payout) or rows != [(amount, payout)] or
-                (amount < 10 and not (1 <= height < 5 and amount == 0))):
+        # Work.build checks subsidy + exact template fees. Never apply ordinary
+        # payment dust policy to the matched single coinbase output.
+        if (raw[4:41] != b'\x01' + bytes(32) + b'\xff'*4 or
+                type(amount) is not int or amount < subsidy(height) or
+                not key(payout) or rows != [(amount, payout)]):
             raise OutputError('reward')
         return
     left, previous = 65536, None

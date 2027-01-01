@@ -6,6 +6,22 @@ export function showOrder(d,el,row,fmt) {
   row('输入 · 测试币最小单位',fmt(source.value))
   row('卖家',d.seller)
   row('共同地址',pair?outputs[0].address:source.address)
+  if (d.op==='negotiated') {
+    el('caption').textContent='确认协商分账 · 同一笔交易'
+    row('原最高付款单（保留）',fmt(d.prior))
+    row('扣费后卖家与买家份数',d.parts.join(' 比 ')+'，不足一个单位的尾数归买家')
+    row('卖家实收',fmt(outputs[1].value))
+    row('退回本钱包',fmt(outputs[0].value))
+    row('买家地址',outputs[0].address)
+    row('每千字节费率',fmt(rate))
+    row('合计手续费',fmt(d.quote.fee))
+    row('领款截止高度',Math.min(d.height+31,d.earliest-6))
+    row('最早可退款区块',d.earliest)
+    row('竞争风险','卖家已签。历史双签交易和到期退款不会自动作废，同一锁款只能确认一笔。')
+    el('hint').textContent='只签本次分账，不再追加累计付款单。把双方签好的原单交给卖家提交，以链上确认为准。'
+    el('approve').textContent='确认并签署这一笔分账'
+    return
+  }
   if(!pair) {
     row('锁款所在高度',d.height)
     row('上次累计金额',fmt(d.prior))

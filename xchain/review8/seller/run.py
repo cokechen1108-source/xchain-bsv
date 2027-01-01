@@ -24,6 +24,8 @@ def main():
     events = []
     for name, cmd, domain in (
         ('seller', ['xchain.review8.seller.check'], 0),
+        ('agreement', ['xchain.review8.seller.agreement'], 0),
+        ('monitor', ['xchain.review8.seller.monitor'], 0),
         ('field-order', ['xchain.review8.seller.check'], 1),
         ('handoff', ['xchain.review8.seller.handoff'], 0),
         ('watch', ['unittest', '-v', 'xchain.review4.test_watch'], 0),

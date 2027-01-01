@@ -79,12 +79,12 @@ class CreditTests(unittest.TestCase):
         self.reject(12, THIRD, req)
         self.reject(12, SELLER, req)
         self.accept(12, BUYER, req)
-        self.reject(13, BUYER, c.honest(digest(12), EVIDENCE))
+        self.reject(13, BUYER, c.honest(digest(10), EVIDENCE))
         self.reject(13, SELLER, c.deliver(digest(12), digest(102)))
         self.reject(13, BUYER, c.deliver(digest(12), DATA))
         self.accept(13, SELLER, c.deliver(digest(12), DATA))
         self.reject(14, SELLER, c.deliver(digest(12), DATA))
-        review = c.honest(digest(13), EVIDENCE)
+        review = c.honest(deliver_txid=digest(13), evidence_hash=EVIDENCE)
         self.reject(14, THIRD, review)
         self.reject(14, SELLER, review)
         verdict = self.accept(14, BUYER, review)
@@ -95,13 +95,29 @@ class CreditTests(unittest.TestCase):
             evidence_hash=EVIDENCE, reviewer=BUYER, subject=SELLER))
         self.reject(15, BUYER, review)
         self.reject(15, BUYER, c.fraud(digest(12), EVIDENCE))
+        self.reject(15, BUYER, c.honest(digest(12), EVIDENCE))
+        self.assertEqual(self.accept(15, SELLER, c.fraud(digest(12), EVIDENCE))['subject'], BUYER)
+
+    def test_mutual_without_delivery_and_cross_path_deduplication(self):
+        self.accept(12, BUYER, self.fund())
+        praise = c.honest(paid_txid=digest(12), evidence_hash=EVIDENCE)
+        self.reject(13, THIRD, praise)
+        for field in ('subject', 'buyer', 'seller', 'reviewer', 'text', 'evidence'):
+            self.reject(13, BUYER, dict(praise, content={**praise['content'], field: THIRD}))
+        for n, author, target in [(13, SELLER, BUYER), (14, BUYER, SELLER)]:
+            details = self.accept(n, author, praise)
+            self.assertEqual((details['reviewer'], details['subject']), (author, target))
+            self.assertNotIn('delivery_txid', details)
+            self.reject(15, author, c.fraud(digest(12), digest(999)))
+            self.reject(15, author, c.honest(digest(12), digest(999)))
+        self.accept(15, SELLER, c.deliver(digest(12), DATA))
+        self.reject(16, BUYER, c.honest(digest(15), EVIDENCE))
 
     def test_allegation_without_delivery(self):
         req = self.fund()
         self.accept(12, BUYER, req)
         claim = c.fraud(digest(12), EVIDENCE)
         self.reject(13, THIRD, claim)
-        self.reject(13, SELLER, claim)
         self.reject(13, BUYER, c.fraud(digest(10), EVIDENCE))
         result = self.accept(13, BUYER, claim)
         self.assertEqual((result['reviewer'], result['subject']), (BUYER, SELLER))
@@ -110,6 +126,8 @@ class CreditTests(unittest.TestCase):
         # The seller can still record late performance, without deleting the claim.
         self.accept(14, SELLER, c.deliver(digest(12), DATA))
         self.reject(15, BUYER, c.honest(digest(14), EVIDENCE))
+        self.assertEqual(self.accept(15, SELLER, claim)['subject'], BUYER)
+        self.reject(16, SELLER, c.honest(digest(12), EVIDENCE))
 
     def test_output_and_payment_position(self):
         req = self.fund()
@@ -136,6 +154,8 @@ class CreditTests(unittest.TestCase):
         self.reject(13, BUYER, c.paid(digest(10), digest(11), 2))
         # Distinct outputs of one payment may fund different promises.
         self.accept(13, BUYER, c.paid(digest(9), digest(11), 2))
+        for n in (12, 13):
+            self.accept(n+2, SELLER, c.honest(digest(n), EVIDENCE))
 
     def test_bad_shapes_and_builders(self):
         for build, args in [
@@ -143,7 +163,8 @@ class CreditTests(unittest.TestCase):
                 (c.link, (sdk.joint_address(BUYER, SELLER),)), (c.promise, (BUYER, DATA, True)),
                 (c.promise, (BUYER, DATA, 0)), (c.promise, (BUYER, DATA, 2_100_000_000_000_001)),
                 (c.paid, ('', DATA)), (c.paid, (DATA, DATA, -1)), (c.paid, (DATA, DATA, False)),
-                (c.fraud, (DATA, {})), (c.honest, (DATA, ''))]:
+                (c.fraud, (DATA, {})), (c.honest, (DATA, '')),
+                (c.refund_dispute, ('', DATA)), (c.refund_dispute, (DATA, 'raw text'))]:
             with self.subTest(name=build.__name__), self.assertRaises(ValueError):
                 build(*args)
         good = c.identity(digest(505))

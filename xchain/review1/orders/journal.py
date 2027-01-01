@@ -37,7 +37,7 @@ def location(root, receipt, journal, create=False):
     return path
 
 
-def state(ledger):
+def _files(ledger):
     """Commit the exact pair of order + witness files, all permanent seals and the v1 receipt."""
     files = [('identity', _hash(ledger.identity.read_bytes())),
              ('checkout', _hash(ledger.receipt.read_bytes()))]
@@ -48,7 +48,11 @@ def state(ledger):
             require(re.fullmatch(r'[0-9a-f]{64}-0\.(' + suffix + ')', path.name), STOP)
             _private(path)
             files.append((path.name, _hash(path.read_bytes())))
-    return _hash(encoded(files))
+    return files
+
+
+def state(ledger):
+    return _hash(encoded(_files(ledger)))
 
 
 def _place(ledger):
@@ -92,19 +96,24 @@ class Journal:
         require(found and last is not None, STOP)
         return last
 
-    def verify(self, *, restore=False, reserved=False):
+    def verify(self, *, restore=False, reserved=False, replacements=None):
         last = self._read()
         require(self.ack.exists(), STOP)
         _private(self.ack)
         # Detect common in-place replacement even when all three stores are overwritten.
         # This metadata is a tripwire, never an independent proof after volume rollback.
         acknowledgement = json.loads(self.ack.read_bytes())
+        files = _files(self.ledger)
         require(isinstance(acknowledgement, dict) and acknowledgement.get('digest') == last['digest'] and
                 (restore or acknowledgement.get('changed') == self.path.stat().st_ctime_ns) and
-                last['state'] == state(self.ledger) and
+                last['state'] == _hash(encoded(files)) and
                 (restore or last['place'] == _place(self.ledger)) and
                 (reserved or last['action'] != 'reserve'), STOP)
         self.seen = last['digest']
+        if replacements is not None:
+            # Only the expected post-write digest escapes. No cached proof authorizes any action.
+            require(replacements.keys() <= dict(files).keys(), STOP)
+            return _hash(encoded([(k, replacements.get(k, v)) for k, v in files]))
         return self.seen
 
     def initialize(self, action):
@@ -114,7 +123,7 @@ class Journal:
         _exclusive(self.path, b'')
         self.append(action)
 
-    def append(self, action, source=None):
+    def append(self, action, source=None, *, expected=None):
         # Called under the independent receipt lock after durable local writes.
         if self.seen is None:
             require(action in ('initialize', 'upgrade') and self.path.stat().st_size == 0, STOP)
@@ -126,6 +135,8 @@ class Journal:
             index, previous = last['index'] + 1, self.seen
         event = dict(index=index, previous=previous, domain=self.ledger.domain,
                      state=state(self.ledger), action=action, place=_place(self.ledger))
+        if expected is not None:
+            require(event['state'] == expected, STOP)
         if source is not None:
             event.update(lockId=source['txid'], orderHash=_hash(self.ledger._paths(source)[0].read_bytes()))
         digest = _hash(encoded(event))

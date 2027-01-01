@@ -133,11 +133,12 @@ class Work:
             standard.check_outputs(wire)
             ids.append(row['txid'])
             wires.append(wire)
+            require(type(row['fee']) is int and row['fee'] >= 0, 'invalid template fee')
             fees += row['fee']
         require(len(set(ids)) == len(ids), 'duplicate transaction')
-        base, extra = divmod(5_000_000_000 >> (height // 1_050_000), 5)
-        reward = (0 if height < 5 else base + int(height % 5 < extra)) + fees
-        require(reward == data['coinbasevalue'], 'coinbase value mismatch')
+        reward = standard.subsidy(height) + fees
+        require(type(data['coinbasevalue']) is int and reward == data['coinbasevalue'],
+                'coinbase value mismatch')
         job_id = secrets.token_hex(12)
         coinbase = make_coinbase(height, payout, reward, tag=bytes.fromhex(job_id))
         expected = (height, reward, payout)
@@ -211,7 +212,7 @@ class Session(socketserver.BaseRequestHandler):
                          elapsed_ms=round(1000*(time.monotonic()-started), 3),
                          started_sending=sent if type(sent) is bool else None, block=self.block)
             if type(exc) is standard.OutputError and str(exc) in (
-                    'reward','empty','dust','framing','script','data'):
+                    'reward','empty','dust','framing','script','data','count'):
                 event['policy'] = str(exc)
             print(json.dumps(event), file=sys.stderr, flush=True)
         except Exception:

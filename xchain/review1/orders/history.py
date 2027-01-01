@@ -24,10 +24,11 @@ def _ids(rpc, height, block):
 
 
 def _unspent(rpc, txid, packet, tip, block):
-    coin = rpc('gettxout', txid, 0, False)
+    index = 1 if packet['plan'].get('kind') == 'negotiated' else 0
+    coin = rpc('gettxout', txid, index, False)
     if coin is None:
         return None
-    out = packet['plan']['outputs'][0]
+    out = packet['plan']['outputs'][index]
     require(coin['bestblock'] == block, '链头变化，请重新核账')
     _check(0 < coin['confirmations'] <= tip and not coin['coinbase']
            and coin['scriptPubKey']['hex'] == sdk.lock_hex(out['address'])

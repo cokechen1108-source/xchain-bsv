@@ -21,11 +21,33 @@ def load(path):
     return json.loads(path.read_bytes())
 
 
+def confirm_split(terms):
+    print('协商分账，仅限本机测试币。扣除手续费后按卖家、买家份数分配，尾数归买家。'
+          '本次签字将永久占用结账机会，不能再按最高单结账。买家不签时只能等原退款。'
+          '历史双签交易仍可竞争，先上链的有效交易为准。', file=sys.stderr)
+    print('锁款', terms['lockId'], '截止高度', terms['deadline'], '原最高单', terms['highest'],
+          '费率', terms['rate'], '手续费', terms['fee'], file=sys.stderr)
+    for label, who, n in zip(('卖家', '买家'), ('seller', 'buyer'), terms['parts']):
+        print(label, terms[who]['address'], n, '份，实收', terms[who]['value'], file=sys.stderr)
+    return input('核对后输入“确认分账”签一次，其他输入取消 ').strip() == '确认分账'
+
+
 def process(service, action, path=None, output=None):
     if action == 'watch':
         service.watch(lambda state: print(json.dumps(state, ensure_ascii=False), flush=True), idle_lock=True)
         return
     packet = load(path)
+    if action in ('propose', 'export-offer'):
+        require(set(packet) == {'source', 'sellerParts', 'buyerParts'} and
+                output.is_absolute() and not os.path.lexists(output), '请提供锁款、双方份数和新输出路径')
+        args = packet['source'], packet['sellerParts'], packet['buyerParts']
+        offer = (service.propose(*args, confirm_split) if action == 'propose'
+                 else service.export_offer(packet['source']))
+        require(encoded(offer['parts']) == encoded(list(args[1:])), '份数与原单不符')
+        _exclusive(output, encoded(offer))
+        return dict(offerSaved=True, lockId=offer['source']['txid'])
+    if action == 'settle':
+        return service.settle(packet)
     if action == 'prepare':
         require(set(packet) - {'pause'} == {'lockPlan','refundPlan','buyerRefundShare'}
                 and output.is_absolute(),
@@ -58,14 +80,14 @@ def main():
     init=modes.add_parser('init')
     init.add_argument('--data',type=Path)
     init.add_argument('--port',type=int)
-    for mode in ('prepare','accept','checkout','watch'):
+    for mode in ('prepare','accept','checkout','watch','propose','export-offer','settle'):
         cmd=modes.add_parser(mode)
         cmd.add_argument('--data',type=Path,required=True)
         cmd.add_argument('--port',type=int,required=True)
         cmd.add_argument('--pause',type=int,default=30,help='旧接口保留，实际使用每单暂停线，旧单按 30')
         if mode!='watch':
             cmd.add_argument('--input',type=Path,required=True)
-        if mode=='prepare':
+        if mode in ('prepare','propose','export-offer'):
             cmd.add_argument('--output',type=Path,required=True)
     args=parser.parse_args()
     check_domain(args.network)

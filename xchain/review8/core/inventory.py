@@ -40,7 +40,8 @@ def documents(obj):
                 if not sdk.verify_transaction(plan, shares, tx):
                     raise ValueError()
                 source = '已核对方案和签字'
-                kind = {'refund':'退款', 'cumulative':'付款'}.get(plan.get('kind'), '锁款或直付')
+                kind = {'refund':'退款', 'cumulative':'付款',
+                        'negotiated':'协商分账'}.get(plan.get('kind'), '锁款或直付')
             yield tx, kind, source
             if 'refund' in obj:
                 yield from documents(obj['refund'])
@@ -48,6 +49,12 @@ def documents(obj):
             yield from documents(obj['refund'])
             if obj.get('claim'):
                 yield from documents(obj['claim'])
+            elif obj.get('negotiation'):
+                plan, proof = obj['negotiation']['plan'], obj['sellerShare']
+                if (plan['kind'] != 'negotiated' or not sdk.verify_share(plan, proof) or
+                        sdk.public_address(proof['publicKey']) != plan['seller']):
+                    raise ValueError()
+                yield sdk.quote(plan), '协商分账（仅卖家签字）', '未拼装，没有交易编号'
             elif obj.get('best'):
                 best = obj['best']
                 if not sdk.verify_share(best['plan'], best['buyer']):
@@ -107,7 +114,7 @@ def inventory(rpc, ledger=None, public=(), mempool=False):
                         state = '已上链'
                 except Exception:
                     pass
-        elif kind != '付款（仅买家签字）':
+        elif kind not in ('付款（仅买家签字）', '协商分账（仅卖家签字）'):
             raise ValueError()
         check = sdk.fee_check(size, fee, minimum)
         rows.append(dict(txid=tid or UNKNOWN, type=kind or UNKNOWN, network=sdk.network,

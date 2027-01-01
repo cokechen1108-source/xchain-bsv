@@ -174,7 +174,7 @@ el('history').onclick=async()=>{
   el('journal').hidden=true
   try {
     const {items}=await rpc({op:'list'})
-    const title={pair:'共签锁款或退款请求',sealed:'完整退款单',cumulative:'累计付款单',pay:'付款',record:'公开记录',release:'共同放款',split:'共同平分'}
+    const title={pair:'共签锁款或退款请求',sealed:'完整退款单',cumulative:'累计付款单',negotiated:'已签协商分账',pay:'付款',record:'公开记录',release:'共同放款',split:'共同平分'}
     for(const {op,txid,vout,origin,amount,withheld} of items.reverse()){
       const option=document.createElement('option')
       option.value=JSON.stringify({txid,vout,amount})
@@ -204,14 +204,18 @@ const mode=()=>el('mode').value
 function modeChange(){
   const funding=['pay','joint','pair','cumulative'].includes(mode())
   const pair=mode()==='pair'
+  const negotiated=mode()==='negotiated'
   el('terms').hidden=el('terms').disabled=!pair
   el('warning').textContent=pair?'一次确认两份单据。先交给卖家退款请求。退款单保存前不要广播锁款，否则卖家失联时钱可能卡住。请保留本机资料。':
     mode()==='cumulative'?'输入已确认的共同锁款和累计总额，不能填写本次增量。提前发出不等于保证到账。':
+    negotiated?'请粘贴卖家已签的协商单。按扣费后的金额分账，签后不能再追加。历史双签交易仍可竞争。':
     '普通共同存款没有预签退款。一方一直不签，资金可能永久锁定。'
   el('peerbox').hidden=el('warning').hidden=mode()==='pay'
-  el('tobox').hidden=['joint','split','pair','cumulative'].includes(mode())
+  el('tobox').hidden=['joint','split','pair','cumulative','negotiated'].includes(mode())
   el('amountbox').hidden=!funding
   el('sharebox').hidden=funding
+  el('sharelabel').textContent=negotiated?'卖家签好的协商单（必填）':'对方的部分签名（可选）'
+  el('share').required=negotiated
   el('to').required=!el('tobox').hidden
   el('other').required=mode()!=='pay'
   el('amount').required=funding
@@ -233,17 +237,19 @@ el('send').onsubmit=async e=>{
     const source={txid:val('txid'),vout:Number(val('vout')),value:Number(val('value')),
                   address:op==='pay'||op==='pair'?one:both}
     const r={network,op,id:crypto.randomUUID(),source,rate:Number(val('rate'))}
-    if (['pair','cumulative'].includes(op)) r.seller=val('other')
+    if (['pair','cumulative','negotiated'].includes(op)) r.seller=val('other')
     else if (op!=='split') r.to=mode()==='joint'?both:val('to')
     if (op==='pair') Object.assign(r,{expectedHeight:Number(val('height')),margin:Number(val('margin')),pause:Number(val('pause'))})
     if (['pay','pair','cumulative'].includes(op)) r.amount=Number(val('amount'))
+    else if (op==='negotiated') r.agreement=JSON.parse(val('share'))
     else if (val('share')) {
       const part=JSON.parse(val('share'))
       r.share=part.share??part
     }
     signed=await rpc({op:'request',request:r})
     el('review').hidden=true
-    el('outcome').textContent=signed.buyerRefundShare?'锁款原文已封存。仅将退款请求交给卖家':signed.transaction?'已签署，尚未广播':'请将部分签名交给另一方'
+    el('outcome').textContent=signed.shares?'分账已双签，尚未广播。请导出原单交给卖家提交。':
+      signed.buyerRefundShare?'锁款原文已封存。仅将退款请求交给卖家':signed.transaction?'已签署，尚未广播':'请将部分签名交给另一方'
     el('transaction').textContent=signed.transaction?.txid||signed.refundPlan?.source.txid||'双方必须核对同一来源、金额、费率和去向。'
     el('result').hidden=false
     notice('签字已保存，请立即导出最新备份，另存最新独立回执。退款单保存前请保留本机资料。')

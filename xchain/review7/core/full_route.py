@@ -15,11 +15,11 @@ from xchain.m2.mining.stratum_miner import Miner
 from xchain.m2.pq_network import LOAD_HASH, LOAD_NAME
 from xchain.m3.chain import read_block
 from xchain.m3.local import LocalNode
-from xchain.review5.blocks import SHAPES, check, lab, log, observed, peer_stats, populate
+from xchain.review5.blocks import (SHAPES, SPILL_COUNT, check, lab, load_size, log, observed,
+                                   peer_stats, populate)
 from xchain.round3.field import common, pool
 
 clock = time.monotonic
-TX_SIZE = 483298
 
 
 class TimedMiner(Miner):
@@ -119,9 +119,9 @@ def main():
     if options.spill:
         sample = 'spill'
         check(sample not in SHAPES, 'fixture name collision')
-        SHAPES[sample] = (1050, *SHAPES['load'][1:])
+        SHAPES[sample] = (SPILL_COUNT, *SHAPES['load'][1:])
     count = SHAPES[sample][0]
-    size = count * TX_SIZE + 216
+    size = load_size(count)
     check(shutil.disk_usage(base).free > (27.2 if options.spill else 21.34) * 1024**3,
           'insufficient space')
     root = Path(tempfile.mkdtemp(prefix=sample+'-route-', dir=base))

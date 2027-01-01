@@ -9,7 +9,7 @@ import traceback
 
 from xchain.m2 import sdk
 from . import history
-from .ledger import Ledger, require
+from .ledger import Ledger, encoded, require
 from .network import node_identity
 from .window import DEFAULT_PAUSE, require_pause, require_window
 
@@ -17,6 +17,7 @@ NOTICE = '提前发出不等于保证到账'
 EARLY = 3
 REMIND = 5
 IDLE_SECONDS = 600
+POLL_BATCH = 32
 TERMS = ('自动结账需要卖家在线、后台运行、钱包已解锁。平台不保管卖家钥匙，不代签。'
          '锁款满六次确认并已收单时，最终截止前 5 块提醒，前 3 块停止追加并尝试结账。'
          '短窗口首单在下次检查结账。到达截止高度即禁止首次补签，已双签交易不会自动失效。' + NOTICE)
@@ -76,7 +77,7 @@ def _view(row, *, unlocked=None):
         if left <= REMIND and progress['state'] not in ('PAID', 'REFUNDED', 'CHECK_REQUIRED', 'SPENT_UNKNOWN'):
             progress['notice'] = (f'自动结账高度 {deadline-EARLY}，距提前结账还剩 {max(0, left-EARLY)} 块，'
                                   f'距最终截止还剩 {max(0, left)} 块。' + progress['notice'])
-        if (row['best'] and row['phase'] != 'SEALED' and
+        if (row['best'] and row['phase'] in ('OPEN', 'FROZEN') and
                 progress['state'] in ('READY', 'PAUSED', 'UNLOCK_REQUIRED')):
             if not _before_cutoff(progress):
                 progress.update(state='PAUSED', paused=True, notice=EXPIRED)
@@ -89,6 +90,15 @@ def _view(row, *, unlocked=None):
                     if progress['state'] == 'UNLOCK_REQUIRED':
                         progress['state'] = 'PAUSED' if progress['paused'] else 'READY'
                     progress['notice'] = '当前已解锁，10 分钟未补签会自动锁定，请保持在线并留意后台。' + progress['notice']
+    if 'negotiation' in row:
+        buyer, seller = row['negotiation']['plan']['outputs']
+        progress.update(sellerNet=seller['value'], buyerNet=buyer['value'], paused=True)
+        if row['phase'] == 'OFFERED' and progress['state'] in ('READY', 'PAUSED'):
+            if not _before_cutoff(progress) or progress['confirmations'] < 6:
+                progress.update(state='PAUSED', notice='已截止或确认不足，停止新签。已双签交易仍可竞争。' + NOTICE)
+            else:
+                progress.update(state='WAIT_BUYER', notice='卖家已签协商分账，不能改签或按旧单结账。'
+                                '等待买家签回。已双签的旧交易仍可竞争。' + NOTICE)
     return dict(phase=row['phase'], pause=row.get('pause', DEFAULT_PAUSE),
                 highest=row['best']['plan']['outputs'][0]['value']
                 if row['best'] else 0, claimId=row['claim']['transaction']['txid']
@@ -192,7 +202,7 @@ class Seller:
             self.store.save(source, row)
             return refund
 
-    def _observe(self, source, row):
+    def _observe(self, source, row, *, defer=False):
         """Return the verified tip hash for a live lock, independent of the volatile mempool."""
         tip, block = self._tip()
         coin = self.rpc('gettxout', source['txid'], source['vout'], False)
@@ -219,7 +229,8 @@ class Seller:
                 progress.pop('spentAgain', None)
             progress.update(state='CHECK_REQUIRED', paused=True,
                             notice='锁款或结算所在块变动，或证据冲突。撤回原结论，停止重发并人工核对。' + NOTICE)
-            self.store.save(source, row)
+            if not defer:
+                self.store.save(source, row)
             return False
         if coin is not None:
             confirmations = coin['confirmations']
@@ -237,7 +248,8 @@ class Seller:
                             confirmations=confirmations, deadline=deadline,
                             remaining=window['remaining'], paused=paused)
         require(self.rpc('getbestblockhash') == block, '链头变化，请重新核账')
-        if progress['deadline'] is not None and tip >= progress['deadline'] and row['best'] and \
+        if progress['deadline'] is not None and tip >= progress['deadline'] and (row['best'] or
+                row.get('negotiation')) and \
                 progress['state'] != 'PAID':
             progress['missed'] = True
         if progress['state'] == 'PAID':
@@ -326,10 +338,102 @@ class Seller:
             self.store.save(source, row)
         return self.tick(source)
 
+    def _proposal(self, source, parts):
+        row = self._read(source)
+        require(row['phase'] == 'OPEN', '只能在未冻结、未结账的订单协商一次')
+        block = self._observe(source, row)
+        p = row['progress']
+        require(block and p['confirmations'] >= 6 and _before_cutoff(p), '锁款不可用或已截止')
+        require(not row['best'] or p['tip'] < p['deadline'] - EARLY, '已到自动结账时间')
+        rate = row['refund']['plan']['rate']
+        limits = sdk.cumulative_quote(source['value'], rate)['withChange']
+        require(limits, '扣费后不足两笔收款')
+        net = limits[1] + 10
+        amount = net * parts[0] // sum(parts)
+        require(10 <= amount <= limits[1], '双方扣费后各须至少收 10 个最小单位')
+        plan = sdk.negotiated(source, self.owner, amount, rate)
+        buyer, seller = plan['outputs']
+        require(buyer['address'] == row['refund']['plan']['buyer'] and
+                buyer['value'] == net - amount, '分账去向或金额不符')
+        terms = dict(lockId=source['txid'], seller=seller, buyer=buyer, parts=parts,
+                     fee=sdk.quote(plan)['fee'], rate=rate, highest=_view(row)['highest'],
+                     deadline=p['deadline'], anchor=row['anchor'])
+        return row, plan, terms, block
+
+    def propose(self, source, seller_parts, buyer_parts, confirm):
+        """Seller goes first. Never accept a caller-supplied transaction or overwrite a bid."""
+        source = deepcopy(source)
+        parts = [seller_parts, buyer_parts]
+        require(all(type(n) is int and 1 <= n <= 2**53-1 for n in parts), '双方份数须为正整数')
+        with self.store.writer():
+            _, _, preview, _ = self._proposal(source, parts)
+        # Human confirmation must never hold up automatic checkout of other orders.
+        require(confirm(deepcopy(preview)) is True, '未确认协商方案')
+        with self.store.writer():
+            row, plan, terms, block = self._proposal(source, parts)
+            require(encoded(preview) == encoded(terms), '确认期间订单已变，请重新核对')
+            block = self._check_proposal(source, row, block)
+            row.update(phase='FROZEN', negotiation=dict(parts=parts, plan=plan))
+            self.store.reserve(source, row)
+            self.store.confirm(reserved=True)
+            self._check_proposal(source, row, block)
+            row.update(phase='OFFERED', sellerShare=sdk.sign_plan(self.wallet, plan))
+            if self._idle_until is not None:
+                self._idle_until = time.monotonic() + IDLE_SECONDS
+            self.store.save(source, row)
+            return self._offer(row)
+
+    def _check_proposal(self, source, row, block):
+        current = self._check_signing(source, row, block)
+        p = row['progress']
+        require(not row['best'] or p['tip'] < p['deadline'] - EARLY, '已到自动结账时间')
+        return current
+
+    @staticmethod
+    def _offer(row):
+        require(row['phase'] == 'OFFERED' and
+                row['progress']['state'] not in ('CHECK_REQUIRED', 'REFUNDED', 'SPENT_UNKNOWN'),
+                '当前不可导出协商单')
+        terms = row['negotiation']
+        plan = terms['plan']
+        require(sdk.verify_share(plan, row['sellerShare']) and
+                sdk.public_address(row['sellerShare']['publicKey']) == row['owner'], '卖方签字不符')
+        return dict(source=plan['source'], parts=terms['parts'], rate=plan['rate'], share=row['sellerShare'])
+
+    def export_offer(self, source):
+        with self.store.writer():
+            row = self._read(source)
+            require(row['phase'] == 'OFFERED', '没有待签回的协商单')
+            before = deepcopy(row)
+            live = self._observe(source, row)
+            if before != row and row['progress']['state'] != 'CHECK_REQUIRED':
+                self.store.save(source, row)
+            require(live and row['progress']['confirmations'] >= 6 and
+                    _before_cutoff(row['progress']), '锁款不可用或已截止')
+            return self._offer(row)
+
+    def settle(self, packet):
+        packet = deepcopy(packet)
+        require(set(packet) == {'plan', 'shares', 'transaction'}, '需要完整双方签字交易')
+        plan, shares = packet['plan'], packet['shares']
+        source = plan['source']
+        with self.store.writer():
+            row = self._read(source)
+            require(row['phase'] == 'OFFERED' and
+                    row['progress']['state'] not in ('CHECK_REQUIRED', 'REFUNDED') and
+                    encoded(plan) == encoded(row['negotiation']['plan']) and
+                    len(shares) == 2 and shares[1] == row['sellerShare'] and
+                    sdk.verify_transaction(plan, shares, packet['transaction']), '双方签字或协商单不符')
+            _buyer(plan, shares[0], row['refund']['plan']['buyer'])
+            row.update(phase='SEALED', claim=packet)
+            row.pop('scan', None)  # Recheck history with the newly known settlement ID.
+            self.store.save(source, row)
+        return self.tick(source)
+
     def _relay(self, row):
         packet = row['claim']
         transaction = packet['transaction']
-        require(packet['plan'] == row['best']['plan'] and
+        require(packet['plan'] == (row.get('negotiation') or row['best'])['plan'] and
                 sdk.verify_transaction(packet['plan'], packet['shares'], transaction),
                 '领款原文或签字不符，只读核对')
         progress = row['progress']
@@ -370,6 +474,22 @@ class Seller:
         with self.store.writer():
             return self._status(self._read(source))
 
+    def _poll(self, source, changes):
+        """Read-only fast path. Return None for a fresh, individually guarded tick."""
+        row = self._read(source)
+        before = deepcopy(row)
+        live = self._observe(source, row, defer=True)
+        p = row['progress']
+        if live and (row['phase'] == 'SEALED' or (
+                p['confirmations'] >= 6 and _before_cutoff(p) and
+                (row['phase'] == 'FROZEN' or
+                 row['phase'] == 'OPEN' and row['best'] and p['tip'] >= p['deadline'] - EARLY))):
+            return None
+        status = self._status(row)
+        if row != before:
+            changes.append((source, row))
+        return status
+
     def watch(self, emit, *, interval=5, once=False, idle_lock=False):
         """Start with an unlocked test wallet, or an address for tracking and exact retries."""
         require(interval >= 1, '轮询间隔至少一秒')
@@ -384,14 +504,34 @@ class Seller:
             # Store-wide rollback or incomplete writes stop all work before per-order checks.
             with self.store.writer():
                 txids = self.store.lock_ids()
-            for txid in txids:
-                try:
-                    source = self.store.source_for(txid)
-                    status = self.tick(source)
-                except Exception as error:
-                    _watch_error(txid, error)
-                    status = dict(state='CHECK_REQUIRED', notice='未能安全核账，只读核对。' + NOTICE)
-                emit(dict(lockId=txid, **status))
+            index = 0
+            while index < len(txids):
+                changes, results = [], []
+                with self.store.writer():
+                    started = time.perf_counter()
+                    while index < len(txids) and len(results) < POLL_BATCH:
+                        txid = txids[index]
+                        index += 1
+                        source = None
+                        try:
+                            source = self.store.source_for(txid)
+                            status = self._poll(source, changes)
+                        except Exception as error:
+                            _watch_error(txid, error)
+                            status = dict(state='CHECK_REQUIRED', notice='未能安全核账，只读核对。' + NOTICE)
+                        results.append((txid, source, status))
+                        # Release the lock promptly for signing and for other writers.
+                        if status is None or time.perf_counter() - started >= .5:
+                            break
+                    self.store.save_observations(changes)
+                for txid, source, status in results:
+                    if status is None:
+                        try:
+                            status = self.tick(source)
+                        except Exception as error:
+                            _watch_error(txid, error)
+                            status = dict(state='CHECK_REQUIRED', notice='未能安全核账，只读核对。' + NOTICE)
+                    emit(dict(lockId=txid, **status))
             if once:
                 return
             time.sleep(interval)

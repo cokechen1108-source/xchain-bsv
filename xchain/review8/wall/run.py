@@ -21,7 +21,7 @@ BROWSER_CASES = {v+'-'+chain+'-'+case for v in ('m2','m4') for chain in ('field'
 REQUIRED = BROWSER_CASES | {
     'core-limits','controls','network','interop','bundle-base','bundle-previous','bundle-check',
     'bundle-faults','bundle-interruption','bundle-test_worker','bundle-measure','check','faults',
-    'interruption','measure','worker','build-demo','m2-extension','m4-extension',
+    'interruption','measure','worker','market','m2-extension','m4-extension',
     *('build-'+v+s for v in ('m2','m4') for s in ('','-field','-other'))
 }
 
@@ -109,7 +109,7 @@ def main():
             run('build-'+variant+suffix, ['node',f'xchain/{variant}/wallet/build.mjs',modules,
                                          lab/(variant+suffix),*params], **fields)
     run('worker',['node',lab/'test_worker.mjs',lab/'m4'])
-    run('build-demo',['node','xchain/m4/r8/build.mjs',modules,lab/'web'])
+    module('market','m4.test_market',admit=True)
     for variant in ('m2','m4'):
         module(variant+'-extension','review7.browser.extension',VARIANT=variant,admit=True)
         for simulated in (True,False):

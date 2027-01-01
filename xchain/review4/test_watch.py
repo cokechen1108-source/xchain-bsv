@@ -18,14 +18,15 @@ MARKER = 'MustStayPrivate'
 
 def sample(stream):
     # Deliberately fail one order before processing another. No node or signing key.
-    store = SimpleNamespace(writer=nullcontext, lock_ids=lambda: (BAD, GOOD), source_for=lambda tid: tid)
+    store = SimpleNamespace(writer=nullcontext, lock_ids=lambda: (BAD, GOOD), source_for=lambda tid: tid,
+                            save_observations=lambda rows: None)
 
     def tick(tid):
         if tid == BAD:
             raise KeyError(MARKER)
         return dict(state='PAID')
 
-    service = SimpleNamespace(store=store, tick=Mock(side_effect=tick))
+    service = SimpleNamespace(store=store, _poll=lambda source, rows: None, tick=Mock(side_effect=tick))
     results, stdout = [], StringIO()
     with redirect_stdout(stdout), redirect_stderr(stream):
         Seller.watch(service, results.append, once=True)

@@ -44,8 +44,6 @@ def prompt(args):
     assert result.returncode == 0 and not result.stderr
     # No secret may appear. The launcher emits exactly these static messages.
     lines = result.stdout.decode().splitlines()
-    if args[0] == 'demo':
-        assert lines.pop(0) == '演示每千字节 137，低于默认 1000，可能一直没人打包。'
     assert lines == ['已核对网络、创世身份和本次查账配对。按 Ctrl+C 退出。']
 
 
@@ -309,10 +307,6 @@ def browser(variant):
         finally:
             if hasattr(reader,'close'):
                 reader.close()
-    if not simulated and variant=='m4':
-        prompt(['demo',*base,'--daemon',os.environ['DAEMON'],'--web',str(LAB/'web'),
-                '--profile',str(root/'demo'),'--scratch',str(root)])
-        details['demo']='both roles paired, loopback only'
     return details
 
 

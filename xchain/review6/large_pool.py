@@ -15,7 +15,7 @@ from unittest.mock import patch
 from xchain.m2.mining import stratum
 from xchain.m2.mining.stratum_miner import Miner
 from xchain.m2.pq_network import LOAD_HASH, LOAD_NAME
-from xchain.review5.blocks import check, lab, log, observed, peer_stats, populate
+from xchain.review5.blocks import SHAPES, check, lab, load_size, log, observed, peer_stats, populate
 from xchain.round3.field import common, pool
 
 
@@ -108,7 +108,8 @@ def main():
     with closing(lab.Key()) as key, closing(lab.Key()) as other, \
             observed(daemon, path/'A', first, None, arpc, peaks) as a:
         parent, height, ids, direct = populate(a, key, other, 'load')
-        check(not direct and len(ids) == 500, 'standard pool only')
+        check(not direct and len(ids) == SHAPES['load'][0], 'standard pool only')
+        size = load_size(len(ids))
         with observed(daemon, path/'B', second, first, brpc, peaks) as b:
             lab.wait(lambda: b('getbestblockhash') == parent, 'initial sync', 120)
             check(not b('getrawmempool') and a('getconnectioncount') == 1, 'peer setup')
@@ -120,12 +121,12 @@ def main():
                 check(rpc('getblockcount') == height+1 and rpc('getbestblockhash') == expected,
                       'tip mismatch')
                 raw = bytes.fromhex(rpc('getblock', expected, 0))
-                check(len(raw) == 241649216 and sha256(raw).hexdigest() == digest, 'readback')
+                check(len(raw) == size and sha256(raw).hexdigest() == digest, 'readback')
                 log('readback', node=name, size=len(raw), sha256=digest, block=expected,
                     height=height+1)
                 del raw
             delta = peer_stats(b)['block'] - before
-            check(delta == 241649216+24, 'receiver did not get full block')
+            check(delta == size+24, 'receiver did not get full block')
             log('peer', blockMessageBytes=delta, submittedToB=False)
     log('complete', passed=True, stopped=True)
 

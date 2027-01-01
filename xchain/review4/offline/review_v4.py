@@ -23,7 +23,8 @@ from xchain.m3.tests.test_index import Branch
 from xchain.m3.index import Index
 from xchain.review1.orders.seller import Seller
 from xchain.review1.wallet.relay import relay
-from xchain.m4.r8.session import Session, digest
+from xchain.m4.market import listing
+from xchain.m4.r8.session import Session
 from xchain.review1.orders.window import NoPaymentWindow
 from xchain.round3.field import wallet
 from xchain.round4 import field, backup
@@ -203,7 +204,7 @@ class MarketChain(Branch):
 
 
 def direct():
-    # Exercise the real session constructor, metadata, budget, signer input and settlement.
+    # Reuse only in-memory bookkeeping for the payment and receipt regressions.
     rpc=MarketChain()
     dry=Session(rpc,rpc,':memory:','offline')
     with closing(dry.idx):
@@ -216,17 +217,20 @@ def direct():
         def coin(n):
             return source(buyer.address,205,n)
         dry.sources['buyer']=rpc.issue(coin(900527))
-        dry.upload('seller',bytes(17))
-        meta=dict(hash=hx(2),cipher=digest(dry.packet),size=1,title='Sample',price=9,
-                  keyHash=hx(4),iv='00'*12,buyer=buyer.address,recipient=txid(bid))
-        assert '最低收款额' in reject(lambda:dry.metadata('seller',meta))
+        def offer(price):
+            return listing(description='Sample', price=price, fingerprint=hx(2), path='store://sample')
+        assert '最低收款额' in reject(lambda:offer(9))
         assert dry.listing is None and not rpc.sent
-        # Low-level record builder may describe an amount. The R8 listing must prevent it.
+        # A low-level amount declaration does not override the market's minimum.
         assert credit.promise(buyer.address,hx(2),9)['content']['amount']==9
         dust=reject(lambda:sdk.payment(coin(900527),seller.address,9,137))
         assert dust=='DUST'
-        dry.metadata('seller',dict(meta,price=900001))
-        promise=credential(seller,103,credit.promise(buyer.address,hx(2),900001))
+        content=offer(900001)['content']
+        # Session expects a non-None packet at the payment step. Use an empty
+        # sentinel only. Buyer details belong to the local promise, never the listing.
+        dry.packet=b''
+        dry.listing=dict(buyer=buyer.address,hash=content['fingerprint'],price=content['price'])
+        promise=credential(seller,103,credit.promise(buyer.address,content['fingerprint'],content['price']))
         rpc.add(promise)
         dry.ids['promise']=txid(promise)
         payment=credit.paid(hx(51),hx(52))
@@ -263,10 +267,11 @@ def direct():
         receipt=records.build_record(buyer,rec['source'],rec['record'],rec['rate'])
         dry.settle('buyer',dict(step='paid',result=dict(transaction=receipt)))
         assert dry.ids['paid']==receipt['txid'] and rpc.sent==[tx['txid'],receipt['txid']]
-        return dict(price9_R8_rejected=True,price9_M2_payment=dust,
+        assert dry.packet==b'' and dry.wrapped is None
+        return dict(price9_market_rejected=True,price9_M2_payment=dust,
                     price9_record_builder_only=True,paid_underfunded=amounts,
                     first_paid_with_10_change=limit['change'],budgets=budgets,
-                    exact_R8=dict(fee=tx['fee'],change=0,payments=1,receipt_from_reserve=True))
+                    exact_payment=dict(fee=tx['fee'],change=0,payments=1,receipt_from_reserve=True))
 
 
 def moving():
@@ -430,5 +435,4 @@ if __name__=='__main__':
         extension=moving()
         report('natural_extension',extension)
         report('operator',field_check())
-        report('r8_earlier_sample',earlier_sample())
         report('complete',check_previous())

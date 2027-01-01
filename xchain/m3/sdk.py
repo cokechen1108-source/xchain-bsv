@@ -180,5 +180,10 @@ class Client:
         return [row for row in self.history(address=address, namespace=NAMESPACE, kind=kind)
                 if row['type'] in ('honest', 'fraud') and row['details']['subject'] == address]
 
+    def disputes(self, address):
+        """Statements involving either participant, separate from trade reviews."""
+        from .credit import NAMESPACE
+        return self.history(address=address, namespace=NAMESPACE, kind='refund_dispute')
+
     def snapshot(self):
         return self._index.snapshot()

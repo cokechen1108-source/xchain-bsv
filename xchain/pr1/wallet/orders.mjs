@@ -1,7 +1,7 @@
 // Only the local wallet page can initiate these operations. A website never
 // receives the parent transaction, its unlocking script, or its signature.
 import {payment, jointAddress, refund, refundWindow, quote, combine, cumulative, cumulativeQuote,
-        signPlan, verifyTransaction, verifyShare} from '../../m2/sdk/sdk.mjs'
+        signPlan, verifyTransaction, verifyShare, publicAddress, negotiated as splitOrder} from '../../m2/sdk/sdk.mjs'
 import {verifyNode} from './journal.mjs'
 
 const need=(test,code='ORDER')=>{ if(!test)throw Error(code) }
@@ -50,11 +50,29 @@ export function orderDetails(base,r,journal) {
     return {...d,quote:quote(plan),range:cumulativeQuote(amount,rate),refundNet:preview.outputs[0].value,
       refundFee:quote(preview).fee,refundBytes:quote(preview).bytes,earliest:window.earliest}
   }
-  const {parent,sealed,amount:prior}=journal.order(source)
+  const {parent,sealed,amount:prior,negotiated}=journal.order(source)
+  need(!negotiated,'ALREADY_SIGNED')
   need(sealed && parent.details.address===address && parent.details.seller===seller &&
     parent.details.plan.rate===rate &&
     sealed.source.value===source.value && sealed.source.address===source.address)
   const range=cumulativeQuote(source.value,rate)
+  if (op==='negotiated') {
+    const offer=r.agreement
+    need(offer && Object.keys(offer).sort().join()==='parts,rate,share,source' &&
+      offer.rate===rate && Object.keys(offer.source).sort().join()==='address,txid,value,vout' &&
+      Object.keys(offer.source).every(k=>offer.source[k]===source[k]))
+    const {parts,share}=offer
+    need(Array.isArray(parts) && parts.length===2 && parts.every(n=>Number.isSafeInteger(n)&&n>0))
+    need(range.withChange && publicAddress(share.publicKey)===seller)
+    const [s,b]=parts.map(BigInt)
+    const net=range.withChange[1]+10
+    const payment=Number(BigInt(net)*s/(s+b))
+    need(payment>=10 && net-payment>=10)
+    const plan=splitOrder(source,seller,payment,rate)
+    need(plan.outputs.length===2 && plan.outputs[0].address===address &&
+      plan.outputs[0].value===net-payment && verifyShare(plan,share))
+    return {...base,plan,seller,prior,parts,quote:quote(plan),earliest:parent.result.refundPlan.locktime+1}
+  }
   checkAmount(amount,prior,range)
   const plan=cumulative(source,seller,amount,rate)
   return {...base,plan,seller,prior,range,quote:quote(plan),earliest:parent.result.refundPlan.locktime+1}
@@ -69,18 +87,21 @@ export async function verifyOrder(d,journal,noteRate) {
     need(d.expectedHeight<=tip+1 && (d.candidate===undefined || d.candidate===tip+1),'HEIGHT')
     d.candidate=tip+1
   } else {
-    const {parent,sealed,amount}=journal.order(source)
+    const {parent,sealed,amount,negotiated}=journal.order(source)
+    need(!negotiated,'ALREADY_SIGNED')
     need(sealed && amount===d.prior)
     need(confirmations>=6,'UNCONFIRMED')
     const window=refundWindow(parent.result.refundPlan,tip,parent.details.pause)
     // A late inclusion shortens the delivery window. Never move the signed refund.
     const height=tip-confirmations+1
     const deadline=Math.min(height+31,window.earliest-6)
-    if (window.paused || tip>=deadline)
+    if (d.op==='negotiated' && tip>=deadline)
+      pauseOrder(window.earliest,'已到领款截止时间，停止签署协商分账')
+    if (d.op!=='negotiated' && (window.paused || tip>=deadline))
       pauseOrder(window.earliest,'已低于暂停线或到达领款截止时间')
     // The same check runs at preview and approval. A short window can still
     // admit one first offer, never an increase after automatic checkout starts.
-    if (amount>0 && tip>=deadline-3)
+    if (d.op!=='negotiated' && amount>0 && tip>=deadline-3)
       pauseOrder(window.earliest,'已到提前结账高度 '+(deadline-3)+'，停止追加付款单')
     need(d.height===undefined || d.height===height,'HEIGHT')
     d.remaining=window.remaining

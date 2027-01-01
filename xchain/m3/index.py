@@ -6,7 +6,7 @@ import sqlite3
 
 from ..m2 import sdk
 from . import credit
-from .chain import read_block, scan, settlement
+from .chain import read_block, refund_height, scan, settlement
 from .envelope import AuthorMismatch, parse_script
 
 
@@ -70,14 +70,14 @@ class Index:
                     for statement in _SCHEMA.strip().rstrip(";").split(";"):
                         self._db.execute(statement)
                     self._db.execute("INSERT INTO metadata VALUES (?,?,?)", identity)
-                    self._db.execute("PRAGMA user_version=1")
+                    self._db.execute("PRAGMA user_version=2")
                 verified = self._db.execute("SELECT schema_version,network,genesis FROM metadata").fetchall()
                 if len(verified) != 1 or tuple(verified[0]) != identity:
                     raise ValueError("索引版本或网络不匹配")
-                # Keep the v2 record format. A projection without lock history
-                # cannot answer settlement queries, even after a partial rescan.
-                if self._db.execute("PRAGMA user_version").fetchone()[0] != 1:
-                    raise ValueError("索引缺共签历史，请保留原库，在新路径从完整节点重建")
+                # The record format stays v2. Pre-mutual-review projections
+                # lack refund timing and previously rejected valid statements.
+                if self._db.execute("PRAGMA user_version").fetchone()[0] != 2:
+                    raise ValueError("索引缺共签历史或互评记录，请保留原库，在新路径从完整节点重建")
         except BaseException:
             self.close()
             raise
@@ -161,18 +161,20 @@ class Index:
 
     def _apply(self, state, record):
         # A replayed prefix must have the same visibility as at first inclusion.
+        def joint_spend(txid):
+            row = self._db.execute("SELECT body FROM joint_spends WHERE txid=?", (txid,)).fetchone()
+            return json.loads(row[0]) if row else None
+
         def lookup(txid, vout):
             output = self.lookup(txid, vout)
             if output and output["position"] <= record["position"]:
                 if len(sdk.members(output['payer'])) == 2:
-                    row = self._db.execute("SELECT body FROM joint_spends WHERE txid=?", (txid,)).fetchone()
-                    if row:
-                        output['settlement'] = json.loads(row[0])
+                    output['settlement'] = joint_spend(txid)
                 return output
             return None
 
         return state.apply(record["txid"], record["author"], record["type"],
-                           record["ref"], record["content"], lookup)
+                           record["ref"], record["content"], lookup, joint_spend)
 
     def _restore(self):
         state = credit.State()
@@ -224,13 +226,19 @@ class Index:
                 if lock:
                     fact = dict(settlement(lock, inputs, outs), txid=txid,
                                 height=height, pos=pos, blockhash=block_id)
+                    if fact['kind'] == 'refund':
+                        earliest = refund_height(raw)
+                        if earliest and lock['height'] < earliest <= height:
+                            fact['refund_height'] = earliest
                     self._db.execute("INSERT INTO joint_spends VALUES(?,?,?,?,?,?)",
                                      (lock['txid'], vout, txid, height, pos, _canonical(fact)))
                     # Keep every output in settlement(). Only the seller's
                     # payment may fund credit, never change, split or refund.
                     payments = []
                     if fact['kind'] in ('full', 'partial'):
-                        payments.append((0, lock['address'], fact['seller'], fact['seller_amount']))
+                        seller_vout = next(i for i, o in enumerate(fact['outputs'])
+                                           if o['address'] == fact['seller'])
+                        payments.append((seller_vout, lock['address'], fact['seller'], fact['seller_amount']))
             self._db.executemany("INSERT INTO payments VALUES(?,?,?,?,?,?,?)",
                                  ((txid, *out, height, pos) for out in payments))
             if candidate:
