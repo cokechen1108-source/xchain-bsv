@@ -1,0 +1,1982 @@
+{
+  "scope": "私链未验收，禁止合并。出块判断需独立专家审查。Mac 快测网，模拟旧块时间，真实节点冷启动。Linux 与实际停机没有数据。",
+  "branch": "dev/minimal-pq-bsv",
+  "baseline": "d9dd8b98a63bf05a58c83e230a3b7e4f5cdfdd27",
+  "build": {
+    "control": {
+      "baseline": "c155d4bfed7951c7aecbff7a992635a58e754d3143f15be7f4ea38cf01d629f0",
+      "configuration": "5532f612c05b902046a9546ec46a4e66465ed02f1b79370073386f9e02a72bb3",
+      "inputs": {
+        "13:libserver.a": "b0af6fe8ea4c4c023d54c675f6e7b06a8acbd4eb9f79de5cb9e004500b627885",
+        "14:librpcclient.a": "06d7001049cbc1d92668869e915b16607b246e27a367fcb6bb7e31e88d32bd3f",
+        "15:libevent_core.dylib": "dc117182dd32d864b665844597022889dbb2ee3d5765ee06af6000abc678dcc1",
+        "16:libevent_extra.dylib": "7c27fe301b8ef6742aee086826e6b92f28e55e018a7444c793af923e91da2a88",
+        "17:libbitcoinconsensus.a": "44d9e37c217cfc103688da6f6e86b67772a6185160bde9b5880ac2cbc9e102ed",
+        "18:libcommon.a": "4ad104f53f07e640954c4c437580ac54ad515df5fd0705a829fedce5475f26ee",
+        "19:libsecp256k1.a": "eabc71ded6ccd91f01985f6ef2ecc7d2b0528436e05b45b9ade3fcc2e9679324",
+        "20:libcrypto.dylib": "0cb9990216b529ccf9c94ed7432bfe9402e3d6775cb817369a0b3fa049e546ef",
+        "21:libleveldb.a": "c3e5ee2ad4f43f8953c11b084770d45611b0fb5fd3ece4f914b5533f216ba437",
+        "22:libcrc32c.a": "78453894cd1a931dd35e53955886e2e175c59bee104fbdcfd82680c531189062",
+        "23:libevent_pthreads.dylib": "a7e6c737a4a4558e50fbe3c55281c72c0af4f53848a50d60bf7504bc6e0f93f0",
+        "24:libutil.a": "750ceb3f63735ce0b1e20befa83a9b817117e18e3c038f4638c5eafddac07c6c",
+        "25:libunivalue.a": "442b8126be7fffabcb74f3eccb9dd5047086ecdbda68b62a45d67cf821afda98",
+        "26:libcrypto.a": "2c417315b2c13bed0d36f1954d0a34a0ad2cdca03186a10e20b0d31cadc27423",
+        "27:libcrypto.dylib": "0cb9990216b529ccf9c94ed7432bfe9402e3d6775cb817369a0b3fa049e546ef",
+        "28:libboost_chrono.dylib": "84869259a4ebbec4fff54df7ea4344b4344180c6fcf955f2ab63876d5e6cf080",
+        "29:libboost_filesystem.dylib": "fc3f9749bd96aaf0cf02fe5f00abc734c87eff302846346070cdd1785e797803",
+        "30:libboost_program_options.dylib": "6568e61aa3e3e560edf50cf5851a60a1073ca7c50fbc1b7482d6b96337ef82b8",
+        "31:libboost_thread.dylib": "de70d7e0605dd8675964a21b5b90603091bbcd4592f2b7d00811a1a3fda2b5fe"
+      },
+      "source": "7b4df2b4446a774acdf76992fcd0f6b4904c6b6d941137e527b0ec256f366ec0",
+      "compiler": "Apple clang version 21.0.0 (clang-2100.1.1.101)",
+      "cmdsha": "0765d507465418a4212713d03772ee3602ce15a0010d76fb27a39ac8a29e41e9",
+      "daemon": "c155d4bfed7951c7aecbff7a992635a58e754d3143f15be7f4ea38cf01d629f0",
+      "obj": "ff9ffff18a921f619b35c2477084635b9ed0e59385999bed3de6bcf75c106c0d",
+      "oldObjectIdentical": true
+    },
+    "fixed": {
+      "baseline": "c155d4bfed7951c7aecbff7a992635a58e754d3143f15be7f4ea38cf01d629f0",
+      "configuration": "5532f612c05b902046a9546ec46a4e66465ed02f1b79370073386f9e02a72bb3",
+      "inputs": {
+        "13:libserver.a": "b0af6fe8ea4c4c023d54c675f6e7b06a8acbd4eb9f79de5cb9e004500b627885",
+        "14:librpcclient.a": "06d7001049cbc1d92668869e915b16607b246e27a367fcb6bb7e31e88d32bd3f",
+        "15:libevent_core.dylib": "dc117182dd32d864b665844597022889dbb2ee3d5765ee06af6000abc678dcc1",
+        "16:libevent_extra.dylib": "7c27fe301b8ef6742aee086826e6b92f28e55e018a7444c793af923e91da2a88",
+        "17:libbitcoinconsensus.a": "44d9e37c217cfc103688da6f6e86b67772a6185160bde9b5880ac2cbc9e102ed",
+        "18:libcommon.a": "4ad104f53f07e640954c4c437580ac54ad515df5fd0705a829fedce5475f26ee",
+        "19:libsecp256k1.a": "eabc71ded6ccd91f01985f6ef2ecc7d2b0528436e05b45b9ade3fcc2e9679324",
+        "20:libcrypto.dylib": "0cb9990216b529ccf9c94ed7432bfe9402e3d6775cb817369a0b3fa049e546ef",
+        "21:libleveldb.a": "c3e5ee2ad4f43f8953c11b084770d45611b0fb5fd3ece4f914b5533f216ba437",
+        "22:libcrc32c.a": "78453894cd1a931dd35e53955886e2e175c59bee104fbdcfd82680c531189062",
+        "23:libevent_pthreads.dylib": "a7e6c737a4a4558e50fbe3c55281c72c0af4f53848a50d60bf7504bc6e0f93f0",
+        "24:libutil.a": "750ceb3f63735ce0b1e20befa83a9b817117e18e3c038f4638c5eafddac07c6c",
+        "25:libunivalue.a": "442b8126be7fffabcb74f3eccb9dd5047086ecdbda68b62a45d67cf821afda98",
+        "26:libcrypto.a": "2c417315b2c13bed0d36f1954d0a34a0ad2cdca03186a10e20b0d31cadc27423",
+        "27:libcrypto.dylib": "0cb9990216b529ccf9c94ed7432bfe9402e3d6775cb817369a0b3fa049e546ef",
+        "28:libboost_chrono.dylib": "84869259a4ebbec4fff54df7ea4344b4344180c6fcf955f2ab63876d5e6cf080",
+        "29:libboost_filesystem.dylib": "fc3f9749bd96aaf0cf02fe5f00abc734c87eff302846346070cdd1785e797803",
+        "30:libboost_program_options.dylib": "6568e61aa3e3e560edf50cf5851a60a1073ca7c50fbc1b7482d6b96337ef82b8",
+        "31:libboost_thread.dylib": "de70d7e0605dd8675964a21b5b90603091bbcd4592f2b7d00811a1a3fda2b5fe"
+      },
+      "source": "3283b6925beaf496e523e0d8d790b960d3e8906548edbe32f16c851370adb9ff",
+      "compiler": "Apple clang version 21.0.0 (clang-2100.1.1.101)",
+      "cmdsha": "0765d507465418a4212713d03772ee3602ce15a0010d76fb27a39ac8a29e41e9",
+      "daemon": "13843938d54a43cac17ea401fe9f7484aa88941a8f834d99bcdc759c7015b30a",
+      "obj": "6b3e88906ce2a8e31d3991004419da112c4461c41a2c0ec19ae5e870f4fcd3a3",
+      "oldObjectIdentical": false
+    }
+  },
+  "modifiedOrNew": {
+    "src/bitcoind.cpp": "3283b6925beaf496e523e0d8d790b960d3e8906548edbe32f16c851370adb9ff",
+    "xchain/review1/ops/start.py": "e80a7ff18919cbcc293a91a20f179bb0075891359e39bb2a2684d24b7ce5adc4",
+    "xchain/recovery/fixture.py": "a6ec56e4bf2cb9e7e4ceb7e2d9edd557c4ed440d8ad0e7c8fa387e836289fb46",
+    "xchain/recovery/test_options.py": "cb165ee4614b5601429fce702dc5ca6aada9bf6ada152bc6dec3d3e96f20cb18",
+    "xchain/recovery/test_start.py": "3a1ace8e7d19cad1d99230f596fbc5975c6d7a1164a6d6176932543ecb3d92cb",
+    "xchain/recovery/cold_restart.py": "2739ef1229f8fff1e1004fa091a4c6a71e88316cd5a3d75c457c285cc88812fb"
+  },
+  "unchanged": {
+    "src/init.cpp": "10e913b078123433663e2542f18f38a2450376a01fe8f72d1216325d3d4e23b1",
+    "src/validation.cpp": "eb27e3e7ee2fbaf74e56a0ee70c20f4a211cc43391fd56e53311a76651ef234b",
+    "src/validation.h": "3f6b202722d88205d9e9c669a31b7a2b22f175856053eb43d000a1d3688f8899",
+    "src/rpc/mining.cpp": "24d342a93ef1cc3e7d6a8a80596baa35acf4114aa585f14ce3b1af1abe1a8d5c",
+    "src/chainparams.cpp": "ca213ffa0ec63cd6f4e87126b3705dfb8c8cb57322a3483e2471547365084698",
+    "src/net/net_processing.cpp": "745cd2443ac300725d38ec2ae52305a468f9688d468f443bbafea84a74c13554"
+  },
+  "preservedBatch": {
+    "files": 55,
+    "sortedJSON_SHA256": "1e3d2f89095bdc82040b2f0e1d1f4bec9490fd7a85ca03418881e3c25f9d33dc"
+  },
+  "independentCheck": {
+    "base": "d9dd8b98a63bf05a58c83e230a3b7e4f5cdfdd27",
+    "loadedFiles": 31,
+    "changedDependenciesExcluded": [
+      "xchain/m2/mining/standard.py",
+      "xchain/m2/mining/stratum.py",
+      "xchain/m2/sdk/__init__.py",
+      "xchain/m2/sdk/sdk.py",
+      "xchain/m3/chain.py",
+      "xchain/review5/blocks.py"
+    ],
+    "cases": [
+      "cleanops",
+      "clean25"
+    ],
+    "manifestSHA256": "be4f93ab1e066329a10cd2a6dc6e47760e0911d1e45e9031829bb6a865b745de"
+  },
+  "unitSuites": {
+    "ops-1": {
+      "tests": [
+        "test_bad_values_and_duplicates_are_rejected_before_start",
+        "test_manual_override_only_and_no_persistence",
+        "test_no_first_block_exception",
+        "test_no_override_on_join_or_inspection",
+        "test_only_a_can_override_b_stays_connected",
+        "test_preflight_still_requires_clock_device_and_identity",
+        "test_recovery_issues_normal_verified_receipt"
+      ],
+      "passed": 7,
+      "logSHA256": "6e9ce7d9de7cb9a9bcb248d3cf4caf695e0c5da6ec1955d76fcf9e76ff5c3e26",
+      "result": [
+        "Ran 7 tests in 0.115s",
+        "",
+        "OK"
+      ]
+    },
+    "regression-1": {
+      "tests": [
+        "test_actual_nonpool_account_denied_on_private_synthetic_cookie",
+        "test_no_broad_files_foreign_owner_or_links",
+        "test_nondedicated_current_account_denied_before_cookie",
+        "test_bad_clock_blocks_node_and_pool_before_any_rpc",
+        "test_export_waits_for_both_files",
+        "test_only_clock_verified_peer_is_passed_to_node",
+        "test_pool_requires_same_node_and_private_file",
+        "test_pool_window_and_clock_expiry_during_prompt",
+        "test_reopened_empty_node_stops_and_live_height_one_runs",
+        "test_cli_preflight_for_empty_directory",
+        "test_existing_chain_sync_without_pool",
+        "test_mismatched_or_unverified_proof_in_both_modes",
+        "test_sync_cannot_waive_future_time_or_pool_deadline",
+        "test_clock_expired",
+        "test_clock_skew",
+        "test_device_swapped",
+        "test_device_table",
+        "test_expiry_after_build_before_notify",
+        "test_first_window_closed",
+        "test_live_pool_stops_on_device_change",
+        "test_missing_peer_blocks_only_mining",
+        "test_no_receipt",
+        "test_normal",
+        "test_pool_pauses_and_rechecks_after_refresh",
+        "test_previous_receipt",
+        "test_read_only_audit",
+        "test_refresh_being_written_or_started_mid_check",
+        "test_refresh_gap_then_valid_measurement",
+        "test_same_pid_reused",
+        "test_supervisor_changed",
+        "test_swapped_after_build_before_notify",
+        "test_unsupervised_daemon",
+        "test_clock_tamper_is_fatal_even_if_expired_and_no_neighbor",
+        "test_device_mismatch_before_spawn",
+        "test_empty_only",
+        "test_join_then_normal_restart",
+        "test_missing_neighbor_cannot_hide_registration_change",
+        "test_monitor_device_swap",
+        "test_monitor_keeps_node_alive_until_operator_stop",
+        "test_no_first_block_and_interrupt",
+        "test_start_missing_peer_is_still_blocked",
+        "test_sync_continues_without_ready_during_check_failure",
+        "test_wrong_genesis"
+      ],
+      "passed": 43,
+      "logSHA256": "9c96c53096516353bba28c987fd812b3b4d8cff86c1dbad9f569f804eafe5e77",
+      "result": [
+        "Ran 43 tests in 8.577s",
+        "",
+        "OK"
+      ]
+    },
+    "options1": {
+      "tests": [
+        "test_duplicate",
+        "test_invalid",
+        "test_other_flags_stay_blocked",
+        "test_valid_and_warning"
+      ],
+      "passed": 4,
+      "logSHA256": "7d821b9941c7852b80a51eb3bc20e78c7ef2691f8ac1792f8ab8133ed8c8a1c9",
+      "result": [
+        "Ran 4 tests in 17.052s",
+        "",
+        "OK"
+      ]
+    },
+    "start11": {
+      "tests": [
+        "test_clock_expired",
+        "test_clock_skew",
+        "test_device_swapped",
+        "test_device_table",
+        "test_expiry_after_build_before_notify",
+        "test_first_window_closed",
+        "test_live_pool_stops_on_device_change",
+        "test_missing_peer_blocks_only_mining",
+        "test_no_receipt",
+        "test_normal",
+        "test_pool_pauses_and_rechecks_after_refresh",
+        "test_previous_receipt",
+        "test_read_only_audit",
+        "test_refresh_being_written_or_started_mid_check",
+        "test_refresh_gap_then_valid_measurement",
+        "test_same_pid_reused",
+        "test_supervisor_changed",
+        "test_swapped_after_build_before_notify",
+        "test_unsupervised_daemon",
+        "test_clock_tamper_is_fatal_even_if_expired_and_no_neighbor",
+        "test_device_mismatch_before_spawn",
+        "test_empty_only",
+        "test_join_then_normal_restart",
+        "test_missing_neighbor_cannot_hide_registration_change",
+        "test_monitor_device_swap",
+        "test_monitor_keeps_node_alive_until_operator_stop",
+        "test_no_first_block_and_interrupt",
+        "test_start_missing_peer_is_still_blocked",
+        "test_sync_continues_without_ready_during_check_failure",
+        "test_wrong_genesis"
+      ],
+      "passed": 30,
+      "logSHA256": "1b82dfe0286c664c0e8d846f82be7482e632110ba5251fc9cfe309bb36dadcd3",
+      "result": [
+        "Ran 30 tests in 0.390s",
+        "",
+        "OK"
+      ]
+    },
+    "cleanops": {
+      "tests": [
+        "test_bad_values_and_duplicates_are_rejected_before_start",
+        "test_manual_override_only_and_no_persistence",
+        "test_no_first_block_exception",
+        "test_no_override_on_join_or_inspection",
+        "test_only_a_can_override_b_stays_connected",
+        "test_preflight_still_requires_clock_device_and_identity",
+        "test_recovery_issues_normal_verified_receipt"
+      ],
+      "passed": 7,
+      "logSHA256": "6a8b3e1822a52eee2e73b4a508c029b87c38febe47475ee80039ba4fa2377101",
+      "result": [
+        "Ran 7 tests in 0.070s",
+        "",
+        "OK"
+      ]
+    }
+  },
+  "overlap": "start11 的 30 项属于 regression-1 的 43 项。cleanops 重跑 ops-1。均不重复计数。",
+  "runs": {
+    "options1": {
+      "exitCode": 0,
+      "logSHA256": "d2e055cf554fd7d378a00c28499863a233785856cc1b64fc2c04a3d08d284cce",
+      "stderrSHA256": "7d821b9941c7852b80a51eb3bc20e78c7ef2691f8ac1792f8ab8133ed8c8a1c9",
+      "records": [
+        {
+          "binary": "13843938d54a43cac17ea401fe9f7484aa88941a8f834d99bcdc759c7015b30a",
+          "case": "environment",
+          "genesis": "071a2aca7be97cc7ac37533d3640a72d4acd9362d34a45cf5ce9a362d04b0908",
+          "network": "xchain-pq-fast-v4",
+          "run": "options-0tdxpnv6"
+        },
+        {
+          "case": "invalid",
+          "count": 17
+        },
+        {
+          "age": null,
+          "case": "shutdown",
+          "ibdExit": [],
+          "node": "0",
+          "stage": "valid",
+          "stopped": true,
+          "warnings": []
+        },
+        {
+          "age": 86400,
+          "case": "shutdown",
+          "ibdExit": [],
+          "node": "1",
+          "stage": "valid",
+          "stopped": true,
+          "warnings": []
+        },
+        {
+          "age": "00086400",
+          "case": "shutdown",
+          "ibdExit": [],
+          "node": "2",
+          "stage": "valid",
+          "stopped": true,
+          "warnings": []
+        },
+        {
+          "age": 1,
+          "case": "shutdown",
+          "ibdExit": [],
+          "node": "3",
+          "stage": "valid",
+          "stopped": true,
+          "warnings": [
+            "2027-01-01 05:22:11 [main] WARNING: -maxtipage=1 seconds, tip age limit tightened. Emergency restart after a network-wide shutdown only. Remove -maxtipage and restart after the first new block."
+          ]
+        },
+        {
+          "age": 172800,
+          "case": "shutdown",
+          "ibdExit": [],
+          "node": "4",
+          "stage": "valid",
+          "stopped": true,
+          "warnings": [
+            "2027-01-01 05:22:14 [main] WARNING: -maxtipage=172800 seconds, tip age limit relaxed. Emergency restart after a network-wide shutdown only. Remove -maxtipage and restart after the first new block."
+          ]
+        },
+        {
+          "age": 9223372036854775807,
+          "case": "shutdown",
+          "ibdExit": [
+            "2027-01-01 05:22:17 [worker3-N-HTTPServer] Leaving InitialBlockDownload (latching to false)"
+          ],
+          "node": "5",
+          "stage": "valid",
+          "stopped": true,
+          "warnings": [
+            "2027-01-01 05:22:16 [main] WARNING: -maxtipage=9223372036854775807 seconds, tip age limit relaxed. Emergency restart after a network-wide shutdown only. Remove -maxtipage and restart after the first new block."
+          ]
+        }
+      ]
+    },
+    "start11": {
+      "exitCode": 0,
+      "logSHA256": "5165b31e913ee225539bb13a8f38038da5946dad580eb37d0bd009401a830cca",
+      "stderrSHA256": "1b82dfe0286c664c0e8d846f82be7482e632110ba5251fc9cfe309bb36dadcd3",
+      "records": [
+        {
+          "case": "offline-field",
+          "tests": 30,
+          "socket": false,
+          "submissionsDuringFailedChecks": 0,
+          "checks": [
+            "test_clock_expired",
+            "test_clock_skew",
+            "test_device_swapped",
+            "test_device_table",
+            "test_expiry_after_build_before_notify",
+            "test_first_window_closed",
+            "test_live_pool_stops_on_device_change",
+            "test_missing_peer_blocks_only_mining",
+            "test_no_receipt",
+            "test_normal",
+            "test_pool_pauses_and_rechecks_after_refresh",
+            "test_previous_receipt",
+            "test_read_only_audit",
+            "test_refresh_being_written_or_started_mid_check",
+            "test_refresh_gap_then_valid_measurement",
+            "test_same_pid_reused",
+            "test_supervisor_changed",
+            "test_swapped_after_build_before_notify",
+            "test_unsupervised_daemon",
+            "test_clock_tamper_is_fatal_even_if_expired_and_no_neighbor",
+            "test_device_mismatch_before_spawn",
+            "test_empty_only",
+            "test_join_then_normal_restart",
+            "test_missing_neighbor_cannot_hide_registration_change",
+            "test_monitor_device_swap",
+            "test_monitor_keeps_node_alive_until_operator_stop",
+            "test_no_first_block_and_interrupt",
+            "test_start_missing_peer_is_still_blocked",
+            "test_sync_continues_without_ready_during_check_failure",
+            "test_wrong_genesis"
+          ]
+        },
+        {
+          "binary": "13843938d54a43cac17ea401fe9f7484aa88941a8f834d99bcdc759c7015b30a",
+          "blocks": 6,
+          "case": "fast-join",
+          "chain": "xchain-pq-fast-v4",
+          "connected": 1,
+          "headers": 6,
+          "joinSeconds": 0.409,
+          "joiningDirectoryEmpty": true,
+          "originalPeers": 0,
+          "sameFirstBlock": true,
+          "sameGenesis": true,
+          "sameTip": "092a384bdf5e67b5828cdae14c90e0da596f4a8cd877f8d621066353096a132c",
+          "sourceBeforeJoin": 6,
+          "verifiedChildren": 2
+        },
+        {
+          "blocks": 6,
+          "case": "fast-restart",
+          "sameDirectory": true,
+          "templateBuildsOnSyncedTip": true,
+          "templateHeight": 7
+        },
+        {
+          "blockedTemplates": 2,
+          "case": "fast-mining-pause",
+          "confirmedRewardReads": 2,
+          "gate": "simulated",
+          "heights": [
+            6,
+            7
+          ],
+          "sameTip": true,
+          "transport": "loopback"
+        },
+        {
+          "case": "shutdown",
+          "cleanExit": true,
+          "nodes": 2,
+          "processes": 3
+        }
+      ]
+    },
+    "iso11": {
+      "exitCode": 0,
+      "logSHA256": "bffcdb9ae6564190ce16bf7d7bccadd862323fb27090dc5e897042e32bf3282f",
+      "stderrSHA256": "e788093cfa0631215d3b8c5adf2f968a37bf2e4154a318cc0b7e3f77bce34e7e",
+      "records": [
+        {
+          "case": "missing-chain",
+          "option": "-pqfast=1",
+          "rejected": true
+        },
+        {
+          "case": "missing-chain",
+          "option": "-pqlan=127.0.0.1/24",
+          "rejected": true
+        },
+        {
+          "case": "chronicle-override",
+          "reason": "Unsupported -xchainpq argument",
+          "rejected": true,
+          "untouched": true
+        },
+        {
+          "case": "no-seal",
+          "reason": "requires a mined",
+          "rejected": true,
+          "untouched": true
+        },
+        {
+          "case": "missing-expected",
+          "reason": "预期创世指纹",
+          "rejected": true,
+          "untouched": true
+        },
+        {
+          "case": "bad-expected",
+          "reason": "预期创世指纹",
+          "rejected": true,
+          "untouched": true
+        },
+        {
+          "case": "bad-seal",
+          "reason": "Invalid PQ genesis",
+          "rejected": true,
+          "untouched": true
+        },
+        {
+          "case": "no-closed-logging",
+          "reason": "requires -pqfast=1",
+          "rejected": true,
+          "untouched": true
+        },
+        {
+          "case": "bench-closed",
+          "reason": "requires loopback",
+          "rejected": true,
+          "untouched": true
+        },
+        {
+          "case": "bench-lan",
+          "reason": "requires loopback",
+          "rejected": true,
+          "untouched": true
+        },
+        {
+          "case": "no-seal-override",
+          "reason": "Regression genesis",
+          "rejected": true,
+          "untouched": true
+        },
+        {
+          "case": "subnet-first",
+          "reason": "网段首地址",
+          "rejected": true,
+          "untouched": true
+        },
+        {
+          "case": "subnet-last",
+          "reason": "广播地址",
+          "rejected": true,
+          "untouched": true
+        },
+        {
+          "case": "narrow-first",
+          "reason": "网段首地址",
+          "rejected": true,
+          "untouched": true
+        },
+        {
+          "case": "narrow-last",
+          "reason": "广播地址",
+          "rejected": true,
+          "untouched": true
+        },
+        {
+          "case": "peer-reserved",
+          "reason": "广播地址",
+          "rejected": true,
+          "untouched": true
+        },
+        {
+          "case": "missing-dir",
+          "reason": "dedicated absolute",
+          "rejected": true,
+          "untouched": true
+        },
+        {
+          "case": "occupied-dir",
+          "reason": "non-PQ data",
+          "rejected": true,
+          "untouched": true
+        },
+        {
+          "case": "linked-dir",
+          "reason": "dedicated absolute",
+          "rejected": true,
+          "untouched": true
+        },
+        {
+          "case": "network-mix",
+          "reason": "Unsupported",
+          "rejected": true,
+          "untouched": true
+        },
+        {
+          "case": "magic-override",
+          "reason": "Unsupported",
+          "rejected": true,
+          "untouched": true
+        },
+        {
+          "case": "rpc-override",
+          "reason": "Unsupported",
+          "rejected": true,
+          "untouched": true
+        },
+        {
+          "case": "port-collision",
+          "reason": "distinct unprivileged",
+          "rejected": true,
+          "untouched": true
+        },
+        {
+          "case": "peer-without-opt-in",
+          "reason": "PQ peer outside permitted subnet",
+          "rejected": true,
+          "untouched": true
+        },
+        {
+          "case": "no-malformed-prefix",
+          "reason": "Use -pqlan",
+          "rejected": true,
+          "untouched": true
+        },
+        {
+          "case": "no-wildcard",
+          "reason": "Use -pqlan",
+          "rejected": true,
+          "untouched": true
+        },
+        {
+          "case": "no-global",
+          "reason": "Use -pqlan",
+          "rejected": true,
+          "untouched": true
+        },
+        {
+          "case": "no-wide-cidr",
+          "reason": "Use -pqlan",
+          "rejected": true,
+          "untouched": true
+        },
+        {
+          "case": "no-fast-lan",
+          "reason": "Use -pqlan",
+          "rejected": true,
+          "untouched": true
+        },
+        {
+          "case": "outside-cidr",
+          "reason": "PQ peer outside permitted subnet",
+          "rejected": true,
+          "untouched": true
+        },
+        {
+          "case": "other-loopback",
+          "reason": "PQ peer outside permitted subnet",
+          "rejected": true,
+          "untouched": true
+        },
+        {
+          "bits": "0x201fffff",
+          "bytes": 80,
+          "case": "default-isolation",
+          "chain": "xchain-pq-fast-v4",
+          "genesis": "071a2aca7be97cc7ac37533d3640a72d4acd9362d34a45cf5ce9a362d04b0908",
+          "p2p": false,
+          "peers": 0
+        },
+        {
+          "case": "restricted-rpc",
+          "code": -32601,
+          "method": "addnode"
+        },
+        {
+          "case": "restricted-rpc",
+          "code": -32601,
+          "method": "setnetworkactive"
+        },
+        {
+          "case": "restricted-rpc",
+          "code": -32601,
+          "method": "verifyscript"
+        },
+        {
+          "case": "restricted-rpc",
+          "code": -32601,
+          "method": "signrawtransaction"
+        },
+        {
+          "case": "restricted-rpc",
+          "code": -32601,
+          "method": "createrawtransaction"
+        },
+        {
+          "case": "restricted-rpc",
+          "code": -32601,
+          "method": "validateaddress"
+        },
+        {
+          "case": "local-restart",
+          "disk_magic": "03906aac",
+          "net_magic": "87b28d6c",
+          "peer": "127.0.0.1"
+        },
+        {
+          "case": "isolation-complete",
+          "passed": true
+        }
+      ],
+      "warnings": [
+        "Warning: Reducing -maxoutboundconnections from 8 to 0, because of system limitations"
+      ]
+    },
+    "cold25a": {
+      "exitCode": 1,
+      "logSHA256": "4b983e1541fb74a1ae8ce46115d7dc0d4ae0bd4a9324199ce4a64b34b39d95bf",
+      "stderrSHA256": "090dc591cd9c26d5250d6e06a38b4933e58e2367ecfa6a46651162713937ccad",
+      "records": [
+        {
+          "binary": "13843938d54a43cac17ea401fe9f7484aa88941a8f834d99bcdc759c7015b30a",
+          "case": "environment",
+          "genesis": "071a2aca7be97cc7ac37533d3640a72d4acd9362d34a45cf5ce9a362d04b0908",
+          "network": "xchain-pq-fast-v4",
+          "run": "cold-25h-s9wa2cet"
+        }
+      ],
+      "failure": "TimeoutError: seed sync B",
+      "note": "首次准备历史时仅向 A 装入旧块，空白 B 等待 45 秒未追上。未进入冷启测试。后续先分别验证 1 至 7 块，8 至 10 块只提交 A。",
+      "nodeLogs": {
+        "A": {
+          "logSHA256": "cdaae3678ebefd331610f4749ceb4906cc83d956c9cf95d4a9cc6b4b76d19dc7",
+          "tipLines": [
+            "2027-01-01 05:25:24 [worker2-N-HTTPServer] UpdateTip: new best=0fce7e52762b2588159249cf829d793a484344e70d3251295e7b1b94e51cb149 height=7 version=0x20000000 log2_work=6 tx=8 date='2026-12-31 04:25:24' progress=1.000000 cache=0.0MiB(7txo)"
+          ],
+          "lastLine": "2027-01-01 05:26:09 [shutoff] Shutdown: done"
+        },
+        "B": {
+          "logSHA256": "8d23ac616ab4b40b193a403cf059a67e2efd28af7cebb0c1b2da82ab00a203f7",
+          "tipLines": [],
+          "lastLine": "2027-01-01 05:26:09 [shutoff] Shutdown: done"
+        }
+      }
+    },
+    "cold23b": {
+      "exitCode": 0,
+      "logSHA256": "3224bf7d4a8c7cb9de77afde69886a439b9697334440b7207f483cbd21796272",
+      "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "records": [
+        {
+          "binary": "13843938d54a43cac17ea401fe9f7484aa88941a8f834d99bcdc759c7015b30a",
+          "case": "environment",
+          "genesis": "071a2aca7be97cc7ac37533d3640a72d4acd9362d34a45cf5ce9a362d04b0908",
+          "network": "xchain-pq-fast-v4",
+          "run": "cold-23h-4e4vxrdv"
+        },
+        {
+          "activeTipsEach": 1,
+          "ageSeconds": 82800,
+          "case": "agreement",
+          "chainwork": "0000000000000000000000000000000000000000000000000000000000000040",
+          "height": 7,
+          "peersEach": 0,
+          "stage": "seed",
+          "stamp": 1798698434,
+          "time": 1798781234,
+          "tip": "028a91a351d69643ad3ec180e5018e1cc9e336d05923d7973f232555ff902072"
+        },
+        {
+          "age": null,
+          "case": "shutdown",
+          "ibdExit": [
+            "2027-01-01 05:27:14 [worker1-N-HTTPServer] Leaving InitialBlockDownload (latching to false)"
+          ],
+          "node": "B",
+          "stage": "seed",
+          "stopped": true,
+          "warnings": []
+        },
+        {
+          "age": null,
+          "case": "shutdown",
+          "ibdExit": [
+            "2027-01-01 05:27:14 [worker2-N-HTTPServer] Leaving InitialBlockDownload (latching to false)"
+          ],
+          "node": "A",
+          "stage": "seed",
+          "stopped": true,
+          "warnings": []
+        },
+        {
+          "activeTipsEach": 1,
+          "ageSeconds": 82805,
+          "case": "agreement",
+          "chainwork": "0000000000000000000000000000000000000000000000000000000000000040",
+          "height": 7,
+          "peersEach": 1,
+          "stage": "default",
+          "stamp": 1798698434,
+          "time": 1798781239,
+          "tip": "028a91a351d69643ad3ec180e5018e1cc9e336d05923d7973f232555ff902072"
+        },
+        {
+          "case": "template",
+          "error": null,
+          "nextHeight": 8,
+          "node": "A",
+          "stage": "default",
+          "time": 1798781239
+        },
+        {
+          "case": "template",
+          "error": null,
+          "nextHeight": 8,
+          "node": "B",
+          "stage": "default",
+          "time": 1798781239
+        },
+        {
+          "activeTipsEach": 1,
+          "ageSeconds": 0,
+          "case": "agreement",
+          "chainwork": "0000000000000000000000000000000000000000000000000000000000000048",
+          "height": 8,
+          "peersEach": 1,
+          "stage": "ordinary",
+          "stamp": 1798781239,
+          "time": 1798781239,
+          "tip": "176e3a38151050275436ff66b4b93031c8edaf941c9a8f2ac17bf722b89189c8"
+        },
+        {
+          "case": "accepted",
+          "height": 8,
+          "parent": "028a91a351d69643ad3ec180e5018e1cc9e336d05923d7973f232555ff902072",
+          "proposal": true,
+          "stage": "ordinary",
+          "submissions": 1,
+          "templateTime": 1798781239,
+          "tip": "176e3a38151050275436ff66b4b93031c8edaf941c9a8f2ac17bf722b89189c8",
+          "workToAgreementSeconds": 0.009
+        },
+        {
+          "age": null,
+          "case": "shutdown",
+          "ibdExit": [
+            "2027-01-01 05:27:19 [msghand] Leaving InitialBlockDownload (latching to false)"
+          ],
+          "node": "B",
+          "stage": "default",
+          "stopped": true,
+          "warnings": []
+        },
+        {
+          "age": null,
+          "case": "shutdown",
+          "ibdExit": [
+            "2027-01-01 05:27:19 [worker2-N-HTTPServer] Leaving InitialBlockDownload (latching to false)"
+          ],
+          "node": "A",
+          "stage": "default",
+          "stopped": true,
+          "warnings": []
+        },
+        {
+          "activeTipsEach": 1,
+          "ageSeconds": 5,
+          "case": "agreement",
+          "chainwork": "0000000000000000000000000000000000000000000000000000000000000048",
+          "height": 8,
+          "peersEach": 1,
+          "stage": "normal",
+          "stamp": 1798781239,
+          "time": 1798781244,
+          "tip": "176e3a38151050275436ff66b4b93031c8edaf941c9a8f2ac17bf722b89189c8"
+        },
+        {
+          "case": "template",
+          "error": null,
+          "nextHeight": 9,
+          "node": "A",
+          "stage": "normal",
+          "time": 1798781244
+        },
+        {
+          "case": "template",
+          "error": null,
+          "nextHeight": 9,
+          "node": "B",
+          "stage": "normal",
+          "time": 1798781244
+        },
+        {
+          "activeTipsEach": 1,
+          "ageSeconds": 0,
+          "case": "agreement",
+          "chainwork": "0000000000000000000000000000000000000000000000000000000000000050",
+          "height": 9,
+          "peersEach": 1,
+          "stage": "normal-9",
+          "stamp": 1798781244,
+          "time": 1798781244,
+          "tip": "195b9dc1bebc508b0d97e23942254ab893a2eac1c2bdec4a2cfd20e77c6bcf44"
+        },
+        {
+          "case": "accepted",
+          "height": 9,
+          "parent": "176e3a38151050275436ff66b4b93031c8edaf941c9a8f2ac17bf722b89189c8",
+          "proposal": true,
+          "stage": "normal-9",
+          "submissions": 1,
+          "templateTime": 1798781244,
+          "tip": "195b9dc1bebc508b0d97e23942254ab893a2eac1c2bdec4a2cfd20e77c6bcf44",
+          "workToAgreementSeconds": 0.009
+        },
+        {
+          "activeTipsEach": 1,
+          "ageSeconds": 0,
+          "case": "agreement",
+          "chainwork": "0000000000000000000000000000000000000000000000000000000000000058",
+          "height": 10,
+          "peersEach": 1,
+          "stage": "normal-10",
+          "stamp": 1798781244,
+          "time": 1798781244,
+          "tip": "1f50172801081d544a1b79b0c4e3dad8980394aaaf6bff58a30eaa5fb6348b44"
+        },
+        {
+          "case": "accepted",
+          "height": 10,
+          "parent": "195b9dc1bebc508b0d97e23942254ab893a2eac1c2bdec4a2cfd20e77c6bcf44",
+          "proposal": true,
+          "stage": "normal-10",
+          "submissions": 1,
+          "templateTime": 1798781244,
+          "tip": "1f50172801081d544a1b79b0c4e3dad8980394aaaf6bff58a30eaa5fb6348b44",
+          "workToAgreementSeconds": 0.008
+        },
+        {
+          "case": "template",
+          "error": null,
+          "nextHeight": 11,
+          "node": "A",
+          "stage": "final",
+          "time": 1798781244
+        },
+        {
+          "case": "template",
+          "error": null,
+          "nextHeight": 11,
+          "node": "B",
+          "stage": "final",
+          "time": 1798781244
+        },
+        {
+          "age": null,
+          "case": "shutdown",
+          "ibdExit": [
+            "2027-01-01 05:27:24 [msghand] Leaving InitialBlockDownload (latching to false)"
+          ],
+          "node": "B",
+          "stage": "normal",
+          "stopped": true,
+          "warnings": []
+        },
+        {
+          "age": null,
+          "case": "shutdown",
+          "ibdExit": [
+            "2027-01-01 05:27:24 [worker1-N-HTTPServer] Leaving InitialBlockDownload (latching to false)"
+          ],
+          "node": "A",
+          "stage": "normal",
+          "stopped": true,
+          "warnings": []
+        },
+        {
+          "case": "passed",
+          "finalHeight": 10,
+          "hours": 23,
+          "tip": "1f50172801081d544a1b79b0c4e3dad8980394aaaf6bff58a30eaa5fb6348b44"
+        }
+      ],
+      "nodeLogs": {
+        "A": {
+          "logSHA256": "b9a673762d66baaeb9ee85387b8d34f581a22e866e258a3845036e29e126a5e2",
+          "tipLines": [
+            "2027-01-01 05:27:14 [worker2-N-HTTPServer] UpdateTip: new best=028a91a351d69643ad3ec180e5018e1cc9e336d05923d7973f232555ff902072 height=7 version=0x20000000 log2_work=6 tx=8 date='2026-12-31 06:27:14' progress=1.000000 cache=0.0MiB(7txo)",
+            "2027-01-01 05:27:19 [worker3-N-HTTPServer] UpdateTip: new best=176e3a38151050275436ff66b4b93031c8edaf941c9a8f2ac17bf722b89189c8 height=8 version=0x20000000 log2_work=6.169925 tx=9 date='2027-01-01 05:27:19' progress=1.000000 cache=0.0MiB(1txo)",
+            "2027-01-01 05:27:24 [worker3-N-HTTPServer] UpdateTip: new best=195b9dc1bebc508b0d97e23942254ab893a2eac1c2bdec4a2cfd20e77c6bcf44 height=9 version=0x20000000 log2_work=6.3219281 tx=10 date='2027-01-01 05:27:24' progress=1.000000 cache=0.0MiB(1txo)",
+            "2027-01-01 05:27:24 [worker1-N-HTTPServer] UpdateTip: new best=1f50172801081d544a1b79b0c4e3dad8980394aaaf6bff58a30eaa5fb6348b44 height=10 version=0x20000000 log2_work=6.4594316 tx=11 date='2027-01-01 05:27:24' progress=1.000000 cache=0.0MiB(2txo)"
+          ],
+          "lastLine": "2027-01-01 05:27:29 [shutoff] Shutdown: done"
+        },
+        "B": {
+          "logSHA256": "6b926c1df282f06ae6aac7cd898773b301d72b986179a1edd7e46c28043a0888",
+          "tipLines": [
+            "2027-01-01 05:27:14 [worker1-N-HTTPServer] UpdateTip: new best=028a91a351d69643ad3ec180e5018e1cc9e336d05923d7973f232555ff902072 height=7 version=0x20000000 log2_work=6 tx=8 date='2026-12-31 06:27:14' progress=1.000000 cache=0.0MiB(7txo)",
+            "2027-01-01 05:27:19 [worker0-N-CAsyncTaskPool] UpdateTip: new best=176e3a38151050275436ff66b4b93031c8edaf941c9a8f2ac17bf722b89189c8 height=8 version=0x20000000 log2_work=6.169925 tx=9 date='2027-01-01 05:27:19' progress=1.000000 cache=0.0MiB(1txo)",
+            "2027-01-01 05:27:24 [worker0-N-CAsyncTaskPool] UpdateTip: new best=195b9dc1bebc508b0d97e23942254ab893a2eac1c2bdec4a2cfd20e77c6bcf44 height=9 version=0x20000000 log2_work=6.3219281 tx=10 date='2027-01-01 05:27:24' progress=1.000000 cache=0.0MiB(1txo)",
+            "2027-01-01 05:27:24 [worker1-N-CAsyncTaskPool] UpdateTip: new best=1f50172801081d544a1b79b0c4e3dad8980394aaaf6bff58a30eaa5fb6348b44 height=10 version=0x20000000 log2_work=6.4594316 tx=11 date='2027-01-01 05:27:24' progress=1.000000 cache=0.0MiB(2txo)"
+          ],
+          "lastLine": "2027-01-01 05:27:26 [shutoff] Shutdown: done"
+        }
+      }
+    },
+    "cold25b": {
+      "exitCode": 0,
+      "logSHA256": "0e986aae1675b017bfd763a35b9f89292646233be41d5d20cf19b1d8a3fb63e1",
+      "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "records": [
+        {
+          "binary": "13843938d54a43cac17ea401fe9f7484aa88941a8f834d99bcdc759c7015b30a",
+          "case": "environment",
+          "genesis": "071a2aca7be97cc7ac37533d3640a72d4acd9362d34a45cf5ce9a362d04b0908",
+          "network": "xchain-pq-fast-v4",
+          "run": "cold-25h-go_7v9yb"
+        },
+        {
+          "activeTipsEach": 1,
+          "ageSeconds": 90000,
+          "case": "agreement",
+          "chainwork": "0000000000000000000000000000000000000000000000000000000000000040",
+          "height": 7,
+          "peersEach": 0,
+          "stage": "seed",
+          "stamp": 1798691186,
+          "time": 1798781186,
+          "tip": "0f0e6923efc8030c331080bac9efd9362f4767d9a45cf4c865f5a741d9182a28"
+        },
+        {
+          "age": null,
+          "case": "shutdown",
+          "ibdExit": [],
+          "node": "B",
+          "stage": "seed",
+          "stopped": true,
+          "warnings": []
+        },
+        {
+          "age": null,
+          "case": "shutdown",
+          "ibdExit": [],
+          "node": "A",
+          "stage": "seed",
+          "stopped": true,
+          "warnings": []
+        },
+        {
+          "activeTipsEach": 1,
+          "ageSeconds": 90005,
+          "case": "agreement",
+          "chainwork": "0000000000000000000000000000000000000000000000000000000000000040",
+          "height": 7,
+          "peersEach": 1,
+          "stage": "default",
+          "stamp": 1798691186,
+          "time": 1798781191,
+          "tip": "0f0e6923efc8030c331080bac9efd9362f4767d9a45cf4c865f5a741d9182a28"
+        },
+        {
+          "case": "template",
+          "error": {
+            "code": -10,
+            "message": "Bitcoin is downloading blocks..."
+          },
+          "nextHeight": null,
+          "node": "A",
+          "stage": "default",
+          "time": 1798781191
+        },
+        {
+          "case": "template",
+          "error": {
+            "code": -10,
+            "message": "Bitcoin is downloading blocks..."
+          },
+          "nextHeight": null,
+          "node": "B",
+          "stage": "default",
+          "time": 1798781191
+        },
+        {
+          "age": null,
+          "case": "shutdown",
+          "ibdExit": [],
+          "node": "B",
+          "stage": "default",
+          "stopped": true,
+          "warnings": []
+        },
+        {
+          "age": null,
+          "case": "shutdown",
+          "ibdExit": [],
+          "node": "A",
+          "stage": "default",
+          "stopped": true,
+          "warnings": []
+        },
+        {
+          "activeTipsEach": 1,
+          "ageSeconds": 90010,
+          "case": "agreement",
+          "chainwork": "0000000000000000000000000000000000000000000000000000000000000040",
+          "height": 7,
+          "peersEach": 1,
+          "stage": "emergency",
+          "stamp": 1798691186,
+          "time": 1798781196,
+          "tip": "0f0e6923efc8030c331080bac9efd9362f4767d9a45cf4c865f5a741d9182a28"
+        },
+        {
+          "case": "template",
+          "error": {
+            "code": -10,
+            "message": "Bitcoin is downloading blocks..."
+          },
+          "nextHeight": null,
+          "node": "B",
+          "stage": "emergency",
+          "time": 1798781196
+        },
+        {
+          "case": "template",
+          "error": null,
+          "nextHeight": 8,
+          "node": "A",
+          "stage": "emergency",
+          "time": 1798781196
+        },
+        {
+          "activeTipsEach": 1,
+          "ageSeconds": 0,
+          "case": "agreement",
+          "chainwork": "0000000000000000000000000000000000000000000000000000000000000048",
+          "height": 8,
+          "peersEach": 1,
+          "stage": "first",
+          "stamp": 1798781196,
+          "time": 1798781196,
+          "tip": "16a095678013d321da848acb9e09ff9228be305a228405c785b9272ebbeb30c8"
+        },
+        {
+          "case": "accepted",
+          "height": 8,
+          "parent": "0f0e6923efc8030c331080bac9efd9362f4767d9a45cf4c865f5a741d9182a28",
+          "proposal": true,
+          "stage": "first",
+          "submissions": 1,
+          "templateTime": 1798781196,
+          "tip": "16a095678013d321da848acb9e09ff9228be305a228405c785b9272ebbeb30c8",
+          "workToAgreementSeconds": 0.012
+        },
+        {
+          "case": "template",
+          "error": null,
+          "nextHeight": 9,
+          "node": "B",
+          "stage": "follow",
+          "time": 1798781196
+        },
+        {
+          "age": null,
+          "case": "shutdown",
+          "ibdExit": [
+            "2027-01-01 05:26:36 [worker0-N-CAsyncTaskPool] Leaving InitialBlockDownload (latching to false)"
+          ],
+          "node": "B",
+          "stage": "emergency",
+          "stopped": true,
+          "warnings": []
+        },
+        {
+          "age": 172800,
+          "case": "shutdown",
+          "ibdExit": [
+            "2027-01-01 05:26:35 [worker2-N-HTTPServer] Leaving InitialBlockDownload (latching to false)"
+          ],
+          "node": "A",
+          "stage": "emergency",
+          "stopped": true,
+          "warnings": [
+            "2027-01-01 05:26:35 [main] WARNING: -maxtipage=172800 seconds, tip age limit relaxed. Emergency restart after a network-wide shutdown only. Remove -maxtipage and restart after the first new block."
+          ]
+        },
+        {
+          "activeTipsEach": 1,
+          "ageSeconds": 4,
+          "case": "agreement",
+          "chainwork": "0000000000000000000000000000000000000000000000000000000000000048",
+          "height": 8,
+          "peersEach": 1,
+          "stage": "normal",
+          "stamp": 1798781196,
+          "time": 1798781200,
+          "tip": "16a095678013d321da848acb9e09ff9228be305a228405c785b9272ebbeb30c8"
+        },
+        {
+          "case": "template",
+          "error": null,
+          "nextHeight": 9,
+          "node": "A",
+          "stage": "normal",
+          "time": 1798781200
+        },
+        {
+          "case": "template",
+          "error": null,
+          "nextHeight": 9,
+          "node": "B",
+          "stage": "normal",
+          "time": 1798781200
+        },
+        {
+          "activeTipsEach": 1,
+          "ageSeconds": 0,
+          "case": "agreement",
+          "chainwork": "0000000000000000000000000000000000000000000000000000000000000050",
+          "height": 9,
+          "peersEach": 1,
+          "stage": "normal-9",
+          "stamp": 1798781200,
+          "time": 1798781200,
+          "tip": "18d46bfa6aa1ee939b44a281f04397c1640c0aaabb1711565b1495967070b7c6"
+        },
+        {
+          "case": "accepted",
+          "height": 9,
+          "parent": "16a095678013d321da848acb9e09ff9228be305a228405c785b9272ebbeb30c8",
+          "proposal": true,
+          "stage": "normal-9",
+          "submissions": 1,
+          "templateTime": 1798781200,
+          "tip": "18d46bfa6aa1ee939b44a281f04397c1640c0aaabb1711565b1495967070b7c6",
+          "workToAgreementSeconds": 0.011
+        },
+        {
+          "activeTipsEach": 1,
+          "ageSeconds": 1,
+          "case": "agreement",
+          "chainwork": "0000000000000000000000000000000000000000000000000000000000000058",
+          "height": 10,
+          "peersEach": 1,
+          "stage": "normal-10",
+          "stamp": 1798781200,
+          "time": 1798781201,
+          "tip": "0128b89982928c9796d404aea2bd64681db5aa5d8c682d9a6e60c65921e2a7d1"
+        },
+        {
+          "case": "accepted",
+          "height": 10,
+          "parent": "18d46bfa6aa1ee939b44a281f04397c1640c0aaabb1711565b1495967070b7c6",
+          "proposal": true,
+          "stage": "normal-10",
+          "submissions": 1,
+          "templateTime": 1798781200,
+          "tip": "0128b89982928c9796d404aea2bd64681db5aa5d8c682d9a6e60c65921e2a7d1",
+          "workToAgreementSeconds": 0.01
+        },
+        {
+          "case": "template",
+          "error": null,
+          "nextHeight": 11,
+          "node": "A",
+          "stage": "final",
+          "time": 1798781201
+        },
+        {
+          "case": "template",
+          "error": null,
+          "nextHeight": 11,
+          "node": "B",
+          "stage": "final",
+          "time": 1798781201
+        },
+        {
+          "age": null,
+          "case": "shutdown",
+          "ibdExit": [
+            "2027-01-01 05:26:40 [msghand] Leaving InitialBlockDownload (latching to false)"
+          ],
+          "node": "B",
+          "stage": "normal",
+          "stopped": true,
+          "warnings": []
+        },
+        {
+          "age": null,
+          "case": "shutdown",
+          "ibdExit": [
+            "2027-01-01 05:26:40 [worker1-N-HTTPServer] Leaving InitialBlockDownload (latching to false)"
+          ],
+          "node": "A",
+          "stage": "normal",
+          "stopped": true,
+          "warnings": []
+        },
+        {
+          "case": "passed",
+          "finalHeight": 10,
+          "hours": 25,
+          "tip": "0128b89982928c9796d404aea2bd64681db5aa5d8c682d9a6e60c65921e2a7d1"
+        }
+      ],
+      "nodeLogs": {
+        "A": {
+          "logSHA256": "6fe882ea25783d572acdee56f40c4683a05132a27bd8969e73a4d7abaf85dc04",
+          "tipLines": [
+            "2027-01-01 05:26:26 [worker2-N-HTTPServer] UpdateTip: new best=0f0e6923efc8030c331080bac9efd9362f4767d9a45cf4c865f5a741d9182a28 height=7 version=0x20000000 log2_work=6 tx=8 date='2026-12-31 04:26:26' progress=1.000000 cache=0.0MiB(7txo)",
+            "2027-01-01 05:26:36 [worker1-N-HTTPServer] UpdateTip: new best=16a095678013d321da848acb9e09ff9228be305a228405c785b9272ebbeb30c8 height=8 version=0x20000000 log2_work=6.169925 tx=9 date='2027-01-01 05:26:36' progress=1.000000 cache=0.0MiB(1txo)",
+            "2027-01-01 05:26:40 [worker3-N-HTTPServer] UpdateTip: new best=18d46bfa6aa1ee939b44a281f04397c1640c0aaabb1711565b1495967070b7c6 height=9 version=0x20000000 log2_work=6.3219281 tx=10 date='2027-01-01 05:26:40' progress=1.000000 cache=0.0MiB(1txo)",
+            "2027-01-01 05:26:40 [worker1-N-HTTPServer] UpdateTip: new best=0128b89982928c9796d404aea2bd64681db5aa5d8c682d9a6e60c65921e2a7d1 height=10 version=0x20000000 log2_work=6.4594316 tx=11 date='2027-01-01 05:26:40' progress=1.000000 cache=0.0MiB(2txo)"
+          ],
+          "lastLine": "2027-01-01 05:26:45 [shutoff] Shutdown: done"
+        },
+        "B": {
+          "logSHA256": "e86c8029c5a57acd3e6f2d83849a391c354e6d5af26d29a8e05566b2ec8d454c",
+          "tipLines": [
+            "2027-01-01 05:26:26 [worker1-N-HTTPServer] UpdateTip: new best=0f0e6923efc8030c331080bac9efd9362f4767d9a45cf4c865f5a741d9182a28 height=7 version=0x20000000 log2_work=6 tx=8 date='2026-12-31 04:26:26' progress=1.000000 cache=0.0MiB(7txo)",
+            "2027-01-01 05:26:36 [worker0-N-CAsyncTaskPool] UpdateTip: new best=16a095678013d321da848acb9e09ff9228be305a228405c785b9272ebbeb30c8 height=8 version=0x20000000 log2_work=6.169925 tx=9 date='2027-01-01 05:26:36' progress=1.000000 cache=0.0MiB(1txo)",
+            "2027-01-01 05:26:40 [worker0-N-CAsyncTaskPool] UpdateTip: new best=18d46bfa6aa1ee939b44a281f04397c1640c0aaabb1711565b1495967070b7c6 height=9 version=0x20000000 log2_work=6.3219281 tx=10 date='2027-01-01 05:26:40' progress=1.000000 cache=0.0MiB(1txo)",
+            "2027-01-01 05:26:41 [worker1-N-CAsyncTaskPool] UpdateTip: new best=0128b89982928c9796d404aea2bd64681db5aa5d8c682d9a6e60c65921e2a7d1 height=10 version=0x20000000 log2_work=6.4594316 tx=11 date='2027-01-01 05:26:40' progress=1.000000 cache=0.0MiB(2txo)"
+          ],
+          "lastLine": "2027-01-01 05:26:43 [shutoff] Shutdown: done"
+        }
+      }
+    },
+    "cold72b": {
+      "exitCode": 0,
+      "logSHA256": "be8290abca5487a8f46c4f42ab4c4fdbe72bbf6b22224d3075d79a07c682ed9f",
+      "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "records": [
+        {
+          "binary": "13843938d54a43cac17ea401fe9f7484aa88941a8f834d99bcdc759c7015b30a",
+          "case": "environment",
+          "genesis": "071a2aca7be97cc7ac37533d3640a72d4acd9362d34a45cf5ce9a362d04b0908",
+          "network": "xchain-pq-fast-v4",
+          "run": "cold-72h-w8um11dg"
+        },
+        {
+          "activeTipsEach": 1,
+          "ageSeconds": 259200,
+          "case": "agreement",
+          "chainwork": "0000000000000000000000000000000000000000000000000000000000000040",
+          "height": 7,
+          "peersEach": 0,
+          "stage": "seed",
+          "stamp": 1798522010,
+          "time": 1798781210,
+          "tip": "0a40784fa0f947f070e50c6364295a5adcfa2f374ec0b23d3f49fb7b718463bf"
+        },
+        {
+          "age": null,
+          "case": "shutdown",
+          "ibdExit": [],
+          "node": "B",
+          "stage": "seed",
+          "stopped": true,
+          "warnings": []
+        },
+        {
+          "age": null,
+          "case": "shutdown",
+          "ibdExit": [],
+          "node": "A",
+          "stage": "seed",
+          "stopped": true,
+          "warnings": []
+        },
+        {
+          "activeTipsEach": 1,
+          "ageSeconds": 259204,
+          "case": "agreement",
+          "chainwork": "0000000000000000000000000000000000000000000000000000000000000040",
+          "height": 7,
+          "peersEach": 1,
+          "stage": "default",
+          "stamp": 1798522010,
+          "time": 1798781214,
+          "tip": "0a40784fa0f947f070e50c6364295a5adcfa2f374ec0b23d3f49fb7b718463bf"
+        },
+        {
+          "case": "template",
+          "error": {
+            "code": -10,
+            "message": "Bitcoin is downloading blocks..."
+          },
+          "nextHeight": null,
+          "node": "A",
+          "stage": "default",
+          "time": 1798781214
+        },
+        {
+          "case": "template",
+          "error": {
+            "code": -10,
+            "message": "Bitcoin is downloading blocks..."
+          },
+          "nextHeight": null,
+          "node": "B",
+          "stage": "default",
+          "time": 1798781214
+        },
+        {
+          "age": null,
+          "case": "shutdown",
+          "ibdExit": [],
+          "node": "B",
+          "stage": "default",
+          "stopped": true,
+          "warnings": []
+        },
+        {
+          "age": null,
+          "case": "shutdown",
+          "ibdExit": [],
+          "node": "A",
+          "stage": "default",
+          "stopped": true,
+          "warnings": []
+        },
+        {
+          "activeTipsEach": 1,
+          "ageSeconds": 259209,
+          "case": "agreement",
+          "chainwork": "0000000000000000000000000000000000000000000000000000000000000040",
+          "height": 7,
+          "peersEach": 1,
+          "stage": "insufficient",
+          "stamp": 1798522010,
+          "time": 1798781219,
+          "tip": "0a40784fa0f947f070e50c6364295a5adcfa2f374ec0b23d3f49fb7b718463bf"
+        },
+        {
+          "case": "template",
+          "error": {
+            "code": -10,
+            "message": "Bitcoin is downloading blocks..."
+          },
+          "nextHeight": null,
+          "node": "A",
+          "stage": "insufficient",
+          "time": 1798781219
+        },
+        {
+          "case": "template",
+          "error": {
+            "code": -10,
+            "message": "Bitcoin is downloading blocks..."
+          },
+          "nextHeight": null,
+          "node": "B",
+          "stage": "insufficient",
+          "time": 1798781219
+        },
+        {
+          "age": null,
+          "case": "shutdown",
+          "ibdExit": [],
+          "node": "B",
+          "stage": "insufficient",
+          "stopped": true,
+          "warnings": []
+        },
+        {
+          "age": 172800,
+          "case": "shutdown",
+          "ibdExit": [],
+          "node": "A",
+          "stage": "insufficient",
+          "stopped": true,
+          "warnings": [
+            "2027-01-01 05:26:59 [main] WARNING: -maxtipage=172800 seconds, tip age limit relaxed. Emergency restart after a network-wide shutdown only. Remove -maxtipage and restart after the first new block."
+          ]
+        },
+        {
+          "activeTipsEach": 1,
+          "ageSeconds": 259214,
+          "case": "agreement",
+          "chainwork": "0000000000000000000000000000000000000000000000000000000000000040",
+          "height": 7,
+          "peersEach": 1,
+          "stage": "emergency",
+          "stamp": 1798522010,
+          "time": 1798781224,
+          "tip": "0a40784fa0f947f070e50c6364295a5adcfa2f374ec0b23d3f49fb7b718463bf"
+        },
+        {
+          "case": "template",
+          "error": {
+            "code": -10,
+            "message": "Bitcoin is downloading blocks..."
+          },
+          "nextHeight": null,
+          "node": "B",
+          "stage": "emergency",
+          "time": 1798781224
+        },
+        {
+          "case": "template",
+          "error": null,
+          "nextHeight": 8,
+          "node": "A",
+          "stage": "emergency",
+          "time": 1798781224
+        },
+        {
+          "activeTipsEach": 1,
+          "ageSeconds": 0,
+          "case": "agreement",
+          "chainwork": "0000000000000000000000000000000000000000000000000000000000000048",
+          "height": 8,
+          "peersEach": 1,
+          "stage": "first",
+          "stamp": 1798781224,
+          "time": 1798781224,
+          "tip": "03a955902c80395add5f307f21342b1a6191e462aadf6a27c48c536f6c517826"
+        },
+        {
+          "case": "accepted",
+          "height": 8,
+          "parent": "0a40784fa0f947f070e50c6364295a5adcfa2f374ec0b23d3f49fb7b718463bf",
+          "proposal": true,
+          "stage": "first",
+          "submissions": 1,
+          "templateTime": 1798781224,
+          "tip": "03a955902c80395add5f307f21342b1a6191e462aadf6a27c48c536f6c517826",
+          "workToAgreementSeconds": 0.01
+        },
+        {
+          "case": "template",
+          "error": null,
+          "nextHeight": 9,
+          "node": "B",
+          "stage": "follow",
+          "time": 1798781224
+        },
+        {
+          "age": null,
+          "case": "shutdown",
+          "ibdExit": [
+            "2027-01-01 05:27:04 [worker0-N-CAsyncTaskPool] Leaving InitialBlockDownload (latching to false)"
+          ],
+          "node": "B",
+          "stage": "emergency",
+          "stopped": true,
+          "warnings": []
+        },
+        {
+          "age": 345600,
+          "case": "shutdown",
+          "ibdExit": [
+            "2027-01-01 05:27:04 [worker2-N-HTTPServer] Leaving InitialBlockDownload (latching to false)"
+          ],
+          "node": "A",
+          "stage": "emergency",
+          "stopped": true,
+          "warnings": [
+            "2027-01-01 05:27:04 [main] WARNING: -maxtipage=345600 seconds, tip age limit relaxed. Emergency restart after a network-wide shutdown only. Remove -maxtipage and restart after the first new block."
+          ]
+        },
+        {
+          "activeTipsEach": 1,
+          "ageSeconds": 5,
+          "case": "agreement",
+          "chainwork": "0000000000000000000000000000000000000000000000000000000000000048",
+          "height": 8,
+          "peersEach": 1,
+          "stage": "normal",
+          "stamp": 1798781224,
+          "time": 1798781229,
+          "tip": "03a955902c80395add5f307f21342b1a6191e462aadf6a27c48c536f6c517826"
+        },
+        {
+          "case": "template",
+          "error": null,
+          "nextHeight": 9,
+          "node": "A",
+          "stage": "normal",
+          "time": 1798781229
+        },
+        {
+          "case": "template",
+          "error": null,
+          "nextHeight": 9,
+          "node": "B",
+          "stage": "normal",
+          "time": 1798781229
+        },
+        {
+          "activeTipsEach": 1,
+          "ageSeconds": 0,
+          "case": "agreement",
+          "chainwork": "0000000000000000000000000000000000000000000000000000000000000050",
+          "height": 9,
+          "peersEach": 1,
+          "stage": "normal-9",
+          "stamp": 1798781229,
+          "time": 1798781229,
+          "tip": "1d0f61867712626347693ad81be673ae45f3140e3ef3e4720a854571a0139383"
+        },
+        {
+          "case": "accepted",
+          "height": 9,
+          "parent": "03a955902c80395add5f307f21342b1a6191e462aadf6a27c48c536f6c517826",
+          "proposal": true,
+          "stage": "normal-9",
+          "submissions": 1,
+          "templateTime": 1798781229,
+          "tip": "1d0f61867712626347693ad81be673ae45f3140e3ef3e4720a854571a0139383",
+          "workToAgreementSeconds": 0.01
+        },
+        {
+          "activeTipsEach": 1,
+          "ageSeconds": 0,
+          "case": "agreement",
+          "chainwork": "0000000000000000000000000000000000000000000000000000000000000058",
+          "height": 10,
+          "peersEach": 1,
+          "stage": "normal-10",
+          "stamp": 1798781229,
+          "time": 1798781229,
+          "tip": "001a1e19e9c1ec38cba1802b4a5ca62ff5b4337cc7cad8432f743be15f956098"
+        },
+        {
+          "case": "accepted",
+          "height": 10,
+          "parent": "1d0f61867712626347693ad81be673ae45f3140e3ef3e4720a854571a0139383",
+          "proposal": true,
+          "stage": "normal-10",
+          "submissions": 1,
+          "templateTime": 1798781229,
+          "tip": "001a1e19e9c1ec38cba1802b4a5ca62ff5b4337cc7cad8432f743be15f956098",
+          "workToAgreementSeconds": 0.008
+        },
+        {
+          "case": "template",
+          "error": null,
+          "nextHeight": 11,
+          "node": "A",
+          "stage": "final",
+          "time": 1798781229
+        },
+        {
+          "case": "template",
+          "error": null,
+          "nextHeight": 11,
+          "node": "B",
+          "stage": "final",
+          "time": 1798781229
+        },
+        {
+          "age": null,
+          "case": "shutdown",
+          "ibdExit": [
+            "2027-01-01 05:27:09 [msghand] Leaving InitialBlockDownload (latching to false)"
+          ],
+          "node": "B",
+          "stage": "normal",
+          "stopped": true,
+          "warnings": []
+        },
+        {
+          "age": null,
+          "case": "shutdown",
+          "ibdExit": [
+            "2027-01-01 05:27:09 [worker0-N-HTTPServer] Leaving InitialBlockDownload (latching to false)"
+          ],
+          "node": "A",
+          "stage": "normal",
+          "stopped": true,
+          "warnings": []
+        },
+        {
+          "case": "passed",
+          "finalHeight": 10,
+          "hours": 72,
+          "tip": "001a1e19e9c1ec38cba1802b4a5ca62ff5b4337cc7cad8432f743be15f956098"
+        }
+      ],
+      "nodeLogs": {
+        "A": {
+          "logSHA256": "dea623529d07fdeca47d16db72cbea8e572db3c53fcce1ad298fb5f38de1becc",
+          "tipLines": [
+            "2027-01-01 05:26:50 [worker1-N-HTTPServer] UpdateTip: new best=0a40784fa0f947f070e50c6364295a5adcfa2f374ec0b23d3f49fb7b718463bf height=7 version=0x20000000 log2_work=6 tx=8 date='2026-12-29 05:26:50' progress=1.000000 cache=0.0MiB(7txo)",
+            "2027-01-01 05:27:04 [worker3-N-HTTPServer] UpdateTip: new best=03a955902c80395add5f307f21342b1a6191e462aadf6a27c48c536f6c517826 height=8 version=0x20000000 log2_work=6.169925 tx=9 date='2027-01-01 05:27:04' progress=1.000000 cache=0.0MiB(1txo)",
+            "2027-01-01 05:27:09 [worker2-N-HTTPServer] UpdateTip: new best=1d0f61867712626347693ad81be673ae45f3140e3ef3e4720a854571a0139383 height=9 version=0x20000000 log2_work=6.3219281 tx=10 date='2027-01-01 05:27:09' progress=1.000000 cache=0.0MiB(1txo)",
+            "2027-01-01 05:27:09 [worker0-N-HTTPServer] UpdateTip: new best=001a1e19e9c1ec38cba1802b4a5ca62ff5b4337cc7cad8432f743be15f956098 height=10 version=0x20000000 log2_work=6.4594316 tx=11 date='2027-01-01 05:27:09' progress=1.000000 cache=0.0MiB(2txo)"
+          ],
+          "lastLine": "2027-01-01 05:27:13 [shutoff] Shutdown: done"
+        },
+        "B": {
+          "logSHA256": "a16320ae79c15a1e338fb14bf7be1ce14121395679aa6bf822c02e41ae9e8da4",
+          "tipLines": [
+            "2027-01-01 05:26:50 [worker0-N-HTTPServer] UpdateTip: new best=0a40784fa0f947f070e50c6364295a5adcfa2f374ec0b23d3f49fb7b718463bf height=7 version=0x20000000 log2_work=6 tx=8 date='2026-12-29 05:26:50' progress=1.000000 cache=0.0MiB(7txo)",
+            "2027-01-01 05:27:04 [worker0-N-CAsyncTaskPool] UpdateTip: new best=03a955902c80395add5f307f21342b1a6191e462aadf6a27c48c536f6c517826 height=8 version=0x20000000 log2_work=6.169925 tx=9 date='2027-01-01 05:27:04' progress=1.000000 cache=0.0MiB(1txo)",
+            "2027-01-01 05:27:09 [worker1-N-CAsyncTaskPool] UpdateTip: new best=1d0f61867712626347693ad81be673ae45f3140e3ef3e4720a854571a0139383 height=9 version=0x20000000 log2_work=6.3219281 tx=10 date='2027-01-01 05:27:09' progress=1.000000 cache=0.0MiB(1txo)",
+            "2027-01-01 05:27:09 [worker2-N-CAsyncTaskPool] UpdateTip: new best=001a1e19e9c1ec38cba1802b4a5ca62ff5b4337cc7cad8432f743be15f956098 height=10 version=0x20000000 log2_work=6.4594316 tx=11 date='2027-01-01 05:27:09' progress=1.000000 cache=0.0MiB(2txo)"
+          ],
+          "lastLine": "2027-01-01 05:27:11 [shutoff] Shutdown: done"
+        }
+      }
+    },
+    "clean25": {
+      "exitCode": 0,
+      "logSHA256": "819d8b1b0c7de09258cd784d0a36bb05cd1024b7e024aa2b790b598dfc1cee68",
+      "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "records": [
+        {
+          "binary": "13843938d54a43cac17ea401fe9f7484aa88941a8f834d99bcdc759c7015b30a",
+          "case": "environment",
+          "genesis": "071a2aca7be97cc7ac37533d3640a72d4acd9362d34a45cf5ce9a362d04b0908",
+          "network": "xchain-pq-fast-v4",
+          "run": "cold-25h-u6mbauhr"
+        },
+        {
+          "activeTipsEach": 1,
+          "ageSeconds": 90000,
+          "case": "agreement",
+          "chainwork": "0000000000000000000000000000000000000000000000000000000000000040",
+          "height": 7,
+          "peersEach": 0,
+          "stage": "seed",
+          "stamp": 1798691279,
+          "time": 1798781279,
+          "tip": "012b917f6f6adba61dab8e046e19ef81af76e6f1fd1c7efb0d91980a82c5e8b7"
+        },
+        {
+          "age": null,
+          "case": "shutdown",
+          "ibdExit": [],
+          "node": "B",
+          "stage": "seed",
+          "stopped": true,
+          "warnings": []
+        },
+        {
+          "age": null,
+          "case": "shutdown",
+          "ibdExit": [],
+          "node": "A",
+          "stage": "seed",
+          "stopped": true,
+          "warnings": []
+        },
+        {
+          "activeTipsEach": 1,
+          "ageSeconds": 90005,
+          "case": "agreement",
+          "chainwork": "0000000000000000000000000000000000000000000000000000000000000040",
+          "height": 7,
+          "peersEach": 1,
+          "stage": "default",
+          "stamp": 1798691279,
+          "time": 1798781284,
+          "tip": "012b917f6f6adba61dab8e046e19ef81af76e6f1fd1c7efb0d91980a82c5e8b7"
+        },
+        {
+          "case": "template",
+          "error": {
+            "code": -10,
+            "message": "Bitcoin is downloading blocks..."
+          },
+          "nextHeight": null,
+          "node": "A",
+          "stage": "default",
+          "time": 1798781284
+        },
+        {
+          "case": "template",
+          "error": {
+            "code": -10,
+            "message": "Bitcoin is downloading blocks..."
+          },
+          "nextHeight": null,
+          "node": "B",
+          "stage": "default",
+          "time": 1798781284
+        },
+        {
+          "age": null,
+          "case": "shutdown",
+          "ibdExit": [],
+          "node": "B",
+          "stage": "default",
+          "stopped": true,
+          "warnings": []
+        },
+        {
+          "age": null,
+          "case": "shutdown",
+          "ibdExit": [],
+          "node": "A",
+          "stage": "default",
+          "stopped": true,
+          "warnings": []
+        },
+        {
+          "activeTipsEach": 1,
+          "ageSeconds": 90010,
+          "case": "agreement",
+          "chainwork": "0000000000000000000000000000000000000000000000000000000000000040",
+          "height": 7,
+          "peersEach": 1,
+          "stage": "emergency",
+          "stamp": 1798691279,
+          "time": 1798781289,
+          "tip": "012b917f6f6adba61dab8e046e19ef81af76e6f1fd1c7efb0d91980a82c5e8b7"
+        },
+        {
+          "case": "template",
+          "error": {
+            "code": -10,
+            "message": "Bitcoin is downloading blocks..."
+          },
+          "nextHeight": null,
+          "node": "B",
+          "stage": "emergency",
+          "time": 1798781289
+        },
+        {
+          "case": "template",
+          "error": null,
+          "nextHeight": 8,
+          "node": "A",
+          "stage": "emergency",
+          "time": 1798781289
+        },
+        {
+          "activeTipsEach": 1,
+          "ageSeconds": 0,
+          "case": "agreement",
+          "chainwork": "0000000000000000000000000000000000000000000000000000000000000048",
+          "height": 8,
+          "peersEach": 1,
+          "stage": "first",
+          "stamp": 1798781289,
+          "time": 1798781289,
+          "tip": "0e28cef89f5e09d2add051be378eed3442cacc7958ec9e962a1dbe84e5e3e2d9"
+        },
+        {
+          "case": "accepted",
+          "height": 8,
+          "parent": "012b917f6f6adba61dab8e046e19ef81af76e6f1fd1c7efb0d91980a82c5e8b7",
+          "proposal": true,
+          "stage": "first",
+          "submissions": 1,
+          "templateTime": 1798781289,
+          "tip": "0e28cef89f5e09d2add051be378eed3442cacc7958ec9e962a1dbe84e5e3e2d9",
+          "workToAgreementSeconds": 0.008
+        },
+        {
+          "case": "template",
+          "error": null,
+          "nextHeight": 9,
+          "node": "B",
+          "stage": "follow",
+          "time": 1798781289
+        },
+        {
+          "age": null,
+          "case": "shutdown",
+          "ibdExit": [
+            "2027-01-01 05:28:09 [worker0-N-CAsyncTaskPool] Leaving InitialBlockDownload (latching to false)"
+          ],
+          "node": "B",
+          "stage": "emergency",
+          "stopped": true,
+          "warnings": []
+        },
+        {
+          "age": 172800,
+          "case": "shutdown",
+          "ibdExit": [
+            "2027-01-01 05:28:08 [worker0-N-HTTPServer] Leaving InitialBlockDownload (latching to false)"
+          ],
+          "node": "A",
+          "stage": "emergency",
+          "stopped": true,
+          "warnings": [
+            "2027-01-01 05:28:08 [main] WARNING: -maxtipage=172800 seconds, tip age limit relaxed. Emergency restart after a network-wide shutdown only. Remove -maxtipage and restart after the first new block."
+          ]
+        },
+        {
+          "activeTipsEach": 1,
+          "ageSeconds": 5,
+          "case": "agreement",
+          "chainwork": "0000000000000000000000000000000000000000000000000000000000000048",
+          "height": 8,
+          "peersEach": 1,
+          "stage": "normal",
+          "stamp": 1798781289,
+          "time": 1798781294,
+          "tip": "0e28cef89f5e09d2add051be378eed3442cacc7958ec9e962a1dbe84e5e3e2d9"
+        },
+        {
+          "case": "template",
+          "error": null,
+          "nextHeight": 9,
+          "node": "A",
+          "stage": "normal",
+          "time": 1798781294
+        },
+        {
+          "case": "template",
+          "error": null,
+          "nextHeight": 9,
+          "node": "B",
+          "stage": "normal",
+          "time": 1798781294
+        },
+        {
+          "activeTipsEach": 1,
+          "ageSeconds": 0,
+          "case": "agreement",
+          "chainwork": "0000000000000000000000000000000000000000000000000000000000000050",
+          "height": 9,
+          "peersEach": 1,
+          "stage": "normal-9",
+          "stamp": 1798781294,
+          "time": 1798781294,
+          "tip": "015df8e755a02d093402488a91742a47c7edeec55953eedb1d6bcf77a90d1ea6"
+        },
+        {
+          "case": "accepted",
+          "height": 9,
+          "parent": "0e28cef89f5e09d2add051be378eed3442cacc7958ec9e962a1dbe84e5e3e2d9",
+          "proposal": true,
+          "stage": "normal-9",
+          "submissions": 1,
+          "templateTime": 1798781294,
+          "tip": "015df8e755a02d093402488a91742a47c7edeec55953eedb1d6bcf77a90d1ea6",
+          "workToAgreementSeconds": 0.008
+        },
+        {
+          "activeTipsEach": 1,
+          "ageSeconds": 0,
+          "case": "agreement",
+          "chainwork": "0000000000000000000000000000000000000000000000000000000000000058",
+          "height": 10,
+          "peersEach": 1,
+          "stage": "normal-10",
+          "stamp": 1798781294,
+          "time": 1798781294,
+          "tip": "13472ed505b62ba202f3876a54d6ea8a2ae81fd954af23078fa1c399c1ad7197"
+        },
+        {
+          "case": "accepted",
+          "height": 10,
+          "parent": "015df8e755a02d093402488a91742a47c7edeec55953eedb1d6bcf77a90d1ea6",
+          "proposal": true,
+          "stage": "normal-10",
+          "submissions": 1,
+          "templateTime": 1798781294,
+          "tip": "13472ed505b62ba202f3876a54d6ea8a2ae81fd954af23078fa1c399c1ad7197",
+          "workToAgreementSeconds": 0.141
+        },
+        {
+          "case": "template",
+          "error": null,
+          "nextHeight": 11,
+          "node": "A",
+          "stage": "final",
+          "time": 1798781294
+        },
+        {
+          "case": "template",
+          "error": null,
+          "nextHeight": 11,
+          "node": "B",
+          "stage": "final",
+          "time": 1798781294
+        },
+        {
+          "age": null,
+          "case": "shutdown",
+          "ibdExit": [
+            "2027-01-01 05:28:14 [msghand] Leaving InitialBlockDownload (latching to false)"
+          ],
+          "node": "B",
+          "stage": "normal",
+          "stopped": true,
+          "warnings": []
+        },
+        {
+          "age": null,
+          "case": "shutdown",
+          "ibdExit": [
+            "2027-01-01 05:28:13 [worker1-N-HTTPServer] Leaving InitialBlockDownload (latching to false)"
+          ],
+          "node": "A",
+          "stage": "normal",
+          "stopped": true,
+          "warnings": []
+        },
+        {
+          "case": "passed",
+          "finalHeight": 10,
+          "hours": 25,
+          "tip": "13472ed505b62ba202f3876a54d6ea8a2ae81fd954af23078fa1c399c1ad7197"
+        }
+      ],
+      "nodeLogs": {
+        "A": {
+          "logSHA256": "b3b318354eaf10102165ac4fcf229428fd54095dd387c6ca462b1e60c9500b9a",
+          "tipLines": [
+            "2027-01-01 05:27:59 [worker1-N-HTTPServer] UpdateTip: new best=012b917f6f6adba61dab8e046e19ef81af76e6f1fd1c7efb0d91980a82c5e8b7 height=7 version=0x20000000 log2_work=6 tx=8 date='2026-12-31 04:27:59' progress=1.000000 cache=0.0MiB(7txo)",
+            "2027-01-01 05:28:09 [worker1-N-HTTPServer] UpdateTip: new best=0e28cef89f5e09d2add051be378eed3442cacc7958ec9e962a1dbe84e5e3e2d9 height=8 version=0x20000000 log2_work=6.169925 tx=9 date='2027-01-01 05:28:09' progress=1.000000 cache=0.0MiB(1txo)",
+            "2027-01-01 05:28:14 [worker2-N-HTTPServer] UpdateTip: new best=015df8e755a02d093402488a91742a47c7edeec55953eedb1d6bcf77a90d1ea6 height=9 version=0x20000000 log2_work=6.3219281 tx=10 date='2027-01-01 05:28:14' progress=1.000000 cache=0.0MiB(1txo)",
+            "2027-01-01 05:28:14 [worker1-N-HTTPServer] UpdateTip: new best=13472ed505b62ba202f3876a54d6ea8a2ae81fd954af23078fa1c399c1ad7197 height=10 version=0x20000000 log2_work=6.4594316 tx=11 date='2027-01-01 05:28:14' progress=1.000000 cache=0.0MiB(2txo)"
+          ],
+          "lastLine": "2027-01-01 05:28:18 [shutoff] Shutdown: done"
+        },
+        "B": {
+          "logSHA256": "c8a8979265e901987d1e1445e3ed9cbe2080479675b67d2c328785bb6959858e",
+          "tipLines": [
+            "2027-01-01 05:27:59 [worker1-N-HTTPServer] UpdateTip: new best=012b917f6f6adba61dab8e046e19ef81af76e6f1fd1c7efb0d91980a82c5e8b7 height=7 version=0x20000000 log2_work=6 tx=8 date='2026-12-31 04:27:59' progress=1.000000 cache=0.0MiB(7txo)",
+            "2027-01-01 05:28:09 [worker0-N-CAsyncTaskPool] UpdateTip: new best=0e28cef89f5e09d2add051be378eed3442cacc7958ec9e962a1dbe84e5e3e2d9 height=8 version=0x20000000 log2_work=6.169925 tx=9 date='2027-01-01 05:28:09' progress=1.000000 cache=0.0MiB(1txo)",
+            "2027-01-01 05:28:14 [worker0-N-CAsyncTaskPool] UpdateTip: new best=015df8e755a02d093402488a91742a47c7edeec55953eedb1d6bcf77a90d1ea6 height=9 version=0x20000000 log2_work=6.3219281 tx=10 date='2027-01-01 05:28:14' progress=1.000000 cache=0.0MiB(1txo)",
+            "2027-01-01 05:28:14 [worker4-N-CAsyncTaskPool] UpdateTip: new best=13472ed505b62ba202f3876a54d6ea8a2ae81fd954af23078fa1c399c1ad7197 height=10 version=0x20000000 log2_work=6.4594316 tx=11 date='2027-01-01 05:28:14' progress=1.000000 cache=0.0MiB(2txo)"
+          ],
+          "lastLine": "2027-01-01 05:28:16 [shutoff] Shutdown: done"
+        }
+      }
+    }
+  },
+  "shutdown": {
+    "processes": 0,
+    "remainingCookieOrPIDFiles": 0
+  },
+  "limits": "真实封闭网、跨机、真实矿机、原 72 小时组、恰好 86400 秒和 Linux 副本没有数据。"
+}
