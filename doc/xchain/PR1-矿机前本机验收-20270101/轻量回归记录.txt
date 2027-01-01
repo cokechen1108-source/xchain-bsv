@@ -1,0 +1,51 @@
+test_command_status (xchain.review8.test_regress.RegressionStatus) ... ok
+test_complete_wall (xchain.review8.test_regress.RegressionStatus) ... ok
+test_failures_take_priority (xchain.review8.test_regress.RegressionStatus) ... ok
+test_focused_groups (xchain.review8.test_regress.RegressionStatus) ... ok
+test_focused_wall_and_legacy_zero_exit (xchain.review8.test_regress.RegressionStatus) ... ok
+test_inherited_focus_cannot_be_full (xchain.review8.test_regress.RegressionStatus) ... ok
+test_known_difference_does_not_pass (xchain.review8.test_regress.RegressionStatus) ... ok
+test_only_full_pass_can_return_zero (xchain.review8.test_regress.RegressionStatus) ... ok
+test_only_one_command (xchain.review8.test_regress.RegressionStatus) ... ok
+test_skips_missing_dependencies_and_omitted_rows (xchain.review8.test_regress.RegressionStatus) ... ok
+test_wall_dropped_step (xchain.review8.test_regress.RegressionStatus) ... ok
+test_wall_misleading_success_and_invalid_evidence (xchain.review8.test_regress.RegressionStatus) ... ok
+test_17_groups_only_with_identical_events (xchain.review8.test_linux_regress.LinuxGate) ... ok
+test_actual_failure_takes_precedence (xchain.review8.test_linux_regress.LinuxGate) ... ok
+test_aliased_references_refused (xchain.review8.test_linux_regress.LinuxGate) ... ok
+test_changed_source_never_runs (xchain.review8.test_linux_regress.LinuxGate) ... ok
+test_channel_no_sshd_preserves_other_commands (xchain.review8.test_linux_regress.LinuxGate) ... ok
+test_drift_blocks_execution_and_invalidates_results (xchain.review8.test_linux_regress.LinuxGate) ... ok
+test_environment_focus_forces_incomplete (xchain.review8.test_linux_regress.LinuxGate) ... ok
+test_focused_run_never_full (xchain.review8.test_linux_regress.LinuxGate) ... ok
+test_legacy_differences_stay_incomplete (xchain.review8.test_linux_regress.LinuxGate) ... ok
+test_low_disk_never_executes (xchain.review8.test_linux_regress.LinuxGate) ... ok
+test_manifest_missing_component_refused (xchain.review8.test_linux_regress.LinuxGate) ... ok
+test_original_spill_gate_still_27_2 (xchain.review8.test_linux_regress.LinuxGate) ... ok
+test_reusing_scratch_refused (xchain.review8.test_linux_regress.LinuxGate) ... ok
+test_unavailable_old_binary_or_browser_does_not_block_spill (xchain.review8.test_linux_regress.LinuxGate) ... ok
+test_unknown_dependencies_do_not_execute_interpreter (xchain.review8.test_linux_regress.LinuxGate) ... ok
+test_wrong_os_executable (xchain.review8.test_linux_regress.LinuxGate) ... ok
+test_wrong_pin_never_runs (xchain.review8.test_linux_regress.LinuxGate) ... ok
+test_app_missing_and_tampered_are_distinct (xchain.review8.test_linux_regress.MaterialGates) ... ok
+test_cmake_links_have_exact_targets (xchain.review8.test_linux_regress.MaterialGates) ... ok
+test_inventory_refuses_non_linux_before_inspecting_dependencies (xchain.review8.test_linux_regress.MaterialGates) ... ok
+test_linux_build_links_to_pinned_daemon (xchain.review8.test_linux_regress.MaterialGates) ... ok
+test_pycache_only_exempt_if_cpython_ignores_it (xchain.review8.test_linux_regress.MaterialGates) ... ok
+test_wrong_link_is_not_an_exemption (xchain.review8.test_linux_regress.MaterialGates) ... ok
+test_ancestor_memory_limit_beats_guest_free_bytes (xchain.review8.core.test_capacity_route.CapacityRouteTests) ... ok
+test_disk_and_memory_both_required (xchain.review8.core.test_capacity_route.CapacityRouteTests) ... ok
+test_divergent_receiver_cannot_pass_rejection (xchain.review8.core.test_capacity_route.CapacityRouteTests) ... ok
+test_exact_requires_acceptance_and_never_retries (xchain.review8.core.test_capacity_route.CapacityRouteTests) ... ok
+test_forbid_wrong_network_before_keys_or_launch (xchain.review8.core.test_capacity_route.CapacityRouteTests) ... ok
+test_mis_sized_block_or_pool_bypass_rejected_before_rpc (xchain.review8.core.test_capacity_route.CapacityRouteTests) ... ok
+test_over_requires_explicit_size_rejection (xchain.review8.core.test_capacity_route.CapacityRouteTests) ... ok
+test_preflight_stop_reports_no_measurement (xchain.review8.core.test_capacity_route.CapacityRouteTests) ... ok
+test_real_signed_samples_and_strict_assembler_reservations (xchain.review8.core.test_capacity_route.CapacityRouteTests) ... ok
+test_relay_bytes_digest_and_index_all_required (xchain.review8.core.test_capacity_route.CapacityRouteTests) ... ok
+test_wrong_binary_or_reused_directory_stops_preflight (xchain.review8.core.test_capacity_route.CapacityRouteTests) ... ok
+
+----------------------------------------------------------------------
+Ran 46 tests in 0.219s
+
+OK
