@@ -64,12 +64,28 @@ static void ConfigureIsolatedPQ(int argc, const char* const argv[]) {
         if (arg != "-xchainpq=1" && arg != "-pqfast=1" && arg != "-pqbench8336=1" &&
             arg != "-debug=bench" && key != "-pqpeercheckspersecond" &&
             key != "-pqgenesis" && key != "-pqexpected" && key != "-datadir" && key != "-rpcport" &&
-            key != "-pqlan" && key != "-pqpeer" && key != "-port" && key != "-connect" && key != "-minminingtxfee")
+            key != "-pqlan" && key != "-pqpeer" && key != "-port" && key != "-connect" &&
+            key != "-minminingtxfee" && key != "-maxtipage")
             throw std::runtime_error("Unsupported -xchainpq argument");
         if (key != "-connect" && key != "-pqpeer" && !seen.insert(key).second)
             throw std::runtime_error("Duplicate -xchainpq argument");
     }
 
+    // Validate the entire decimal value here. Leave the original default and
+    // initial-download decision to AppInitMain, including on ordinary restarts.
+    if (gArgs.IsArgSet("-maxtipage")) {
+        const auto text = gArgs.GetArg("-maxtipage", "");
+        int64_t age{};
+        const auto [end, err] = std::from_chars(text.data(), text.data() + text.size(), age);
+        if (err != std::errc{} || end != text.data() + text.size() || age <= 0)
+            throw std::runtime_error("Invalid -maxtipage: expected positive integer seconds (1..9223372036854775807)");
+        if (age != DEFAULT_MAX_TIP_AGE) {
+            LogPrintf("WARNING: -maxtipage=%d seconds, tip age limit %s. "
+                      "Emergency restart after a network-wide shutdown only. "
+                      "Remove -maxtipage and restart after the first new block.\n",
+                      age, age > DEFAULT_MAX_TIP_AGE ? "relaxed" : "tightened");
+        }
+    }
     if (gArgs.IsArgSet("-pqpeercheckspersecond")) {
         const auto text = gArgs.GetArg("-pqpeercheckspersecond", "");
         unsigned rate{};

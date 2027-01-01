@@ -98,7 +98,24 @@ def inspect(args):
     print('只读核对通过，节点程序、目录、凭据、本次统一启动记录、对时和登记设备一致。')
 
 
+def recovery_age(args):
+    # A runs the pool. B keeps its normal age check and connects to A.
+    values = getattr(args, 'maxtipage', None)
+    if values is None:
+        return None
+    check(args.role == 'A' and not getattr(args, 'join_existing', False),
+          '--maxtipage 仅允许 A 机应急重启，不能用于 --join-existing 同步')
+    check(len(values) == 1, '--maxtipage 只能指定一次')
+    text = values[0]
+    seconds = text.lstrip('0')
+    # Bound conversion even with arbitrarily many leading zeros.
+    check(text.isascii() and text.isdigit() and 1 <= len(seconds) <= 19 and
+          int(seconds) <= 2**63 - 1, '--maxtipage 必须是 1 至 9223372036854775807 的正整数秒数')
+    return seconds
+
+
 def node_command(args):
+    age = recovery_age(args)
     pool_account()
     guard()
     verify_clock(args)
@@ -112,6 +129,8 @@ def node_command(args):
            f'-rpcport={RPC}', '-pqlan='+args.pqlan, '-pqpeer='+args.peer]
     if args.role == 'B':
         cmd.append(f'-connect={args.peer}:{P2P}')
+    if age is not None:
+        cmd.append('-maxtipage=' + age)
     return cmd
 
 
@@ -214,6 +233,8 @@ def main(argv=None):
         clock_options(command, register=True)
         if name == 'node':
             command.add_argument('--seal', type=Path, required=True)
+            command.add_argument('--maxtipage', metavar='秒', action='append',
+                                 help='仅限全网停机后手动恢复 A 机。出块后立即去掉并重启，B 机保持默认。')
             command.add_argument('--join-existing', action='store_true',
                                  help='仅同步已有链，核对后退出，不允许启动矿池')
     args = parser.parse_args(argv)
