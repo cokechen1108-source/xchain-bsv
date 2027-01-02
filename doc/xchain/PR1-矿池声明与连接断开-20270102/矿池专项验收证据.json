@@ -1,0 +1,1657 @@
+{
+  "scope": {
+    "head": "5d4b8686196cb3a359bcc4b3a89d5a6b0b8e0bfb",
+    "branch": "dev/minimal-pq-bsv",
+    "files": {
+      "src/rpc/mining.cpp": "28de0548ccff0ee6a018ebd84e929f174a8f7bd59e78b612fb23524f4c568e98",
+      "xchain/m2/mining/stratum.py": "5bb3c046a94e36621671c1b2908f9e1e1abde55593832318579c8dbe40677fac",
+      "xchain/review8/core/template_probe.py": "475f3be3455cecf964aaa3b29722f45e7879a4832a3dc440defdab12c2181179",
+      "xchain/review8/core/test_pool_eof.py": "41b7782a7855bf2d3994e04a86056d844875ed556156b69a4882f18209140f27"
+    },
+    "committed": false,
+    "network": "127.0.0.1",
+    "coins": "隔离测试币",
+    "consensusChanged": false,
+    "remainingProcesses": 0
+  },
+  "build": {
+    "source": "28de0548ccff0ee6a018ebd84e929f174a8f7bd59e78b612fb23524f4c568e98",
+    "daemon": "5b1f152e21d7a851c768680a40a8385a761b37970179481ce34a2acc0f1c457e",
+    "baseline": "13843938d54a43cac17ea401fe9f7484aa88941a8f834d99bcdc759c7015b30a",
+    "verifiedDependencies": 19,
+    "archiveChanged": true,
+    "compiler": "Apple clang version 21.0.0 (clang-2100.1.1.101)",
+    "obj": "5f2d6656c98143c27c60258e7c3055c0c644239196471de763d80bf1fb21ea97",
+    "oldObj": "936949389b4688aab9940ea9668838f60e8aac632fd9fe97df028376c6de0c7b",
+    "config": "5532f612c05b902046a9546ec46a4e66465ed02f1b79370073386f9e02a72bb3",
+    "startupObject": "6b3e88906ce2a8e31d3991004419da112c4461c41a2c0ec19ae5e870f4fcd3a3"
+  },
+  "before": [
+    {
+      "advertised": 128000000,
+      "case": "before",
+      "chain": "xchain-pq-fast-v4",
+      "height": 7,
+      "mine": 1000000000,
+      "receive": 1000000000,
+      "role": "A"
+    },
+    {
+      "advertised": 128000000,
+      "case": "before",
+      "chain": "xchain-pq-fast-v4",
+      "height": 7,
+      "mine": 1000000000,
+      "receive": 1000000000,
+      "role": "B"
+    },
+    {
+      "case": "control",
+      "stopped": true
+    }
+  ],
+  "comparison": {
+    "before": {
+      "type": "EOFError",
+      "context": null,
+      "stage": "miner_disconnect",
+      "submissions": 1,
+      "nextTaskReceived": true,
+      "controlledPeerClose": true
+    },
+    "after": {
+      "type": "EOFError",
+      "context": "block_reply_and_next_job_sent",
+      "stage": "miner_disconnect",
+      "submissions": 1,
+      "nextTaskReceived": true,
+      "controlledPeerClose": true
+    }
+  },
+  "initial": {
+    "mixedProcess": "首次把现场合成身份和快测身份放进同一进程。身份检查阻止 5 项，另有 1 项被跳过。后续全部分开运行。",
+    "mixedLogSHA256": "907ae0a73fe917157e585fd279bcab51c02ef220252ae54d7da2fa414d0cc962",
+    "fieldCapture": "分开运行时现场 55 项返回 0，合并日志末行含业务输出，被临时汇总脚本标为失败。按项目入口分离标准输出和错误输出，55 项复核 OK，未重复计数。",
+    "earlierFieldLogSHA256": "261af9361397afc87e279242fe979aa96fae0c922c7a1aafbbc2bd9961f1136e"
+  },
+  "units": {
+    "total": 161,
+    "runs": [
+      {
+        "group": "fast-sizes",
+        "modules": [
+          "xchain.review5.pool.test_limits",
+          "xchain.review8.core.test_capacity"
+        ],
+        "tests": [
+          "test_decimal_limit_changes_per_node (xchain.review5.pool.test_limits.PoolLimits)",
+          "test_exact_serialized_size_with_count_and_reward (xchain.review5.pool.test_limits.PoolLimits)",
+          "test_invalid_template_still_rejected (xchain.review5.pool.test_limits.PoolLimits)",
+          "test_missing_malformed_or_unavailable_limits_stop_job (xchain.review5.pool.test_limits.PoolLimits)",
+          "test_template_default_does_not_set_pool_limit (xchain.review5.pool.test_limits.PoolLimits)",
+          "test_old_special_sample_can_still_be_decoded (xchain.review8.core.test_capacity.Capacity)",
+          "test_output_count_includes_change_and_data (xchain.review8.core.test_capacity.Capacity)",
+          "test_oversized_shape_stops_before_funding (xchain.review8.core.test_capacity.Capacity)",
+          "test_signed_fixture_shapes (xchain.review8.core.test_capacity.Capacity)",
+          "test_invalid_height_or_short_reward (xchain.review8.core.test_capacity.Rewards)",
+          "test_reward_schedule (xchain.review8.core.test_capacity.Rewards)",
+          "test_small_reward_with_fees_and_exact_destination (xchain.review8.core.test_capacity.Rewards)",
+          "test_zero_subsidy_with_fees_and_ordinary_payment_floor (xchain.review8.core.test_capacity.Rewards)"
+        ],
+        "passed": 13,
+        "skipped": 0,
+        "logSHA256": "9deb8cd67ac008923f08c4541365a971a0817b000d8f1cdb100fd33b43f6b470",
+        "exit": 0
+      },
+      {
+        "group": "load-sizes",
+        "modules": [
+          "xchain.review5.pool.test_limits",
+          "xchain.review8.core.test_capacity"
+        ],
+        "tests": [
+          "test_decimal_limit_changes_per_node (xchain.review5.pool.test_limits.PoolLimits)",
+          "test_exact_serialized_size_with_count_and_reward (xchain.review5.pool.test_limits.PoolLimits)",
+          "test_invalid_template_still_rejected (xchain.review5.pool.test_limits.PoolLimits)",
+          "test_missing_malformed_or_unavailable_limits_stop_job (xchain.review5.pool.test_limits.PoolLimits)",
+          "test_template_default_does_not_set_pool_limit (xchain.review5.pool.test_limits.PoolLimits)",
+          "test_old_special_sample_can_still_be_decoded (xchain.review8.core.test_capacity.Capacity)",
+          "test_output_count_includes_change_and_data (xchain.review8.core.test_capacity.Capacity)",
+          "test_oversized_shape_stops_before_funding (xchain.review8.core.test_capacity.Capacity)",
+          "test_signed_fixture_shapes (xchain.review8.core.test_capacity.Capacity)",
+          "test_invalid_height_or_short_reward (xchain.review8.core.test_capacity.Rewards)",
+          "test_reward_schedule (xchain.review8.core.test_capacity.Rewards)",
+          "test_small_reward_with_fees_and_exact_destination (xchain.review8.core.test_capacity.Rewards)",
+          "test_zero_subsidy_with_fees_and_ordinary_payment_floor (xchain.review8.core.test_capacity.Rewards)"
+        ],
+        "passed": 13,
+        "skipped": 0,
+        "logSHA256": "7314a34e51b0c1e3d0072537a1a410a3db7d4da969cf09b67052fcf82558a0e9",
+        "exit": 0
+      },
+      {
+        "group": "field-sizes",
+        "modules": [
+          "xchain.review5.pool.test_limits",
+          "xchain.review8.core.test_capacity"
+        ],
+        "tests": [
+          "test_decimal_limit_changes_per_node (xchain.review5.pool.test_limits.PoolLimits)",
+          "test_exact_serialized_size_with_count_and_reward (xchain.review5.pool.test_limits.PoolLimits)",
+          "test_invalid_template_still_rejected (xchain.review5.pool.test_limits.PoolLimits)",
+          "test_missing_malformed_or_unavailable_limits_stop_job (xchain.review5.pool.test_limits.PoolLimits)",
+          "test_template_default_does_not_set_pool_limit (xchain.review5.pool.test_limits.PoolLimits)",
+          "test_old_special_sample_can_still_be_decoded (xchain.review8.core.test_capacity.Capacity)",
+          "test_output_count_includes_change_and_data (xchain.review8.core.test_capacity.Capacity)",
+          "test_oversized_shape_stops_before_funding (xchain.review8.core.test_capacity.Capacity)",
+          "test_signed_fixture_shapes (xchain.review8.core.test_capacity.Capacity)",
+          "test_invalid_height_or_short_reward (xchain.review8.core.test_capacity.Rewards)",
+          "test_reward_schedule (xchain.review8.core.test_capacity.Rewards)",
+          "test_small_reward_with_fees_and_exact_destination (xchain.review8.core.test_capacity.Rewards)",
+          "test_zero_subsidy_with_fees_and_ordinary_payment_floor (xchain.review8.core.test_capacity.Rewards)"
+        ],
+        "passed": 13,
+        "skipped": 0,
+        "logSHA256": "08ee7365394c4ef2f819ac8811cc6e3774cc154e02a172158cb7ee4f61f8b758",
+        "exit": 0
+      },
+      {
+        "group": "field",
+        "modules": [
+          "xchain.review1.ops.test_start",
+          "xchain.round3.test_genesis",
+          "xchain.round4.field_tests",
+          "xchain.round5.clock_tests",
+          "xchain.round5.identity_tests",
+          "xchain.round6.time_tests",
+          "xchain.round3.field.test_field",
+          "xchain.review3.ops.test_field"
+        ],
+        "tests": [
+          "test_actual_nonpool_account_denied_on_private_synthetic_cookie (xchain.review1.ops.test_start.Permissions)",
+          "test_no_broad_files_foreign_owner_or_links (xchain.review1.ops.test_start.Permissions)",
+          "test_nondedicated_current_account_denied_before_cookie (xchain.review1.ops.test_start.Permissions)",
+          "test_bad_clock_blocks_node_and_pool_before_any_rpc (xchain.review1.ops.test_start.Startup)",
+          "test_export_waits_for_both_files (xchain.review1.ops.test_start.Startup)",
+          "test_only_clock_verified_peer_is_passed_to_node (xchain.review1.ops.test_start.Startup)",
+          "test_pool_requires_same_node_and_private_file (xchain.review1.ops.test_start.Startup)",
+          "test_pool_window_and_clock_expiry_during_prompt (xchain.review1.ops.test_start.Startup)",
+          "test_reopened_empty_node_stops_and_live_height_one_runs (xchain.review1.ops.test_start.Startup)",
+          "test_bad_seal_encoding_rejected (xchain.round3.test_genesis.GenesisOffline)",
+          "test_forged_hash_rejected (xchain.round3.test_genesis.GenesisOffline)",
+          "test_insufficient_share_never_writes_a_seal (xchain.round3.test_genesis.GenesisOffline)",
+          "test_invalid_lan_stops_before_credentials_or_bind (xchain.round3.test_genesis.GenesisOffline)",
+          "test_job_reconstructs_fixed_header (xchain.round3.test_genesis.GenesisOffline)",
+          "test_malformed_requests_rejected (xchain.round3.test_genesis.GenesisOffline)",
+          "test_matching_hash_without_work_rejected (xchain.round3.test_genesis.GenesisOffline)",
+          "test_one_second_in_future_never_writes_a_seal (xchain.round3.test_genesis.GenesisOffline)",
+          "test_serialized_template_and_merkle_root (xchain.round3.test_genesis.GenesisOffline)",
+          "test_stale_task_or_invalid_time (xchain.round3.test_genesis.GenesisOffline)",
+          "test_unauthorized_submit_and_wrong_worker_receive_no_job (xchain.round3.test_genesis.GenesisOffline)",
+          "test_automatic_local_and_peer_identity_check (xchain.round4.field_tests.FieldChecks)",
+          "test_first_block_arrives_before_deadline_across_snapshot (xchain.round4.field_tests.FieldChecks)",
+          "test_missing_snapshot_and_unready_template (xchain.round4.field_tests.FieldChecks)",
+          "test_preflight_fresh_and_restart (xchain.round4.field_tests.FieldChecks)",
+          "test_time_window_actual_messages (xchain.round4.field_tests.FieldChecks)",
+          "test_absolute_error_budget (xchain.round5.clock_tests.ClockTest)",
+          "test_lan_bounds_before_network (xchain.round5.clock_tests.ClockTest)",
+          "test_listener_closes_on_timeout (xchain.round5.clock_tests.ClockTest)",
+          "test_one_shot_loopback_closed (xchain.round5.clock_tests.ClockTest)",
+          "test_preflight_recomputes_and_requires_latest_attempt (xchain.round5.clock_tests.ClockTest)",
+          "test_untrusted_measurement_and_nonzero_exit (xchain.round5.clock_tests.ClockTest)",
+          "test_missing_or_disagreeing_operators (xchain.round5.identity_tests.IdentityChecks)",
+          "test_operator_calculation_and_compare (xchain.round5.identity_tests.IdentityChecks)",
+          "test_pool_rechecks_paper_digest_after_password (xchain.round5.identity_tests.IdentityChecks)",
+          "test_reject_noncanonical_or_legacy_encoding (xchain.round5.identity_tests.IdentityChecks)",
+          "test_rewritten_record_and_hash (xchain.round5.identity_tests.IdentityChecks)",
+          "test_stale_attached_hash (xchain.round5.identity_tests.IdentityChecks)",
+          "test_actual_monotonic_wait (xchain.round6.time_tests.ClockAuth)",
+          "test_authenticated_loopback (xchain.round6.time_tests.ClockAuth)",
+          "test_messages_bound_to_each_other_and_peers (xchain.round6.time_tests.ClockAuth)",
+          "test_no_reuse_of_unauthenticated_measurement_or_secret (xchain.round6.time_tests.ClockAuth)",
+          "test_synthetic_handoff_both_directions (xchain.round6.time_tests.ClockAuth)",
+          "test_lan_bounds_and_private_only_files (xchain.round3.field.test_field.OfflineTests)",
+          "test_manual_authorization_and_no_blind_retry (xchain.round3.field.test_field.OfflineTests)",
+          "test_observer_cpu_and_forced_branch (xchain.round3.field.test_field.OfflineTests)",
+          "test_offline_reconciliation_synthetic_times_only (xchain.round3.field.test_field.OfflineTests)",
+          "test_share_coverage_only_within_canonical_window (xchain.round3.field.test_field.OfflineTests)",
+          "test_share_identity_includes_ntime (xchain.round3.field.test_field.OfflineTests)",
+          "test_spend_synthetic_reward_and_verify (xchain.round3.field.test_field.OfflineTests)",
+          "test_stratum_loopback_mock_rpc_and_journal (xchain.round3.field.test_field.OfflineTests)",
+          "test_zero_to_first_signature (xchain.review3.ops.test_field.InitialBackup)",
+          "test_cli_preflight_for_empty_directory (xchain.review3.ops.test_field.Join)",
+          "test_existing_chain_sync_without_pool (xchain.review3.ops.test_field.Join)",
+          "test_mismatched_or_unverified_proof_in_both_modes (xchain.review3.ops.test_field.Join)",
+          "test_sync_cannot_waive_future_time_or_pool_deadline (xchain.review3.ops.test_field.Join)"
+        ],
+        "passed": 55,
+        "skipped": 0,
+        "logSHA256": "6a22b6439c6c70c0839ab32d0c88be540d617812c0fd602015e86a30ccde46a3",
+        "exit": 0
+      },
+      {
+        "group": "fieldwait",
+        "modules": [
+          "xchain.review6.test_routes.FieldWaits"
+        ],
+        "tests": [
+          "test_changed_credential_blocks_submit_after_successful_proposal (xchain.review6.test_routes.FieldWaits)",
+          "test_height_timeout_does_not_masquerade_as_submission (xchain.review6.test_routes.FieldWaits)",
+          "test_other_field_client_and_credential_change (xchain.review6.test_routes.FieldWaits)",
+          "test_pool_entry_and_gates (xchain.review6.test_routes.FieldWaits)",
+          "test_startup_timeout_before_listener (xchain.review6.test_routes.FieldWaits)"
+        ],
+        "passed": 5,
+        "skipped": 0,
+        "logSHA256": "bad252700c3efb9e3e631769357e2d262ca8411b0cdca207455d109aa69573b0",
+        "exit": 0
+      },
+      {
+        "group": "gateway",
+        "modules": [
+          "xchain.review6.test_routes.GatewayWaits"
+        ],
+        "tests": [
+          "test_gateway_entry_keeps_default (xchain.review6.test_routes.GatewayWaits)"
+        ],
+        "passed": 1,
+        "skipped": 0,
+        "logSHA256": "93cee13da0d8698c222639914afbcbfc02ed60d44f3247d8c59c022cff8eeea7",
+        "exit": 0
+      },
+      {
+        "group": "timeout",
+        "modules": [
+          "xchain.review6.test_sessions"
+        ],
+        "tests": [
+          "test_proposal_timeout (xchain.review6.test_sessions.SessionTimeouts)",
+          "test_submit_timeout (xchain.review6.test_sessions.SessionTimeouts)",
+          "test_template_timeout (xchain.review6.test_sessions.SessionTimeouts)"
+        ],
+        "passed": 3,
+        "skipped": 0,
+        "logSHA256": "8eeca7c72158e9d300c5e6410de2e62b162206d5cb11b95da932979dbef12690",
+        "exit": 0
+      },
+      {
+        "group": "paths",
+        "modules": [
+          "xchain.review7.core.test_path"
+        ],
+        "tests": [
+          "test_bulk_and_ordinary_waits (xchain.review7.core.test_path.Bulk)",
+          "test_framing (xchain.review7.core.test_path.Bulk)",
+          "test_incomplete_or_changed_block (xchain.review7.core.test_path.Bulk)",
+          "test_index_and_field_readback (xchain.review7.core.test_path.Bulk)",
+          "test_no_retry_and_reset_after_failure (xchain.review7.core.test_path.Bulk)",
+          "test_order_reader (xchain.review7.core.test_path.Bulk)",
+          "test_port_pressure_only_before_bulk_send (xchain.review7.core.test_path.Bulk)"
+        ],
+        "passed": 7,
+        "skipped": 0,
+        "logSHA256": "7ce838559da350fa34e3f577b80781c864978cf40a94e983124920bcbe02f7ea",
+        "exit": 0
+      },
+      {
+        "group": "eof",
+        "modules": [
+          "xchain.review8.core.test_pool_eof"
+        ],
+        "tests": [
+          "test_login_share_or_new_request_not_tagged (xchain.review8.core.test_pool_eof.PoolEOFTests)",
+          "test_next_job_write_failure_is_not_peer_eof (xchain.review8.core.test_pool_eof.PoolEOFTests)",
+          "test_peer_eof_after_block_reply_and_next_job (xchain.review8.core.test_pool_eof.PoolEOFTests)",
+          "test_rpc_timeout_or_reply_failure_remains_visible_without_retry (xchain.review8.core.test_pool_eof.PoolEOFTests)",
+          "test_wait_for_actual_notify_when_template_changes (xchain.review8.core.test_pool_eof.PoolEOFTests)"
+        ],
+        "passed": 5,
+        "skipped": 0,
+        "logSHA256": "7ab1104c090f55d6c5ca489b8e2c644b4674378fc906364da5f227a728483c39",
+        "exit": 0
+      },
+      {
+        "group": "linux-controls",
+        "modules": [
+          "xchain.review8.core.test_capacity_route",
+          "xchain.review8.test_regress",
+          "xchain.review8.test_linux_regress"
+        ],
+        "tests": [
+          "test_ancestor_memory_limit_beats_guest_free_bytes (xchain.review8.core.test_capacity_route.CapacityRouteTests)",
+          "test_disk_and_memory_both_required (xchain.review8.core.test_capacity_route.CapacityRouteTests)",
+          "test_divergent_receiver_cannot_pass_rejection (xchain.review8.core.test_capacity_route.CapacityRouteTests)",
+          "test_exact_requires_acceptance_and_never_retries (xchain.review8.core.test_capacity_route.CapacityRouteTests)",
+          "test_forbid_wrong_network_before_keys_or_launch (xchain.review8.core.test_capacity_route.CapacityRouteTests)",
+          "test_mis_sized_block_or_pool_bypass_rejected_before_rpc (xchain.review8.core.test_capacity_route.CapacityRouteTests)",
+          "test_over_requires_explicit_size_rejection (xchain.review8.core.test_capacity_route.CapacityRouteTests)",
+          "test_preflight_stop_reports_no_measurement (xchain.review8.core.test_capacity_route.CapacityRouteTests)",
+          "test_real_signed_samples_and_strict_assembler_reservations (xchain.review8.core.test_capacity_route.CapacityRouteTests)",
+          "test_relay_bytes_digest_and_index_all_required (xchain.review8.core.test_capacity_route.CapacityRouteTests)",
+          "test_wrong_binary_or_reused_directory_stops_preflight (xchain.review8.core.test_capacity_route.CapacityRouteTests)",
+          "test_command_status (xchain.review8.test_regress.RegressionStatus)",
+          "test_complete_wall (xchain.review8.test_regress.RegressionStatus)",
+          "test_failures_take_priority (xchain.review8.test_regress.RegressionStatus)",
+          "test_focused_groups (xchain.review8.test_regress.RegressionStatus)",
+          "test_focused_wall_and_legacy_zero_exit (xchain.review8.test_regress.RegressionStatus)",
+          "test_inherited_focus_cannot_be_full (xchain.review8.test_regress.RegressionStatus)",
+          "test_known_difference_does_not_pass (xchain.review8.test_regress.RegressionStatus)",
+          "test_only_full_pass_can_return_zero (xchain.review8.test_regress.RegressionStatus)",
+          "test_only_one_command (xchain.review8.test_regress.RegressionStatus)",
+          "test_skips_missing_dependencies_and_omitted_rows (xchain.review8.test_regress.RegressionStatus)",
+          "test_wall_dropped_step (xchain.review8.test_regress.RegressionStatus)",
+          "test_wall_misleading_success_and_invalid_evidence (xchain.review8.test_regress.RegressionStatus)",
+          "test_17_groups_only_with_identical_events (xchain.review8.test_linux_regress.LinuxGate)",
+          "test_actual_failure_takes_precedence (xchain.review8.test_linux_regress.LinuxGate)",
+          "test_aliased_references_refused (xchain.review8.test_linux_regress.LinuxGate)",
+          "test_changed_source_never_runs (xchain.review8.test_linux_regress.LinuxGate)",
+          "test_channel_no_sshd_preserves_other_commands (xchain.review8.test_linux_regress.LinuxGate)",
+          "test_drift_blocks_execution_and_invalidates_results (xchain.review8.test_linux_regress.LinuxGate)",
+          "test_environment_focus_forces_incomplete (xchain.review8.test_linux_regress.LinuxGate)",
+          "test_focused_run_never_full (xchain.review8.test_linux_regress.LinuxGate)",
+          "test_legacy_differences_stay_incomplete (xchain.review8.test_linux_regress.LinuxGate)",
+          "test_low_disk_never_executes (xchain.review8.test_linux_regress.LinuxGate)",
+          "test_manifest_missing_component_refused (xchain.review8.test_linux_regress.LinuxGate)",
+          "test_original_spill_gate_still_27_2 (xchain.review8.test_linux_regress.LinuxGate)",
+          "test_reusing_scratch_refused (xchain.review8.test_linux_regress.LinuxGate)",
+          "test_unavailable_old_binary_or_browser_does_not_block_spill (xchain.review8.test_linux_regress.LinuxGate)",
+          "test_unknown_dependencies_do_not_execute_interpreter (xchain.review8.test_linux_regress.LinuxGate)",
+          "test_wrong_os_executable (xchain.review8.test_linux_regress.LinuxGate)",
+          "test_wrong_pin_never_runs (xchain.review8.test_linux_regress.LinuxGate)",
+          "test_app_missing_and_tampered_are_distinct (xchain.review8.test_linux_regress.MaterialGates)",
+          "test_cmake_links_have_exact_targets (xchain.review8.test_linux_regress.MaterialGates)",
+          "test_inventory_refuses_non_linux_before_inspecting_dependencies (xchain.review8.test_linux_regress.MaterialGates)",
+          "test_linux_build_links_to_pinned_daemon (xchain.review8.test_linux_regress.MaterialGates)",
+          "test_pycache_only_exempt_if_cpython_ignores_it (xchain.review8.test_linux_regress.MaterialGates)",
+          "test_wrong_link_is_not_an_exemption (xchain.review8.test_linux_regress.MaterialGates)"
+        ],
+        "passed": 46,
+        "skipped": 0,
+        "logSHA256": "1ed93ca64e2b37748e8c56d60a829452cdc85b4f4b7f05b0ad4be899686b98ed",
+        "exit": 0
+      }
+    ]
+  },
+  "timeouts": [
+    {
+      "stage": "proposal",
+      "mocked": true,
+      "timeout_seconds": 120,
+      "test_seconds": 0.25,
+      "first_session": [
+        "template",
+        "proposal"
+      ],
+      "submit_calls": 0,
+      "journal_stage": "proposal",
+      "journal_safe": true,
+      "message": "整块预检查超时",
+      "eof": true,
+      "next_session_template": true,
+      "passed": true
+    },
+    {
+      "stage": "submit",
+      "mocked": true,
+      "timeout_seconds": 120,
+      "test_seconds": 0.25,
+      "first_session": [
+        "template",
+        "proposal",
+        "submit"
+      ],
+      "submit_calls": 1,
+      "journal_stage": "submit",
+      "journal_safe": true,
+      "message": "正式提交超时，结果未知，未重发",
+      "eof": true,
+      "next_session_template": true,
+      "passed": true
+    },
+    {
+      "stage": "template",
+      "mocked": true,
+      "timeout_seconds": 120,
+      "test_seconds": 0.25,
+      "first_session": [
+        "template"
+      ],
+      "submit_calls": 0,
+      "journal_stage": "template",
+      "journal_safe": true,
+      "message": "获取挖矿任务超时",
+      "eof": true,
+      "next_session_template": true,
+      "passed": true
+    }
+  ],
+  "faults": [
+    {
+      "outputs": {
+        "0": "dust",
+        "1": "dust",
+        "9": "dust",
+        "10": "passed",
+        "joint": "passed",
+        "reversed": "script",
+        "change": "dust",
+        "nonzero-data": "data",
+        "zero": "passed",
+        "unknown": "script",
+        "65536": "passed",
+        "65537": "data",
+        "sum": "data",
+        "before_submit": "changed payment and changed reward both rejected"
+      },
+      "abnormalReward": "rejected"
+    },
+    {
+      "event": {
+        "kind": "disconnect",
+        "unix_ns": "1798861650281574000",
+        "network": "xchain-pq-fast-v4",
+        "stage": "template",
+        "error": "OSError",
+        "errno": 49,
+        "elapsed_ms": 0.01,
+        "started_sending": false,
+        "block": null
+      },
+      "submitted": 0,
+      "closed": true,
+      "reconnected": true,
+      "sensitive": false
+    },
+    {
+      "event": {
+        "kind": "disconnect",
+        "unix_ns": "1798861650384596000",
+        "network": "xchain-pq-fast-v4",
+        "stage": "proposal",
+        "error": "TimeoutError",
+        "errno": 60,
+        "elapsed_ms": 0.012,
+        "started_sending": true,
+        "block": "11e2d94f23555895e507c6337980179a0a1dd86db4e9da5bbb173720bb7d75a6"
+      },
+      "submitted": 0,
+      "closed": true,
+      "reconnected": true,
+      "sensitive": false
+    },
+    {
+      "event": {
+        "kind": "disconnect",
+        "unix_ns": "1798861650487550000",
+        "network": "xchain-pq-fast-v4",
+        "stage": "post_proposal_gate",
+        "error": "OSError",
+        "errno": 49,
+        "elapsed_ms": 0.01,
+        "started_sending": false,
+        "block": "0c161b06a24a6c256eac6cdccfb608a6eb486a1b21e8e99d96cfee98d09aa2f2"
+      },
+      "submitted": 0,
+      "closed": true,
+      "reconnected": true,
+      "sensitive": false
+    },
+    {
+      "event": {
+        "kind": "disconnect",
+        "unix_ns": "1798861650590664000",
+        "network": "xchain-pq-fast-v4",
+        "stage": "submit",
+        "error": "TimeoutError",
+        "errno": 60,
+        "elapsed_ms": 0.011,
+        "started_sending": true,
+        "block": "15d8f9cc1fb580839c673d07006fccc30dcbf0c8b07c58fc306bef0cb2710797"
+      },
+      "submitted": 1,
+      "closed": true,
+      "reconnected": true,
+      "sensitive": false
+    },
+    {
+      "event": {
+        "kind": "disconnect",
+        "unix_ns": "1798861650693276000",
+        "network": "xchain-pq-fast-v4",
+        "stage": "confirm_tip",
+        "error": "TimeoutError",
+        "errno": 60,
+        "elapsed_ms": 0.012,
+        "started_sending": true,
+        "block": "1767a708cdf5f2dd2fdbee4c731c6588b74df9dcd0221bb19766568c8957f33e"
+      },
+      "submitted": 1,
+      "closed": true,
+      "reconnected": true,
+      "sensitive": false
+    },
+    {
+      "event": {
+        "kind": "disconnect",
+        "unix_ns": "1798861650796545000",
+        "network": "xchain-pq-fast-v4",
+        "stage": "reply",
+        "error": "BrokenPipeError",
+        "errno": 32,
+        "elapsed_ms": 0.011,
+        "started_sending": true,
+        "block": "04d75ed9768211a49adc869f6e460fd371be51a7c4af8d486ec517729df6b5c1"
+      },
+      "submitted": 1,
+      "closed": true,
+      "reconnected": true,
+      "sensitive": false
+    },
+    {
+      "event": {
+        "kind": "disconnect",
+        "unix_ns": "1798861650900942000",
+        "network": "xchain-pq-fast-v4",
+        "stage": "miner_disconnect",
+        "error": "EOFError",
+        "errno": null,
+        "elapsed_ms": 0.064,
+        "started_sending": false,
+        "block": null
+      },
+      "submitted": 0,
+      "closed": true,
+      "reconnected": true,
+      "sensitive": false
+    },
+    {
+      "event": {
+        "kind": "disconnect",
+        "unix_ns": "1798861651003888000",
+        "network": "xchain-pq-fast-v4",
+        "stage": "malformed",
+        "error": "JSONDecodeError",
+        "errno": null,
+        "elapsed_ms": 0.032,
+        "started_sending": false,
+        "block": null
+      },
+      "submitted": 0,
+      "closed": true,
+      "reconnected": true,
+      "sensitive": false
+    },
+    {
+      "logFailed": true,
+      "closed": true,
+      "submitted": 1
+    }
+  ],
+  "window": [
+    {
+      "mock": true,
+      "age_s": -1,
+      "height": 0,
+      "allowed": false,
+      "forwarded": [],
+      "passed": true
+    },
+    {
+      "mock": true,
+      "age_s": 0,
+      "height": 0,
+      "allowed": true,
+      "forwarded": [
+        "getblocktemplate",
+        "getblocktemplate",
+        "submitblock"
+      ],
+      "passed": true
+    },
+    {
+      "mock": true,
+      "age_s": 86399,
+      "height": 0,
+      "allowed": true,
+      "forwarded": [
+        "getblocktemplate",
+        "getblocktemplate",
+        "submitblock"
+      ],
+      "passed": true
+    },
+    {
+      "mock": true,
+      "age_s": 86400,
+      "height": 0,
+      "allowed": false,
+      "forwarded": [],
+      "passed": true
+    },
+    {
+      "mock": true,
+      "age_s": 86401,
+      "height": 0,
+      "allowed": false,
+      "forwarded": [],
+      "passed": true
+    },
+    {
+      "mock": true,
+      "age_s": 86400,
+      "height": 1,
+      "allowed": true,
+      "forwarded": [
+        "getblocktemplate",
+        "getblocktemplate",
+        "submitblock"
+      ],
+      "passed": true
+    },
+    {
+      "mock": true,
+      "age_s": 172800,
+      "height": 700,
+      "allowed": true,
+      "forwarded": [
+        "getblocktemplate",
+        "getblocktemplate",
+        "submitblock"
+      ],
+      "passed": true
+    }
+  ],
+  "longpoll": [
+    {
+      "case": "runtime",
+      "chain": "xchain-pq-fast-v4",
+      "maxPool": 1000000000,
+      "maxPoolDisk": 0,
+      "mine": 1000000000,
+      "node": "A",
+      "pruned": false,
+      "receive": 1000000000
+    },
+    {
+      "case": "runtime",
+      "chain": "xchain-pq-fast-v4",
+      "maxPool": 1000000000,
+      "maxPoolDisk": 0,
+      "mine": 1000000000,
+      "node": "B",
+      "pruned": false,
+      "receive": 1000000000
+    },
+    {
+      "binary": "5b1f152e21d7a851c768680a40a8385a761b37970179481ce34a2acc0f1c457e",
+      "case": "longpoll",
+      "completeRequestToReply": 32.027305416000004,
+      "matchedTip": true,
+      "waitingAt32s": true
+    },
+    {
+      "case": "shutdown",
+      "stopped": true
+    }
+  ],
+  "fast": {
+    "probe": [
+      {
+        "advertised": 1000000000,
+        "case": "template",
+        "height": 7,
+        "mine": 1000000000,
+        "node": "A",
+        "pool": 999999000,
+        "receive": 1000000000
+      },
+      {
+        "advertised": 1000000000,
+        "case": "template",
+        "height": 7,
+        "mine": 1000000000,
+        "node": "B",
+        "pool": 999999000,
+        "receive": 1000000000
+      },
+      {
+        "case": "software-miner",
+        "clientEndedWrite": true,
+        "context": "block_reply_and_next_job_sent",
+        "error": "EOFError",
+        "receivedNext": true,
+        "stage": "miner_disconnect",
+        "submissions": 1
+      },
+      {
+        "advertised": 1000000000,
+        "case": "template",
+        "height": 8,
+        "mine": 1000000000,
+        "node": "A",
+        "pool": 999999000,
+        "receive": 1000000000
+      },
+      {
+        "advertised": 1000000000,
+        "case": "template",
+        "height": 8,
+        "mine": 1000000000,
+        "node": "B",
+        "pool": 999999000,
+        "receive": 1000000000
+      },
+      {
+        "case": "complete",
+        "chain": "xchain-pq-fast-v4",
+        "daemon": "5b1f152e21d7a851c768680a40a8385a761b37970179481ce34a2acc0f1c457e",
+        "height": 7,
+        "passed": true,
+        "sameBlock": true,
+        "stopped": true
+      }
+    ],
+    "pool": [
+      {
+        "bits": "0x201fffff",
+        "case": "node",
+        "sha256": "5b1f152e21d7a851c768680a40a8385a761b37970179481ce34a2acc0f1c457e"
+      },
+      {
+        "case": "p2p",
+        "chain": "xchain-pq-fast-v4",
+        "loopback_only": true,
+        "topology": [
+          1,
+          2,
+          1
+        ]
+      },
+      {
+        "accepted_share": true,
+        "authorized": true,
+        "case": "stratum-v1",
+        "difficulty": true,
+        "invalid_header_rejected": true,
+        "notify": true,
+        "rejected": {
+          "duplicate": 22,
+          "low": 23,
+          "stale": 21,
+          "unsubscribed": 25,
+          "wrong_auth": 24
+        },
+        "subscription": true
+      },
+      {
+        "block": "bad-txns-premature-spend-of-coinbase",
+        "case": "immature-reward",
+        "height": 505,
+        "pool": {
+          "code": -26,
+          "message": "16: bad-txns-premature-spend-of-coinbase"
+        },
+        "txid": "d3e8e22e0f2fefdae29bac82a122be97ef669896bbb8dab6e4e77e4b4a9f5620"
+      },
+      {
+        "blocks": 500,
+        "case": "pool-rewards",
+        "confirmations": 500,
+        "height": 505,
+        "mature_reward": "e705f9d6812f1666dce03b042900bf7888aa98d21d3575a5ee02af5331828da7"
+      },
+      {
+        "beneficiary": 1000000,
+        "block": "17851b48cae599310afa292edd545e04996eccad1ded9629b000f8d2e085cb65",
+        "case": "reward-spent",
+        "fee": 3885,
+        "height": 506,
+        "payment": "d3e8e22e0f2fefdae29bac82a122be97ef669896bbb8dab6e4e77e4b4a9f5620",
+        "peers": 2,
+        "total_fees": 7770,
+        "tx_bytes": 3885
+      },
+      {
+        "case": "light",
+        "confirmations": 1,
+        "count": 3,
+        "headers": 507,
+        "height": 506,
+        "index": 1,
+        "rejected": [
+          "genesis",
+          "parent",
+          "target",
+          "equal work",
+          "amount",
+          "script",
+          "truncated proof",
+          "altered sibling",
+          "odd leaf"
+        ],
+        "txid": "d3e8e22e0f2fefdae29bac82a122be97ef669896bbb8dab6e4e77e4b4a9f5620",
+        "work": 4056
+      },
+      {
+        "case": "reorg",
+        "confirmations": 2,
+        "fork_height": 505,
+        "old_receipt_rejected": true,
+        "peers": 3,
+        "work": 4064
+      },
+      {
+        "case": "restart",
+        "confirmed": true,
+        "height": 507,
+        "isolated": true
+      },
+      {
+        "case": "complete",
+        "status": "passed"
+      }
+    ],
+    "policy": [
+      {
+        "case": "policy",
+        "chain": "xchain-pq-fast-v4",
+        "mining": 1000000000,
+        "pool_disk": 0,
+        "pool_memory": 1000000000,
+        "pruned": false,
+        "receive": 1000000000,
+        "role": "origin",
+        "stack": 100000000,
+        "tx": 1000000
+      },
+      {
+        "case": "policy",
+        "chain": "xchain-pq-fast-v4",
+        "mining": 1000000000,
+        "pool_disk": 0,
+        "pool_memory": 1000000000,
+        "pruned": false,
+        "receive": 1000000000,
+        "role": "peer",
+        "stack": 100000000,
+        "tx": 1000000
+      },
+      {
+        "block_accepted": true,
+        "bytes": 1015841,
+        "case": "large-tx",
+        "fee_units": 2000,
+        "outputs": 22001,
+        "peer_agrees": true,
+        "pool": false,
+        "reason": "pq-tx-size-policy"
+      },
+      {
+        "block_accepted": true,
+        "bytes": 69389,
+        "case": "zero-memo",
+        "fee_units": 100,
+        "outputs": 2,
+        "peer_agrees": true,
+        "pool": false,
+        "reason": "pq-nonstandard-output"
+      },
+      {
+        "block_accepted": true,
+        "bytes": 69398,
+        "case": "split-memo",
+        "fee_units": 100,
+        "outputs": 3,
+        "peer_agrees": true,
+        "pool": false,
+        "reason": "pq-nonstandard-output"
+      },
+      {
+        "block_accepted": true,
+        "bytes": 95841,
+        "case": "tiny-outputs",
+        "fee_units": 200,
+        "outputs": 2001,
+        "peer_agrees": true,
+        "pool": false,
+        "reason": "pq-nonstandard-output"
+      },
+      {
+        "block_accepted": true,
+        "bytes": 69434,
+        "case": "threshold",
+        "fee_units": 100,
+        "outputs": 3,
+        "peer_agrees": true,
+        "pool": true,
+        "reason": null
+      },
+      {
+        "block_accepted": true,
+        "bytes": 3839,
+        "case": "single",
+        "fee_units": 100,
+        "outputs": 1,
+        "peer_agrees": true,
+        "pool": true,
+        "reason": null
+      },
+      {
+        "block_accepted": true,
+        "bytes": 98049,
+        "case": "excess-count",
+        "fee_units": 200,
+        "outputs": 2049,
+        "peer_agrees": true,
+        "pool": false,
+        "reason": "pq-nonstandard-output"
+      },
+      {
+        "block_accepted": true,
+        "bytes": 98003,
+        "case": "at-output-limit",
+        "fee_units": 1000,
+        "outputs": 2048,
+        "peer_agrees": true,
+        "pool": true,
+        "reason": null
+      },
+      {
+        "bytes": 1000000,
+        "case": "tx-size-boundary",
+        "pool": false,
+        "reason": "pq-nonstandard-output"
+      },
+      {
+        "bytes": 1000001,
+        "case": "tx-size-boundary",
+        "pool": false,
+        "reason": "pq-tx-size-policy"
+      },
+      {
+        "block_bytes": 8950714,
+        "case": "block",
+        "first_block_readable": true,
+        "hash": "17ab99c06afac94f69b32b04397c417c47d5849891267023dacef0a61b7f5f86",
+        "height": 659,
+        "peer_agrees": true,
+        "selected_bytes": 8950500,
+        "selected_count": 130,
+        "template_sizelimit": 1000000000,
+        "total_fee_units": 26000,
+        "tx_bytes": 8950500,
+        "tx_count": 130
+      },
+      {
+        "case": "complete",
+        "chain": "xchain-pq-fast-v4",
+        "daemon_sha256": "5b1f152e21d7a851c768680a40a8385a761b37970179481ce34a2acc0f1c457e",
+        "passed": true,
+        "peers_stopped": true
+      }
+    ]
+  },
+  "load": {
+    "probe": [
+      {
+        "advertised": 1000000000,
+        "case": "template",
+        "height": 7,
+        "mine": 1000000000,
+        "node": "A",
+        "pool": 999999000,
+        "receive": 1000000000
+      },
+      {
+        "advertised": 1000000000,
+        "case": "template",
+        "height": 7,
+        "mine": 1000000000,
+        "node": "B",
+        "pool": 999999000,
+        "receive": 1000000000
+      },
+      {
+        "case": "software-miner",
+        "clientEndedWrite": true,
+        "context": "block_reply_and_next_job_sent",
+        "error": "EOFError",
+        "receivedNext": true,
+        "stage": "miner_disconnect",
+        "submissions": 1
+      },
+      {
+        "advertised": 1000000000,
+        "case": "template",
+        "height": 8,
+        "mine": 1000000000,
+        "node": "A",
+        "pool": 999999000,
+        "receive": 1000000000
+      },
+      {
+        "advertised": 1000000000,
+        "case": "template",
+        "height": 8,
+        "mine": 1000000000,
+        "node": "B",
+        "pool": 999999000,
+        "receive": 1000000000
+      },
+      {
+        "case": "complete",
+        "chain": "xchain-pq-load-v4",
+        "daemon": "5b1f152e21d7a851c768680a40a8385a761b37970179481ce34a2acc0f1c457e",
+        "height": 7,
+        "passed": true,
+        "sameBlock": true,
+        "stopped": true
+      }
+    ],
+    "pool": [
+      {
+        "bits": "0x201fffff",
+        "case": "node",
+        "sha256": "5b1f152e21d7a851c768680a40a8385a761b37970179481ce34a2acc0f1c457e"
+      },
+      {
+        "case": "p2p",
+        "chain": "xchain-pq-load-v4",
+        "loopback_only": true,
+        "topology": [
+          1,
+          2,
+          1
+        ]
+      },
+      {
+        "accepted_share": true,
+        "authorized": true,
+        "case": "stratum-v1",
+        "difficulty": true,
+        "invalid_header_rejected": true,
+        "notify": true,
+        "rejected": {
+          "duplicate": 22,
+          "low": 23,
+          "stale": 21,
+          "unsubscribed": 25,
+          "wrong_auth": 24
+        },
+        "subscription": true
+      },
+      {
+        "block": "bad-txns-premature-spend-of-coinbase",
+        "case": "immature-reward",
+        "height": 505,
+        "pool": {
+          "code": -26,
+          "message": "16: bad-txns-premature-spend-of-coinbase"
+        },
+        "txid": "d30bcb5f44eecce53d8313a132b518c554b4fa01b46ddb41ebc37de0609d0a5d"
+      },
+      {
+        "blocks": 500,
+        "case": "pool-rewards",
+        "confirmations": 500,
+        "height": 505,
+        "mature_reward": "4c0289b58e0ea6768f0045607c7291535b59a60e8e603ff2fedecd4c01fd2622"
+      },
+      {
+        "beneficiary": 1000000,
+        "block": "0b300021a57b6aa0f4474e472163e9cf13c9bf7d29801fc8c2557c037acb7797",
+        "case": "reward-spent",
+        "fee": 3885,
+        "height": 506,
+        "payment": "d30bcb5f44eecce53d8313a132b518c554b4fa01b46ddb41ebc37de0609d0a5d",
+        "peers": 2,
+        "total_fees": 7770,
+        "tx_bytes": 3885
+      },
+      {
+        "case": "light",
+        "confirmations": 1,
+        "count": 3,
+        "headers": 507,
+        "height": 506,
+        "index": 1,
+        "rejected": [
+          "genesis",
+          "parent",
+          "target",
+          "equal work",
+          "amount",
+          "script",
+          "truncated proof",
+          "altered sibling",
+          "odd leaf"
+        ],
+        "txid": "d30bcb5f44eecce53d8313a132b518c554b4fa01b46ddb41ebc37de0609d0a5d",
+        "work": 4056
+      },
+      {
+        "case": "reorg",
+        "confirmations": 2,
+        "fork_height": 505,
+        "old_receipt_rejected": true,
+        "peers": 3,
+        "work": 4064
+      },
+      {
+        "case": "restart",
+        "confirmed": true,
+        "height": 507,
+        "isolated": true
+      },
+      {
+        "case": "complete",
+        "status": "passed"
+      }
+    ],
+    "policy": [
+      {
+        "case": "policy",
+        "chain": "xchain-pq-load-v4",
+        "mining": 1000000000,
+        "pool_disk": 0,
+        "pool_memory": 2400000000,
+        "pruned": false,
+        "receive": 1000000000,
+        "role": "origin",
+        "stack": 100000000,
+        "tx": 1000000
+      },
+      {
+        "case": "policy",
+        "chain": "xchain-pq-load-v4",
+        "mining": 1000000000,
+        "pool_disk": 0,
+        "pool_memory": 2400000000,
+        "pruned": false,
+        "receive": 1000000000,
+        "role": "peer",
+        "stack": 100000000,
+        "tx": 1000000
+      },
+      {
+        "block_accepted": true,
+        "bytes": 1015841,
+        "case": "large-tx",
+        "fee_units": 2000,
+        "outputs": 22001,
+        "peer_agrees": true,
+        "pool": false,
+        "reason": "pq-tx-size-policy"
+      },
+      {
+        "block_accepted": true,
+        "bytes": 69389,
+        "case": "zero-memo",
+        "fee_units": 100,
+        "outputs": 2,
+        "peer_agrees": true,
+        "pool": false,
+        "reason": "pq-nonstandard-output"
+      },
+      {
+        "block_accepted": true,
+        "bytes": 69398,
+        "case": "split-memo",
+        "fee_units": 100,
+        "outputs": 3,
+        "peer_agrees": true,
+        "pool": false,
+        "reason": "pq-nonstandard-output"
+      },
+      {
+        "block_accepted": true,
+        "bytes": 95841,
+        "case": "tiny-outputs",
+        "fee_units": 200,
+        "outputs": 2001,
+        "peer_agrees": true,
+        "pool": false,
+        "reason": "pq-nonstandard-output"
+      },
+      {
+        "block_accepted": true,
+        "bytes": 69434,
+        "case": "threshold",
+        "fee_units": 100,
+        "outputs": 3,
+        "peer_agrees": true,
+        "pool": true,
+        "reason": null
+      },
+      {
+        "block_accepted": true,
+        "bytes": 3839,
+        "case": "single",
+        "fee_units": 100,
+        "outputs": 1,
+        "peer_agrees": true,
+        "pool": true,
+        "reason": null
+      },
+      {
+        "block_accepted": true,
+        "bytes": 417841,
+        "case": "excess-count",
+        "fee_units": 1000,
+        "outputs": 9001,
+        "peer_agrees": true,
+        "pool": false,
+        "reason": "pq-nonstandard-output"
+      },
+      {
+        "block_accepted": true,
+        "bytes": 417795,
+        "case": "at-output-limit",
+        "fee_units": 1000,
+        "outputs": 9000,
+        "peer_agrees": true,
+        "pool": true,
+        "reason": null
+      },
+      {
+        "bytes": 1000000,
+        "case": "tx-size-boundary",
+        "pool": false,
+        "reason": "pq-nonstandard-output"
+      },
+      {
+        "bytes": 1000001,
+        "case": "tx-size-boundary",
+        "pool": false,
+        "reason": "pq-tx-size-policy"
+      },
+      {
+        "block_bytes": 8950714,
+        "case": "block",
+        "first_block_readable": true,
+        "hash": "14bbdb1d9802fc29a7184ea8aebbcccac8745dbaf342550340ed82e2b3dae1a1",
+        "height": 659,
+        "peer_agrees": true,
+        "selected_bytes": 8950500,
+        "selected_count": 130,
+        "template_sizelimit": 1000000000,
+        "total_fee_units": 26000,
+        "tx_bytes": 8950500,
+        "tx_count": 130
+      },
+      {
+        "case": "complete",
+        "chain": "xchain-pq-load-v4",
+        "daemon_sha256": "5b1f152e21d7a851c768680a40a8385a761b37970179481ce34a2acc0f1c457e",
+        "passed": true,
+        "peers_stopped": true
+      }
+    ]
+  },
+  "linux": {
+    "base": "d1825222c06909172d397c8c1db3b56172d8995f",
+    "additions": 9,
+    "returnZip": "407363180553d84b779d0af471f9389789b72fcd80c058c127dccabbf533603c",
+    "verifiedFiles": 63,
+    "reportMatched": true,
+    "review": "内部清单核对，不是独立签署",
+    "missing": [
+      "chrome",
+      "js",
+      "node",
+      "playwright"
+    ],
+    "suite": {
+      "executed": false,
+      "status": "没有数据",
+      "reason": "未收到独立复核方经独立渠道交付的清单指纹",
+      "inventoryOnly": true,
+      "inventoryExit": 0,
+      "independentHandoff": "没有数据",
+      "missingInputs": [
+        "chrome",
+        "js",
+        "node",
+        "playwright"
+      ],
+      "all17Created": false,
+      "summary.json": "没有数据",
+      "categories.json": "没有数据",
+      "suiteExit": "没有数据",
+      "rules": [
+        "history",
+        "self",
+        "application",
+        "node",
+        "start",
+        "seller",
+        "wall",
+        "core",
+        "original",
+        "probe",
+        "single",
+        "joint",
+        "manual",
+        "load",
+        "pool6",
+        "route",
+        "spill"
+      ]
+    },
+    "eof": {
+      "kind": "disconnect",
+      "unix_ns": "1798826224340346337",
+      "network": "xchain-pq-load-v4",
+      "stage": "miner_disconnect",
+      "error": "EOFError",
+      "errno": null,
+      "elapsed_ms": 0.016,
+      "started_sending": false,
+      "block": null
+    },
+    "continuity": {
+      "case": "continuity",
+      "cleanExit": true,
+      "endHeight": 23,
+      "maxGapSeconds": 5.062,
+      "naturalMining": false,
+      "pacedBlocks": 16,
+      "plannedSpacing": 120,
+      "sameHost": true,
+      "samples": 376,
+      "seconds": 1800.177,
+      "smoke": false
+    },
+    "handover": {
+      "case": "standalone",
+      "cleanExit": true,
+      "emptyJoins": 2,
+      "historyDigest": "f4d53b279f0a42ebed0c4937954609e8e4fe3b54159953a40a9ed5d62be253dd",
+      "lag": 6,
+      "network": "xchain-pq-fast-v4",
+      "nextTask": 516,
+      "occurrences": 1,
+      "paymentHeight": 508,
+      "replacedSource": true,
+      "sameHost": true,
+      "seconds": 80.124,
+      "spentAndUnspentVerified": true,
+      "submissions": 1,
+      "verifiedBlocks": 515
+    },
+    "interruption": {
+      "case": "interruption",
+      "cleanRestart": true,
+      "compared": 20,
+      "digest": "02c47e4f75cce6b448ef6e04accd18abacf3630d7cb1717a47dad27067574545",
+      "newBlockSynchronized": true,
+      "powerLoss": false,
+      "sameDirectory": true,
+      "stopped": true
+    },
+    "rollback": {
+      "mode": "synthetic-state",
+      "localCount": 1,
+      "localCheckpointMatches": true,
+      "externalCount": 2,
+      "fingerprintMatch": false,
+      "confirmationRefused": true,
+      "manualStop": true,
+      "signaturesAfterRollback": 0,
+      "submitted": 0,
+      "message": "独立记录不符或未确认，保持只读。"
+    },
+    "cold": [
+      {
+        "case": "passed",
+        "finalHeight": 10,
+        "hours": 23,
+        "tip": "0b2bcbcaf9d8e408944dbd6552474b3b890ffb0a704dd8047fcfbd91ca262dc8"
+      },
+      {
+        "case": "passed",
+        "finalHeight": 10,
+        "hours": 25,
+        "tip": "12c12a9ec4e5bc9c4447aefc3f4f5dee737e2c087b2d049b2834e075e6f298b8"
+      },
+      {
+        "case": "passed",
+        "finalHeight": 10,
+        "hours": 72,
+        "tip": "099b099f81d0f9b66f9c8f51d3832d4aa7f09c3d1f5d77fe9d3a73f7088ae665"
+      }
+    ],
+    "conditions": "同机压测网，8336 次验签，软件矿工。与常规 1024 次和现场真矿机分开。",
+    "pool": [
+      {
+        "case": "runtime",
+        "chain": "xchain-pq-load-v4",
+        "maxPool": 2400000000,
+        "maxPoolDisk": 0,
+        "mine": 1000000000,
+        "node": "A",
+        "pruned": false,
+        "receive": 1000000000
+      },
+      {
+        "case": "runtime",
+        "chain": "xchain-pq-load-v4",
+        "maxPool": 2400000000,
+        "maxPoolDisk": 0,
+        "mine": 1000000000,
+        "node": "B",
+        "pruned": false,
+        "receive": 1000000000
+      },
+      {
+        "advertised": 128000000,
+        "case": "template",
+        "count": 6116,
+        "seconds": 6.147617086000082
+      },
+      {
+        "case": "proposal",
+        "seconds": 29.838997805999952,
+        "sha256": "e5bfb0e1de4cfbb518c7a624ff41c2d3fc14329f2fb409001892f5c9cb96fe5a",
+        "size": 999998215
+      },
+      {
+        "case": "submit",
+        "seconds": 40.68198776999998,
+        "sha256": "e5bfb0e1de4cfbb518c7a624ff41c2d3fc14329f2fb409001892f5c9cb96fe5a",
+        "size": 999998215
+      },
+      {
+        "above10": true,
+        "case": "miner",
+        "login": [
+          10.0,
+          10.0,
+          180.0,
+          180.0
+        ],
+        "nextTask": [
+          180.0
+        ],
+        "restored": 10.0,
+        "seconds": 80.87763891400027,
+        "submit": [
+          300.0
+        ]
+      },
+      {
+        "block": "15df9bd8c1157e4fee9f53c38acec8ab23343dfce19661dc0e0aba7408cf958a",
+        "case": "pool",
+        "stages": [
+          "template",
+          "proposal",
+          "submit",
+          "next"
+        ],
+        "submissions": 1,
+        "ttl": 30
+      },
+      {
+        "blockMessageBytes": 999998239,
+        "case": "peer",
+        "submittedToB": false,
+        "waitSeconds": 45.3831511049998
+      },
+      {
+        "block": "15df9bd8c1157e4fee9f53c38acec8ab23343dfce19661dc0e0aba7408cf958a",
+        "case": "readback",
+        "height": 6622,
+        "node": "A",
+        "seconds": 6.665726877999987,
+        "sha256": "e5bfb0e1de4cfbb518c7a624ff41c2d3fc14329f2fb409001892f5c9cb96fe5a",
+        "size": 999998215
+      },
+      {
+        "block": "15df9bd8c1157e4fee9f53c38acec8ab23343dfce19661dc0e0aba7408cf958a",
+        "case": "readback",
+        "height": 6622,
+        "node": "B",
+        "seconds": 6.807439835999958,
+        "sha256": "e5bfb0e1de4cfbb518c7a624ff41c2d3fc14329f2fb409001892f5c9cb96fe5a",
+        "size": 999998215
+      },
+      {
+        "block": "15df9bd8c1157e4fee9f53c38acec8ab23343dfce19661dc0e0aba7408cf958a",
+        "case": "index",
+        "count": 6117,
+        "merkle": true,
+        "sameIds": true,
+        "seconds": 15.168660799000008
+      },
+      {
+        "case": "complete",
+        "mode": "pool",
+        "passed": true,
+        "size": 999998215,
+        "stopped": true
+      }
+    ],
+    "exact": [
+      {
+        "case": "runtime",
+        "chain": "xchain-pq-load-v4",
+        "maxPool": 2400000000,
+        "maxPoolDisk": 0,
+        "mine": 1000000000,
+        "node": "A",
+        "pruned": false,
+        "receive": 1000000000
+      },
+      {
+        "case": "runtime",
+        "chain": "xchain-pq-load-v4",
+        "maxPool": 2400000000,
+        "maxPoolDisk": 0,
+        "mine": 1000000000,
+        "node": "B",
+        "pruned": false,
+        "receive": 1000000000
+      },
+      {
+        "case": "submit",
+        "mode": "exact",
+        "result": null,
+        "seconds": 41.58892102000027,
+        "submissions": 1
+      },
+      {
+        "blockMessageBytes": 1000000024,
+        "case": "peer",
+        "submittedToB": false,
+        "waitSeconds": 50.474117733000185
+      },
+      {
+        "block": "00664dc810e35a89c16b645edf25ff5c7a72505bbcfc78c43323523d64881fdc",
+        "case": "readback",
+        "height": 6622,
+        "node": "A",
+        "seconds": 6.843952669999908,
+        "sha256": "56072d78cb37d2b6f1c50744ca693c26151901adf8f989946baf9fc85f6300ce",
+        "size": 1000000000
+      },
+      {
+        "block": "00664dc810e35a89c16b645edf25ff5c7a72505bbcfc78c43323523d64881fdc",
+        "case": "readback",
+        "height": 6622,
+        "node": "B",
+        "seconds": 7.085102711000218,
+        "sha256": "56072d78cb37d2b6f1c50744ca693c26151901adf8f989946baf9fc85f6300ce",
+        "size": 1000000000
+      },
+      {
+        "block": "00664dc810e35a89c16b645edf25ff5c7a72505bbcfc78c43323523d64881fdc",
+        "case": "index",
+        "count": 6117,
+        "merkle": true,
+        "sameIds": true,
+        "seconds": 15.20552771499979
+      },
+      {
+        "case": "complete",
+        "mode": "exact",
+        "passed": true,
+        "size": 1000000000,
+        "stopped": true
+      }
+    ],
+    "over": [
+      {
+        "case": "runtime",
+        "chain": "xchain-pq-load-v4",
+        "maxPool": 2400000000,
+        "maxPoolDisk": 0,
+        "mine": 1000000000,
+        "node": "A",
+        "pruned": false,
+        "receive": 1000000000
+      },
+      {
+        "case": "runtime",
+        "chain": "xchain-pq-load-v4",
+        "maxPool": 2400000000,
+        "maxPoolDisk": 0,
+        "mine": 1000000000,
+        "node": "B",
+        "pruned": false,
+        "receive": 1000000000
+      },
+      {
+        "case": "submit",
+        "mode": "over",
+        "result": "bad-blk-length",
+        "seconds": 19.804800718000024,
+        "submissions": 1
+      },
+      {
+        "case": "rejection",
+        "height": 6621,
+        "parent": "16fb40b5c1568ed8d3e131abe15c273226388cbcebbe6b3c118f65d25f56a073",
+        "reason": "bad-blk-length",
+        "submittedToB": false,
+        "unchangedTips": true
+      },
+      {
+        "case": "complete",
+        "mode": "over",
+        "passed": true,
+        "size": 1000000001,
+        "stopped": true
+      }
+    ]
+  },
+  "next": {
+    "linuxCurrent": "没有数据",
+    "physical": "没有数据",
+    "realMiner": "没有数据",
+    "field": "没有数据",
+    "original72h": "没有数据",
+    "expert": "需独立专家审查",
+    "zip": "3183568eccf3bffcfb7f48271c5558db8dc5d3959d9ed7811580800823c888ae"
+  },
+  "timestampFormat": "unix_ns 按十进制文本逐位保留，避免浏览器将 19 位整数取整。"
+}

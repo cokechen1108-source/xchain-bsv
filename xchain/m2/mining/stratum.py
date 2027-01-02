@@ -211,6 +211,9 @@ class Session(socketserver.BaseRequestHandler):
                          error=error_name(exc), errno=code if type(code) is int else None,
                          elapsed_ms=round(1000*(time.monotonic()-started), 3),
                          started_sending=sent if type(sent) is bool else None, block=self.block)
+            if type(exc) is EOFError and stage == 'miner_disconnect' and self.block_exchange == 'notified':
+                # Local writes completed. This does not prove receipt or explain the peer's EOF.
+                event['eof_context'] = 'block_reply_and_next_job_sent'
             if type(exc) is standard.OutputError and str(exc) in (
                     'reward','empty','dust','framing','script','data','count'):
                 event['policy'] = str(exc)
@@ -242,6 +245,8 @@ class Session(socketserver.BaseRequestHandler):
             gate()
         self.seen.clear()
         self.send({'id': None, 'method': 'mining.notify', 'params': self.job.notify()})
+        if self.block_exchange == 'replied':
+            self.block_exchange = 'notified'
 
     def submit(self, params):
         validate(self.authorized, 24, 'unauthorized')
@@ -287,6 +292,8 @@ class Session(socketserver.BaseRequestHandler):
             self.server.journal('share', status='accepted', worker=user, job=job_id,
                                 block=txid(header) if found else None)
         self.reply(True)
+        if found:
+            self.block_exchange = 'replied'
         if self.job is None:
             self.update()
 
@@ -340,6 +347,7 @@ class Session(socketserver.BaseRequestHandler):
     def handle(self):
         self.authorized, self.extra1, self.job, self.seen = False, None, None, set()
         self.block = None
+        self.block_exchange = None
         self.step('miner_disconnect', False)
         self.request.settimeout(5)
         buffer = b''
@@ -360,6 +368,7 @@ class Session(socketserver.BaseRequestHandler):
                 buffer += chunk
                 while b'\n' in buffer:
                     self.block = None
+                    self.block_exchange = None
                     self.step('malformed', False)
                     line, buffer = buffer.split(b'\n', 1)
                     if len(line) > LINE_LIMIT:
