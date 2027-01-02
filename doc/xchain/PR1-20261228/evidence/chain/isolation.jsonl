@@ -1,0 +1,26 @@
+{"case": "missing-chain", "option": "-pqfast=1", "rejected": true}
+{"case": "missing-chain", "option": "-pqlan=127.0.0.1/24", "rejected": true}
+{"case": "missing-dir", "reason": "dedicated absolute", "rejected": true, "untouched": true}
+{"case": "occupied-dir", "reason": "non-PQ data", "rejected": true, "untouched": true}
+{"case": "linked-dir", "reason": "dedicated absolute", "rejected": true, "untouched": true}
+{"case": "network-mix", "reason": "Unsupported", "rejected": true, "untouched": true}
+{"case": "magic-override", "reason": "Unsupported", "rejected": true, "untouched": true}
+{"case": "rpc-override", "reason": "Unsupported", "rejected": true, "untouched": true}
+{"case": "port-collision", "reason": "distinct unprivileged", "rejected": true, "untouched": true}
+{"case": "peer-without-opt-in", "reason": "PQ peer outside permitted subnet", "rejected": true, "untouched": true}
+{"case": "no-malformed-prefix", "reason": "Use -pqlan", "rejected": true, "untouched": true}
+{"case": "no-wildcard", "reason": "Use -pqlan", "rejected": true, "untouched": true}
+{"case": "no-global", "reason": "Use -pqlan", "rejected": true, "untouched": true}
+{"case": "no-wide-cidr", "reason": "Use -pqlan", "rejected": true, "untouched": true}
+{"case": "no-fast-lan", "reason": "Use -pqlan", "rejected": true, "untouched": true}
+{"case": "outside-cidr", "reason": "PQ peer outside permitted subnet", "rejected": true, "untouched": true}
+{"case": "other-loopback", "reason": "PQ peer outside permitted subnet", "rejected": true, "untouched": true}
+{"bits": "0x201fffff", "bytes": 80, "case": "default-isolation", "chain": "xchain-pq-v2", "genesis": "1b19d18b39fc6a848dbfb6ce9a031b3c6f4cc58c990c961d720e9f8236b02f40", "p2p": false, "peers": 0}
+{"case": "restricted-rpc", "code": -32601, "method": "addnode"}
+{"case": "restricted-rpc", "code": -32601, "method": "setnetworkactive"}
+{"case": "restricted-rpc", "code": -32601, "method": "verifyscript"}
+{"case": "restricted-rpc", "code": -32601, "method": "signrawtransaction"}
+{"case": "restricted-rpc", "code": -32601, "method": "createrawtransaction"}
+{"case": "restricted-rpc", "code": -32601, "method": "validateaddress"}
+{"case": "local-restart", "disk_magic": "ca62ad29", "net_magic": "c3b8da62", "peer": "127.0.0.1"}
+{"case": "isolation-complete", "passed": true}

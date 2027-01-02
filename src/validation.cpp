@@ -40,6 +40,8 @@
 #include "primitives/transaction.h"
 #include "processing_block_index.h"
 #include "protocol_era.h"
+#include "script/pq_signature.h"
+#include "policy/pq_peer_checks.h"
 #include "safe_mode.h"
 #include "script/interpreter.h"
 #include "script/script_error.h"
@@ -663,7 +665,8 @@ static std::optional<bool> CheckInputsFromMempoolAndCache(
     const CCoinsViewCache& view,
     const uint32_t flags,
     bool cacheSigStore,
-    PrecomputedTransactionData& txdata) {
+    PrecomputedTransactionData& txdata,
+    pq::PeerChecks* poolPeer) {
 
     assert(!tx.IsCoinBase());
     for (const CTxIn &txin : tx.vin) {
@@ -714,7 +717,7 @@ static std::optional<bool> CheckInputsFromMempoolAndCache(
                 cacheSigStore,  /* sigCacheStore */
                 true,           /* scriptCacheStore */
                 txdata,
-                frozenTXOCheck);
+                frozenTXOCheck, nullptr, poolPeer);
 }
 
 static bool CheckTxOutputs(
@@ -1031,6 +1034,28 @@ CTxnValResult TxnValidation(
     ProtocolEra era { GetProtocolEra(config.GetConfigScriptPolicy(), chainActive.Height() + 1) };
     uint64_t maxTxSigOpsCountConsensusBeforeGenesis = config.GetMaxTxSigOpsCountConsensusBeforeGenesis();
     uint64_t maxTxSizeConsensus = config.GetMaxTxSize(era, true);
+    // Refuse excess signature work before pool input lookups and script checks.
+    if (CBaseChainParams::IsPQ(config.GetChainParams().NetworkIDString()) &&
+        pq::SignatureCost(tx) > pq::maxTxChecks)
+    {
+        state.DoS(100, false, REJECT_INVALID, "pq-tx-budget");
+        return Result{state, pTxInputData};
+    }
+    // Pool-only policy. Even a block with a nonstandard output must still be
+    // evaluated under the unchanged consensus rules for creating outputs.
+    const auto& network = config.GetChainParams().NetworkIDString();
+    if (CBaseChainParams::IsPQ(network)) {
+        // Native PQ bypasses legacy script standardness, not our local bounds.
+        if (tx.GetTotalSize() > config.GetMaxTxSize(era, false)) {
+            state.Invalid(false, REJECT_NONSTANDARD, "pq-tx-size-policy");
+            return Result{state, pTxInputData};
+        }
+        const size_t maxOutputs = network == CBaseChainParams::XCHAIN_LOAD ? 9000 : 2048;
+        if (tx.vout.size() > maxOutputs || !pq::StandardOutputs(tx)) {
+            state.Invalid(false, REJECT_NONSTANDARD, "pq-nonstandard-output");
+            return Result{state, pTxInputData};
+        }
+    }
     // Coinbase is only valid in a block, not as a loose transaction.
     if (!CheckRegularTransaction(tx, state, maxTxSigOpsCountConsensusBeforeGenesis, maxTxSizeConsensus, era)) 
     {
@@ -1330,6 +1355,19 @@ CTxnValResult TxnValidation(
     scriptVerifyFlags &= ~pTxInputData->GetSkipScriptFlags();
     // Check against previous transactions. This is done last to help
     // prevent CPU exhaustion denial-of-service attacks.
+    // Meter only remote PQ mempool work. All connections from an IP share
+    // one bucket. If the node went away while a transaction was queued it
+    // still competes for a bounded budget. RPC is bound to loopback only.
+    std::optional<pq::PeerChecks> meter;
+    if (CBaseChainParams::IsPQ(network) && pTxInputData->GetTxSource() == TxSource::p2p)
+    {
+        static pq::PeerBuckets buckets{static_cast<unsigned>(
+            gArgs.GetArg("-pqpeercheckspersecond", pq::PeerBuckets::defaultRate))};
+        const auto node = pTxInputData->GetNodePtr().lock();
+        meter.emplace(pq::PeerChecks{
+            buckets, node ? node->GetAssociation().GetPeerAddr().ToStringIP() : "disconnected"});
+    }
+    auto* poolPeer = meter ? &*meter : nullptr;
     PrecomputedTransactionData txdata(tx);
     auto res =
         CheckInputs(
@@ -1344,8 +1382,9 @@ CTxnValResult TxnValidation(
             true,      /* sigCacheStore */
             false,     /* scriptCacheStore */
             txdata,
-            frozenTXOCheck);
-
+            frozenTXOCheck, nullptr, poolPeer);
+    if (poolPeer && poolPeer->limited)
+        return Result{state, pTxInputData, vCoinsToUncache};
     if (!res.has_value())
     {
         state.SetValidationTimeoutExceeded();
@@ -1377,7 +1416,9 @@ CTxnValResult TxnValidation(
                     true,
                     false,
                     txdata,
-                    frozenTXOCheck);
+                    frozenTXOCheck, nullptr, poolPeer);
+            if (poolPeer && poolPeer->limited)
+                return Result{graceState, pTxInputData, vCoinsToUncache};
             if(status.has_value())
             {
                 // If inverse flags allow checks to pass, or if they change the failure cause
@@ -1420,7 +1461,9 @@ CTxnValResult TxnValidation(
             view,
             currentBlockScriptVerifyFlags,
             true,
-            txdata);
+            txdata, poolPeer);
+    if (poolPeer && poolPeer->limited)
+        return Result{state, pTxInputData, vCoinsToUncache};
     if (!res.has_value())
     {
         state.SetValidationTimeoutExceeded();
@@ -1454,7 +1497,9 @@ CTxnValResult TxnValidation(
                 true,      /* sigCacheStore */
                 false,     /* scriptCacheStore */
                 txdata,
-                frozenTXOCheck);
+                frozenTXOCheck, nullptr, poolPeer);
+        if (poolPeer && poolPeer->limited)
+            return Result{state, pTxInputData, vCoinsToUncache};
         if (!res.has_value())
         {
             state.SetValidationTimeoutExceeded();
@@ -1784,8 +1829,16 @@ void ProcessValidatedTxn(
      */
     // Txn validation has failed.
     if (!state.IsValid()) {
-        // Handle an invalid state for p2p txn.
-        if (TxSource::p2p == source) {
+        // A temporary, source-specific refusal must never poison the global
+        // rejection cache, force-relay an unchecked transaction or score a peer.
+        const bool limited = source == TxSource::p2p &&
+            state.GetRejectReason() == pq::PeerChecks::reason;
+        if (limited) {
+            if (txStatus.mTxInputData->IsOrphanTxn() && handlers.mpOrphanTxns)
+                handlers.mpOrphanTxns->eraseTxn(tx.GetId());
+            CreateTxRejectMsgForP2PTxn(txStatus.mTxInputData,
+                                       state.GetRejectCode(), state.GetRejectReason());
+        } else if (TxSource::p2p == source) {
             const bool fOrphanTxn = txStatus.mTxInputData->IsOrphanTxn();
             if (fOrphanTxn) {
                 HandleInvalidP2POrphanTxn(txStatus, handlers);
@@ -1798,7 +1851,7 @@ void ProcessValidatedTxn(
 
         // Skip publish transactions with rejection reason txn-already-in-mempool
         // or txn-already-known.
-        if (state.GetRejectCode() != REJECT_ALREADY_KNOWN) {
+        if (!limited && state.GetRejectCode() != REJECT_ALREADY_KNOWN) {
             PublishInvalidTransaction(txStatus);
         }
 
@@ -2259,7 +2312,14 @@ Amount GetBlockSubsidy(int32_t nHeight, const Consensus::Params &consensusParams
     Amount nSubsidy = 50 * COIN;
     // Subsidy is cut in half every 210,000 blocks which will occur
     // approximately every 4 years.
-    return Amount(nSubsidy.GetSatoshis() >> halvings);
+    const auto value = nSubsidy.GetSatoshis() >> halvings;
+    const int frequency = consensusParams.subsidyFrequency;
+    // The upstream genesis subsidy is not spendable. Keep that entire
+    // group at height zero so its other slots cannot issue extra coins.
+    if (nHeight < frequency)
+        return Amount(nHeight == 0 ? value : 0);
+    // Share the integer remainder across each group without truncating the tail.
+    return Amount(value / frequency + (nHeight % frequency < value % frequency));
 }
 
 bool IsInitialBlockDownload() {
@@ -2508,7 +2568,9 @@ CScriptCheck::CScriptCheck(
     unsigned int nInIn,
     uint32_t nFlagsIn,
     bool cacheIn,
-    const PrecomputedTransactionData& txdataIn)
+    const PrecomputedTransactionData& txdataIn,
+    const CChainParams* pqChainIn,
+    ProtocolEra outputEra)
     : scriptPubKey{scriptPubKeyIn},
       amount{amountIn},
       ptxTo{&txToIn},
@@ -2516,12 +2578,31 @@ CScriptCheck::CScriptCheck(
       nFlags{nFlagsIn},
       cacheStore{cacheIn},
       txdata{txdataIn},
-      params_{params}
+      params_{params},
+      pqChain{pqChainIn},
+      pqOutputEra{outputEra}
 {
 }
 
 std::optional<bool> CScriptCheck::operator()(const task::CCancellationToken& token)
 {
+    return Run(token, nullptr);
+}
+
+std::optional<bool> CScriptCheck::Run(const task::CCancellationToken& token, pq::PeerChecks* poolPeer)
+{
+    if (pqChain)
+    {
+        const auto checked = pq::VerifyInput(
+            token, params_, nFlags, *ptxTo, nIn, scriptPubKey, amount, txdata,
+            pqChain->GetConsensus().hashGenesisBlock, pqChain->NetworkIDString(),
+            pqOutputEra, cacheStore, poolPeer);
+        if (!checked)
+            return std::nullopt;
+        pqReject = *checked;
+        return pqReject == nullptr;
+    }
+
     const CScript &scriptSig = ptxTo->vin[nIn].scriptSig;
 
     const auto o = VerifyScript(params_,
@@ -2615,7 +2696,7 @@ bool CheckTxInputs(const CTransaction& tx, CValidationState& state,
 
         // If prev is coinbase, check that it's matured
         if (coin->IsCoinBase()) {
-            if (nSpendHeight - coin->GetHeight() < COINBASE_MATURITY) {
+            if (nSpendHeight - coin->GetHeight() < ::Params().GetConsensus().coinbaseMaturity) {
                 return state.Invalid(
                     false, REJECT_INVALID,
                     "bad-txns-premature-spend-of-coinbase",
@@ -2850,7 +2931,8 @@ std::optional<bool> CheckInputs(
     bool scriptCacheStore,
     const PrecomputedTransactionData& txdata,
     CFrozenTXOCheck& frozenTXOCheck,
-    std::vector<CScriptCheck>* pvChecks)
+    std::vector<CScriptCheck>* pvChecks,
+    pq::PeerChecks* poolPeer)
 {
     assert(!tx.IsCoinBase());
 
@@ -2859,6 +2941,53 @@ std::optional<bool> CheckInputs(
     if (!Consensus::CheckTxInputs(tx, state, inputs, spendHeight, frozenTXOCheck))
     {
         return false;
+    }
+
+    // PQ checks precede every legacy, assume-valid and whole-script shortcut.
+    // When assume-valid disables the legacy queue, run PQ verification inline.
+    const auto& chain = config.GetChainParams();
+    if (CBaseChainParams::IsPQ(chain.NetworkIDString()))
+    {
+        if (pq::SignatureCost(tx) > pq::maxTxChecks)
+            return state.DoS(100, false, REJECT_INVALID, "pq-tx-budget");
+        const auto& policy = config.GetConfigScriptPolicy();
+        const auto era = GetProtocolEra(policy, spendHeight);
+        const bool queue = pvChecks && fScriptChecks;
+        if (queue)
+            pvChecks->reserve(tx.vin.size());
+        for (unsigned i = 0; i < tx.vin.size(); ++i)
+        {
+            const auto coin = inputs.GetCoinWithScript(tx.vin[i].prevout);
+            if (!coin || coin->IsSpent())
+                return state.Invalid(false, REJECT_INVALID, "bad-txns-inputs-missingorspent");
+            const int32_t height = coin->GetHeight() == MEMPOOL_HEIGHT ? spendHeight : coin->GetHeight();
+            const auto outputEra = GetProtocolEra(policy, height);
+            const auto verifyFlags = flags | InputScriptVerifyFlags(era, outputEra);
+            const auto& lock = coin->GetTxOut().scriptPubKey;
+            // Reject invalid forms before copying a potentially very large script
+            // to the queue. Only bounded, canonical PQ scripts can reach workers.
+            if (const char* reason = pq::CheckForm(lock, tx.vin[i].scriptSig))
+                return state.DoS(100, false, REJECT_INVALID, reason);
+            CScriptCheck check(make_verify_script_params(policy, verifyFlags, consensus),
+                               lock, coin->GetAmount(), tx, i, verifyFlags, sigCacheStore,
+                               txdata, &chain, outputEra);
+            if (queue)
+            {
+                pvChecks->push_back(std::move(check));
+                continue;
+            }
+            const auto checked = check.Run(token, consensus ? nullptr : poolPeer);
+            if (!consensus && poolPeer && poolPeer->limited)
+            {
+                state = CValidationState{};
+                return state.Invalid(false, REJECT_NONSTANDARD, pq::PeerChecks::reason);
+            }
+            if (!checked)
+                return std::nullopt;
+            if (!*checked)
+                return state.DoS(100, false, REJECT_INVALID, check.PQRejectReason());
+        }
+        return true;
     }
 
     if(CFrozenTXOCheck::IsConfiscationTx(tx))
@@ -3426,6 +3555,8 @@ private:
                             }
                             else if(!scriptRes.value())
                             {
+                                if (const char* reason = check.PQRejectReason())
+                                    return state.DoS(100, false, REJECT_INVALID, reason);
                                 return state.DoS(100, false, REJECT_INVALID,
                                    strprintf("blk-bad-inputs (%s)", ScriptErrorString(check.GetScriptError())));
                             }
@@ -3700,16 +3831,22 @@ private:
                 }
 
                 CValidationState state;
-                state.Invalid( false,
-                               REJECT_INVALID,
-                               strprintf("blk-bad-inputs (%s)",
-                                         ScriptErrorString(check.GetScriptError())));
+                if (const char* reason = check.PQRejectReason())
+                    state.DoS(100, false, REJECT_INVALID, reason);
+                else
+                    state.Invalid(false, REJECT_INVALID, strprintf("blk-bad-inputs (%s)",
+                                  ScriptErrorString(check.GetScriptError())));
                 if(g_connman)
                 {
                     g_connman->getInvalidTxnPublisher().Publish( { *it, pindex_, state } );
                 }
             }
 
+            // Shape errors are rejected before dispatch. All failed PQ worker
+            // jobs return the same precise consensus reason as the inline path.
+            for (const auto& check : failedChecks)
+                if (const char* reason = check.PQRejectReason())
+                    return state_.DoS(100, false, REJECT_INVALID, reason);
             return state_.DoS(100, false, REJECT_INVALID, "blk-bad-inputs",
                              "parallel script check failed");
         }
@@ -6068,6 +6205,24 @@ static bool ContextualCheckBlock(const Config &config, const CBlock &block,
                                         ? nMedianTimePast
                                         : block.GetBlockTime();
 
+    // Count against the complete candidate before any scripts run, regardless
+    // of fees, pooling, assumed-valid data or parallel validation grouping.
+    if (CBaseChainParams::IsPQ(config.GetChainParams().NetworkIDString()))
+    {
+        size_t remaining = pq::maxBlockChecks(
+            config.GetChainParams().NetworkIDString() == CBaseChainParams::XCHAIN_LOAD);
+        for (const auto& tx : block.vtx)
+        {
+            if (tx->IsCoinBase())
+                continue;
+            const auto cost = pq::SignatureCost(*tx);
+            if (cost > pq::maxTxChecks)
+                return state.DoS(100, false, REJECT_INVALID, "pq-tx-budget");
+            if (cost > remaining)
+                return state.DoS(100, false, REJECT_INVALID, "pq-block-budget");
+            remaining -= cost;
+        }
+    }
     // Check that all transactions are finalized
     for (const auto &tx : block.vtx) {
         if (!ContextualCheckTransaction(config, *tx, state, nHeight,

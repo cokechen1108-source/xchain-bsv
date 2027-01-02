@@ -1,0 +1,237 @@
+{
+  "tested": "7d89635b1707eccb0d2deb3e456a158988813c11",
+  "fix": "ecfbe2b2773bfbbdd1512d3e5e40ba9dfc0719e7",
+  "manifest_sha256": "5926227984385cd7e056ac89efe095a935765cdf6b79fd34c5d3758b2015ec97",
+  "command_exit_codes": {
+    "identity.json": 0,
+    "peers7/target-0.jsonl": 0,
+    "peers7/target-1.jsonl": 0,
+    "chronicle/before.json": 0,
+    "chronicle/after.json": 0
+  },
+  "comparison": {
+    "identity.json": {
+      "exit": 0,
+      "matches": true,
+      "new_codes": [
+        "03906aac",
+        "1d235cde",
+        "2d99c4ad",
+        "37fc152b",
+        "87b28d6c",
+        "f2f93b1d"
+      ],
+      "historical_networks": 12,
+      "match_count": 3,
+      "real_closed_genesis": null,
+      "mac7": {
+        "different_paths": [
+          "/daemon"
+        ],
+        "matches_except_program_digest": true
+      },
+      "mac8": {
+        "different_paths": [
+          "/daemon"
+        ],
+        "matches_except_program_digest": true
+      },
+      "unexpected": {
+        "mac7": [],
+        "mac8": []
+      }
+    },
+    "peers7/target-0.jsonl": {
+      "exit": 0,
+      "matches": true,
+      "platform_manifest_verified": true,
+      "binary_count": 8,
+      "positive_peers": 1,
+      "disconnected_and_banned": 13,
+      "unchanged_directory_entries": {
+        "closed": 2,
+        "fast": 34
+      },
+      "unsealed_refused": 5,
+      "mac7": {
+        "matches_all_decisions": true,
+        "changed_frame_digests": 13,
+        "changed_snapshot_digests": [
+          "closed",
+          "fast"
+        ],
+        "observed_decision_differences": []
+      },
+      "mac8": {
+        "matches_all_decisions": true,
+        "changed_frame_digests": 13,
+        "changed_snapshot_digests": [
+          "closed",
+          "fast"
+        ],
+        "observed_decision_differences": []
+      },
+      "mac8_manifest": {
+        "matches_all_decisions": true,
+        "changed_frame_digests": 13,
+        "changed_snapshot_digests": [
+          "closed",
+          "fast"
+        ],
+        "observed_decision_differences": []
+      }
+    },
+    "peers7/target-1.jsonl": {
+      "exit": 0,
+      "matches": true,
+      "platform_manifest_verified": true,
+      "binary_count": 8,
+      "positive_peers": 1,
+      "disconnected_and_banned": 13,
+      "unchanged_directory_entries": {
+        "load": 34
+      },
+      "unsealed_refused": 0,
+      "mac7": {
+        "matches_all_decisions": true,
+        "changed_frame_digests": 13,
+        "changed_snapshot_digests": [
+          "load"
+        ],
+        "observed_decision_differences": []
+      },
+      "mac8": {
+        "matches_all_decisions": true,
+        "changed_frame_digests": 13,
+        "changed_snapshot_digests": [
+          "load"
+        ],
+        "observed_decision_differences": []
+      },
+      "mac8_manifest": {
+        "matches_all_decisions": true,
+        "changed_frame_digests": 13,
+        "changed_snapshot_digests": [
+          "load"
+        ],
+        "observed_decision_differences": []
+      }
+    },
+    "chronicle/before.json": {
+      "exit": 0,
+      "matches": true,
+      "network": "xchain-pq-fast-v3",
+      "heights": [
+        15000,
+        15000,
+        15000
+      ],
+      "pq_rows": 64,
+      "maturity": [],
+      "mac7": {
+        "different_paths": [
+          "/results/daemon_sha256"
+        ],
+        "matches_except_program_digest": true
+      },
+      "mac8": {
+        "different_paths": [
+          "/results/daemon_sha256"
+        ],
+        "matches_except_program_digest": true
+      },
+      "unexpected": {
+        "mac7": [],
+        "mac8": []
+      }
+    },
+    "chronicle/after.json": {
+      "exit": 0,
+      "matches": true,
+      "network": "xchain-pq-fast-v4",
+      "heights": [
+        1,
+        1,
+        1
+      ],
+      "pq_rows": 64,
+      "maturity": [
+        {
+          "network": "main",
+          "coinbase_maturity": 100
+        },
+        {
+          "network": "test",
+          "coinbase_maturity": 100
+        },
+        {
+          "network": "regtest",
+          "coinbase_maturity": 100
+        },
+        {
+          "network": "stn",
+          "coinbase_maturity": 100
+        },
+        {
+          "network": "xchain-pq-v4",
+          "coinbase_maturity": 500
+        },
+        {
+          "network": "xchain-pq-fast-v4",
+          "coinbase_maturity": 500
+        },
+        {
+          "network": "xchain-pq-load-v4",
+          "coinbase_maturity": 500
+        }
+      ],
+      "mac7": {
+        "different_paths": [
+          "/results/daemon_sha256"
+        ],
+        "matches_except_program_digest": true
+      },
+      "mac8": {
+        "different_paths": [
+          "/results/daemon_sha256"
+        ],
+        "matches_except_program_digest": true
+      },
+      "unexpected": {
+        "mac7": [],
+        "mac8": []
+      }
+    }
+  },
+  "links": {
+    "identity": {
+      "archives": 10,
+      "begin": 14,
+      "first": 15,
+      "last": 28,
+      "end": 29,
+      "grouped": true
+    },
+    "before": {
+      "archives": 10,
+      "begin": 14,
+      "first": 15,
+      "last": 28,
+      "end": 29,
+      "grouped": true
+    },
+    "after": {
+      "archives": 10,
+      "begin": 14,
+      "first": 15,
+      "last": 28,
+      "end": 29,
+      "grouped": true
+    }
+  },
+  "same_pq_rows": 64,
+  "pq_size": [
+    64,
+    64
+  ]
+}

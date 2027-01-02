@@ -1,0 +1,82 @@
+sudo: unable to resolve host lima-xchain-linux-20261229: Temporary failure in name resolution
+sudo: unable to resolve host lima-xchain-linux-20261229: Temporary failure in name resolution
++ cd /home/tester
++ umask 077
++ ip -br a
+lo               UNKNOWN        127.0.0.1/8 ::1/128
++ sha256sum -c host/archives.sha256
+v2.tar: OK
+v3.tar: OK
+v4.tar: OK
+baseline.tar: OK
++ for tree in v4 v3 v2 baseline
++ git get-tar-commit-id
+91e121b0e06275af5bcf8bd5b3a6cd1af1e0a28f
++ tar xf v4.tar
++ for tree in v4 v3 v2 baseline
++ git get-tar-commit-id
+e7afdba7bcc4a82c9e4db4e7dba98ed071fa5c31
++ tar xf v3.tar
++ for tree in v4 v3 v2 baseline
++ git get-tar-commit-id
+9301b8b2d6f5252bb212c96d5463fe62bf59b1fa
++ tar xf v2.tar
++ for tree in v4 v3 v2 baseline
++ git get-tar-commit-id
+6cd103e596d3a676d16094fd018c6d1b0ba4251a
++ tar xf baseline.tar
++ for tree in v4 v3 v2
++ cd v4
++ find . -type f -print0
++ sort -z
++ xargs -0 sha256sum
++ for tree in v4 v3 v2
++ cd v3
++ find . -type f -print0
++ sort -z
++ xargs -0 sha256sum
++ for tree in v4 v3 v2
++ cd v2
++ find . -type f -print0
++ sort -z
++ xargs -0 sha256sum
++ cd baseline
++ cd doc/xchain/PR1-第四轮-20261229
++ sha256sum -c SHA256SUMS
+evidence/bench/samples.jsonl: OK
+evidence/bench/summary.json: OK
+evidence/bench/xchain-pq-fast-v3.jsonl: OK
+evidence/bench/xchain-pq-load-v3.jsonl: OK
+evidence/build.json: OK
+evidence/chain/accept.jsonl: OK
+evidence/chain/authorization.jsonl: OK
+evidence/chain/budget.jsonl: OK
+evidence/chain/check_pool.jsonl: OK
+evidence/chain/identity.jsonl: OK
+evidence/chain/isolation.jsonl: OK
+evidence/chain/peers.jsonl: OK
+evidence/chain/policy.jsonl: OK
+evidence/linux-inventory.json: OK
+evidence/r8/browser.json: OK
+evidence/r8/launch-attempt.jsonl: OK
+evidence/r8/recovery.json: OK
+evidence/r8/transfer.json: OK
+evidence/round4-src.tsv: OK
+evidence/sim/compare.json: OK
+evidence/sim/rewards.json: OK
+evidence/sim/series.txt: OK
+evidence/sim/summary.json: OK
+evidence/tests/backup.txt: OK
+evidence/tests/compactsize.txt: OK
+evidence/tests/genesis.txt: OK
+evidence/tests/pool.txt: OK
+evidence/tests/time_identity.txt: OK
+evidence/upstream-src.tsv: OK
+evidence/wallet/capacity.json: OK
+evidence/wallet/full-import.json: OK
+evidence/wallet/previous-v3.json: OK
+evidence/wallet/wallet.json: OK
+evidence/wallet/worker.json: OK
++ /home/tester/py/bin/python3 -B -m xchain.round4.verify
+{"cases": 4, "matched_bits": 4800, "proof_of_work": false, "source": "synthetic node timestamp series"}
+{"evidence_verified": 34, "macos": true, "linux": null, "real_genesis": null, "time_cases": 8, "transactions": 21060, "restored_steps": 5}

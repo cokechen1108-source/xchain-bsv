@@ -1,0 +1,15 @@
+{"case": "large-tx", "bytes": 1015841, "fee_units": 2000, "outputs": 22001, "pool": false, "reason": "64: pq-tx-size-policy", "local_rpc_ms": 21.660042}
+{"case": "large-tx-block", "accepted": true, "both_agree": true, "local_submit_ms": 46.129959}
+{"case": "zero-memo", "bytes": 69389, "fee_units": 100, "outputs": 2, "pool": false, "reason": "64: pq-nonstandard-output", "local_rpc_ms": 2.107542}
+{"case": "zero-memo-block", "accepted": true, "both_agree": true, "local_submit_ms": 6.664875}
+{"case": "split-memo", "bytes": 69398, "fee_units": 100, "outputs": 3, "pool": false, "reason": "64: pq-nonstandard-output", "local_rpc_ms": 1.899208}
+{"case": "split-memo-block", "accepted": true, "both_agree": true, "local_submit_ms": 6.405958}
+{"case": "tiny-outputs", "bytes": 95841, "fee_units": 200, "outputs": 2001, "pool": false, "reason": "64: pq-nonstandard-output", "local_rpc_ms": 2.557958}
+{"case": "tiny-outputs-block", "accepted": true, "both_agree": true, "local_submit_ms": 8.606583}
+{"case": "threshold", "bytes": 69434, "fee_units": 100, "outputs": 3, "pool": true, "reason": null, "local_rpc_ms": 2.793292}
+{"case": "threshold-block", "accepted": true, "both_agree": true, "local_submit_ms": 6.471583}
+{"case": "single", "bytes": 3839, "fee_units": 100, "outputs": 1, "pool": true, "reason": null, "local_rpc_ms": 1.116291}
+{"case": "single-block", "accepted": true, "both_agree": true, "local_submit_ms": 4.506708}
+{"case": "excess-count", "bytes": 98049, "fee_units": 200, "outputs": 2049, "pool": false, "reason": "64: pq-nonstandard-output", "local_rpc_ms": 2.722167}
+{"case": "excess-count-block", "accepted": true, "both_agree": true, "local_submit_ms": 11.026709}
+{"case": "block", "tx_bytes": 8950500, "tx_count": 130, "total_fee_units": 26000, "selected_count": 116, "selected_bytes": 7986600, "admission_rpc_ms": 268.457916, "local_submit_ms": 220.555208, "external_block_accepted": true, "peer_agrees": true, "baseline": false, "daemon": "2cd254f8bf681171d3590d788db1535995220fcac6f0849b38552a833e97ffd2"}

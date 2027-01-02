@@ -1,0 +1,5 @@
+6cd103e596d3a676d16094fd018c6d1b0ba4251a
+6cd103e PR #1 第四轮验收：记录 macOS 回归、34 份证据及 Linux 离线环境缺口
+91e121b PR #1 第四轮：核对创世时间与身份，拒绝缺失签字历史的旧备份
+e7afdba PR #1 第三轮：按 234 TH/s 定标起链难度，隔离压测并补齐本机验收与联调材料
+{"branch":"dev/minimal-pq-bsv","draft":true,"head":"6cd103e596d3a676d16094fd018c6d1b0ba4251a","merged":false,"state":"open","title":"【私链未验收，禁止合并】xChain 极简抗量子版 M0–M4 源码与本机验收报告"}

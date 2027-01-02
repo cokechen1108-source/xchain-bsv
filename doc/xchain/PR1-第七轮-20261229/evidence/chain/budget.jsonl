@@ -1,0 +1,4 @@
+{"candidate": "003f853805c1ee3d57f32921bac7b82c535c34a598bdb6c11671a66a3041cb67", "case": "block-over-limit", "checks": 1025, "individually_accepted": 9, "reason": "pq-block-budget", "unchanged_tip": "040ac38af072f40dd39250d13d42c4036d37edef6b185c47f41ab901785fcb0c"}
+{"case": "native-template-boundary", "checks": 1024, "pool_checks": 1025, "selected": 8}
+{"case": "block-at-limit", "checks": 1024, "height": 507, "peer_agrees": true, "tip": "02995be30af0645c7b28cf81a4e1f1a3d67ee2679ca477a19e468c4149b66e8c"}
+{"case": "next-block", "checks": 1, "height": 508, "peer_agrees": true, "tip": "0e2376ca4d0ab6779cf2777fb46374364099507021ff0d18e8ea6d2c63902aa8"}

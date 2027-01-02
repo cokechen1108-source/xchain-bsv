@@ -116,13 +116,19 @@ if(CMAKE_CXX_COMPILER_ID MATCHES GNU|Clang)
             -fstack-protector-all
             -fwrapv
         )
-        add_link_options(
-            "LINKER:-z,relro"
-            "LINKER:-z,now"
-            "LINKER:-z,noexecstack"
-            "LINKER:-z,nodlopen"
-            "LINKER:-pie"
-        )
+        if(APPLE)
+            # ld64 uses Mach-O protections, not the ELF -z switches.
+            add_compile_definitions(_FORTIFY_SOURCE=2)
+            add_link_options("LINKER:-pie")
+        else()
+            add_link_options(
+                "LINKER:-z,relro"
+                "LINKER:-z,now"
+                "LINKER:-z,noexecstack"
+                "LINKER:-z,nodlopen"
+                "LINKER:-pie"
+            )
+        endif()
     endif()
 endif()
 
@@ -162,7 +168,7 @@ endif()
 # openssl library
 include(BrewHelper)
 find_brew_prefix(OPENSSL_ROOT_DIR openssl)
-find_package(OpenSSL REQUIRED)
+find_package(OpenSSL 3.5 REQUIRED)
 
 # libtool style configure
 add_subdirectory(config)
@@ -223,6 +229,7 @@ add_library(util
 	net/netaddress.h
 	net/netbase.cpp
 	net/netbase.h
+	net/pq_peer_admission.h
 	prevector.h
 	random.cpp
 	random.h
@@ -487,6 +494,9 @@ add_library(bitcoinconsensus
 	script/instruction_iterator.h
 	script/conditional_tracker.cpp
 	script/interpreter.cpp
+	policy/pq_peer_checks.h
+	script/pq_signature.cpp
+	script/pq_signature.h
 	script/limitedstack.cpp
 	script/opcodes.cpp
 	script/script.cpp
@@ -500,7 +510,7 @@ add_library(bitcoinconsensus
 
 enable_coverage(bitcoinconsensus)
 
-target_link_libraries(bitcoinconsensus common)
+target_link_libraries(bitcoinconsensus common OpenSSL::Crypto)
 
 # Bitcoin server facilities
 add_library(server

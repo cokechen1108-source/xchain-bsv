@@ -1,0 +1,58 @@
+Tue Dec 29 07:44:15 UTC 2026
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/tester/v4/xchain/m4/r8/browser_qa.py", line 590, in <module>
+    run(parser.parse_args())
+  File "/home/tester/v4/xchain/m4/r8/browser_qa.py", line 568, in run
+    with start(args.daemon.resolve(),chain,args.web.resolve(),seller.ext) as market:
+  File "/usr/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/home/tester/v4/xchain/m4/r8/session.py", line 374, in start
+    http=ThreadingHTTPServer((HOST,port),handler(market,who,web))
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/socketserver.py", line 457, in __init__
+    self.server_bind()
+  File "/usr/lib/python3.12/http/server.py", line 136, in server_bind
+    socketserver.TCPServer.server_bind(self)
+  File "/usr/lib/python3.12/socketserver.py", line 473, in server_bind
+    self.socket.bind(self.server_address)
+OSError: [Errno 98] Address already in use
+total 12
+drwx------  2 tester tester 4096 Dec 29 07:43 .
+drwx------ 23 tester tester 4096 Dec 29 07:44 ..
+-rw-------  1 tester tester 1497 Dec 29 07:43 events.jsonl
+{"chrome": "148.0.7778.0", "daemon": "cdd354d6940f8aa8054bb144220514c84abb7842d583f9ead4c8fdb0a2323cfc", "elapsed_ms": 1152, "event": "versions", "extension": {"LICENSE-noble-hashes.txt": "4f221aee6e072336700c408c68ab3b96a3fc09f6aebe6f48f1bd99e5ef13faec", "LICENSE-noble-post-quantum.txt": "0dea4b70b40ca57e3cfe30186e3dbd245147fe4d83ac566e92e70203aac59034", "manifest.json": "2202c451450e1b03b91b4a9f17fce06c944808139c91713a74b343602a1e2f34", "popup.html": "1288a49ab934e45e1bb2e3974e943c938c88b448de6dba31d39293d918086502", "popup.js": "36443d87fdf0c904fe8f3df346a89fbba1e4b837b5651c03bda7cc757062b0e2", "style.css": "91c4ac56939a83596a2a7bbcfda417910f095e60b996bd889616850bc44a36f6", "wallet.html": "68c345a04e377d4c0734dfa568426e448d7ececd2b3505d759e68dc3f9d5ca89", "wallet.js": "ce629824c71f0920ac54f64c5d63ca11da788ced944bdf643db32fa95e827ede", "worker.js": "ee991b2ba7452f28dc70217304d8c680e948d2541a291829345f311f2795d16e"}, "playwright": "1.60.0", "web": {"LICENSE-hashes.txt": "4f221aee6e072336700c408c68ab3b96a3fc09f6aebe6f48f1bd99e5ef13faec", "LICENSE-post-quantum.txt": "0dea4b70b40ca57e3cfe30186e3dbd245147fe4d83ac566e92e70203aac59034", "app.js": "523910e3ab124983f76fefdf1a2dfa852d9890bf45c76ae92ddd0468e38b496c", "index.html": "c861b5343c6a7ce0ebc2bcf0815488a50780fa526bfbf589eef6e3b846a33736", "style.css": "e1cea68c229d90a159a3a741998dc588b28373d0bb302fc5da2556b107a9df17"}}
+{"automatic_retry": false, "elapsed_ms": 2405, "error": "OSError", "event": "stopped", "step": "launch"}
+      1 TIME-WAIT 127.0.0.1:39566 127.0.0.1:34359
+      1 TIME-WAIT 127.0.0.1:39568 127.0.0.1:56250
+      1 TIME-WAIT 127.0.0.1:39568 127.0.0.1:56260
+      1 TIME-WAIT 127.0.0.1:39568 127.0.0.1:56264
+      1 TIME-WAIT 127.0.0.1:39568 127.0.0.1:56268
+      1 TIME-WAIT 127.0.0.1:39568 127.0.0.1:56280
+      1 TIME-WAIT 127.0.0.1:39568 127.0.0.1:56286
+      1 TIME-WAIT 127.0.0.1:39568 127.0.0.1:56298
+      1 TIME-WAIT 127.0.0.1:39568 127.0.0.1:56312
+      1 TIME-WAIT 127.0.0.1:39568 127.0.0.1:56326
+      1 TIME-WAIT 127.0.0.1:39568 127.0.0.1:56334
+      1 TIME-WAIT 127.0.0.1:39568 127.0.0.1:56340
+      1 TIME-WAIT 127.0.0.1:39568 127.0.0.1:56354
+      1 TIME-WAIT 127.0.0.1:39568 127.0.0.1:56366
+      1 TIME-WAIT 127.0.0.1:39568 127.0.0.1:56372
+      1 TIME-WAIT 127.0.0.1:39568 127.0.0.1:56384
+      1 TIME-WAIT 127.0.0.1:39568 127.0.0.1:56386
+      1 TIME-WAIT 127.0.0.1:39568 127.0.0.1:56402
+State Recv-Q Send-Q Local Address:Port Peer Address:PortProcess
+evidence/bench:
+total 32
+-rw------- 1 tester tester 12395 Dec 29 07:44 samples.jsonl
+-rw------- 1 tester tester  6992 Dec 29 07:44 summary.json
+-rw------- 1 tester tester  2061 Dec 29 07:44 xchain-pq-fast-v3.jsonl
+-rw------- 1 tester tester  2095 Dec 29 07:44 xchain-pq-load-v3.jsonl
+
+evidence/bench-raw:
+total 32
+-rw------- 1 tester tester 23276 Dec 29 07:44 samples.jsonl
+-rw------- 1 tester tester  2061 Dec 29 07:44 xchain-pq-fast-v3.jsonl
+-rw------- 1 tester tester  2095 Dec 29 07:44 xchain-pq-load-v3.jsonl

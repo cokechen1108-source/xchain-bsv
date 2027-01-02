@@ -1,0 +1,1 @@
+reorg verified {'height': 125, 'tip': '120a62878028cbb19b45717b636644b4ad9521458039b2a07f2b23f2bb051021', 'added': 4, 'removed': 3, 'records': 10, 'rejected': 0} {'old_grant': {'status': 'SPENT', 'signed': True}, 'old_change': {'status': 'SPENT', 'signed': True}, 'orphan_output': {'status': 'SPENT', 'signed': False}, 'replacement': {'status': 'AVAILABLE', 'signed': False}}

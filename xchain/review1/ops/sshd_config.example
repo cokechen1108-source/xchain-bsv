@@ -1,0 +1,33 @@
+# Offline sample for a dedicated tunnel listener only. No shell, login sessions or reverse forwarding.
+# TEST-NET addresses are placeholders, not real members. Never merge into the administration listener.
+ListenAddress 127.0.0.1
+Port 40222
+UseDNS no
+PermitRootLogin no
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PubkeyAuthentication yes
+AuthenticationMethods publickey
+PermitEmptyPasswords no
+AllowUsers xc-lab-a@192.0.2.41 xc-lab-b@192.0.2.42
+MaxAuthTries 3
+LoginGraceTime 20
+MaxStartups 5:30:10
+LogLevel VERBOSE
+MaxSessions 0
+PermitTTY no
+PermitUserRC no
+AllowAgentForwarding no
+AllowStreamLocalForwarding no
+GatewayPorts no
+PermitTunnel no
+X11Forwarding no
+AllowTcpForwarding no
+PermitOpen none
+
+Match User xc-lab-a Address 192.0.2.41/32
+    AllowTcpForwarding local
+    PermitOpen 127.0.0.1:39772
+Match User xc-lab-b Address 192.0.2.42/32
+    AllowTcpForwarding local
+    PermitOpen 127.0.0.1:39772

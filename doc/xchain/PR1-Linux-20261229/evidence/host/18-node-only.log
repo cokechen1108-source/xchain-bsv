@@ -1,0 +1,64 @@
+sudo: unable to resolve host lima-xchain-linux-20261229: Temporary failure in name resolution
+lo               UNKNOWN        127.0.0.1/8 ::1/128
+Tue Dec 29 05:50:50 UTC 2026
+v4
++ cmake --build /home/tester/xc-linux-release-v4 --target bitcoind --parallel 2
+[1/6] Linking CXX static library src/libbitcoinconsensus.a
+[2/6] Building CXX object src/leveldb/crc32c/CMakeFiles/crc32c.dir/src/crc32c.cc.o
+FAILED: src/leveldb/crc32c/CMakeFiles/crc32c.dir/src/crc32c.cc.o
+/usr/bin/c++ -DCRC32C_HAVE_CONFIG_H=1 -I/home/tester/xc-linux-release-v4/src/leveldb/crc32c/include -I/home/tester/v4/src/leveldb/crc32c/include -Wall -Wextra -Werror -fno-exceptions -fno-rtti -O2 -g0 -std=gnu++20 -fvisibility=hidden   -UNDEBUG -Wall -Wcast-align -Wextra -Wformat -Wformat-security -Wshadow -Wvla -Wsuggest-override -Wstack-protector -fstack-protector-all -fwrapv -MD -MT src/leveldb/crc32c/CMakeFiles/crc32c.dir/src/crc32c.cc.o -MF src/leveldb/crc32c/CMakeFiles/crc32c.dir/src/crc32c.cc.o.d -o src/leveldb/crc32c/CMakeFiles/crc32c.dir/src/crc32c.cc.o -c /home/tester/v4/src/leveldb/crc32c/src/crc32c.cc
+In file included from /home/tester/v4/src/leveldb/crc32c/src/crc32c.cc:11:
+/home/tester/v4/src/leveldb/crc32c/src/./crc32c_arm64_check.h: In function ‘bool crc32c::CanUseArm64Crc32()’:
+/home/tester/v4/src/leveldb/crc32c/src/./crc32c_arm64_check.h:43:37: error: the address of ‘long unsigned int getauxval(long unsigned int)’ will never be NULL [-Werror=address]
+   43 |   unsigned long hwcap = (&getauxval != nullptr) ? getauxval(AT_HWCAP) : 0;
+      |                          ~~~~~~~~~~~^~~~~~~~~~
+In file included from /home/tester/v4/src/leveldb/crc32c/src/./crc32c_arm64_check.h:21:
+/usr/include/aarch64-linux-gnu/sys/auxv.h:31:26: note: ‘long unsigned int getauxval(long unsigned int)’ declared here
+   31 | extern unsigned long int getauxval (unsigned long int __type)
+      |                          ^~~~~~~~~
+cc1plus: all warnings being treated as errors
+ninja: build stopped: subcommand failed.
+node-only exit=1
+v3
++ code=1
++ set +x
++ cmake --build /home/tester/xc-linux-release-v3 --target bitcoind --parallel 2
+[1/6] Linking CXX static library src/libbitcoinconsensus.a
+[2/6] Building CXX object src/leveldb/crc32c/CMakeFiles/crc32c.dir/src/crc32c.cc.o
+FAILED: src/leveldb/crc32c/CMakeFiles/crc32c.dir/src/crc32c.cc.o
+/usr/bin/c++ -DCRC32C_HAVE_CONFIG_H=1 -I/home/tester/xc-linux-release-v3/src/leveldb/crc32c/include -I/home/tester/v3/src/leveldb/crc32c/include -Wall -Wextra -Werror -fno-exceptions -fno-rtti -O2 -g0 -std=gnu++20 -fvisibility=hidden   -UNDEBUG -Wall -Wcast-align -Wextra -Wformat -Wformat-security -Wshadow -Wvla -Wsuggest-override -Wstack-protector -fstack-protector-all -fwrapv -MD -MT src/leveldb/crc32c/CMakeFiles/crc32c.dir/src/crc32c.cc.o -MF src/leveldb/crc32c/CMakeFiles/crc32c.dir/src/crc32c.cc.o.d -o src/leveldb/crc32c/CMakeFiles/crc32c.dir/src/crc32c.cc.o -c /home/tester/v3/src/leveldb/crc32c/src/crc32c.cc
+In file included from /home/tester/v3/src/leveldb/crc32c/src/crc32c.cc:11:
+/home/tester/v3/src/leveldb/crc32c/src/./crc32c_arm64_check.h: In function ‘bool crc32c::CanUseArm64Crc32()’:
+/home/tester/v3/src/leveldb/crc32c/src/./crc32c_arm64_check.h:43:37: error: the address of ‘long unsigned int getauxval(long unsigned int)’ will never be NULL [-Werror=address]
+   43 |   unsigned long hwcap = (&getauxval != nullptr) ? getauxval(AT_HWCAP) : 0;
+      |                          ~~~~~~~~~~~^~~~~~~~~~
+In file included from /home/tester/v3/src/leveldb/crc32c/src/./crc32c_arm64_check.h:21:
+/usr/include/aarch64-linux-gnu/sys/auxv.h:31:26: note: ‘long unsigned int getauxval(long unsigned int)’ declared here
+   31 | extern unsigned long int getauxval (unsigned long int __type)
+      |                          ^~~~~~~~~
+cc1plus: all warnings being treated as errors
+ninja: build stopped: subcommand failed.
++ code=1
++ set +x
+node-only exit=1
+v2
++ cmake --build /home/tester/xc-linux-release-v2 --target bitcoind --parallel 2
+[1/6] Linking CXX static library src/libbitcoinconsensus.a
+[2/6] Building CXX object src/leveldb/crc32c/CMakeFiles/crc32c.dir/src/crc32c.cc.o
+FAILED: src/leveldb/crc32c/CMakeFiles/crc32c.dir/src/crc32c.cc.o
+/usr/bin/c++ -DCRC32C_HAVE_CONFIG_H=1 -I/home/tester/xc-linux-release-v2/src/leveldb/crc32c/include -I/home/tester/v2/src/leveldb/crc32c/include -Wall -Wextra -Werror -fno-exceptions -fno-rtti -O2 -g0 -std=gnu++20 -fvisibility=hidden   -UNDEBUG -Wall -Wcast-align -Wextra -Wformat -Wformat-security -Wshadow -Wvla -Wsuggest-override -Wstack-protector -fstack-protector-all -fwrapv -MD -MT src/leveldb/crc32c/CMakeFiles/crc32c.dir/src/crc32c.cc.o -MF src/leveldb/crc32c/CMakeFiles/crc32c.dir/src/crc32c.cc.o.d -o src/leveldb/crc32c/CMakeFiles/crc32c.dir/src/crc32c.cc.o -c /home/tester/v2/src/leveldb/crc32c/src/crc32c.cc
+In file included from /home/tester/v2/src/leveldb/crc32c/src/crc32c.cc:11:
+/home/tester/v2/src/leveldb/crc32c/src/./crc32c_arm64_check.h: In function ‘bool crc32c::CanUseArm64Crc32()’:
+/home/tester/v2/src/leveldb/crc32c/src/./crc32c_arm64_check.h:43:37: error: the address of ‘long unsigned int getauxval(long unsigned int)’ will never be NULL [-Werror=address]
+   43 |   unsigned long hwcap = (&getauxval != nullptr) ? getauxval(AT_HWCAP) : 0;
+      |                          ~~~~~~~~~~~^~~~~~~~~~
+In file included from /home/tester/v2/src/leveldb/crc32c/src/./crc32c_arm64_check.h:21:
+/usr/include/aarch64-linux-gnu/sys/auxv.h:31:26: note: ‘long unsigned int getauxval(long unsigned int)’ declared here
+   31 | extern unsigned long int getauxval (unsigned long int __type)
+      |                          ^~~~~~~~~
+cc1plus: all warnings being treated as errors
+ninja: build stopped: subcommand failed.
+node-only exit=1
++ code=1
++ set +x
+Tue Dec 29 05:50:51 UTC 2026

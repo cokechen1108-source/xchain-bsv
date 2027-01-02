@@ -1,0 +1,19 @@
+"""Save only the compiler commands launched by one temporary probe test."""
+import sys, time, json
+from pathlib import Path
+pid=sys.argv[1]
+children=Path('/proc')/pid/'task'/pid/'children'
+seen=set()
+while children.exists():
+ try:
+  ids=children.read_text().split()
+  for sub in ids:
+   raw=(Path('/proc')/sub/'cmdline').read_bytes()
+   argv=raw.rstrip(b'\0').decode('utf-8','replace').split('\0')
+   if not argv or not argv[0].endswith(('g++','g++-13','c++')):continue
+   if raw not in seen and '-o' in argv:
+    seen.add(raw)
+    print(json.dumps({'kind':'compile' if '-c' in argv else 'link','argv':argv}),flush=True)
+ except (FileNotFoundError, ProcessLookupError, PermissionError):
+  pass
+ time.sleep(0.005)

@@ -1,0 +1,43 @@
+:root{font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;color:#142c3d;background:#f0f5f6;--accent:#006a59}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0}
+main{max-width:584px;margin:32px auto;padding:0 16px}
+header,.actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{margin:0 4px 18px}
+b{font-size:22px;letter-spacing:-.5px}
+i{display:inline-grid;place-content:center;width:34px;height:34px;font-style:normal;background:var(--accent);color:white;border-radius:10px}
+.chip{color:var(--accent);background:#dceee7;padding:5px 13px;font-size:13px;border-radius:30px;font-weight:600}
+section,#login{background:white;margin-bottom:16px;padding:26px;border-radius:20px;border:1px solid #d6e4e6;box-shadow:0 4px 12px #142c3d04}
+h1,h2{font-size:22px;margin:0 0 8px;font-weight:650}
+h2{font-size:17px}
+small,dt{font-size:13px;color:var(--accent);font-weight:600}
+footer,p{margin:6px 0 14px;color:#526879;font-size:14px}
+footer{font-size:13px;text-align:center}
+output,dd{display:block;margin:4px 0 12px;font:14px/1.55 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;white-space:pre-wrap}
+.account{background:#123340;color:#f9fffd}
+.account small{color:#9bdccd}
+.account output{margin-top:12px}
+.account button:not(.muted){background:#a2efd6;color:#123340}
+.account .muted{background:#274857}
+label{display:block;margin-bottom:14px;font-size:14px;font-weight:500}
+input,select,textarea,button{font:inherit;color:inherit;width:100%;border:1px solid #c6d5da;border-radius:10px;padding:11px 12px;margin-top:6px;background:#f7fafb;min-width:0}
+input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid #5eafce;outline-offset:2px}
+.grid{display:grid;grid-template-columns:1fr 2fr;gap:14px}
+.actions{justify-content:flex-start;margin-top:14px}
+.actions button{flex:auto;width:auto}
+button{cursor:pointer;font-weight:600;border:0;background:var(--accent);color:white}
+button:hover{filter:brightness(.92)}
+button:disabled{opacity:.55;cursor:default}
+.quiet{background:#eaf0f3;color:#203947}
+#notice,.warning,#feedback:not(:empty){padding:12px 14px;color:#804613;background:#fff1d9;border-radius:10px;font-size:14px;margin:12px 0}
+#result{border-top:1px solid #c6d5da;margin-top:18px;padding-top:18px}
+.approval main{margin:16px auto}
+.approval header{margin-bottom:12px}
+.approval section{padding:18px 22px}
+.origin{font-weight:600;color:#134665;overflow-wrap:anywhere;border-bottom:1px solid #dce6ea;padding:0 0 10px;margin:0}
+dl{margin:12px 0 0}
+dd{font-size:13px;margin:1px 0 8px}
+dd:last-child{margin-bottom:0}
+
+#acknowledged{display:inline-block;width:auto;margin-right:8px;vertical-align:middle;accent-color:var(--accent)}

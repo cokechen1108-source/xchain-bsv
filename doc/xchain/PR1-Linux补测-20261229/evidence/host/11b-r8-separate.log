@@ -1,0 +1,19 @@
+All other TIME-WAIT rows omitted. Complete record in raw/11b-r8-separate.log.gz
+lo               UNKNOWN        127.0.0.1/8 ::1/128
+Tue Dec 29 07:44:37 UTC 2026
+First run ended before exercise. Events: ['versions', 'stopped']
+State     Recv-Q Send-Q Local Address:Port  Peer Address:Port Process
+TIME-WAIT 0      0          127.0.0.1:39568    127.0.0.1:56448
+TIME-WAIT 0      0          127.0.0.1:39568    127.0.0.1:56438
+TIME-WAIT 0      0          127.0.0.1:39568    127.0.0.1:56432
+TIME-WAIT 0      0          127.0.0.1:39568    127.0.0.1:56386
+TIME-WAIT 0      0          127.0.0.1:39568    127.0.0.1:56402
+TIME-WAIT 0      0          127.0.0.1:39568    127.0.0.1:56416
+TIME-WAIT 0      0          127.0.0.1:39568    127.0.0.1:56384
+TIME-WAIT 0      0      127.0.0.1:39568 127.0.0.1:56448
+TIME-WAIT 0      0      127.0.0.1:39568 127.0.0.1:56438
+TIME-WAIT 0      0      127.0.0.1:39568 127.0.0.1:56432
+TIME-WAIT 0      0      127.0.0.1:39568 127.0.0.1:56386
+TIME-WAIT 0      0      127.0.0.1:39568 127.0.0.1:56402
+TIME-WAIT 0      0      127.0.0.1:39568 127.0.0.1:56416
+TIME-WAIT 0      0      127.0.0.1:39568 127.0.0.1:56384

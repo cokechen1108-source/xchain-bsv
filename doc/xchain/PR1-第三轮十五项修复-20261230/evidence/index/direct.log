@@ -1,0 +1,9 @@
+{"case": "price-9", "refused_before_signing": true, "extra_fees": 0}
+{"case": "settled", "source": 900527, "price": 900001, "before": {"payment": 526, "change": 0, "receipt": 1589, "review": 1588, "need": 1599, "available": 0}, "reserved": true, "receipt_change": 999998411, "review": true, "unrelated_rejected": 1, "payments_this_round": 1}
+{"case": "settled", "source": 902123, "price": 900001, "before": {"payment": 533, "change": 1589, "receipt": 1589, "review": 1588, "need": 1599, "available": 1589}, "reserved": true, "receipt_change": 999998411, "review": true, "unrelated_rejected": 1, "payments_this_round": 1}
+{"case": "settled", "source": 902124, "price": 900001, "before": {"payment": 533, "change": 1590, "receipt": 1589, "review": 1588, "need": 1599, "available": 1590}, "reserved": true, "receipt_change": 999998411, "review": true, "unrelated_rejected": 1, "payments_this_round": 1}
+{"case": "settled", "source": 902132, "price": 900001, "before": {"payment": 533, "change": 1598, "receipt": 1589, "review": 1588, "need": 1599, "available": 1598}, "reserved": true, "receipt_change": 999998411, "review": true, "unrelated_rejected": 1, "payments_this_round": 1}
+{"case": "settled", "source": 902133, "price": 900001, "before": {"payment": 533, "change": 1599, "receipt": 1589, "review": 1588, "need": 1599, "available": 1599}, "reserved": false, "receipt_change": 10, "review": true, "unrelated_rejected": 1, "payments_this_round": 1}
+{"case": "settled", "source": 2000000, "price": 10, "before": {"payment": 533, "change": 1999457, "receipt": 1589, "review": 1588, "need": 1599, "available": 1999457}, "reserved": false, "receipt_change": 1997868, "review": true, "unrelated_rejected": 1, "payments_this_round": 1}
+{"case": "rejected-dependency-injection", "halted": true, "repeated_payments": 0}
+{"case": "complete", "passed": true}

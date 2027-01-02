@@ -1,0 +1,4 @@
+test_member_source_and_forward_target (__main__.Channel)
+
+Ran 1 test in 0.078s
+OK

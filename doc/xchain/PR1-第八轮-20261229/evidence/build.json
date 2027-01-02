@@ -1,0 +1,40 @@
+{
+  "platform": "darwin",
+  "arch": "arm64",
+  "macos": "26.5",
+  "config": {
+    "BUILD_BITCOIN_BENCH": "OFF",
+    "BUILD_BITCOIN_WALLET": "OFF",
+    "BUILD_BITCOIN_ZMQ": "OFF",
+    "CMAKE_BUILD_TYPE": "Release",
+    "CMAKE_CXX_FLAGS_RELEASE": "-O2 -g0",
+    "CMAKE_C_FLAGS_RELEASE": "-O2 -g0",
+    "ENABLE_TCMALLOC": "OFF",
+    "HAVE_ARM64_CRC32C": "OFF",
+    "USE_HARDENING": "ON",
+    "enable_debug": "OFF"
+  },
+  "sha256": {
+    "bitcoind": "2cd254f8bf681171d3590d788db1535995220fcac6f0849b38552a833e97ffd2",
+    "bitcoin-cli": "58c6f03c93c66be3240c4b6c0c088312ac9ccd13e543383288e21e16fa4acaa2"
+  },
+  "unchanged": true,
+  "compile_flags_checked": [
+    "-D_FORTIFY_SOURCE=2",
+    "-O2",
+    "-UNDEBUG",
+    "-fstack-protector-all",
+    "-fwrapv",
+    "-g0"
+  ],
+  "stack_protector_symbols": [
+    "___stack_chk_fail",
+    "___stack_chk_guard"
+  ],
+  "mach_o": "MH_MAGIC_64    ARM64        ALL  0x00     EXECUTE    28       2504   NOUNDEFS DYLDLINK TWOLEVEL WEAK_DEFINES BINDS_TO_WEAK PIE MH_HAS_TLV_DESCRIPTORS",
+  "source_release": "6249d3a129601121bb16153b4da0d475ec26291a",
+  "release_reused": true,
+  "linux_rerun": null,
+  "gnu_ld_test": null,
+  "linker": "@(#)PROGRAM:ld PROJECT:ld-1267"
+}

@@ -1,0 +1,14 @@
+{
+  "name": "xchain-m2-local-sdk",
+  "private": true,
+  "engines": { "node": ">=20.19.0" },
+  "type": "module",
+  "exports": "./sdk.mjs",
+  "dependencies": {
+    "@noble/hashes": "2.5.1",
+    "@noble/post-quantum": "0.8.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

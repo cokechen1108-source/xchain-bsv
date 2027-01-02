@@ -1,0 +1,1662 @@
+{
+  "scope": {
+    "baseline": "d1825222c06909172d397c8c1db3b56172d8995f",
+    "branch": "dev/minimal-pq-bsv",
+    "uncommittedTestFiles": {
+      "xchain/review8/LINUX-VM.md": "57f76d47120149cd6fece61513b304a674f874a7a8ef01dfdd89a2257884aa73",
+      "xchain/review8/core/capacity_route.py": "b1e79cd02c0410bdc12ee3a85c0aa5c96395046fe56ce2fb10a7d3442dfd6282",
+      "xchain/review8/core/continuity.py": "02b8af4b21232765b95f3d34e9a400af774f451b8dc1eb764028fc884111480f",
+      "xchain/review8/core/interruption.py": "515e05c89948ddbfb3a5f70ba39e03e55aa27b5d6fea923c4cbafa60164ba003",
+      "xchain/review8/core/protocol_e2e.py": "13f0207aa957f5a7f55551430cbabd11b8b9e9b5c0c48b7d9f3ae9cacffe4680",
+      "xchain/review8/core/standalone.py": "00828684f4ee2cfda859efdf8863375f78cd6b93323c70b39719590eaf303d2f",
+      "xchain/review8/core/test_capacity_route.py": "3612ae1db1a33b5058106bf359c441b94f10fe2899671cd0fee78b9ceaaef042",
+      "xchain/review8/linux_regress.py": "168656489b039bc6e5515520cb446071d02268da3966d1ea641f3457acd38b13",
+      "xchain/review8/test_linux_regress.py": "a124ba5092376e285442c0abc5ef102206958eb60e06a13b32779f7d4c19f383"
+    },
+    "srcTree": "abd1924d3fb93b62bbbbe8d1f30abb16671d9406",
+    "srcChangedSince2920b975": false,
+    "comparedToOriginal": [
+      "src/CMakeLists.txt",
+      "src/Makefile.am",
+      "src/bitcoind.cpp",
+      "src/chainparams.cpp",
+      "src/chainparamsbase.cpp",
+      "src/chainparamsbase.h",
+      "src/consensus/params.h",
+      "src/init.cpp",
+      "src/mining/journaling_block_assembler.cpp",
+      "src/mining/journaling_block_assembler.h",
+      "src/net/net.cpp",
+      "src/net/net_processing.cpp",
+      "src/net/pq_peer_admission.h",
+      "src/policy/pq_peer_checks.h",
+      "src/pow.cpp",
+      "src/script/interpreter.cpp",
+      "src/script/interpreter.h",
+      "src/script/pq_signature.cpp",
+      "src/script/pq_signature.h",
+      "src/txmempool.cpp",
+      "src/util.cpp",
+      "src/validation.cpp",
+      "src/validation.h",
+      "src/wallet/merkle_tx.cpp"
+    ],
+    "oldMacRunnerBinary": "c155d4bfed7951c7aecbff7a992635a58e754d3143f15be7f4ea38cf01d629f0",
+    "currentRecoveryBinary": "13843938d54a43cac17ea401fe9f7484aa88941a8f834d99bcdc759c7015b30a",
+    "network": "仅本机隔离快测和压测。现场相关测试为离线模拟",
+    "assembly": "未提交、未推送、未部署。私链未验收，禁止合并"
+  },
+  "handoff": {
+    "zip": "xChain-LinuxMac-矿机前验收-d182522.zip",
+    "sha256": "7f83a1a06dbb2e01af8d1974eadba785d62e2307f12ea22c5f78a9d5b12854c4",
+    "bytes": 12805321,
+    "verifiedFiles": 14,
+    "cleanClone": true,
+    "hashes": {
+      "original/REPRODUCE.md": "8a50018b1512585a20744bec872d03f16730bb46e4dbcace6b4a3b3ba2b6519e",
+      "original/review_v4.py": "3edffb281e66fa58216ee1776229c70de124408f0de6de61beb1772822c69e71",
+      "original/wallet_window.mjs": "3ff12bfac8ac4eb8cc4ae6d4ff4eeffe797b93c40bf91e4f953930c228527cc1",
+      "tools/xchain/review8/LINUX-VM.md": "57f76d47120149cd6fece61513b304a674f874a7a8ef01dfdd89a2257884aa73",
+      "tools/xchain/review8/core/capacity_route.py": "b1e79cd02c0410bdc12ee3a85c0aa5c96395046fe56ce2fb10a7d3442dfd6282",
+      "tools/xchain/review8/core/continuity.py": "02b8af4b21232765b95f3d34e9a400af774f451b8dc1eb764028fc884111480f",
+      "tools/xchain/review8/core/interruption.py": "515e05c89948ddbfb3a5f70ba39e03e55aa27b5d6fea923c4cbafa60164ba003",
+      "tools/xchain/review8/core/protocol_e2e.py": "13f0207aa957f5a7f55551430cbabd11b8b9e9b5c0c48b7d9f3ae9cacffe4680",
+      "tools/xchain/review8/core/standalone.py": "00828684f4ee2cfda859efdf8863375f78cd6b93323c70b39719590eaf303d2f",
+      "tools/xchain/review8/core/test_capacity_route.py": "3612ae1db1a33b5058106bf359c441b94f10fe2899671cd0fee78b9ceaaef042",
+      "tools/xchain/review8/linux_regress.py": "168656489b039bc6e5515520cb446071d02268da3966d1ea641f3457acd38b13",
+      "tools/xchain/review8/test_linux_regress.py": "a124ba5092376e285442c0abc5ef102206958eb60e06a13b32779f7d4c19f383",
+      "xchain-bsv.bundle": "fc26b9d50ca65c965de20bf10485c735dde86123bb75a29af0e358f954425d09",
+      "先读我.md": "a3f1b9b9b557fe30f21969f7951c88f3aedea2b446c6442a8ef1bc3cc9953664"
+    }
+  },
+  "linuxPrevious": {
+    "version": "2920b975",
+    "zipSha256": "2eabc3d959dbb339c52a2e9f070d5e1c015d12433974dc6dfc971eb684fb264c",
+    "checkedFiles": 11,
+    "reportSha256": "d82a5179b9a2453c8509dc2ef1afa4b4065e66865a638c4b94ca612ca3b3b112",
+    "matchedTimeline": true,
+    "sameVM": true,
+    "lastHeight": 10,
+    "nextTask": 11,
+    "tip": "18f92f84447abe1a4dbaaef8f5d83e1e1167c689ecbb0026c28fc7f3d680e1d4",
+    "work": "0000000000000000000000000000000000000000000000000000000000000058",
+    "time": "2027-01-01T14:23:15.545856+08:00",
+    "elapsed": "约35小时53分",
+    "manual": true,
+    "original72": "没有数据"
+  },
+  "linuxCurrent": "没有数据",
+  "executions": {
+    "options": {
+      "exit": 0,
+      "startUtc": "2027-01-01T07:24:06+00:00",
+      "wallSeconds": 16,
+      "outSha256": "7c27d2d27828f29b51fb52882179557a7e232839610d41997e3315b6bbde77aa",
+      "errSha256": "080325b825425f039c8f23e17c98e101fc6f1db94b9413a7124abd79adbecce0"
+    },
+    "emergency": {
+      "exit": 0,
+      "startUtc": "2027-01-01T07:24:22+00:00",
+      "wallSeconds": 1,
+      "outSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "errSha256": "466d1c0dff1743efcbb0315fc4416891d8a2faa2befbf1e917d57aed2b90d4e9"
+    },
+    "cold23": {
+      "exit": 0,
+      "startUtc": "2027-01-01T07:24:23+00:00",
+      "wallSeconds": 15,
+      "outSha256": "6e944ffb8b7b614f315801557bf2ff4aaf8d871e23479f38b18b6158c4b16ced",
+      "errSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "cold25": {
+      "exit": 0,
+      "startUtc": "2027-01-01T07:24:38+00:00",
+      "wallSeconds": 21,
+      "outSha256": "0d9685f03f6484bc09b2f9a61c7b23b9e43417e984c2bde19fc66d942553e9ee",
+      "errSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "cold72": {
+      "exit": 0,
+      "startUtc": "2027-01-01T07:24:59+00:00",
+      "wallSeconds": 26,
+      "outSha256": "0b29adf14c858d22be02606aab92f6d953aac194d18daa5c379278523e6ae1d1",
+      "errSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "protocol": {
+      "exit": 0,
+      "startUtc": "2027-01-01T07:25:25+00:00",
+      "wallSeconds": 7,
+      "outSha256": "a26f726c1984c0833d2709a620da7b917e26614c2c33694e68c9ea12d38dfb51",
+      "errSha256": "4f762ac18ea0a391b30426827c457891167cd865171572afb372ace19b75c410"
+    },
+    "standalone": {
+      "exit": 0,
+      "startUtc": "2027-01-01T07:25:50+00:00",
+      "wallSeconds": 23,
+      "outSha256": "b61f6f3d12cf90dc752bbb0eebc8e9dbf1dd0a725c7e9682f30c3b4ac09737cc",
+      "errSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "isolation": {
+      "exit": 0,
+      "startUtc": "2027-01-01T07:26:13+00:00",
+      "wallSeconds": 5,
+      "outSha256": "bffcdb9ae6564190ce16bf7d7bccadd862323fb27090dc5e897042e32bf3282f",
+      "errSha256": "e788093cfa0631215d3b8c5adf2f968a37bf2e4154a318cc0b7e3f77bce34e7e"
+    },
+    "auth": {
+      "exit": 0,
+      "startUtc": "2027-01-01T07:26:18+00:00",
+      "wallSeconds": 4,
+      "outSha256": "5cb6c2695ec41180014070fc756fc3a58bfd08478d6096f185bda695e9d35d89",
+      "errSha256": "e788093cfa0631215d3b8c5adf2f968a37bf2e4154a318cc0b7e3f77bce34e7e"
+    },
+    "joint": {
+      "exit": 0,
+      "startUtc": "2027-01-01T07:26:22+00:00",
+      "wallSeconds": 8,
+      "outSha256": "8515d9d451baaa348a77aceff0ae13251e10059177b0f1b69a5d5cd76c8c645c",
+      "errSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "budget": {
+      "exit": 0,
+      "startUtc": "2027-01-01T07:26:30+00:00",
+      "wallSeconds": 8,
+      "outSha256": "48f10f131fac41d2bff90a8a617d8b0fda5cff97b4930da796e3eb16b6905322",
+      "errSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "policy": {
+      "exit": 0,
+      "startUtc": "2027-01-01T07:26:38+00:00",
+      "wallSeconds": 8,
+      "outSha256": "78454d140c1e2e4fdbc60a8bcee5479bbb0f481f891831b08019d4bcce78e876",
+      "errSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "fees0": {
+      "exit": 0,
+      "startUtc": "2027-01-01T07:26:58+00:00",
+      "wallSeconds": 10,
+      "outSha256": "1f9fe12db71ccdfef8fbef705c7c50560a092655bbfc84c88162d71d8bf14377",
+      "errSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "fees1": {
+      "exit": 0,
+      "startUtc": "2027-01-01T07:27:08+00:00",
+      "wallSeconds": 11,
+      "outSha256": "3b02d20984d07dcc58fc0488c50e09e7c4c213bb246b73963d26bbeea2b94d15",
+      "errSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "sdk": {
+      "exit": 0,
+      "startUtc": "2027-01-01T07:27:19+00:00",
+      "wallSeconds": 1,
+      "outSha256": "1e223c90203690e59b8a983792f7dd4fc074d20746ae44260d09e7c79e52c3a6",
+      "errSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "order": {
+      "exit": 0,
+      "startUtc": "2027-01-01T07:27:20+00:00",
+      "wallSeconds": 0,
+      "outSha256": "cdbdf580edacb9790c138ef719949de1a21d17203a7050ed49cc6e9c72e73581",
+      "errSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "limits": {
+      "exit": 0,
+      "startUtc": "2027-01-01T07:27:20+00:00",
+      "wallSeconds": 1,
+      "outSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "errSha256": "c1e248f0a4bd12eabc1bec09914c0ed2ddadbdec8999c89f8f158add5c979468"
+    },
+    "currentStart": {
+      "exit": 0,
+      "startUtc": "2027-01-01T07:27:19+00:00",
+      "wallSeconds": 9,
+      "outSha256": "f215f067558006e845320e80e2577f120127495255aaf22d4d28dab899301889",
+      "errSha256": "6679b075bbc8589428b0b121e1da55d903b68120e555754cb4da2ec4b4158bab"
+    },
+    "hooktest": {
+      "exit": 0,
+      "startUtc": "2027-01-01T07:27:21+00:00",
+      "wallSeconds": 22,
+      "outSha256": "d6f5ae22ef820467644510c25c665e779f33672b5a1f73c37e1465e636c4df56",
+      "errSha256": "e788093cfa0631215d3b8c5adf2f968a37bf2e4154a318cc0b7e3f77bce34e7e"
+    },
+    "interruption": {
+      "exit": 1,
+      "startUtc": "2027-01-01T07:28:27+00:00",
+      "wallSeconds": 2,
+      "outSha256": "1cb2f3516d1b1daf698460ac8270c00088705f5988f3081c6294ad000c75e83d",
+      "errSha256": "f3a9bf78cf7530e7f515935bccae3a9d1f85c7bcd76be4b7c1051463753455b9"
+    },
+    "currentWall": {
+      "exit": 0,
+      "startUtc": "2027-01-01T07:27:28+00:00",
+      "wallSeconds": 110,
+      "outSha256": "9f5f065bce1d134871a5568cf0aec8d81cb3c8c13e3e591a28b60c817fbe8032",
+      "errSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "interruption2": {
+      "exit": 0,
+      "startUtc": "2027-01-01T07:29:15+00:00",
+      "wallSeconds": 8,
+      "outSha256": "b61cf97090bb4d5772fac9e5cb281bbb231d092c5fb8724de8b1a77fb2929289",
+      "errSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "window": {
+      "exit": 0,
+      "startUtc": "2027-01-01T07:29:56+00:00",
+      "wallSeconds": 9,
+      "outSha256": "52d4345f9e2b7662cb5153a61fb8646293fb1c8863fff7de1206dd19dc304aba",
+      "errSha256": "e788093cfa0631215d3b8c5adf2f968a37bf2e4154a318cc0b7e3f77bce34e7e"
+    },
+    "kitTests": {
+      "exit": 0,
+      "startUtc": "2027-01-01T07:31:15+00:00",
+      "wallSeconds": 0,
+      "outSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "errSha256": "a4c3362acf482105fab055946b88e350f95ab680d5e97c5a6546200679bbbf63"
+    },
+    "kitShape": {
+      "exit": 0,
+      "startUtc": "2027-01-01T07:31:15+00:00",
+      "wallSeconds": 1,
+      "outSha256": "a1de4c1d549d6738781530c5ca38b39eee13b733ecc350775ec0162a7fd92e3d",
+      "errSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "kitProtocol": {
+      "exit": 0,
+      "startUtc": "2027-01-01T07:31:16+00:00",
+      "wallSeconds": 0,
+      "outSha256": "c21dd5dcc1ec5b20d2bd4d16748268af9e49489d775ee6cb9b19e0e423161e37",
+      "errSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "continuity": {
+      "exit": 0,
+      "startUtc": "2027-01-01T07:31:41+00:00",
+      "wallSeconds": 12,
+      "outSha256": "013b0c81301b5e1fe34489689da9de98fe1aea64ec681fac57e9da6a76b1fa65",
+      "errSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "firstRun": {
+    "categories": {
+      "scope": "focused",
+      "groups": [
+        "start",
+        "seller",
+        "core",
+        "original",
+        "wall"
+      ],
+      "only": [],
+      "wallFocus": false,
+      "passedGroups": [
+        "seller",
+        "core",
+        "original"
+      ],
+      "exit": 1,
+      "result": "failed",
+      "历史校验": {
+        "history": "not-run"
+      },
+      "现行测试": {
+        "self": "not-run",
+        "node": "not-run",
+        "start": "failed",
+        "seller": "passed",
+        "wall": "failed",
+        "core": "passed",
+        "original": "passed",
+        "probe": "not-run",
+        "single": "not-run",
+        "joint": "not-run",
+        "manual": "not-run",
+        "load": "not-run",
+        "pool6": "not-run",
+        "route": "not-run",
+        "spill": "not-run"
+      },
+      "同事原命令": {
+        "application": "not-run",
+        "tests": {}
+      }
+    },
+    "events": {
+      "start": [
+        {
+          "name": "start",
+          "result": "failed",
+          "exit": 1,
+          "seconds": 2.167,
+          "stdout": "ce5c8a74ef773873a23375d0da82fce6c6e81988c218e449fe417a4e80f4096a",
+          "stderr": "1b047aade481ea075f1ca236fa95931d6b6b16b5d08d2b0d705b701a81c167e3"
+        }
+      ],
+      "seller": [
+        {
+          "name": "seller",
+          "result": "passed",
+          "exit": 0,
+          "seconds": 33.588,
+          "stdout": "a17faa1c7719920674e52bb65a984944a266f2e393024b685073497f551a548a",
+          "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "core": [
+        {
+          "name": "core",
+          "result": "passed",
+          "exit": 0,
+          "seconds": 22.603,
+          "stdout": "3da53afe44a42e089bf2993e5d4a8c694976f5a68eb190c0bf1a90a4d20e91ce",
+          "stderr": "b0cf154d7300839fa771158cb0a60238b2078ea74d64570ae79cc61d8ea3e87d"
+        }
+      ],
+      "original": [
+        {
+          "name": "size-field",
+          "result": "passed",
+          "exit": 0,
+          "seconds": 0.092,
+          "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr": "a5c92bd6b799122559618dc922d1c5b71bf5fb47d220e615257830258057b7bb"
+        },
+        {
+          "name": "capacity-field",
+          "result": "passed",
+          "exit": 0,
+          "seconds": 0.217,
+          "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr": "90e7d17ccb4bb5b37942cedc3ef4544694303ac0666f0cc26f2dafc9f2e9ac1d"
+        },
+        {
+          "name": "size-fast",
+          "result": "passed",
+          "exit": 0,
+          "seconds": 0.093,
+          "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr": "a5c92bd6b799122559618dc922d1c5b71bf5fb47d220e615257830258057b7bb"
+        },
+        {
+          "name": "capacity-fast",
+          "result": "passed",
+          "exit": 0,
+          "seconds": 0.222,
+          "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr": "90e7d17ccb4bb5b37942cedc3ef4544694303ac0666f0cc26f2dafc9f2e9ac1d"
+        },
+        {
+          "name": "size-load",
+          "result": "passed",
+          "exit": 0,
+          "seconds": 0.088,
+          "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr": "a5c92bd6b799122559618dc922d1c5b71bf5fb47d220e615257830258057b7bb"
+        },
+        {
+          "name": "capacity-load",
+          "result": "passed",
+          "exit": 0,
+          "seconds": 0.216,
+          "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr": "87f8dff3971ce15928fd054f87e53a25cab7f8685bc90bb1141d83c9ca7356ba"
+        },
+        {
+          "name": "field",
+          "result": "passed",
+          "exit": 0,
+          "seconds": 24.964,
+          "stdout": "b0f458fe293190f4b08fcb5fc92e82f368ddfc325ec9953f877dfe8dd0556506",
+          "stderr": "96d974f03814c1aebba4d98d7c89db0cd8d899823903985abbbaeb07df1f0cd1"
+        },
+        {
+          "name": "window",
+          "result": "passed",
+          "exit": 0,
+          "seconds": 0.107,
+          "stdout": "e208cdedac02df0332a036ce47e7c91d59a74cffef648936aa80121489a1f4ff",
+          "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "channel",
+          "result": "passed",
+          "exit": 0,
+          "seconds": 0.197,
+          "stdout": "a241bf789002e83cfb5bce48b1d1d859b5d8acc2556eb696769ffb0b6c55c43c",
+          "stderr": "e00f83a7cced3afee9b84f965c0b6f87c28f652bf57424d8d30753201fc0070d"
+        },
+        {
+          "name": "field-wait",
+          "result": "passed",
+          "exit": 0,
+          "seconds": 0.185,
+          "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr": "0549fba91b6388b6a4bef696ba100f07cf2cc123a867c9a4211f215a0e63fc09"
+        },
+        {
+          "name": "gateway-wait",
+          "result": "passed",
+          "exit": 0,
+          "seconds": 0.132,
+          "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr": "93cee13da0d8698c222639914afbcbfc02ed60d44f3247d8c59c022cff8eeea7"
+        },
+        {
+          "name": "sessions-1",
+          "result": "passed",
+          "exit": 0,
+          "seconds": 1.311,
+          "stdout": "cac9a5c624ac0701f045ce56a432ddbc781247b3421d7af5d7221aca088ea3c2",
+          "stderr": "06d5137f4f1d35140f634903b11ea2d0c84df02b526d3835cad7785e856dffcb"
+        },
+        {
+          "name": "sessions-2",
+          "result": "passed",
+          "exit": 0,
+          "seconds": 1.427,
+          "stdout": "cac9a5c624ac0701f045ce56a432ddbc781247b3421d7af5d7221aca088ea3c2",
+          "stderr": "9f6116c24664462a5c95da30a2c384cda056a5d631dc3620205f3308df74b60f"
+        },
+        {
+          "name": "sessions-3",
+          "result": "passed",
+          "exit": 0,
+          "seconds": 1.415,
+          "stdout": "cac9a5c624ac0701f045ce56a432ddbc781247b3421d7af5d7221aca088ea3c2",
+          "stderr": "de94924c77045cc178fb2f9645ba9c7ce4e779e1062e7a12e782b46872b3193c"
+        },
+        {
+          "name": "pool-0",
+          "result": "passed",
+          "exit": 0,
+          "seconds": 24.727,
+          "stdout": "2819d8d35797990fc968ca2f5903860a72b515a33e08b965bb4bd2f7dbb601ac",
+          "stderr": "34830ddbf67b56bdc369f8a65ea765456ed599f3463ef56a2d7df51e283bb0a0"
+        },
+        {
+          "name": "pool-1",
+          "result": "passed",
+          "exit": 0,
+          "seconds": 24.88,
+          "stdout": "7007bfa4f68a7e0c95656e5f6a1ce9f717b44f9fdf2424bdf224b6cab5d6ee73",
+          "stderr": "93443e3d6f79404ca56d39dd0aa90b0132b89248ddaae5e713642e570b4917c1"
+        },
+        {
+          "name": "gateway",
+          "result": "passed",
+          "exit": 0,
+          "seconds": 7.1,
+          "stdout": "8c105217a2a1b0d98a5e31c64a598686c3a74380c9d9c04b2038078787595ab3",
+          "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "paths",
+          "result": "passed",
+          "exit": 0,
+          "seconds": 0.144,
+          "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr": "7c354582f749d3de30fe821bbab4bf0189cce7a910d0682170f592b86e92bfba"
+        },
+        {
+          "name": "m3",
+          "result": "passed",
+          "exit": 0,
+          "seconds": 0.546,
+          "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr": "d96fe368b9036100d82f80700eb46e47ebc13b0f9c09fcac60849a17a3755ac5"
+        },
+        {
+          "name": "m3js-build",
+          "result": "passed",
+          "exit": 0,
+          "seconds": 0.049,
+          "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "m3js",
+          "result": "passed",
+          "exit": 0,
+          "seconds": 0.559,
+          "stdout": "e16cb50b136f71e18b08db9d0339d495ef32bd77ea9b328162e317451306578c",
+          "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "adapt9-build",
+          "result": "passed",
+          "exit": 0,
+          "seconds": 0.047,
+          "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "adapt9",
+          "result": "passed",
+          "exit": 0,
+          "seconds": 0.197,
+          "stdout": "3aa104c547949cbe8231ddaa6c7c4310eaaf1d6d3c3464c42639050a7300bad8",
+          "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "adapt7",
+          "result": "passed",
+          "exit": 0,
+          "seconds": 3.755,
+          "stdout": "da77b2ae0fe140f5e12ed90a2803c4727c5fbc1f86e81273716b572aa70befbc",
+          "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "index",
+          "result": "passed",
+          "exit": 0,
+          "seconds": 30.695,
+          "stdout": "bfa41be4d28c798ea39c4731f360a2cb85c1af506f14d5dd93f6371f1cac7d06",
+          "stderr": "e788093cfa0631215d3b8c5adf2f968a37bf2e4154a318cc0b7e3f77bce34e7e"
+        },
+        {
+          "name": "longpoll",
+          "result": "passed",
+          "exit": 0,
+          "seconds": 37.63,
+          "stdout": "bc348f5cbeaefe8b5caf656d29417209c25831e63c49aa3d20643c56ba0c675a",
+          "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "wall": [
+        {
+          "name": "wall",
+          "result": "failed",
+          "exit": 1,
+          "seconds": 16.908,
+          "stdout": "3a375be99288dfda0e905b72181c1cf1784052ced635d9f64db482879b797e77",
+          "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    "launchDenied": "沙箱拒绝 ps 读取本次 PID，保留初跑失败",
+    "browserDenied": "Chrome 测试进程在沙箱内启动中止",
+    "later": "currentStart 和 currentWall 分别重跑成功，未折算成全套通过"
+  },
+  "startup": [
+    {
+      "case": "offline-field",
+      "tests": 30,
+      "socket": false,
+      "submissionsDuringFailedChecks": 0,
+      "checks": [
+        "test_clock_expired",
+        "test_clock_skew",
+        "test_device_swapped",
+        "test_device_table",
+        "test_expiry_after_build_before_notify",
+        "test_first_window_closed",
+        "test_live_pool_stops_on_device_change",
+        "test_missing_peer_blocks_only_mining",
+        "test_no_receipt",
+        "test_normal",
+        "test_pool_pauses_and_rechecks_after_refresh",
+        "test_previous_receipt",
+        "test_read_only_audit",
+        "test_refresh_being_written_or_started_mid_check",
+        "test_refresh_gap_then_valid_measurement",
+        "test_same_pid_reused",
+        "test_supervisor_changed",
+        "test_swapped_after_build_before_notify",
+        "test_unsupervised_daemon",
+        "test_clock_tamper_is_fatal_even_if_expired_and_no_neighbor",
+        "test_device_mismatch_before_spawn",
+        "test_empty_only",
+        "test_join_then_normal_restart",
+        "test_missing_neighbor_cannot_hide_registration_change",
+        "test_monitor_device_swap",
+        "test_monitor_keeps_node_alive_until_operator_stop",
+        "test_no_first_block_and_interrupt",
+        "test_start_missing_peer_is_still_blocked",
+        "test_sync_continues_without_ready_during_check_failure",
+        "test_wrong_genesis"
+      ]
+    },
+    {
+      "binary": "13843938d54a43cac17ea401fe9f7484aa88941a8f834d99bcdc759c7015b30a",
+      "blocks": 6,
+      "case": "fast-join",
+      "chain": "xchain-pq-fast-v4",
+      "connected": 1,
+      "headers": 6,
+      "joinSeconds": 0.399,
+      "joiningDirectoryEmpty": true,
+      "originalPeers": 0,
+      "sameFirstBlock": true,
+      "sameGenesis": true,
+      "sameTip": "1bc9221a255590652a414069243104d9b8ff110c7446b533450892869762cde2",
+      "sourceBeforeJoin": 6,
+      "verifiedChildren": 2
+    },
+    {
+      "blocks": 6,
+      "case": "fast-restart",
+      "sameDirectory": true,
+      "templateBuildsOnSyncedTip": true,
+      "templateHeight": 7
+    },
+    {
+      "blockedTemplates": 2,
+      "case": "fast-mining-pause",
+      "confirmedRewardReads": 2,
+      "gate": "simulated",
+      "heights": [
+        6,
+        7
+      ],
+      "sameTip": true,
+      "transport": "loopback"
+    },
+    {
+      "case": "shutdown",
+      "cleanExit": true,
+      "nodes": 2,
+      "processes": 3
+    }
+  ],
+  "authorization": [
+    {
+      "case": "second-input-wrong-source-amount",
+      "tip_unchanged": true
+    },
+    {
+      "case": "unsigned-unrestricted-source",
+      "tip_unchanged": true
+    },
+    {
+      "case": "extra-stack-value",
+      "tip_unchanged": true
+    },
+    {
+      "case": "unapproved-sighash",
+      "tip_unchanged": true
+    },
+    {
+      "case": "same-sources-two-valid-inputs",
+      "height": 507
+    }
+  ],
+  "joint": [
+    {
+      "case": "chronicle-joint",
+      "height": 507
+    },
+    {
+      "case": "only-first",
+      "height": 507
+    },
+    {
+      "case": "only-second",
+      "height": 507
+    },
+    {
+      "case": "first-twice",
+      "height": 507
+    },
+    {
+      "case": "second-twice",
+      "height": 507
+    },
+    {
+      "case": "wrong-order",
+      "height": 507
+    },
+    {
+      "case": "extra-operand",
+      "height": 507
+    },
+    {
+      "case": "changed-first-signature",
+      "height": 507
+    },
+    {
+      "case": "changed-second-signature",
+      "height": 507
+    },
+    {
+      "case": "identical-keys",
+      "height": 507
+    },
+    {
+      "case": "unsorted-keys",
+      "height": 507
+    },
+    {
+      "case": "change-destination",
+      "height": 507
+    },
+    {
+      "case": "different-decisions",
+      "height": 507
+    },
+    {
+      "case": "joint-outcomes",
+      "nodes": 2,
+      "paid": 1834042,
+      "per_party": 917021,
+      "unlock": 7480
+    },
+    {
+      "case": "sixty-five-joint-inputs",
+      "height": 508
+    },
+    {
+      "case": "signature-accounting",
+      "checks_per_block": 1024,
+      "checks_per_tx": 128,
+      "inputs_per_tx": 64,
+      "nodes": 2,
+      "rejected_checks": 1025
+    },
+    {
+      "case": "joint-complete",
+      "passed": true
+    }
+  ],
+  "isolation": [
+    {
+      "case": "missing-chain",
+      "rejected": true
+    },
+    {
+      "case": "missing-chain",
+      "rejected": true
+    },
+    {
+      "case": "chronicle-override",
+      "rejected": true,
+      "untouched": true
+    },
+    {
+      "case": "no-seal",
+      "rejected": true,
+      "untouched": true
+    },
+    {
+      "case": "missing-expected",
+      "rejected": true,
+      "untouched": true
+    },
+    {
+      "case": "bad-expected",
+      "rejected": true,
+      "untouched": true
+    },
+    {
+      "case": "bad-seal",
+      "rejected": true,
+      "untouched": true
+    },
+    {
+      "case": "no-closed-logging",
+      "rejected": true,
+      "untouched": true
+    },
+    {
+      "case": "bench-closed",
+      "rejected": true,
+      "untouched": true
+    },
+    {
+      "case": "bench-lan",
+      "rejected": true,
+      "untouched": true
+    },
+    {
+      "case": "no-seal-override",
+      "rejected": true,
+      "untouched": true
+    },
+    {
+      "case": "subnet-first",
+      "rejected": true,
+      "untouched": true
+    },
+    {
+      "case": "subnet-last",
+      "rejected": true,
+      "untouched": true
+    },
+    {
+      "case": "narrow-first",
+      "rejected": true,
+      "untouched": true
+    },
+    {
+      "case": "narrow-last",
+      "rejected": true,
+      "untouched": true
+    },
+    {
+      "case": "peer-reserved",
+      "rejected": true,
+      "untouched": true
+    },
+    {
+      "case": "missing-dir",
+      "rejected": true,
+      "untouched": true
+    },
+    {
+      "case": "occupied-dir",
+      "rejected": true,
+      "untouched": true
+    },
+    {
+      "case": "linked-dir",
+      "rejected": true,
+      "untouched": true
+    },
+    {
+      "case": "network-mix",
+      "rejected": true,
+      "untouched": true
+    },
+    {
+      "case": "magic-override",
+      "rejected": true,
+      "untouched": true
+    },
+    {
+      "case": "rpc-override",
+      "rejected": true,
+      "untouched": true
+    },
+    {
+      "case": "port-collision",
+      "rejected": true,
+      "untouched": true
+    },
+    {
+      "case": "peer-without-opt-in",
+      "rejected": true,
+      "untouched": true
+    },
+    {
+      "case": "no-malformed-prefix",
+      "rejected": true,
+      "untouched": true
+    },
+    {
+      "case": "no-wildcard",
+      "rejected": true,
+      "untouched": true
+    },
+    {
+      "case": "no-global",
+      "rejected": true,
+      "untouched": true
+    },
+    {
+      "case": "no-wide-cidr",
+      "rejected": true,
+      "untouched": true
+    },
+    {
+      "case": "no-fast-lan",
+      "rejected": true,
+      "untouched": true
+    },
+    {
+      "case": "outside-cidr",
+      "rejected": true,
+      "untouched": true
+    },
+    {
+      "case": "other-loopback",
+      "rejected": true,
+      "untouched": true
+    },
+    {
+      "bytes": 80,
+      "case": "default-isolation",
+      "p2p": false,
+      "peers": 0
+    },
+    {
+      "case": "restricted-rpc",
+      "code": -32601
+    },
+    {
+      "case": "restricted-rpc",
+      "code": -32601
+    },
+    {
+      "case": "restricted-rpc",
+      "code": -32601
+    },
+    {
+      "case": "restricted-rpc",
+      "code": -32601
+    },
+    {
+      "case": "restricted-rpc",
+      "code": -32601
+    },
+    {
+      "case": "restricted-rpc",
+      "code": -32601
+    },
+    {
+      "case": "local-restart"
+    },
+    {
+      "case": "isolation-complete",
+      "passed": true
+    }
+  ],
+  "single": [
+    {
+      "case": "upstream-template"
+    },
+    {
+      "case": "isolated"
+    },
+    {
+      "case": "forged-signature",
+      "height": 511
+    },
+    {
+      "case": "amount-after-signing",
+      "height": 511
+    },
+    {
+      "case": "recipient-after-signing",
+      "height": 511
+    },
+    {
+      "case": "other-genesis",
+      "height": 511
+    },
+    {
+      "case": "other-domain",
+      "height": 511
+    },
+    {
+      "case": "wrong-public-key",
+      "height": 511
+    },
+    {
+      "case": "wrong-input-value",
+      "height": 511
+    },
+    {
+      "case": "unsigned",
+      "height": 511
+    },
+    {
+      "case": "bad-sighash",
+      "height": 511
+    },
+    {
+      "case": "chronicle-sighash",
+      "height": 511
+    },
+    {
+      "case": "unknown-key-algorithm",
+      "height": 511
+    },
+    {
+      "case": "trailing-data",
+      "height": 511
+    },
+    {
+      "case": "upstream-locktime",
+      "height": 511
+    },
+    {
+      "case": "packed",
+      "peers_with_block": 3,
+      "peers_with_tx": 3,
+      "template_height": 511
+    },
+    {
+      "case": "over-transaction-budget",
+      "height": 512
+    },
+    {
+      "case": "packed",
+      "peers_with_block": 3,
+      "peers_with_tx": 3,
+      "template_height": 512
+    },
+    {
+      "case": "packed",
+      "peers_with_block": 3,
+      "peers_with_tx": 3,
+      "template_height": 513
+    },
+    {
+      "case": "receipt",
+      "unlock_bytes": 3740
+    },
+    {
+      "case": "reorg",
+      "fork": 513
+    },
+    {
+      "case": "restart",
+      "height": 515
+    },
+    {
+      "case": "complete"
+    }
+  ],
+  "budget": [
+    {
+      "case": "block-over-limit",
+      "checks": 1025,
+      "individually_accepted": 9
+    },
+    {
+      "case": "native-template-boundary",
+      "checks": 1024,
+      "pool_checks": 1025,
+      "selected": 8
+    },
+    {
+      "case": "block-at-limit",
+      "checks": 1024,
+      "height": 507,
+      "peer_agrees": true
+    },
+    {
+      "case": "next-block",
+      "checks": 1,
+      "height": 508,
+      "peer_agrees": true
+    }
+  ],
+  "feeFast": {
+    "case": "fee",
+    "chain": "xchain-pq-fast-v4",
+    "daemon_sha256": "13843938d54a43cac17ea401fe9f7484aa88941a8f834d99bcdc759c7015b30a",
+    "explicit": [
+      false,
+      true,
+      true
+    ],
+    "rates": [
+      1000,
+      1,
+      10000
+    ]
+  },
+  "feeLoad": {
+    "case": "fee",
+    "chain": "xchain-pq-load-v4",
+    "daemon_sha256": "13843938d54a43cac17ea401fe9f7484aa88941a8f834d99bcdc759c7015b30a",
+    "explicit": [
+      false,
+      true,
+      true
+    ],
+    "rates": [
+      1000,
+      1,
+      10000
+    ]
+  },
+  "cold": {
+    "23": {
+      "simulatedBlockAge": true,
+      "acceptedHeights": [
+        8,
+        9,
+        10
+      ],
+      "finalTasks": [
+        {
+          "case": "template",
+          "error": null,
+          "nextHeight": 11,
+          "node": "A",
+          "stage": "final",
+          "time": 1798788273
+        },
+        {
+          "case": "template",
+          "error": null,
+          "nextHeight": 11,
+          "node": "B",
+          "stage": "final",
+          "time": 1798788273
+        }
+      ],
+      "stages": [
+        {
+          "stage": "seed",
+          "height": 7,
+          "tip": "154c4239fb44ae1259a585bbe778d85727fe7a860d8b566d64f219a6a1431719"
+        },
+        {
+          "stage": "default",
+          "height": 7,
+          "tip": "154c4239fb44ae1259a585bbe778d85727fe7a860d8b566d64f219a6a1431719"
+        },
+        {
+          "stage": "ordinary",
+          "height": 8,
+          "tip": "1cb40252229b55553b8144ab8de4180e35f1276f21f3910ffae998329a0c5347"
+        },
+        {
+          "stage": "normal",
+          "height": 8,
+          "tip": "1cb40252229b55553b8144ab8de4180e35f1276f21f3910ffae998329a0c5347"
+        },
+        {
+          "stage": "normal-9",
+          "height": 9,
+          "tip": "0e28c1321fc5bb8e83798fad525e685f5508534d707b474a99fc520745ae87b9"
+        },
+        {
+          "stage": "normal-10",
+          "height": 10,
+          "tip": "1599e1d2d2b8c66621d469343d02ea19cd53dc7b2de6ffbb7bc7a9b527613c99"
+        }
+      ],
+      "manual": false
+    },
+    "25": {
+      "simulatedBlockAge": true,
+      "acceptedHeights": [
+        8,
+        9,
+        10
+      ],
+      "finalTasks": [
+        {
+          "case": "template",
+          "error": null,
+          "nextHeight": 11,
+          "node": "A",
+          "stage": "final",
+          "time": 1798788295
+        },
+        {
+          "case": "template",
+          "error": null,
+          "nextHeight": 11,
+          "node": "B",
+          "stage": "final",
+          "time": 1798788295
+        }
+      ],
+      "stages": [
+        {
+          "stage": "seed",
+          "height": 7,
+          "tip": "1820df3809ef3acf69318cb150a4131c3c3ad88f4b1cb768eb164ad889c55f27"
+        },
+        {
+          "stage": "default",
+          "height": 7,
+          "tip": "1820df3809ef3acf69318cb150a4131c3c3ad88f4b1cb768eb164ad889c55f27"
+        },
+        {
+          "stage": "emergency",
+          "height": 7,
+          "tip": "1820df3809ef3acf69318cb150a4131c3c3ad88f4b1cb768eb164ad889c55f27"
+        },
+        {
+          "stage": "first",
+          "height": 8,
+          "tip": "0e28bd904b82bcfee927c3b967320a4b328a7296ff6d48777dac5f3f8258f98b"
+        },
+        {
+          "stage": "normal",
+          "height": 8,
+          "tip": "0e28bd904b82bcfee927c3b967320a4b328a7296ff6d48777dac5f3f8258f98b"
+        },
+        {
+          "stage": "normal-9",
+          "height": 9,
+          "tip": "09c46f3ea97206c0d5597d987f6233880dc7f56224819c640d795716149eb01a"
+        },
+        {
+          "stage": "normal-10",
+          "height": 10,
+          "tip": "13c43db4f1b3b0b0caea9e40708a4acc901db05365953b1d58a26f51a9a00d33"
+        }
+      ],
+      "manual": true
+    },
+    "72": {
+      "simulatedBlockAge": true,
+      "acceptedHeights": [
+        8,
+        9,
+        10
+      ],
+      "finalTasks": [
+        {
+          "case": "template",
+          "error": null,
+          "nextHeight": 11,
+          "node": "A",
+          "stage": "final",
+          "time": 1798788320
+        },
+        {
+          "case": "template",
+          "error": null,
+          "nextHeight": 11,
+          "node": "B",
+          "stage": "final",
+          "time": 1798788320
+        }
+      ],
+      "stages": [
+        {
+          "stage": "seed",
+          "height": 7,
+          "tip": "023eed03b6b8f5a42017e1392705697bc99146c8d1229563c0339622f303e859"
+        },
+        {
+          "stage": "default",
+          "height": 7,
+          "tip": "023eed03b6b8f5a42017e1392705697bc99146c8d1229563c0339622f303e859"
+        },
+        {
+          "stage": "insufficient",
+          "height": 7,
+          "tip": "023eed03b6b8f5a42017e1392705697bc99146c8d1229563c0339622f303e859"
+        },
+        {
+          "stage": "emergency",
+          "height": 7,
+          "tip": "023eed03b6b8f5a42017e1392705697bc99146c8d1229563c0339622f303e859"
+        },
+        {
+          "stage": "first",
+          "height": 8,
+          "tip": "043f344709d31cbf045fe04ceda6960eb6fc301cf9b69e5c3b284225fb4e924d"
+        },
+        {
+          "stage": "normal",
+          "height": 8,
+          "tip": "043f344709d31cbf045fe04ceda6960eb6fc301cf9b69e5c3b284225fb4e924d"
+        },
+        {
+          "stage": "normal-9",
+          "height": 9,
+          "tip": "01b5965bfbac5c3a4132726bec98502b5b559b54bb4f63c8255e3c1434a65cc6"
+        },
+        {
+          "stage": "normal-10",
+          "height": 10,
+          "tip": "1c5a40492883a019aa3cb5bcab7b6227f48a6e8df81d5e2c434ec0e0d727b84a"
+        }
+      ],
+      "manual": true
+    }
+  },
+  "standalone": {
+    "case": "standalone",
+    "cleanExit": true,
+    "emptyJoins": 2,
+    "historyDigest": "d3352fc88eae8cef93a606ebffa636545116edce04351dae8136c865a4e4bbae",
+    "lag": 6,
+    "network": "xchain-pq-fast-v4",
+    "nextTask": 516,
+    "occurrences": 1,
+    "paymentHeight": 508,
+    "replacedSource": true,
+    "sameHost": true,
+    "seconds": 22.62,
+    "spentAndUnspentVerified": true,
+    "submissions": 1,
+    "verifiedBlocks": 515
+  },
+  "interruption": {
+    "initial": "旧进程留下的凭据被过早读取，保护性拒绝",
+    "change": "仅新测试检查子进程及本次生成记录后再连；现场入口不变",
+    "retry": {
+      "case": "interruption",
+      "cleanRestart": true,
+      "compared": 20,
+      "digest": "f9e9f2ccd039b6a471dd9e009b0b9146cc5dfc16ad14a4fd6955659a943c8b52",
+      "newBlockSynchronized": true,
+      "powerLoss": false,
+      "sameDirectory": true,
+      "stopped": true
+    }
+  },
+  "continuity": {
+    "case": "continuity",
+    "cleanExit": true,
+    "endHeight": 10,
+    "maxGapSeconds": 2.993,
+    "naturalMining": false,
+    "pacedBlocks": 3,
+    "plannedSpacing": 3,
+    "sameHost": true,
+    "samples": 5,
+    "seconds": 6.028,
+    "smoke": true
+  },
+  "seller": [
+    "seller",
+    "agreement",
+    "monitor",
+    "field-order",
+    "handoff",
+    "watch",
+    "fixture",
+    "different",
+    "node",
+    "receipt",
+    "history"
+  ],
+  "wallet": {
+    "summary": {
+      "scope": "full",
+      "result": "passed",
+      "tests": 33,
+      "skipped": [],
+      "omitted": [],
+      "actualField": "没有数据",
+      "offlineMedia": "没有数据"
+    },
+    "steps": [
+      "core-limits",
+      "controls",
+      "network",
+      "interop",
+      "bundle-base",
+      "bundle-previous",
+      "bundle-check",
+      "bundle-faults",
+      "bundle-interruption",
+      "bundle-test_worker",
+      "bundle-measure",
+      "check",
+      "faults",
+      "interruption",
+      "measure",
+      "build-m2",
+      "build-m2-field",
+      "build-m2-other",
+      "build-m4",
+      "build-m4-field",
+      "build-m4-other",
+      "worker",
+      "market",
+      "m2-extension",
+      "m2-field-launch",
+      "m2-field-r7",
+      "m2-fast-launch",
+      "m2-fast-r7",
+      "m4-extension",
+      "m4-field-launch",
+      "m4-field-r7",
+      "m4-fast-launch",
+      "m4-fast-r7"
+    ]
+  },
+  "settlement": {
+    "lockHeight": 530,
+    "earliestRefund": 573,
+    "pause": 10,
+    "deadline": 561,
+    "lastAddition": 557,
+    "opened": 557,
+    "clicked": 558,
+    "blocked": true,
+    "noJournalGrowth": true,
+    "unlockNoticeVisible": true,
+    "firstAccepted": 558,
+    "paidAt": 559,
+    "paidAmounts": [
+      30000,
+      20000
+    ],
+    "negotiated": {
+      "original": 7993900,
+      "seller": 5995425,
+      "buyer": 3996950,
+      "fee": 7625,
+      "confirmedAt": 536,
+      "transactions": 1,
+      "sellerApprovals": 1,
+      "buyerNewRecords": 1,
+      "duplicateBlocked": true,
+      "tamperedRejected": 4,
+      "originalRetained": true,
+      "reopened": true,
+      "competitionWarning": true
+    },
+    "passed": true,
+    "network": "xchain-pq-fast-v4",
+    "peers": 0,
+    "stopped": true
+  },
+  "sdk": {
+    "backup_both_ways": true,
+    "malformed_plans_per_sdk": 16,
+    "matching_transactions": 6,
+    "message_both_ways": true,
+    "offline": true,
+    "ok": true,
+    "quotes": {
+      "deposit": {
+        "bytes": 3922,
+        "fee": 538,
+        "rate": 137
+      },
+      "direct": {
+        "bytes": 3885,
+        "fee": 533,
+        "rate": 137
+      },
+      "exact": {
+        "bytes": 3839,
+        "fee": 3839,
+        "rate": 1000
+      },
+      "release": {
+        "bytes": 7579,
+        "fee": 1039,
+        "rate": 137
+      },
+      "split": {
+        "bytes": 7625,
+        "fee": 1045,
+        "rate": 137
+      }
+    }
+  },
+  "order": {
+    "ok": true,
+    "identical_orders": 5,
+    "invalid_plans_per_sdk": 24,
+    "checks": [
+      "quote",
+      "sign",
+      "verify",
+      "combine",
+      "readback"
+    ],
+    "dust_rejections_per_sdk": 63,
+    "windows": [
+      {
+        "earliest": 563,
+        "remaining": 43,
+        "paused": false
+      },
+      {
+        "earliest": 563,
+        "remaining": 30,
+        "paused": false
+      },
+      {
+        "earliest": 563,
+        "remaining": 29,
+        "paused": true
+      },
+      {
+        "earliest": 563,
+        "remaining": 29,
+        "paused": false
+      },
+      {
+        "earliest": 563,
+        "remaining": 0,
+        "paused": true
+      },
+      {
+        "earliest": 563,
+        "remaining": -6,
+        "paused": true
+      }
+    ]
+  },
+  "listing": [
+    {
+      "block": "1c5dd656ad3e5307de202894124f57c679fcec6a4a75d62aecedaf58353abcfe",
+      "case": "confirmed",
+      "height": 506,
+      "kind": "listing",
+      "pythonAndJsVerified": true,
+      "ref": "",
+      "sixFields": true,
+      "txid": "bdcf0d9bb0d71518146900f5d56f378529fc4bd90b4a7b7179f75ce61f9fa897"
+    },
+    {
+      "block": "0484f1654d741db8456099b3c4f9ab8a78bced0cdfae9bcbf5dd204f9d337f00",
+      "case": "confirmed",
+      "height": 507,
+      "kind": "catalog_note",
+      "pythonAndJsVerified": true,
+      "ref": "bdcf0d9bb0d71518146900f5d56f378529fc4bd90b4a7b7179f75ce61f9fa897",
+      "sixFields": true,
+      "txid": "f56b4b34f0d073aec99ac18c61902a7dd8cc8e4f5325365697eb6befcda421f9"
+    },
+    {
+      "block": "06f4850f63cdd96e9d0c4b0c8e1665495567bf688ee609392962b485e3c8c88c",
+      "case": "confirmed",
+      "height": 508,
+      "kind": "stop_sharing",
+      "pythonAndJsVerified": true,
+      "ref": "bdcf0d9bb0d71518146900f5d56f378529fc4bd90b4a7b7179f75ce61f9fa897",
+      "sixFields": true,
+      "txid": "a86458562d28ddf925dd0c84149c9d5fae385ce078dedd198852cf6e45e33600"
+    },
+    {
+      "blocksCaughtUp": 2,
+      "case": "replay",
+      "editedPriceRejected": true,
+      "originalRetained": true,
+      "pendingExcluded": true,
+      "privateTokenOmitted": true,
+      "publisherFiltered": true,
+      "readOnlyWhileDisconnected": true,
+      "rebuiltEqual": true,
+      "records": 3,
+      "snapshotSha256": "a60348ea516316e0ca578203a52dfc39998902319b4420288bffd8b5bfeb31d6",
+      "storageAndDisplayTested": false,
+      "tip": "06f4850f63cdd96e9d0c4b0c8e1665495567bf688ee609392962b485e3c8c88c",
+      "totalBlocks": 509
+    },
+    {
+      "broadcast": true,
+      "case": "complete",
+      "network": "xchain-pq-fast-v4",
+      "passed": true,
+      "stopped": true
+    }
+  ],
+  "index": {
+    "cross-language": {
+      "custom_filters_match": true,
+      "js_bytes": 11586,
+      "max_content_bytes": 8192,
+      "max_fee": 2690,
+      "max_tx_bytes": 19628,
+      "pending_excluded": true,
+      "python_bytes": 11504,
+      "rate": 137,
+      "wallet_and_node": true
+    },
+    "refund-dispute": {
+      "counted_as_sale": false,
+      "height": 578
+    },
+    "reviews": {
+      "invalid_credit": 12,
+      "isolation": true,
+      "mutual_without_delivery": true
+    },
+    "reorg": {
+      "added": 3,
+      "allegations": 2,
+      "height": 590,
+      "honest": 1,
+      "previous_allegations": 1,
+      "previous_honest": 2,
+      "records": 24,
+      "rejected": 16,
+      "removed": 2
+    },
+    "replay": {
+      "equal": true,
+      "fresh_node": true,
+      "logical_bytes": 290410,
+      "query_groups": 13
+    },
+    "complete": {
+      "passed": true
+    }
+  },
+  "shape": [
+    {
+      "case": "shape",
+      "checks": 6116,
+      "count": 6116,
+      "framing": 216,
+      "lastMemoBytes": 60841,
+      "lastTxBytes": 158809,
+      "measuredBlock": false,
+      "mode": "pool",
+      "outputsPerTx": 2048,
+      "regularTxBytes": 163506,
+      "targetBytes": 999998215
+    },
+    {
+      "case": "shape",
+      "checks": 6116,
+      "count": 6116,
+      "framing": 216,
+      "lastMemoBytes": 62626,
+      "lastTxBytes": 160594,
+      "measuredBlock": false,
+      "mode": "exact",
+      "outputsPerTx": 2048,
+      "regularTxBytes": 163506,
+      "targetBytes": 1000000000
+    },
+    {
+      "case": "shape",
+      "checks": 6116,
+      "count": 6116,
+      "framing": 216,
+      "lastMemoBytes": 62627,
+      "lastTxBytes": 160595,
+      "measuredBlock": false,
+      "mode": "over",
+      "outputsPerTx": 2048,
+      "regularTxBytes": 163506,
+      "targetBytes": 1000000001
+    }
+  ],
+  "offlineChecks": {
+    "count": 46,
+    "source": "本机从交接用分支包独立还原，叠加新增工具后测试",
+    "fullLinux": false
+  },
+  "review": "资金、钥匙、签名、脚本、防拥堵上限及创世身份需独立专家审查"
+}

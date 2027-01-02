@@ -1,0 +1,32 @@
+test_atomic_failure_after_detach_and_partial_attach (xchain.m3.tests.test_index.IndexTests.test_atomic_failure_after_detach_and_partial_attach) ... ok
+test_invalid_application_event_does_not_block_valid_sibling (xchain.m3.tests.test_index.IndexTests.test_invalid_application_event_does_not_block_valid_sibling) ... ok
+test_readonly_reopen_filters_and_foreign_database (xchain.m3.tests.test_index.IndexTests.test_readonly_reopen_filters_and_foreign_database) ... ok
+test_same_height_reorg_shortening_and_fresh_replay (xchain.m3.tests.test_index.IndexTests.test_same_height_reorg_shortening_and_fresh_replay) ... ok
+test_wrong_network_incomplete_or_inconsistent_block (xchain.m3.tests.test_index.IndexTests.test_wrong_network_incomplete_or_inconsistent_block) ... ok
+test_allegation_without_delivery (xchain.m3.tests.test_credit.CreditTests.test_allegation_without_delivery) ... ok
+test_bad_shapes_and_builders (xchain.m3.tests.test_credit.CreditTests.test_bad_shapes_and_builders) ... ok
+test_output_and_payment_position (xchain.m3.tests.test_credit.CreditTests.test_output_and_payment_position) ... ok
+test_output_cannot_count_twice (xchain.m3.tests.test_credit.CreditTests.test_output_cannot_count_twice) ... ok
+test_profile_and_bilateral_association (xchain.m3.tests.test_credit.CreditTests.test_profile_and_bilateral_association) ... ok
+test_replay_and_external_mutation (xchain.m3.tests.test_credit.CreditTests.test_replay_and_external_mutation) ... ok
+test_roles_and_honest_history (xchain.m3.tests.test_credit.CreditTests.test_roles_and_honest_history) ... ok
+test_every_field_authenticated (xchain.m3.tests.test_envelope.EnvelopeTests.test_every_field_authenticated) ... ok
+test_noncanonical_frames_never_indexed (xchain.m3.tests.test_envelope.EnvelopeTests.test_noncanonical_frames_never_indexed) ... ok
+test_outpoint_transaction_and_author_binding (xchain.m3.tests.test_envelope.EnvelopeTests.test_outpoint_transaction_and_author_binding) ... ok
+test_publish_stops_before_broadcast (xchain.m3.tests.test_envelope.EnvelopeTests.test_publish_stops_before_broadcast) ... ok
+test_six_fields_and_exact_wire (xchain.m3.tests.test_envelope.EnvelopeTests.test_six_fields_and_exact_wire) ... ok
+test_size_types_labels_and_quote (xchain.m3.tests.test_envelope.EnvelopeTests.test_size_types_labels_and_quote) ... ok
+test_source_callback_cannot_rewrite_the_record (xchain.m3.tests.test_envelope.EnvelopeTests.test_source_callback_cannot_rewrite_the_record) ... ok
+test_append_uses_cache_and_failed_commit_never_publishes_state (xchain.m3.tests.test_incremental.ProjectionTests.test_append_uses_cache_and_failed_commit_never_publishes_state) ... ok
+test_both_parties_required_for_joint_payer (xchain.m3.tests.test_incremental.ProjectionTests.test_both_parties_required_for_joint_payer) ... ok
+test_noncanonical_joint_and_ambiguous_payers (xchain.m3.tests.test_incremental.ProjectionTests.test_noncanonical_joint_and_ambiguous_payers) ... ok
+test_other_writer_invalidates_projection_and_v1_is_rejected (xchain.m3.tests.test_incremental.ProjectionTests.test_other_writer_invalidates_projection_and_v1_is_rejected) ... ok
+test_reviews_bind_to_both_payment_shapes (xchain.m3.tests.test_incremental.ProjectionTests.test_reviews_bind_to_both_payment_shapes) ... ok
+test_four_byte_count_and_script_sizes (xchain.m3.tests.test_compactsize.WireCounts.test_four_byte_count_and_script_sizes) ... ok
+test_noncanonical_and_truncated (xchain.m3.tests.test_compactsize.WireCounts.test_noncanonical_and_truncated) ... ok
+test_real_offsets_and_all_owners (xchain.m3.tests.test_compactsize.WireCounts.test_real_offsets_and_all_owners) ... ok
+
+----------------------------------------------------------------------
+Ran 27 tests in 0.197s
+
+OK

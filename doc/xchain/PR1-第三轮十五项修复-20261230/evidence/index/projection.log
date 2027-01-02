@@ -1,0 +1,12 @@
+test_extend_during_sync_and_replace (xchain.review3.index.test_projection.Projection) ... ok
+test_same_lock_four_branches (xchain.review3.index.test_projection.Projection) ... {"kind": "partial", "seller": 6000000, "buyer": 3992375, "paid_records": 1, "removed": 0, "fresh_replay_equal": true, "duplicate_rejected": true}
+{"kind": "full", "seller": 9992421, "buyer": 0, "paid_records": 1, "removed": 2, "fresh_replay_equal": true, "duplicate_rejected": true}
+{"kind": "split", "seller": 4996188, "buyer": 4996187, "paid_records": 0, "removed": 2, "fresh_replay_equal": true, "duplicate_rejected": true}
+{"kind": "refund", "seller": 0, "buyer": 9992421, "paid_records": 0, "removed": 1, "fresh_replay_equal": true, "duplicate_rejected": true}
+ok
+test_unknown_funder_not_credited (xchain.review3.index.test_projection.Projection) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.070s
+
+OK

@@ -1,0 +1,126 @@
+test_actual_nonpool_account_denied_on_private_synthetic_cookie (xchain.review1.ops.test_start.Permissions) ... ok
+test_no_broad_files_foreign_owner_or_links (xchain.review1.ops.test_start.Permissions) ... ok
+test_nondedicated_current_account_denied_before_cookie (xchain.review1.ops.test_start.Permissions) ... ok
+test_bad_clock_blocks_node_and_pool_before_any_rpc (xchain.review1.ops.test_start.Startup) ... ok
+test_export_waits_for_both_files (xchain.review1.ops.test_start.Startup) ... ok
+test_only_clock_verified_peer_is_passed_to_node (xchain.review1.ops.test_start.Startup) ... ok
+test_pool_requires_same_node_and_private_file (xchain.review1.ops.test_start.Startup) ... ok
+test_pool_window_and_clock_expiry_during_prompt (xchain.review1.ops.test_start.Startup) ... ok
+test_reopened_empty_node_stops_and_live_height_one_runs (xchain.review1.ops.test_start.Startup) ... 当前非矿池账号直接调用 read_cookie 被拒绝，合成凭据 0600，未替换 UID 或账号检查
+{"export": "identity", "mock_proof": true, "elapsed_ns": 4003173000}
+{"export": "proof", "mock_proof": true, "elapsed_ns": 4008634750}
+对时通过，已验证临时报文认证，A UTC 2026-12-28T23:59:59.999999999Z B UTC 2026-12-28T23:59:59.999999999Z  B 减 A +0.000000000 秒，误差界 0.000000002 秒，阈值 2 秒
+对时通过，已验证临时报文认证，A UTC 2026-12-28T23:59:59.999999999Z B UTC 2026-12-28T23:59:59.999999999Z  B 减 A +0.000000000 秒，误差界 0.000000002 秒，阈值 2 秒
+对时通过，已验证临时报文认证，A UTC 2026-12-28T23:59:59.999999999Z B UTC 2026-12-28T23:59:59.999999999Z  B 减 A +0.000000000 秒，误差界 0.000000002 秒，阈值 2 秒
+对时通过，已验证临时报文认证，A UTC 2026-12-28T23:59:59.999999999Z B UTC 2026-12-28T23:59:59.999999999Z  B 减 A +0.000000000 秒，误差界 0.000000002 秒，阈值 2 秒
+对时通过，已验证临时报文认证，A UTC 2026-12-28T23:59:59.999999999Z B UTC 2026-12-28T23:59:59.999999999Z  B 减 A +0.000000000 秒，误差界 0.000000002 秒，阈值 2 秒
+对时通过，已验证临时报文认证，A UTC 2026-12-28T23:59:59.999999999Z B UTC 2026-12-28T23:59:59.999999999Z  B 减 A +0.000000000 秒，误差界 0.000000002 秒，阈值 2 秒
+A、B、本机节点和独立预期创世指纹一致 0000000000000000000000000000000000000000000000000000000000000001 两份证明文件 SHA-256 一致 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 两人最终指纹核对通过 8fe1878ff3581a0b85e1638bf1d0ff6175bed0d907abf0decc84126ec75834d0
+对时通过，已验证临时报文认证，A UTC 2026-12-28T23:59:59.999999999Z B UTC 2026-12-28T23:59:59.999999999Z  B 减 A +0.000000000 秒，误差界 0.000000002 秒，阈值 2 秒
+对时通过，已验证临时报文认证，A UTC 2026-12-28T23:59:59.999999999Z B UTC 2026-12-28T23:59:59.999999999Z  B 减 A +0.000000000 秒，误差界 0.000000002 秒，阈值 2 秒
+A、B、本机节点和独立预期创世指纹一致 0000000000000000000000000000000000000000000000000000000000000001 两份证明文件 SHA-256 一致 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 两人最终指纹核对通过 8fe1878ff3581a0b85e1638bf1d0ff6175bed0d907abf0decc84126ec75834d0
+对时通过，已验证临时报文认证，A UTC 2026-12-28T23:59:59.999999999Z B UTC 2026-12-28T23:59:59.999999999Z  B 减 A +0.000000000 秒，误差界 0.000000002 秒，阈值 2 秒
+A、B、本机节点和独立预期创世指纹一致 0000000000000000000000000000000000000000000000000000000000000001 两份证明文件 SHA-256 一致 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 两人最终指纹核对通过 8fe1878ff3581a0b85e1638bf1d0ff6175bed0d907abf0decc84126ec75834d0
+对时通过，已验证临时报文认证，A UTC 2026-12-28T23:59:59.999999999Z B UTC 2026-12-28T23:59:59.999999999Z  B 减 A +0.000000000 秒，误差界 0.000000002 秒，阈值 2 秒
+模拟创世后 86401 秒，高度 0 拒绝，高度 1 到达矿池监听调用，未连接矿机
+对时通过，已验证临时报文认证，A UTC 2026-12-28T23:59:59.999999999Z B UTC 2026-12-28T23:59:59.999999999Z  B 减 A +0.000000000 秒，误差界 0.000000002 秒，阈值 2 秒
+创世已满 24 小时。仅允许启动原节点核对高度，未出第 1 块时禁止启动矿池。
+独立预期与创世证明一致 0000000000000000000000000000000000000000000000000000000000000001 文件 SHA-256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+对时通过，已验证临时报文认证，A UTC 2026-12-28T23:59:59.999999999Z B UTC 2026-12-28T23:59:59.999999999Z  B 减 A +0.000000000 秒，误差界 0.000000002 秒，阈值 2 秒
+对时通过，已验证临时报文认证，A UTC 2026-12-28T23:59:59.999999999Z B UTC 2026-12-28T23:59:59.999999999Z  B 减 A +0.000000000 秒，误差界 0.000000002 秒，阈值 2 秒
+创世已满 24 小时。仅允许启动原节点核对高度，未出第 1 块时禁止启动矿池。
+独立预期与创世证明一致 0000000000000000000000000000000000000000000000000000000000000001 文件 SHA-256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+对时通过，已验证临时报文认证，A UTC 2026-12-28T23:59:59.999999999Z B UTC 2026-12-28T23:59:59.999999999Z  B 减 A +0.000000000 秒，误差界 0.000000002 秒，阈值 2 秒
+本轮节点与时间检查通过，请核对双机连接并导出身份。
+ok
+test_bad_seal_encoding_rejected (xchain.round3.test_genesis.GenesisOffline) ... ok
+test_forged_hash_rejected (xchain.round3.test_genesis.GenesisOffline) ... ok
+test_insufficient_share_never_writes_a_seal (xchain.round3.test_genesis.GenesisOffline) ... ok
+test_invalid_lan_stops_before_credentials_or_bind (xchain.round3.test_genesis.GenesisOffline) ... ok
+test_job_reconstructs_fixed_header (xchain.round3.test_genesis.GenesisOffline) ... ok
+test_malformed_requests_rejected (xchain.round3.test_genesis.GenesisOffline) ... ok
+test_matching_hash_without_work_rejected (xchain.round3.test_genesis.GenesisOffline) ... ok
+test_one_second_in_future_never_writes_a_seal (xchain.round3.test_genesis.GenesisOffline) ... ok
+test_serialized_template_and_merkle_root (xchain.round3.test_genesis.GenesisOffline) ... ok
+test_stale_task_or_invalid_time (xchain.round3.test_genesis.GenesisOffline) ... ok
+test_unauthorized_submit_and_wrong_worker_receive_no_job (xchain.round3.test_genesis.GenesisOffline) ... ok
+test_automatic_local_and_peer_identity_check (xchain.round4.field_tests.FieldChecks) ... A、B、本机节点和独立预期创世指纹一致 0000000000000000000000000000000000000000000000000000000000000001 两份证明文件 SHA-256 一致 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 两人最终指纹核对通过 fa45481ceaff1467cb195db382c55675829213270b910be7653404a832e187a1
+合成记录拒绝结果 创世指纹不一致，A 0000000000000000000000000000000000000000000000000000000000000001，B 0000000000000000000000000000000000000000000000000000000000000002，本机 0000000000000000000000000000000000000000000000000000000000000001，独立预期 0000000000000000000000000000000000000000000000000000000000000001。停止联调，不得启动矿池
+ok
+test_first_block_arrives_before_deadline_across_snapshot (xchain.round4.field_tests.FieldChecks) ... ok
+test_missing_snapshot_and_unready_template (xchain.round4.field_tests.FieldChecks) ... ok
+test_preflight_fresh_and_restart (xchain.round4.field_tests.FieldChecks) ... ok
+test_time_window_actual_messages (xchain.round4.field_tests.FieldChecks) ... {"mock": true, "age_s": -1, "height": 0, "result": "创世时间在未来，超前 1 秒。请等时钟自然追上，不要改系统时间或证明内容"}
+{"mock": true, "age_s": 0, "height": 0, "result": "通过模拟模板检查"}
+{"mock": true, "age_s": 300, "height": 0, "result": "通过模拟模板检查"}
+{"mock": true, "age_s": 86399, "height": 0, "result": "通过模拟模板检查"}
+{"mock": true, "age_s": 86400, "height": 0, "result": "创世已过 86400 秒，满 24 小时仍无第 1 块。请停止起链并核实，禁止启动矿池"}
+{"mock": true, "age_s": 86401, "height": 0, "result": "创世已过 86401 秒，满 24 小时仍无第 1 块。请停止起链并核实，禁止启动矿池"}
+{"mock": true, "age_s": 86401, "height": 1, "result": "通过模拟模板检查"}
+{"mock": true, "age_s": 172800, "height": 720, "result": "通过模拟模板检查"}
+ok
+test_absolute_error_budget (xchain.round5.clock_tests.ClockTest) ... {"mock": true, "delta_s": 0, "bound_s": 0, "result": "通过"}
+{"mock": true, "delta_s": 1, "bound_s": 0, "result": "通过"}
+{"mock": true, "delta_s": -1, "bound_s": 0, "result": "通过"}
+{"mock": true, "delta_s": 2, "bound_s": 0, "result": "通过"}
+{"mock": true, "delta_s": -2, "bound_s": 0, "result": "通过"}
+{"mock": true, "delta_s": 3, "bound_s": 0, "result": "两机时钟相差超过 2 秒，请先对时再启动，不要改系统时间跳时、不要改证明。B 减 A 为 +3.000000000 秒，误差界 0.000000000 秒"}
+{"mock": true, "delta_s": -3, "bound_s": 0, "result": "两机时钟相差超过 2 秒，请先对时再启动，不要改系统时间跳时、不要改证明。B 减 A 为 -3.000000000 秒，误差界 0.000000000 秒"}
+{"mock": true, "delta_s": 1, "bound_s": 1, "equal_limit": true, "rejected_extra_ns": true}
+{"mock": true, "delta_s": -1, "bound_s": 1, "equal_limit": true, "rejected_extra_ns": true}
+ok
+test_lan_bounds_before_network (xchain.round5.clock_tests.ClockTest) ... ok
+test_listener_closes_on_timeout (xchain.round5.clock_tests.ClockTest) ... ok
+test_one_shot_loopback_closed (xchain.round5.clock_tests.ClockTest) ... {"same_host": true, "temporary_port_closed": true, "same_port_attempt": 1, "a_start_ns": 1798645876383567000, "a_end_ns": 1798645876383856000, "b_ns": 1798645876383728000, "elapsed_ns": 289959, "tick_ns": 2002, "a_mid_utc": "2026-12-30T15:51:16.383711500Z", "b_utc": "2026-12-30T15:51:16.383728000Z", "b_minus_a_ns": 16500, "bound_ns": 147941, "threshold_ns": 2000000000}
+{"same_host": true, "temporary_port_closed": true, "same_port_attempt": 2, "a_start_ns": 1798645876385205000, "a_end_ns": 1798645876385379000, "b_ns": 1798645876385295000, "elapsed_ns": 174291, "tick_ns": 2002, "a_mid_utc": "2026-12-30T15:51:16.385292000Z", "b_utc": "2026-12-30T15:51:16.385295000Z", "b_minus_a_ns": 3000, "bound_ns": 89439, "threshold_ns": 2000000000}
+ok
+test_preflight_recomputes_and_requires_latest_attempt (xchain.round5.clock_tests.ClockTest) ... {"mock": true, "record_checked": true, "expired_rejected": true, "failed_retry_blocks_old": true, "retry_passed": true}
+ok
+test_untrusted_measurement_and_nonzero_exit (xchain.round5.clock_tests.ClockTest) ... {"mock": true, "delta_s": 0, "rtt_s": 6, "exit": 1, "result": "对时失败，停止起链。对时结果不可信，请重新测量，暂勿启动节点，误差界 3.000000002 秒超过 2 秒"}
+{"mock": true, "delta_s": 3, "rtt_s": 1, "exit": 1, "result": "对时失败，停止起链。两机时钟相差超过 2 秒，请先对时再启动，不要改系统时间跳时、不要改证明。B 减 A 为 +3.000000000 秒，误差界 0.500000002 秒"}
+{"mock": true, "delta_s": -3, "rtt_s": 1, "exit": 1, "result": "对时失败，停止起链。两机时钟相差超过 2 秒，请先对时再启动，不要改系统时间跳时、不要改证明。B 减 A 为 -3.000000000 秒，误差界 0.500000002 秒"}
+ok
+test_missing_or_disagreeing_operators (xchain.round5.identity_tests.IdentityChecks) ... 模拟拒绝 缺少两人独立录入的最终指纹，停止联调
+模拟拒绝 缺少两人独立录入的最终指纹，停止联调
+模拟拒绝 缺少两人独立录入的最终指纹，停止联调
+模拟拒绝 甲最终指纹缺失或格式错误，须输入完整的 64 位小写十六进制指纹
+模拟拒绝 乙最终指纹缺失或格式错误，须输入完整的 64 位小写十六进制指纹
+模拟拒绝 甲最终指纹缺失或格式错误，须输入完整的 64 位小写十六进制指纹
+模拟拒绝 乙最终指纹缺失或格式错误，须输入完整的 64 位小写十六进制指纹
+模拟拒绝 两人最终指纹不同，甲 fa45481ceaff1467cb195db382c55675829213270b910be7653404a832e187a1，乙 0000000000000000000000000000000000000000000000000000000000000002，停止联调
+ok
+test_operator_calculation_and_compare (xchain.round5.identity_tests.IdentityChecks) ... 模拟一致 请独立记录最终指纹 fa45481ceaff1467cb195db382c55675829213270b910be7653404a832e187a1
+A、B、本机节点和独立预期创世指纹一致 0000000000000000000000000000000000000000000000000000000000000001 两份证明文件 SHA-256 一致 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 两人最终指纹核对通过 fa45481ceaff1467cb195db382c55675829213270b910be7653404a832e187a1
+ok
+test_pool_rechecks_paper_digest_after_password (xchain.round5.identity_tests.IdentityChecks) ... A、B、本机节点和独立预期创世指纹一致 0000000000000000000000000000000000000000000000000000000000000001 两份证明文件 SHA-256 一致 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 两人最终指纹核对通过 fa45481ceaff1467cb195db382c55675829213270b910be7653404a832e187a1
+口令后重新比对，未监听 最终指纹不一致，两人记录 fa45481ceaff1467cb195db382c55675829213270b910be7653404a832e187a1，本机重算 e45937cad93e99e9a468762c20625241ad9f51ec87786460d3323a7fd6d01854，停止联调
+ok
+test_reject_noncanonical_or_legacy_encoding (xchain.round5.identity_tests.IdentityChecks) ... ok
+test_rewritten_record_and_hash (xchain.round5.identity_tests.IdentityChecks) ... 模拟拒绝 最终指纹不一致，两人记录 fa45481ceaff1467cb195db382c55675829213270b910be7653404a832e187a1，本机重算 e45937cad93e99e9a468762c20625241ad9f51ec87786460d3323a7fd6d01854，停止联调
+模拟拒绝 最终指纹不一致，两人记录 fa45481ceaff1467cb195db382c55675829213270b910be7653404a832e187a1，本机重算 f5543f202f8cce9a7fb86ef55114fc59dfb3bf10416aa9e065938570295a43de，停止联调
+ok
+test_stale_attached_hash (xchain.round5.identity_tests.IdentityChecks) ... 模拟拒绝 B 机记录指纹不一致，附带 d193cd79e5355c8270ebc30424f942c4c954a2ee241be05443daad50c7dfb32f，重算 9f42cd7d3f383c1350ae97b99e19a83026d6e45a2168e7b0ca46924cff5d42e5，停止联调
+模拟拒绝 B 机记录指纹不一致，附带 d193cd79e5355c8270ebc30424f942c4c954a2ee241be05443daad50c7dfb32f，重算 01ab278749965dd3a455be7f0d2e0273d6b41b543e71221fb494a93384f61e9c，停止联调
+模拟拒绝 B 机记录指纹不一致，附带 d193cd79e5355c8270ebc30424f942c4c954a2ee241be05443daad50c7dfb32f，重算 c9a22bb50c284e78ec5b3fa69e5d8fed25d30aba0bc95823b5ca60f6237020cc，停止联调
+ok
+test_actual_monotonic_wait (xchain.round6.time_tests.ClockAuth) ... {"measured_wait_ns": 4002597917}
+ok
+test_authenticated_loopback (xchain.round6.time_tests.ClockAuth) ... {"same_host": true, "authenticated": true, "tampered_reply_rejected": true, "port_closed": true, "a_start_ns": 1798645880429513000, "a_end_ns": 1798645880429827000, "b_ns": 1798645880429762000, "elapsed_ns": 315667, "tick_ns": 2002, "a_mid_utc": "2026-12-30T15:51:20.429670000Z", "b_utc": "2026-12-30T15:51:20.429762000Z", "b_minus_a_ns": 92000, "bound_ns": 161503, "threshold_ns": 2000000000}
+ok
+test_messages_bound_to_each_other_and_peers (xchain.round6.time_tests.ClockAuth) ... {"phases": 4, "wrong_key": true, "swapped_peers": true, "wrong_phase": true, "fabricated": true, "truncated": true, "altered": true, "replay_rejected": true}
+ok
+test_no_reuse_of_unauthenticated_measurement_or_secret (xchain.round6.time_tests.ClockAuth) ... ok
+test_synthetic_handoff_both_directions (xchain.round6.time_tests.ClockAuth) ... {"mock": true, "b_minus_a_s": -3.0, "rejected": true}
+{"mock": true, "b_minus_a_s": -2.0, "wait_s": 4.0, "proof_age_s": 2, "proof_time_valid": true, "identity_valid": true, "real_proof": false}
+{"mock": true, "b_minus_a_s": -1.5, "wait_s": 4.0, "proof_age_s": 2, "proof_time_valid": true, "identity_valid": true, "real_proof": false}
+{"mock": true, "b_minus_a_s": 0.0, "wait_s": 4.0, "proof_age_s": 4, "proof_time_valid": true, "identity_valid": true, "real_proof": false}
+{"mock": true, "b_minus_a_s": 1.5, "wait_s": 4.0, "proof_age_s": 5, "proof_time_valid": true, "identity_valid": true, "real_proof": false}
+{"mock": true, "b_minus_a_s": 2.0, "wait_s": 4.0, "proof_age_s": 6, "proof_time_valid": true, "identity_valid": true, "real_proof": false}
+{"mock": true, "b_minus_a_s": 3.0, "rejected": true}
+ok
+test_stratum_loopback_mock_rpc_and_journal (xchain.round3.field.test_field.OfflineTests) ... ok
+
+----------------------------------------------------------------------
+Ran 43 tests in 12.476s
+
+OK

@@ -1,0 +1,47 @@
+Tue Dec 29 07:35:47 UTC 2026
+time="2026-12-29T15:35:47+08:00" level=info msg="Terminal is not available, proceeding without opening an editor"
+time="2026-12-29T15:35:48+08:00" level=info msg="Starting the instance `xchain-linux-retest-20261229` with internal VM driver `vz`"
+time="2026-12-29T15:35:48+08:00" level=info msg="Attempting to download the image" arch=aarch64 digest="sha256:988fa609ca9078ab9374d7574adb0c86ff108340a1afd24e1131018dcf9fb6c5" location=<RUN>/noble-server-cloudimg-arm64.img
+time="2026-12-29T15:35:48+08:00" level=info msg="Downloaded the image from `<RUN>/noble-server-cloudimg-arm64.img`"
+time="2026-12-29T15:35:48+08:00" level=info msg="Converting `/private/tmp/xc-retest.9aYZBLvB/xchain-linux-retest-20261229/image` (qcow2) to a raw disk `/private/tmp/xc-retest.9aYZBLvB/xchain-linux-retest-20261229/disk`"
+time="2026-12-29T15:35:50+08:00" level=info msg="Expanding to 54GiB"
+time="2026-12-29T15:35:51+08:00" level=info msg="[hostagent] hostagent socket created at /private/tmp/xc-retest.9aYZBLvB/xchain-linux-retest-20261229/ha.sock"
+time="2026-12-29T15:35:51+08:00" level=info msg="[hostagent] Starting VZ (hint: to watch the boot progress, see `/private/tmp/xc-retest.9aYZBLvB/xchain-linux-retest-20261229/serial*.log`)"
+time="2026-12-29T15:35:51+08:00" level=info msg="[hostagent] [VZ] - vm state change: running"
+time="2026-12-29T15:35:58+08:00" level=info msg="[hostagent] SSH server does not seem to be running on vsock port, using usernet forwarder"
+time="2026-12-29T15:35:59+08:00" level=info msg="SSH Local Port: 56038"
+time="2026-12-29T15:35:59+08:00" level=info msg="[hostagent] Running in plain mode. Mounts, dynamic port forwarding, containerd, etc. will be ignored. Guest agent will not be running."
+time="2026-12-29T15:35:59+08:00" level=info msg="[hostagent] Waiting for the essential requirement 1 of 2: `ssh`"
+time="2026-12-29T15:35:59+08:00" level=info msg="[hostagent] The essential requirement 1 of 2 is satisfied"
+time="2026-12-29T15:35:59+08:00" level=info msg="[hostagent] Waiting for the essential requirement 2 of 2: `Explicitly start ssh ControlMaster`"
+time="2026-12-29T15:35:59+08:00" level=info msg="[hostagent] The essential requirement 2 of 2 is satisfied"
+time="2026-12-29T15:35:59+08:00" level=info msg="[hostagent] Waiting for the final requirement 1 of 1: `boot scripts must have finished`"
+time="2026-12-29T15:36:02+08:00" level=info msg="[hostagent] The final requirement 1 of 1 is satisfied"
+time="2026-12-29T15:36:02+08:00" level=info msg="READY. Run `ssh -F `/private/tmp/xc-retest.9aYZBLvB/xchain-linux-retest-20261229/ssh.config` lima-xchain-linux-retest-20261229` to open the shell."
+NAME                            STATUS     SSH                VMTYPE    ARCH       CPUS    MEMORY    DISK     DIR
+xchain-linux-retest-20261229    Running    127.0.0.1:56038    vz        aarch64    16      48GiB     54GiB    /private/tmp/xc-retest.9aYZBLvB/xchain-linux-retest-20261229
+status: done
+Linux lima-xchain-linux-retest-20261229 6.8.0-155-generic #155-Ubuntu SMP PREEMPT_DYNAMIC Wed Dec  2 12:46:24 UTC 2026 aarch64 aarch64 aarch64 GNU/Linux
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+VERSION="24.04.5 LTS (Noble Numbat)"
+VERSION_CODENAME=noble
+ID=ubuntu
+ID_LIKE=debian
+HOME_URL="https://www.ubuntu.com/"
+SUPPORT_URL="https://help.ubuntu.com/"
+BUG_REPORT_URL="https://bugs.launchpad.net/ubuntu/"
+PRIVACY_POLICY_URL="https://www.ubuntu.com/legal/terms-and-policies/privacy-policy"
+UBUNTU_CODENAME=noble
+LOGO=ubuntu-logo
+16
+               total        used        free      shared  buff/cache   available
+Mem:     50410749952   893530112 49584672768     1077248   385597440 49517219840
+Swap:              0           0           0
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/vda1        52G  1.8G   50G   4% /
+lo               UNKNOWN        127.0.0.1/8 ::1/128
+eth0             UP             192.168.5.15/24 metric 200 fe80::5055:55ff:fe60:a01d/64
+uid=501(tester) gid=1000(tester) groups=1000(tester)
+192.168.5.2 50858 192.168.5.15 22

@@ -1,0 +1,40 @@
+test_four_byte_count_and_script_sizes (test_compactsize.WireCounts) ... ok
+test_noncanonical_and_truncated (test_compactsize.WireCounts) ... ok
+test_real_offsets_and_all_owners (test_compactsize.WireCounts) ... ok
+test_allegation_without_delivery (test_credit.CreditTests) ... ok
+test_bad_shapes_and_builders (test_credit.CreditTests) ... ok
+test_output_and_payment_position (test_credit.CreditTests) ... ok
+test_output_cannot_count_twice (test_credit.CreditTests) ... ok
+test_profile_and_bilateral_association (test_credit.CreditTests) ... ok
+test_replay_and_external_mutation (test_credit.CreditTests) ... ok
+test_roles_and_honest_history (test_credit.CreditTests) ... ok
+test_envelope (unittest.loader._FailedTest) ... ERROR
+test_append_uses_cache_and_failed_commit_never_publishes_state (test_incremental.ProjectionTests) ... ok
+test_both_parties_required_for_joint_payer (test_incremental.ProjectionTests) ... ok
+test_noncanonical_joint_and_ambiguous_payers (test_incremental.ProjectionTests) ... ok
+test_other_writer_invalidates_projection_and_v1_is_rejected (test_incremental.ProjectionTests) ... ok
+test_reviews_bind_to_both_payment_shapes (test_incremental.ProjectionTests) ... ok
+test_atomic_failure_after_detach_and_partial_attach (test_index.IndexTests) ... ok
+test_invalid_application_event_does_not_block_valid_sibling (test_index.IndexTests) ... ok
+test_readonly_reopen_filters_and_foreign_database (test_index.IndexTests) ... ok
+test_same_height_reorg_shortening_and_fresh_replay (test_index.IndexTests) ... ok
+test_wrong_network_incomplete_or_inconsistent_block (test_index.IndexTests) ... ok
+
+======================================================================
+ERROR: test_envelope (unittest.loader._FailedTest)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_envelope
+Traceback (most recent call last):
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/unittest/loader.py", line 436, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/unittest/loader.py", line 377, in _get_module_from_name
+    __import__(name)
+  File "[chain]/xchain/m3/tests/test_envelope.py", line 8, in <module>
+    from .. import sdk
+ImportError: attempted relative import with no known parent package
+
+
+----------------------------------------------------------------------
+Ran 21 tests in 0.256s
+
+FAILED (errors=1)

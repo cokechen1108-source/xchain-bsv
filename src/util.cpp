@@ -473,6 +473,15 @@ std::string ChainNameFromCommandLine() {
     bool fTestNet = gArgs.GetBoolArg("-testnet", false);
     bool fStn = gArgs.GetBoolArg("-stn", false);
 
+    if (gArgs.IsArgSet("-xchainpq")) {
+        if (!gArgs.GetBoolArg("-xchainpq", false) || fRegTest || fTestNet || fStn ||
+            gArgs.IsArgSet("-magicbytes"))
+            throw std::runtime_error("Use -xchainpq=1 by itself, with fixed network magic.");
+        if (gArgs.GetBoolArg("-pqfast", false) && gArgs.GetBoolArg("-pqbench8336", false))
+            return CBaseChainParams::XCHAIN_LOAD;
+        return gArgs.GetBoolArg("-pqfast", false) ? CBaseChainParams::XCHAIN_FAST : CBaseChainParams::XCHAIN_PQ;
+    }
+
     if ((fTestNet && fRegTest) || (fTestNet && fStn) || (fRegTest && fStn))
         throw std::runtime_error(
             "Invalid combination of -regtest, -stn, and -testnet.");

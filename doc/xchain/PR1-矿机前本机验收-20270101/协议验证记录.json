@@ -1,0 +1,277 @@
+{
+  "listing": [
+    {
+      "block": "1c5dd656ad3e5307de202894124f57c679fcec6a4a75d62aecedaf58353abcfe",
+      "case": "confirmed",
+      "height": 506,
+      "kind": "listing",
+      "pythonAndJsVerified": true,
+      "ref": "",
+      "sixFields": true,
+      "txid": "bdcf0d9bb0d71518146900f5d56f378529fc4bd90b4a7b7179f75ce61f9fa897"
+    },
+    {
+      "block": "0484f1654d741db8456099b3c4f9ab8a78bced0cdfae9bcbf5dd204f9d337f00",
+      "case": "confirmed",
+      "height": 507,
+      "kind": "catalog_note",
+      "pythonAndJsVerified": true,
+      "ref": "bdcf0d9bb0d71518146900f5d56f378529fc4bd90b4a7b7179f75ce61f9fa897",
+      "sixFields": true,
+      "txid": "f56b4b34f0d073aec99ac18c61902a7dd8cc8e4f5325365697eb6befcda421f9"
+    },
+    {
+      "block": "06f4850f63cdd96e9d0c4b0c8e1665495567bf688ee609392962b485e3c8c88c",
+      "case": "confirmed",
+      "height": 508,
+      "kind": "stop_sharing",
+      "pythonAndJsVerified": true,
+      "ref": "bdcf0d9bb0d71518146900f5d56f378529fc4bd90b4a7b7179f75ce61f9fa897",
+      "sixFields": true,
+      "txid": "a86458562d28ddf925dd0c84149c9d5fae385ce078dedd198852cf6e45e33600"
+    },
+    {
+      "blocksCaughtUp": 2,
+      "case": "replay",
+      "editedPriceRejected": true,
+      "originalRetained": true,
+      "pendingExcluded": true,
+      "privateTokenOmitted": true,
+      "publisherFiltered": true,
+      "readOnlyWhileDisconnected": true,
+      "rebuiltEqual": true,
+      "records": 3,
+      "snapshotSha256": "a60348ea516316e0ca578203a52dfc39998902319b4420288bffd8b5bfeb31d6",
+      "storageAndDisplayTested": false,
+      "tip": "06f4850f63cdd96e9d0c4b0c8e1665495567bf688ee609392962b485e3c8c88c",
+      "totalBlocks": 509
+    },
+    {
+      "broadcast": true,
+      "case": "complete",
+      "network": "xchain-pq-fast-v4",
+      "passed": true,
+      "stopped": true
+    }
+  ],
+  "index": {
+    "cross-language": {
+      "custom_filters_match": true,
+      "js_bytes": 11586,
+      "max_content_bytes": 8192,
+      "max_fee": 2690,
+      "max_tx_bytes": 19628,
+      "pending_excluded": true,
+      "python_bytes": 11504,
+      "rate": 137,
+      "wallet_and_node": true
+    },
+    "refund-dispute": {
+      "counted_as_sale": false,
+      "height": 578
+    },
+    "reviews": {
+      "invalid_credit": 12,
+      "isolation": true,
+      "mutual_without_delivery": true
+    },
+    "reorg": {
+      "added": 3,
+      "allegations": 2,
+      "height": 590,
+      "honest": 1,
+      "previous_allegations": 1,
+      "previous_honest": 2,
+      "records": 24,
+      "rejected": 16,
+      "removed": 2
+    },
+    "replay": {
+      "equal": true,
+      "fresh_node": true,
+      "logical_bytes": 290410,
+      "query_groups": 13
+    },
+    "complete": {
+      "passed": true
+    }
+  },
+  "order": {
+    "ok": true,
+    "identical_orders": 5,
+    "invalid_plans_per_sdk": 24,
+    "checks": [
+      "quote",
+      "sign",
+      "verify",
+      "combine",
+      "readback"
+    ],
+    "dust_rejections_per_sdk": 63,
+    "windows": [
+      {
+        "earliest": 563,
+        "remaining": 43,
+        "paused": false
+      },
+      {
+        "earliest": 563,
+        "remaining": 30,
+        "paused": false
+      },
+      {
+        "earliest": 563,
+        "remaining": 29,
+        "paused": true
+      },
+      {
+        "earliest": 563,
+        "remaining": 29,
+        "paused": false
+      },
+      {
+        "earliest": 563,
+        "remaining": 0,
+        "paused": true
+      },
+      {
+        "earliest": 563,
+        "remaining": -6,
+        "paused": true
+      }
+    ]
+  },
+  "sdk": {
+    "backup_both_ways": true,
+    "malformed_plans_per_sdk": 16,
+    "matching_transactions": 6,
+    "message_both_ways": true,
+    "offline": true,
+    "ok": true,
+    "quotes": {
+      "deposit": {
+        "bytes": 3922,
+        "fee": 538,
+        "rate": 137
+      },
+      "direct": {
+        "bytes": 3885,
+        "fee": 533,
+        "rate": 137
+      },
+      "exact": {
+        "bytes": 3839,
+        "fee": 3839,
+        "rate": 1000
+      },
+      "release": {
+        "bytes": 7579,
+        "fee": 1039,
+        "rate": 137
+      },
+      "split": {
+        "bytes": 7625,
+        "fee": 1045,
+        "rate": 137
+      }
+    }
+  },
+  "wallet": {
+    "summary": {
+      "scope": "full",
+      "result": "passed",
+      "tests": 33,
+      "skipped": [],
+      "omitted": [],
+      "actualField": "没有数据",
+      "offlineMedia": "没有数据"
+    },
+    "steps": [
+      "core-limits",
+      "controls",
+      "network",
+      "interop",
+      "bundle-base",
+      "bundle-previous",
+      "bundle-check",
+      "bundle-faults",
+      "bundle-interruption",
+      "bundle-test_worker",
+      "bundle-measure",
+      "check",
+      "faults",
+      "interruption",
+      "measure",
+      "build-m2",
+      "build-m2-field",
+      "build-m2-other",
+      "build-m4",
+      "build-m4-field",
+      "build-m4-other",
+      "worker",
+      "market",
+      "m2-extension",
+      "m2-field-launch",
+      "m2-field-r7",
+      "m2-fast-launch",
+      "m2-fast-r7",
+      "m4-extension",
+      "m4-field-launch",
+      "m4-field-r7",
+      "m4-fast-launch",
+      "m4-fast-r7"
+    ]
+  },
+  "seller": [
+    "seller",
+    "agreement",
+    "monitor",
+    "field-order",
+    "handoff",
+    "watch",
+    "fixture",
+    "different",
+    "node",
+    "receipt",
+    "history"
+  ],
+  "settlement": {
+    "lockHeight": 530,
+    "earliestRefund": 573,
+    "pause": 10,
+    "deadline": 561,
+    "lastAddition": 557,
+    "opened": 557,
+    "clicked": 558,
+    "blocked": true,
+    "noJournalGrowth": true,
+    "unlockNoticeVisible": true,
+    "firstAccepted": 558,
+    "paidAt": 559,
+    "paidAmounts": [
+      30000,
+      20000
+    ],
+    "negotiated": {
+      "original": 7993900,
+      "seller": 5995425,
+      "buyer": 3996950,
+      "fee": 7625,
+      "confirmedAt": 536,
+      "transactions": 1,
+      "sellerApprovals": 1,
+      "buyerNewRecords": 1,
+      "duplicateBlocked": true,
+      "tamperedRejected": 4,
+      "originalRetained": true,
+      "reopened": true,
+      "competitionWarning": true
+    },
+    "passed": true,
+    "network": "xchain-pq-fast-v4",
+    "peers": 0,
+    "stopped": true
+  },
+  "scope": "主开发测试接口、临时测试身份和测试币。真实封闭网订单没有数据。",
+  "sourceSha256": "1d82ee5b163ff80a47e8b958f21b21a3a29417f8c17afeb7c2d66dadcbd4e4ae"
+}

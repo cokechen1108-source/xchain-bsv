@@ -1,0 +1,16 @@
+ src/CMakeLists.txt                        |   6 +++--
+ src/Makefile.am                           |   4 ++-
+ src/bitcoind.cpp                          | 107 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++-
+ src/chainparams.cpp                       |  32 ++++++++++++++++++++++++
+ src/chainparamsbase.cpp                   |   3 +++
+ src/chainparamsbase.h                     |   1 +
+ src/init.cpp                              |   4 +++
+ src/mining/journaling_block_assembler.cpp |  10 ++++++++
+ src/mining/journaling_block_assembler.h   |   1 +
+ src/script/interpreter.cpp                |  16 ++++++------
+ src/script/interpreter.h                  |   5 ++++
+ src/script/pq_signature.cpp               | 121 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ src/script/pq_signature.h                 |  26 ++++++++++++++++++++
+ src/util.cpp                              |   7 ++++++
+ src/validation.cpp                        |  52 +++++++++++++++++++++++++++++++++++++++
+ 15 files changed, 384 insertions(+), 11 deletions(-)

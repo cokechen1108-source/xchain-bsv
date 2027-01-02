@@ -1,0 +1,21 @@
+ xchain/round6/chronicle.py  | 13 ++++++--
+ xchain/round7/identity.py   |  3 +-
+ xchain/round7/peers.md      | 60 +++++++++++++++++++++++++++++++++++++
+ xchain/round7/peers.py      | 73 +++++++++++++++++++++++++++++++++++++--------
+ xchain/round7/probe_link.py | 18 +++++++++++
+ xchain/round7/regress.py    | 18 +++++++++++
+ 6 files changed, 170 insertions(+), 15 deletions(-)
+report only
+node and build unchanged
+round five source identical
+../linux-pr1-r8/xchain-r8.bundle is okay
+The bundle contains these 7 refs:
+7d89635b1707eccb0d2deb3e456a158988813c11 refs/heads/dev/minimal-pq-bsv
+60ec8bf13ca12a1a9045217dd76c14254dc1374e refs/remotes/origin/HEAD
+60ec8bf13ca12a1a9045217dd76c14254dc1374e refs/remotes/origin/archive/old-16-item-lab
+7d89635b1707eccb0d2deb3e456a158988813c11 refs/remotes/origin/dev/minimal-pq-bsv
+60ec8bf13ca12a1a9045217dd76c14254dc1374e refs/remotes/origin/main
+0b0bc2eb0554f953aaade611cb7e0c1820b8785a refs/remotes/origin/review/bsv-v1.2.3
+7d89635b1707eccb0d2deb3e456a158988813c11 HEAD
+The bundle records a complete history.
+The bundle uses this hash algorithm: sha1

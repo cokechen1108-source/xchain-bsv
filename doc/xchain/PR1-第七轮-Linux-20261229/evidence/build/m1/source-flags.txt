@@ -1,0 +1,2 @@
+1526:        fDefaultConsistencyChecks = true;
+1554:        fTestBlockCandidateValidity = true;

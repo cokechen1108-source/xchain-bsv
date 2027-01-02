@@ -1,0 +1,24 @@
+from pathlib import Path
+import io, sys, hashlib, subprocess, gzip, re, json, csv, shutil, tarfile
+repo=Path('../xchain-r8-linux-rerun')
+root=repo/'doc/xchain'
+mac=root/'PR1-第八轮-20261229/evidence'
+mac7=root/'PR1-第七轮-20261229/evidence'
+last=root/'PR1-第七轮-Linux-20261229/evidence'
+doc=root/'PR1-第八轮-Linux补跑-20261229'
+ev=doc/'evidence'
+raw=Path('export')
+results=raw/'results'
+def sha(data): return hashlib.sha256(data).hexdigest()
+def js(p): return json.loads(p.read_text())
+def lines(p): return [json.loads(l) for l in p.read_text().splitlines() if l.strip()]
+def save(name,data):
+ p=ev/name
+ p.parent.mkdir(parents=True,exist_ok=True)
+ p.write_text(data.rstrip()+'\n')
+def dump(name,obj): save(name,json.dumps(obj,indent=2,ensure_ascii=False))
+def clean(p):
+ s=p.read_text().replace(str(Path.cwd()),'<RUN>')
+ s=re.sub(r'\x1b\[[0-9;]*[mK]','',s)
+ return '\n'.join(l.rstrip() for l in s.splitlines()).rstrip()+'\n'
+def git(*args):return subprocess.check_output(['git','-C',str(repo),*args])

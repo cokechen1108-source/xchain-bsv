@@ -1,0 +1,4 @@
+{"case": "cli-listen", "host": "127.0.0.1", "chain": "xchain-pq-m1"}
+{"job": "dbc0390b085b1a6f57385ae2", "hash": "6b9fddfb2483f99be53bae2c95e6435ea2d1d2d10ec79c794b28306ce0ed70c6"}
+{"job": "d7da0af6e232f1953d9c52ed", "hash": "2c87f49f96c52d0e984ad643942121446d41fccd1c59f443e1e5347e3bb9afa9"}
+{"case": "cli-stop", "code": 0}

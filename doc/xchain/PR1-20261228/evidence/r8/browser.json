@@ -1,0 +1,1707 @@
+[
+  {
+    "event": "versions",
+    "elapsed_ms": 2111,
+    "playwright": "1.60.0",
+    "chrome": "148.0.7778.96",
+    "daemon": "762063c378992aa7727588a314bf9f3315f51f83a6bc7810589721c110b24d03",
+    "extension": {
+      "LICENSE-noble-hashes.txt": "4f221aee6e072336700c408c68ab3b96a3fc09f6aebe6f48f1bd99e5ef13faec",
+      "LICENSE-noble-post-quantum.txt": "0dea4b70b40ca57e3cfe30186e3dbd245147fe4d83ac566e92e70203aac59034",
+      "popup.js": "36443d87fdf0c904fe8f3df346a89fbba1e4b837b5651c03bda7cc757062b0e2",
+      "popup.html": "1288a49ab934e45e1bb2e3974e943c938c88b448de6dba31d39293d918086502",
+      "worker.js": "58a3216a34388ee57f8267b4805224e1bcacc179141610f8f6a0291655f93413",
+      "wallet.js": "c3052ae07a036a941ba31cd0652fbf65fef2ab59177a1c4a629f1ecaeb0858dc",
+      "wallet.html": "210131a41b2eac3c87091a43c02f49b14bc23cd6f8e860f2057dc11708e94ab2",
+      "style.css": "91c4ac56939a83596a2a7bbcfda417910f095e60b996bd889616850bc44a36f6",
+      "manifest.json": "493f4b60b344fa6495f78f493852ecb868be477ad77bba11287362f53c618c23"
+    },
+    "web": {
+      "index.html": "4ab637e14645e4aef160e60f2d4838f0aa655482fe04eca04385cc52784e3b49",
+      "LICENSE-post-quantum.txt": "0dea4b70b40ca57e3cfe30186e3dbd245147fe4d83ac566e92e70203aac59034",
+      "LICENSE-hashes.txt": "4f221aee6e072336700c408c68ab3b96a3fc09f6aebe6f48f1bd99e5ef13faec",
+      "style.css": "e1cea68c229d90a159a3a741998dc588b28373d0bb302fc5da2556b107a9df17",
+      "app.js": "93e740ba4f611225810c30bd203cc80a6467ef8e48e2d59b085e3bc518eb22b2"
+    }
+  },
+  {
+    "event": "clicked",
+    "elapsed_ms": 3168,
+    "step": "connect",
+    "role": "seller",
+    "order": 1
+  },
+  {
+    "event": "approval",
+    "elapsed_ms": 3234,
+    "step": "connect",
+    "role": "seller",
+    "order": 1,
+    "caption": "共享收款地址",
+    "rows_sha256": "4416ed884d82cbeb97bf4af98a421d9e923e2f4e976a637923aa408ccb496369",
+    "origin": "http://127.0.0.1:39566",
+    "preparation_ms": 128,
+    "popup_wait_ms": 15
+  },
+  {
+    "event": "action",
+    "elapsed_ms": 3379,
+    "step": "connect",
+    "role": "seller",
+    "order": 1,
+    "log": [
+      {
+        "step": "connect",
+        "stage": "start",
+        "ms": 162
+      },
+      {
+        "step": "connect",
+        "stage": "approval",
+        "ms": 163
+      },
+      {
+        "step": "connect",
+        "stage": "approved",
+        "ms": 352
+      },
+      {
+        "step": "connect",
+        "stage": "done",
+        "ms": 371
+      }
+    ],
+    "elapsed_action_ms": 333,
+    "expected": "done"
+  },
+  {
+    "event": "clicked",
+    "elapsed_ms": 3668,
+    "step": "connect",
+    "role": "buyer",
+    "order": 1
+  },
+  {
+    "event": "approval",
+    "elapsed_ms": 3712,
+    "step": "connect",
+    "role": "buyer",
+    "order": 1,
+    "caption": "共享收款地址",
+    "rows_sha256": "76b165b140bef104ee60538f668f3299dd23285b232efa92c2aee8cb6295dff1",
+    "origin": "http://127.0.0.1:39567",
+    "preparation_ms": 133,
+    "popup_wait_ms": 13
+  },
+  {
+    "event": "action",
+    "elapsed_ms": 4302,
+    "step": "connect",
+    "role": "buyer",
+    "order": 1,
+    "log": [
+      {
+        "step": "connect",
+        "stage": "start",
+        "ms": 170
+      },
+      {
+        "step": "connect",
+        "stage": "approval",
+        "ms": 172
+      },
+      {
+        "step": "connect",
+        "stage": "approved",
+        "ms": 319
+      },
+      {
+        "step": "connect",
+        "stage": "done",
+        "ms": 822
+      }
+    ],
+    "elapsed_action_ms": 763,
+    "expected": "done"
+  },
+  {
+    "event": "funding",
+    "elapsed_ms": 4304,
+    "height": 106,
+    "sources": {
+      "seller": 5,
+      "buyer": 6
+    },
+    "confirmations": {
+      "seller": 102,
+      "buyer": 101
+    }
+  },
+  {
+    "event": "clicked",
+    "elapsed_ms": 4325,
+    "step": "identity",
+    "role": "seller",
+    "order": 1
+  },
+  {
+    "event": "approval",
+    "elapsed_ms": 4536,
+    "step": "identity",
+    "role": "seller",
+    "order": 1,
+    "caption": "发布身份声明",
+    "rows_sha256": "e6a8f8864fe86c294fb34e3e60258dea89a25c2ddbe2110d0ab5c0c9a3e36b0e",
+    "origin": "http://127.0.0.1:39566",
+    "preparation_ms": 139,
+    "popup_wait_ms": 9,
+    "bytes": 11524,
+    "fee": 1579
+  },
+  {
+    "event": "action",
+    "elapsed_ms": 4894,
+    "step": "identity",
+    "role": "seller",
+    "order": 1,
+    "log": [
+      {
+        "step": "identity",
+        "stage": "start",
+        "ms": 1410
+      },
+      {
+        "step": "identity",
+        "stage": "approval",
+        "ms": 1419
+      },
+      {
+        "step": "identity",
+        "stage": "approved",
+        "ms": 1650
+      },
+      {
+        "step": "identity",
+        "stage": "done",
+        "ms": 1886
+      }
+    ],
+    "elapsed_action_ms": 587,
+    "expected": "done"
+  },
+  {
+    "event": "clicked",
+    "elapsed_ms": 4938,
+    "step": "identity",
+    "role": "buyer",
+    "order": 1
+  },
+  {
+    "event": "approval",
+    "elapsed_ms": 5174,
+    "step": "identity",
+    "role": "buyer",
+    "order": 1,
+    "caption": "发布身份声明",
+    "rows_sha256": "85692305049f25165d37f72e2fa4e86c58f7a52a826b5e43335b331bc644cccc",
+    "origin": "http://127.0.0.1:39567",
+    "preparation_ms": 155,
+    "popup_wait_ms": 51,
+    "bytes": 11524,
+    "fee": 1579
+  },
+  {
+    "event": "action",
+    "elapsed_ms": 5413,
+    "step": "identity",
+    "role": "buyer",
+    "order": 1,
+    "log": [
+      {
+        "step": "identity",
+        "stage": "start",
+        "ms": 1518
+      },
+      {
+        "step": "identity",
+        "stage": "approval",
+        "ms": 1563
+      },
+      {
+        "step": "identity",
+        "stage": "approved",
+        "ms": 1784
+      },
+      {
+        "step": "identity",
+        "stage": "done",
+        "ms": 1965
+      }
+    ],
+    "elapsed_action_ms": 515,
+    "expected": "done"
+  },
+  {
+    "event": "clicked",
+    "elapsed_ms": 5652,
+    "step": "catalog",
+    "role": "seller",
+    "order": 1
+  },
+  {
+    "event": "approval",
+    "elapsed_ms": 16693,
+    "step": "catalog",
+    "role": "seller",
+    "order": 1,
+    "caption": "确认公开记录",
+    "rows_sha256": "0fd2d0a1620d25d47998f0af92217829ae58da8a9500d35dc7b640c4fa693bbf",
+    "origin": "http://127.0.0.1:39566",
+    "preparation_ms": 11007,
+    "popup_wait_ms": 17,
+    "bytes": 11992,
+    "fee": 1643
+  },
+  {
+    "event": "action",
+    "elapsed_ms": 16940,
+    "step": "catalog",
+    "role": "seller",
+    "order": 1,
+    "log": [
+      {
+        "step": "catalog",
+        "stage": "start",
+        "ms": 2732
+      },
+      {
+        "step": "catalog",
+        "stage": "approval",
+        "ms": 6293
+      },
+      {
+        "step": "catalog",
+        "stage": "approved",
+        "ms": 13809
+      },
+      {
+        "step": "catalog",
+        "stage": "done",
+        "ms": 14027
+      }
+    ],
+    "elapsed_action_ms": 11345,
+    "expected": "done"
+  },
+  {
+    "event": "listing",
+    "elapsed_ms": 16957,
+    "order": 1,
+    "bytes": 37748873,
+    "plaintext_sha256": "9c0b392a655bf92d1e81a861b857f8963a18c7c56f112c9a3ba1814740102150",
+    "ciphertext_sha256": "b65c22990e70f46c8bd3f6ebd1507d55b3c7258b510c8a8db2d877de2a370b3a",
+    "ciphertext_bytes": 37749033
+  },
+  {
+    "event": "clicked",
+    "elapsed_ms": 16980,
+    "step": "promise",
+    "role": "seller",
+    "order": 1
+  },
+  {
+    "event": "approval",
+    "elapsed_ms": 17183,
+    "step": "promise",
+    "role": "seller",
+    "order": 1,
+    "caption": "承诺交付",
+    "rows_sha256": "ebc02296bd022e0e74e369da43d2902b886591a60f8cbc6f58e418be85e53f93",
+    "origin": "http://127.0.0.1:39566",
+    "preparation_ms": 121,
+    "popup_wait_ms": 15,
+    "bytes": 11625,
+    "fee": 1593
+  },
+  {
+    "event": "action",
+    "elapsed_ms": 17417,
+    "step": "promise",
+    "role": "seller",
+    "order": 1,
+    "log": [
+      {
+        "step": "promise",
+        "stage": "start",
+        "ms": 14067
+      },
+      {
+        "step": "promise",
+        "stage": "approval",
+        "ms": 14074
+      },
+      {
+        "step": "promise",
+        "stage": "approved",
+        "ms": 14291
+      },
+      {
+        "step": "promise",
+        "stage": "done",
+        "ms": 14468
+      }
+    ],
+    "elapsed_action_ms": 453,
+    "expected": "done"
+  },
+  {
+    "event": "clicked",
+    "elapsed_ms": 17712,
+    "step": "verify",
+    "role": "buyer",
+    "order": 1
+  },
+  {
+    "event": "action",
+    "elapsed_ms": 39854,
+    "step": "verify",
+    "role": "buyer",
+    "order": 1,
+    "log": [
+      {
+        "step": "verify",
+        "stage": "start",
+        "ms": 14144
+      },
+      {
+        "step": "verify",
+        "stage": "error",
+        "ms": 36370
+      }
+    ],
+    "elapsed_action_ms": 22323,
+    "expected": "error"
+  },
+  {
+    "event": "negative-package",
+    "elapsed_ms": 39921,
+    "order": 1,
+    "bytes": 37749033,
+    "tampered_same_length": true,
+    "wallet_prompts": 0,
+    "payment_requests": 0,
+    "chain_unchanged": true
+  },
+  {
+    "event": "clicked",
+    "elapsed_ms": 39968,
+    "step": "verify",
+    "role": "buyer",
+    "order": 1
+  },
+  {
+    "event": "action",
+    "elapsed_ms": 41109,
+    "step": "verify",
+    "role": "buyer",
+    "order": 1,
+    "log": [
+      {
+        "step": "verify",
+        "stage": "start",
+        "ms": 36552
+      },
+      {
+        "step": "verify",
+        "stage": "done",
+        "ms": 37644
+      }
+    ],
+    "elapsed_action_ms": 1185,
+    "expected": "done"
+  },
+  {
+    "event": "clicked",
+    "elapsed_ms": 41199,
+    "step": "pay",
+    "role": "buyer",
+    "order": 1
+  },
+  {
+    "event": "approval",
+    "elapsed_ms": 41365,
+    "step": "pay",
+    "role": "buyer",
+    "order": 1,
+    "caption": "确认直接付款",
+    "rows_sha256": "fb090788a5de91ec1ea950328e1dd73ca3fdd00db69411eda8bfb43b091f0153",
+    "origin": "http://127.0.0.1:39567",
+    "preparation_ms": 137,
+    "popup_wait_ms": 9,
+    "bytes": 3885,
+    "fee": 533
+  },
+  {
+    "event": "action",
+    "elapsed_ms": 41602,
+    "step": "pay",
+    "role": "buyer",
+    "order": 1,
+    "log": [
+      {
+        "step": "pay",
+        "stage": "start",
+        "ms": 37783
+      },
+      {
+        "step": "pay",
+        "stage": "approval",
+        "ms": 37791
+      },
+      {
+        "step": "pay",
+        "stage": "approved",
+        "ms": 37974
+      },
+      {
+        "step": "pay",
+        "stage": "done",
+        "ms": 38145
+      }
+    ],
+    "elapsed_action_ms": 437,
+    "expected": "done"
+  },
+  {
+    "event": "refreshed",
+    "elapsed_ms": 41685,
+    "role": "buyer",
+    "step": "after-payment",
+    "next_action": "paid",
+    "automatic_payment_requests": 0,
+    "automatic_prompts": 0
+  },
+  {
+    "event": "vault",
+    "elapsed_ms": 41692,
+    "role": "buyer",
+    "status": "sealed",
+    "linked": true,
+    "non_extractable": true,
+    "bytes": 2416
+  },
+  {
+    "event": "duplicate-tab",
+    "elapsed_ms": 41832,
+    "role": "buyer",
+    "blocked": true
+  },
+  {
+    "event": "clicked",
+    "elapsed_ms": 41861,
+    "step": "paid",
+    "role": "buyer",
+    "order": 1
+  },
+  {
+    "event": "approval",
+    "elapsed_ms": 42031,
+    "step": "paid",
+    "role": "buyer",
+    "order": 1,
+    "caption": "公开付款凭证",
+    "rows_sha256": "da604b43268bcf4dd8162016e1222e3dbbe29634e9db8389339ffe182a23acaf",
+    "origin": "http://127.0.0.1:39567",
+    "preparation_ms": 125,
+    "popup_wait_ms": 9,
+    "bytes": 11593,
+    "fee": 1589
+  },
+  {
+    "event": "action",
+    "elapsed_ms": 42176,
+    "step": "paid",
+    "role": "buyer",
+    "order": 1,
+    "log": [
+      {
+        "step": "paid",
+        "stage": "start",
+        "ms": 220
+      },
+      {
+        "step": "paid",
+        "stage": "approval",
+        "ms": 230
+      },
+      {
+        "step": "paid",
+        "stage": "approved",
+        "ms": 423
+      },
+      {
+        "step": "paid",
+        "stage": "error",
+        "ms": 445
+      }
+    ],
+    "elapsed_action_ms": 336,
+    "expected": "error"
+  },
+  {
+    "event": "deliberate-interruption",
+    "elapsed_ms": 42269,
+    "step": "paid",
+    "automatic_retry": false,
+    "original_txid": "7272a6bc834fdc4ab31faccff0a88b9f8a319c7561591ec3002ceb20ebe34216"
+  },
+  {
+    "event": "refreshed",
+    "elapsed_ms": 42347,
+    "role": "buyer",
+    "step": "paid-recovery",
+    "next_action": "recover",
+    "automatic_payment_requests": 0,
+    "automatic_prompts": 0
+  },
+  {
+    "event": "clicked",
+    "elapsed_ms": 42376,
+    "step": "recover",
+    "role": "buyer",
+    "order": 1
+  },
+  {
+    "event": "approval",
+    "elapsed_ms": 42554,
+    "step": "paid",
+    "role": "buyer",
+    "order": 1,
+    "caption": "取回已签原文",
+    "rows_sha256": "da604b43268bcf4dd8162016e1222e3dbbe29634e9db8389339ffe182a23acaf",
+    "origin": "http://127.0.0.1:39567",
+    "preparation_ms": 129,
+    "popup_wait_ms": 9,
+    "bytes": 11593,
+    "fee": 1589
+  },
+  {
+    "event": "action",
+    "elapsed_ms": 42786,
+    "step": "recover",
+    "role": "buyer",
+    "order": 1,
+    "log": [
+      {
+        "step": "recover",
+        "stage": "start",
+        "ms": 66
+      },
+      {
+        "step": "recover",
+        "stage": "approval",
+        "ms": 75
+      },
+      {
+        "step": "recover",
+        "stage": "approved",
+        "ms": 270
+      },
+      {
+        "step": "recover",
+        "stage": "done",
+        "ms": 442
+      }
+    ],
+    "elapsed_action_ms": 434,
+    "expected": "done"
+  },
+  {
+    "event": "record-restored",
+    "elapsed_ms": 42786,
+    "step": "paid",
+    "original_txid": "7272a6bc834fdc4ab31faccff0a88b9f8a319c7561591ec3002ceb20ebe34216",
+    "same_txid": true,
+    "explicit_wallet_confirmation": true
+  },
+  {
+    "event": "reopened",
+    "elapsed_ms": 42968,
+    "role": "seller",
+    "step": "before-delivery",
+    "next_action": "deliver",
+    "automatic_payment_requests": 0,
+    "automatic_prompts": 0
+  },
+  {
+    "event": "vault",
+    "elapsed_ms": 42975,
+    "role": "seller",
+    "status": "sealed",
+    "linked": true,
+    "non_extractable": true,
+    "bytes": 48
+  },
+  {
+    "event": "clicked",
+    "elapsed_ms": 43037,
+    "step": "deliver",
+    "role": "seller",
+    "order": 1
+  },
+  {
+    "event": "approval",
+    "elapsed_ms": 43206,
+    "step": "deliver",
+    "role": "seller",
+    "order": 1,
+    "caption": "声明已经交付",
+    "rows_sha256": "8a947f51a470cc164ac1e84fc6a8947498ef1ea71452cced160946d84003ed10",
+    "origin": "http://127.0.0.1:39566",
+    "preparation_ms": 59,
+    "popup_wait_ms": 95,
+    "bytes": 11584,
+    "fee": 1588
+  },
+  {
+    "event": "action",
+    "elapsed_ms": 43335,
+    "step": "deliver",
+    "role": "seller",
+    "order": 1,
+    "log": [
+      {
+        "step": "deliver",
+        "stage": "start",
+        "ms": 118
+      },
+      {
+        "step": "deliver",
+        "stage": "approval",
+        "ms": 155
+      },
+      {
+        "step": "deliver",
+        "stage": "approved",
+        "ms": 342
+      },
+      {
+        "step": "deliver",
+        "stage": "error",
+        "ms": 357
+      }
+    ],
+    "elapsed_action_ms": 355,
+    "expected": "error"
+  },
+  {
+    "event": "deliberate-interruption",
+    "elapsed_ms": 43411,
+    "step": "deliver",
+    "automatic_retry": false,
+    "original_txid": "560d61f83fd1cefc8f3d8884b6b156dc3f72e19e09bc43ac0dc82402d8cc58fa"
+  },
+  {
+    "event": "refreshed",
+    "elapsed_ms": 43493,
+    "role": "seller",
+    "step": "deliver-recovery",
+    "next_action": "recover",
+    "automatic_payment_requests": 0,
+    "automatic_prompts": 0
+  },
+  {
+    "event": "clicked",
+    "elapsed_ms": 43516,
+    "step": "recover",
+    "role": "seller",
+    "order": 1
+  },
+  {
+    "event": "approval",
+    "elapsed_ms": 43688,
+    "step": "deliver",
+    "role": "seller",
+    "order": 1,
+    "caption": "取回已签原文",
+    "rows_sha256": "8a947f51a470cc164ac1e84fc6a8947498ef1ea71452cced160946d84003ed10",
+    "origin": "http://127.0.0.1:39566",
+    "preparation_ms": 122,
+    "popup_wait_ms": 10,
+    "bytes": 11584,
+    "fee": 1588
+  },
+  {
+    "event": "action",
+    "elapsed_ms": 43937,
+    "step": "recover",
+    "role": "seller",
+    "order": 1,
+    "log": [
+      {
+        "step": "recover",
+        "stage": "start",
+        "ms": 64
+      },
+      {
+        "step": "recover",
+        "stage": "approval",
+        "ms": 80
+      },
+      {
+        "step": "recover",
+        "stage": "approved",
+        "ms": 271
+      },
+      {
+        "step": "recover",
+        "stage": "done",
+        "ms": 443
+      }
+    ],
+    "elapsed_action_ms": 439,
+    "expected": "done"
+  },
+  {
+    "event": "record-restored",
+    "elapsed_ms": 43937,
+    "step": "deliver",
+    "original_txid": "560d61f83fd1cefc8f3d8884b6b156dc3f72e19e09bc43ac0dc82402d8cc58fa",
+    "same_txid": true,
+    "explicit_wallet_confirmation": true
+  },
+  {
+    "event": "vault",
+    "elapsed_ms": 43939,
+    "role": "seller",
+    "status": "absent"
+  },
+  {
+    "event": "reopened",
+    "elapsed_ms": 44120,
+    "role": "buyer",
+    "step": "after-delivery",
+    "next_action": "decrypt",
+    "automatic_payment_requests": 0,
+    "automatic_prompts": 0
+  },
+  {
+    "event": "vault",
+    "elapsed_ms": 44127,
+    "role": "buyer",
+    "status": "sealed",
+    "linked": true,
+    "non_extractable": true,
+    "bytes": 2416
+  },
+  {
+    "event": "clicked",
+    "elapsed_ms": 44164,
+    "step": "decrypt",
+    "role": "buyer",
+    "order": 1
+  },
+  {
+    "event": "action",
+    "elapsed_ms": 44899,
+    "step": "decrypt",
+    "role": "buyer",
+    "order": 1,
+    "log": [
+      {
+        "step": "decrypt",
+        "stage": "start",
+        "ms": 133
+      },
+      {
+        "step": "decrypt",
+        "stage": "done",
+        "ms": 818
+      }
+    ],
+    "elapsed_action_ms": 767,
+    "expected": "done"
+  },
+  {
+    "event": "refreshed",
+    "elapsed_ms": 44980,
+    "role": "buyer",
+    "step": "before-saving",
+    "next_action": "decrypt",
+    "automatic_payment_requests": 0,
+    "automatic_prompts": 0
+  },
+  {
+    "event": "clicked",
+    "elapsed_ms": 45005,
+    "step": "decrypt",
+    "role": "buyer",
+    "order": 1
+  },
+  {
+    "event": "action",
+    "elapsed_ms": 45728,
+    "step": "decrypt",
+    "role": "buyer",
+    "order": 1,
+    "log": [
+      {
+        "step": "decrypt",
+        "stage": "start",
+        "ms": 67
+      },
+      {
+        "step": "decrypt",
+        "stage": "done",
+        "ms": 710
+      }
+    ],
+    "elapsed_action_ms": 743,
+    "expected": "done"
+  },
+  {
+    "event": "download",
+    "elapsed_ms": 45808,
+    "order": 1,
+    "bytes": 37748873,
+    "original_sha256": "9c0b392a655bf92d1e81a861b857f8963a18c7c56f112c9a3ba1814740102150",
+    "downloaded_sha256": "9c0b392a655bf92d1e81a861b857f8963a18c7c56f112c9a3ba1814740102150",
+    "identical": true
+  },
+  {
+    "event": "clicked",
+    "elapsed_ms": 45932,
+    "step": "saved",
+    "role": "buyer",
+    "order": 1
+  },
+  {
+    "event": "action",
+    "elapsed_ms": 46037,
+    "step": "saved",
+    "role": "buyer",
+    "order": 1,
+    "log": [
+      {
+        "step": "saved",
+        "stage": "start",
+        "ms": 994
+      },
+      {
+        "step": "saved",
+        "stage": "done",
+        "ms": 1011
+      }
+    ],
+    "elapsed_action_ms": 144,
+    "expected": "done"
+  },
+  {
+    "event": "vault",
+    "elapsed_ms": 46040,
+    "role": "buyer",
+    "status": "receipt",
+    "linked": true,
+    "secrets_removed": true
+  },
+  {
+    "event": "refreshed",
+    "elapsed_ms": 46117,
+    "role": "buyer",
+    "step": "after-saving",
+    "next_action": "honest",
+    "automatic_payment_requests": 0,
+    "automatic_prompts": 0
+  },
+  {
+    "event": "clicked",
+    "elapsed_ms": 46234,
+    "step": "honest",
+    "role": "buyer",
+    "order": 1
+  },
+  {
+    "event": "approval",
+    "elapsed_ms": 46434,
+    "step": "honest",
+    "role": "buyer",
+    "order": 1,
+    "caption": "发布履约好评",
+    "rows_sha256": "d8c922c9365f38de0aafd4813240772e92ce913678eb420491cee07e44099f02",
+    "origin": "http://127.0.0.1:39567",
+    "preparation_ms": 129,
+    "popup_wait_ms": 10,
+    "bytes": 11587,
+    "fee": 1588
+  },
+  {
+    "event": "action",
+    "elapsed_ms": 46669,
+    "step": "honest",
+    "role": "buyer",
+    "order": 1,
+    "log": [
+      {
+        "step": "honest",
+        "stage": "start",
+        "ms": 157
+      },
+      {
+        "step": "honest",
+        "stage": "approval",
+        "ms": 172
+      },
+      {
+        "step": "honest",
+        "stage": "approved",
+        "ms": 382
+      },
+      {
+        "step": "honest",
+        "stage": "done",
+        "ms": 549
+      }
+    ],
+    "elapsed_action_ms": 461,
+    "expected": "done"
+  },
+  {
+    "event": "vault",
+    "elapsed_ms": 47605,
+    "role": "buyer",
+    "status": "absent"
+  },
+  {
+    "event": "vault",
+    "elapsed_ms": 47606,
+    "role": "seller",
+    "status": "absent"
+  },
+  {
+    "event": "clicked",
+    "elapsed_ms": 47634,
+    "step": "next",
+    "role": "seller",
+    "order": 1
+  },
+  {
+    "event": "action",
+    "elapsed_ms": 47739,
+    "step": "next",
+    "role": "seller",
+    "order": 1,
+    "log": [
+      {
+        "step": "next",
+        "stage": "start",
+        "ms": 4179
+      },
+      {
+        "step": "next",
+        "stage": "done",
+        "ms": 4196
+      }
+    ],
+    "elapsed_action_ms": 130,
+    "expected": "done"
+  },
+  {
+    "event": "clicked",
+    "elapsed_ms": 47769,
+    "step": "connect",
+    "role": "seller",
+    "order": 2
+  },
+  {
+    "event": "approval",
+    "elapsed_ms": 47912,
+    "step": "connect",
+    "role": "seller",
+    "order": 2,
+    "caption": "共享收款地址",
+    "rows_sha256": "4416ed884d82cbeb97bf4af98a421d9e923e2f4e976a637923aa408ccb496369",
+    "origin": "http://127.0.0.1:39566",
+    "preparation_ms": 97,
+    "popup_wait_ms": 37
+  },
+  {
+    "event": "action",
+    "elapsed_ms": 48055,
+    "step": "connect",
+    "role": "seller",
+    "order": 2,
+    "log": [
+      {
+        "step": "connect",
+        "stage": "start",
+        "ms": 4320
+      },
+      {
+        "step": "connect",
+        "stage": "approval",
+        "ms": 4320
+      },
+      {
+        "step": "connect",
+        "stage": "approved",
+        "ms": 4495
+      },
+      {
+        "step": "connect",
+        "stage": "done",
+        "ms": 4513
+      }
+    ],
+    "elapsed_action_ms": 312,
+    "expected": "done"
+  },
+  {
+    "event": "clicked",
+    "elapsed_ms": 48067,
+    "step": "connect",
+    "role": "buyer",
+    "order": 2
+  },
+  {
+    "event": "approval",
+    "elapsed_ms": 48200,
+    "step": "connect",
+    "role": "buyer",
+    "order": 2,
+    "caption": "共享收款地址",
+    "rows_sha256": "76b165b140bef104ee60538f668f3299dd23285b232efa92c2aee8cb6295dff1",
+    "origin": "http://127.0.0.1:39567",
+    "preparation_ms": 8,
+    "popup_wait_ms": 102
+  },
+  {
+    "event": "action",
+    "elapsed_ms": 48347,
+    "step": "connect",
+    "role": "buyer",
+    "order": 2,
+    "log": [
+      {
+        "step": "connect",
+        "stage": "start",
+        "ms": 1991
+      },
+      {
+        "step": "connect",
+        "stage": "approval",
+        "ms": 1991
+      },
+      {
+        "step": "connect",
+        "stage": "approved",
+        "ms": 2157
+      },
+      {
+        "step": "connect",
+        "stage": "done",
+        "ms": 2180
+      }
+    ],
+    "elapsed_action_ms": 287,
+    "expected": "done"
+  },
+  {
+    "event": "clicked",
+    "elapsed_ms": 48366,
+    "step": "identity",
+    "role": "seller",
+    "order": 2
+  },
+  {
+    "event": "approval",
+    "elapsed_ms": 48547,
+    "step": "identity",
+    "role": "seller",
+    "order": 2,
+    "caption": "发布身份声明",
+    "rows_sha256": "49b553062cf19b5c0b296f988dc7a7b3b1582e1e34fe8ffc5325e5df3fc0cc48",
+    "origin": "http://127.0.0.1:39566",
+    "preparation_ms": 124,
+    "popup_wait_ms": 11,
+    "bytes": 11524,
+    "fee": 1579
+  },
+  {
+    "event": "action",
+    "elapsed_ms": 48795,
+    "step": "identity",
+    "role": "seller",
+    "order": 2,
+    "log": [
+      {
+        "step": "identity",
+        "stage": "start",
+        "ms": 4916
+      },
+      {
+        "step": "identity",
+        "stage": "approval",
+        "ms": 4930
+      },
+      {
+        "step": "identity",
+        "stage": "approved",
+        "ms": 5131
+      },
+      {
+        "step": "identity",
+        "stage": "done",
+        "ms": 5297
+      }
+    ],
+    "elapsed_action_ms": 444,
+    "expected": "done"
+  },
+  {
+    "event": "clicked",
+    "elapsed_ms": 48833,
+    "step": "identity",
+    "role": "buyer",
+    "order": 2
+  },
+  {
+    "event": "approval",
+    "elapsed_ms": 48998,
+    "step": "identity",
+    "role": "buyer",
+    "order": 2,
+    "caption": "发布身份声明",
+    "rows_sha256": "a598ca68887fa2adcdfd8c68839985bf6db6a4d18661eaac2d74ed1b582b64fc",
+    "origin": "http://127.0.0.1:39567",
+    "preparation_ms": 138,
+    "popup_wait_ms": 9,
+    "bytes": 11524,
+    "fee": 1579
+  },
+  {
+    "event": "action",
+    "elapsed_ms": 49245,
+    "step": "identity",
+    "role": "buyer",
+    "order": 2,
+    "log": [
+      {
+        "step": "identity",
+        "stage": "start",
+        "ms": 2756
+      },
+      {
+        "step": "identity",
+        "stage": "approval",
+        "ms": 2769
+      },
+      {
+        "step": "identity",
+        "stage": "approved",
+        "ms": 2957
+      },
+      {
+        "step": "identity",
+        "stage": "done",
+        "ms": 3130
+      }
+    ],
+    "elapsed_action_ms": 447,
+    "expected": "done"
+  },
+  {
+    "event": "fresh-order-key",
+    "elapsed_ms": 49245,
+    "rotated": true
+  },
+  {
+    "event": "clicked",
+    "elapsed_ms": 49566,
+    "step": "catalog",
+    "role": "seller",
+    "order": 2
+  },
+  {
+    "event": "approval",
+    "elapsed_ms": 49783,
+    "step": "catalog",
+    "role": "seller",
+    "order": 2,
+    "caption": "确认公开记录",
+    "rows_sha256": "0ead0795d55e8d8af755adc551034d09feceae10fe9e39192bc165d381cdc319",
+    "origin": "http://127.0.0.1:39566",
+    "preparation_ms": 126,
+    "popup_wait_ms": 37,
+    "bytes": 11987,
+    "fee": 1643
+  },
+  {
+    "event": "action",
+    "elapsed_ms": 50042,
+    "step": "catalog",
+    "role": "seller",
+    "order": 2,
+    "log": [
+      {
+        "step": "catalog",
+        "stage": "start",
+        "ms": 6116
+      },
+      {
+        "step": "catalog",
+        "stage": "approval",
+        "ms": 6154
+      },
+      {
+        "step": "catalog",
+        "stage": "approved",
+        "ms": 6381
+      },
+      {
+        "step": "catalog",
+        "stage": "done",
+        "ms": 6549
+      }
+    ],
+    "elapsed_action_ms": 498,
+    "expected": "done"
+  },
+  {
+    "event": "listing",
+    "elapsed_ms": 50042,
+    "order": 2,
+    "bytes": 256023,
+    "plaintext_sha256": "5c6c201ba325840d8b73286ccd34f60b591497b3b60c644934e27b33ec3b6c0c",
+    "ciphertext_sha256": "05dc83bb16f872497c0ebd3496b9544ed4a8a0641bade85ebd0ef031af79d672",
+    "ciphertext_bytes": 256039
+  },
+  {
+    "event": "clicked",
+    "elapsed_ms": 50052,
+    "step": "promise",
+    "role": "seller",
+    "order": 2
+  },
+  {
+    "event": "approval",
+    "elapsed_ms": 50233,
+    "step": "promise",
+    "role": "seller",
+    "order": 2,
+    "caption": "承诺交付",
+    "rows_sha256": "ef5093c1c27ebe6da377a4789a99cdbd5acdeb451c3421b5291d65ae4255167e",
+    "origin": "http://127.0.0.1:39566",
+    "preparation_ms": 110,
+    "popup_wait_ms": 13,
+    "bytes": 11625,
+    "fee": 1593
+  },
+  {
+    "event": "action",
+    "elapsed_ms": 50476,
+    "step": "promise",
+    "role": "seller",
+    "order": 2,
+    "log": [
+      {
+        "step": "promise",
+        "stage": "start",
+        "ms": 6603
+      },
+      {
+        "step": "promise",
+        "stage": "approval",
+        "ms": 6613
+      },
+      {
+        "step": "promise",
+        "stage": "approved",
+        "ms": 6815
+      },
+      {
+        "step": "promise",
+        "stage": "done",
+        "ms": 6989
+      }
+    ],
+    "elapsed_action_ms": 431,
+    "expected": "done"
+  },
+  {
+    "event": "clicked",
+    "elapsed_ms": 50570,
+    "step": "verify",
+    "role": "buyer",
+    "order": 2
+  },
+  {
+    "event": "action",
+    "elapsed_ms": 50673,
+    "step": "verify",
+    "role": "buyer",
+    "order": 2,
+    "log": [
+      {
+        "step": "verify",
+        "stage": "start",
+        "ms": 4493
+      },
+      {
+        "step": "verify",
+        "stage": "done",
+        "ms": 4506
+      }
+    ],
+    "elapsed_action_ms": 119,
+    "expected": "done"
+  },
+  {
+    "event": "clicked",
+    "elapsed_ms": 50776,
+    "step": "pay",
+    "role": "buyer",
+    "order": 2
+  },
+  {
+    "event": "approval",
+    "elapsed_ms": 50934,
+    "step": "pay",
+    "role": "buyer",
+    "order": 2,
+    "caption": "确认直接付款",
+    "rows_sha256": "cba569911d5a3ed60e8463498ab92325ecd509341b4ceaeb1aa6609bae7afed7",
+    "origin": "http://127.0.0.1:39567",
+    "preparation_ms": 136,
+    "popup_wait_ms": 9,
+    "bytes": 3885,
+    "fee": 533
+  },
+  {
+    "event": "action",
+    "elapsed_ms": 51169,
+    "step": "pay",
+    "role": "buyer",
+    "order": 2,
+    "log": [
+      {
+        "step": "pay",
+        "stage": "start",
+        "ms": 4701
+      },
+      {
+        "step": "pay",
+        "stage": "approval",
+        "ms": 4715
+      },
+      {
+        "step": "pay",
+        "stage": "approved",
+        "ms": 4879
+      },
+      {
+        "step": "pay",
+        "stage": "done",
+        "ms": 5048
+      }
+    ],
+    "elapsed_action_ms": 425,
+    "expected": "done"
+  },
+  {
+    "event": "clicked",
+    "elapsed_ms": 51201,
+    "step": "paid",
+    "role": "buyer",
+    "order": 2
+  },
+  {
+    "event": "approval",
+    "elapsed_ms": 51388,
+    "step": "paid",
+    "role": "buyer",
+    "order": 2,
+    "caption": "公开付款凭证",
+    "rows_sha256": "02a2b56141f55fa98e8bad8fcb17f1fda291ba27f1016002104e59cd31d8eeea",
+    "origin": "http://127.0.0.1:39567",
+    "preparation_ms": 133,
+    "popup_wait_ms": 8,
+    "bytes": 11593,
+    "fee": 1589
+  },
+  {
+    "event": "action",
+    "elapsed_ms": 51639,
+    "step": "paid",
+    "role": "buyer",
+    "order": 2,
+    "log": [
+      {
+        "step": "paid",
+        "stage": "start",
+        "ms": 5125
+      },
+      {
+        "step": "paid",
+        "stage": "approval",
+        "ms": 5140
+      },
+      {
+        "step": "paid",
+        "stage": "approved",
+        "ms": 5352
+      },
+      {
+        "step": "paid",
+        "stage": "done",
+        "ms": 5522
+      }
+    ],
+    "elapsed_action_ms": 467,
+    "expected": "done"
+  },
+  {
+    "event": "clicked",
+    "elapsed_ms": 51679,
+    "step": "fraud",
+    "role": "buyer",
+    "order": 2
+  },
+  {
+    "event": "approval",
+    "elapsed_ms": 51866,
+    "step": "fraud",
+    "role": "buyer",
+    "order": 2,
+    "caption": "发布欺诈指控",
+    "rows_sha256": "d748728c1670b5fc1b83193febc5c25d5a2b0f1800d8445d15721e68f73e126f",
+    "origin": "http://127.0.0.1:39567",
+    "preparation_ms": 128,
+    "popup_wait_ms": 9,
+    "bytes": 11586,
+    "fee": 1588
+  },
+  {
+    "event": "action",
+    "elapsed_ms": 52124,
+    "step": "fraud",
+    "role": "buyer",
+    "order": 2,
+    "log": [
+      {
+        "step": "fraud",
+        "stage": "start",
+        "ms": 5602
+      },
+      {
+        "step": "fraud",
+        "stage": "approval",
+        "ms": 5611
+      },
+      {
+        "step": "fraud",
+        "stage": "approved",
+        "ms": 5833
+      },
+      {
+        "step": "fraud",
+        "stage": "done",
+        "ms": 6002
+      }
+    ],
+    "elapsed_action_ms": 470,
+    "expected": "done"
+  },
+  {
+    "event": "vault",
+    "elapsed_ms": 52569,
+    "role": "buyer",
+    "status": "absent"
+  },
+  {
+    "event": "vault",
+    "elapsed_ms": 52571,
+    "role": "seller",
+    "status": "absent"
+  },
+  {
+    "event": "final",
+    "elapsed_ms": 52575,
+    "tip": "1c3e3021c3792707acc0bdfc36ce607ed81817c59fd71420bfd6a0e9a443ed9f",
+    "height": 121,
+    "payment_requests": 2,
+    "windows": 21,
+    "reviews": [
+      "honest",
+      "fraud"
+    ],
+    "transactions": [
+      {
+        "step": "identity",
+        "role": "seller",
+        "txid": "bc66725fb64e9ff2788e0c66692b6f98e01b44226ba9c9f16bd93b4920c7f00a",
+        "height": 107,
+        "round": 1,
+        "bytes": 11524,
+        "fee": 1579
+      },
+      {
+        "step": "identity",
+        "role": "buyer",
+        "txid": "11b97ead31bec8f5af705398e60895bdfe433108a5e17aae05d616b983aa6278",
+        "height": 108,
+        "round": 1,
+        "bytes": 11524,
+        "fee": 1579
+      },
+      {
+        "step": "catalog",
+        "role": "seller",
+        "txid": "7e44057f07fb82df31ef69c66235a24aa547cd5cd058488199e20e9686d9edba",
+        "height": 109,
+        "round": 1,
+        "bytes": 11992,
+        "fee": 1643
+      },
+      {
+        "step": "promise",
+        "role": "seller",
+        "txid": "e86ec3b4ebe1cfe81a14ddf5f832f69c200080e5c94cc0c8479dfb9b4c87fd4b",
+        "height": 110,
+        "round": 1,
+        "bytes": 11625,
+        "fee": 1593
+      },
+      {
+        "step": "pay",
+        "role": "buyer",
+        "txid": "9186a906836ad94711bb26e6ed8308458980ea4e472dd31bc8424bcfb42d12ed",
+        "height": 111,
+        "round": 1,
+        "bytes": 3885,
+        "fee": 533
+      },
+      {
+        "step": "paid",
+        "role": "buyer",
+        "txid": "7272a6bc834fdc4ab31faccff0a88b9f8a319c7561591ec3002ceb20ebe34216",
+        "height": 112,
+        "round": 1,
+        "bytes": 11593,
+        "fee": 1589
+      },
+      {
+        "step": "deliver",
+        "role": "seller",
+        "txid": "560d61f83fd1cefc8f3d8884b6b156dc3f72e19e09bc43ac0dc82402d8cc58fa",
+        "height": 113,
+        "round": 1,
+        "bytes": 11584,
+        "fee": 1588
+      },
+      {
+        "step": "honest",
+        "role": "buyer",
+        "txid": "a188202e7c8ee292085355f535df0df042d6b7c217352976ba6a2892089ec438",
+        "height": 114,
+        "round": 1,
+        "bytes": 11587,
+        "fee": 1588
+      },
+      {
+        "step": "identity",
+        "role": "seller",
+        "txid": "fe42d4f2fb6f218f350758cb33930187fe5540172f974b22d19cbd0795364446",
+        "height": 115,
+        "round": 2,
+        "bytes": 11524,
+        "fee": 1579
+      },
+      {
+        "step": "identity",
+        "role": "buyer",
+        "txid": "19080efe8a1ac20e80be0b06eb53b745af5d31c00963570b4f0ce8f9543536da",
+        "height": 116,
+        "round": 2,
+        "bytes": 11524,
+        "fee": 1579
+      },
+      {
+        "step": "catalog",
+        "role": "seller",
+        "txid": "3aa20ba20efb40e192bfacf3f8ddc90072c9988a9fa2868a3c599e96d83acff0",
+        "height": 117,
+        "round": 2,
+        "bytes": 11987,
+        "fee": 1643
+      },
+      {
+        "step": "promise",
+        "role": "seller",
+        "txid": "b9973ef2abcab8a585ed21e8b07c069a438e79c808772b66b336b99cd40414d8",
+        "height": 118,
+        "round": 2,
+        "bytes": 11625,
+        "fee": 1593
+      },
+      {
+        "step": "pay",
+        "role": "buyer",
+        "txid": "68736e4b07fa6ca45b09f830a2065b21bccb3a36cb1c69a14ea3ba25c447e7af",
+        "height": 119,
+        "round": 2,
+        "bytes": 3885,
+        "fee": 533
+      },
+      {
+        "step": "paid",
+        "role": "buyer",
+        "txid": "391e0d46f14f87b65139e9be44eceecdbb0a6041b84ed5970f4746355c3fcbe0",
+        "height": 120,
+        "round": 2,
+        "bytes": 11593,
+        "fee": 1589
+      },
+      {
+        "step": "fraud",
+        "role": "buyer",
+        "txid": "514552828a48822803b34fb500b8f03718473ab228f288a958c3e5b9c1d58588",
+        "height": 121,
+        "round": 2,
+        "bytes": 11586,
+        "fee": 1588
+      }
+    ],
+    "records": 13,
+    "two_nodes_agree": true
+  },
+  {
+    "event": "halted",
+    "elapsed_ms": 53636,
+    "role": "seller",
+    "reason": "reorg",
+    "observed_ms": 920
+  },
+  {
+    "event": "halted",
+    "elapsed_ms": 53737,
+    "role": "buyer",
+    "reason": "reorg",
+    "observed_ms": 1021
+  },
+  {
+    "event": "rollback",
+    "elapsed_ms": 53798,
+    "previous_tip": "1c3e3021c3792707acc0bdfc36ce607ed81817c59fd71420bfd6a0e9a443ed9f",
+    "new_tip": "00b53061d0125dd08f70acaa0943bf8f8bc99453a33bb212b32ab4844f08845b",
+    "detached": 3,
+    "attached": 4,
+    "both_halted": true,
+    "persisted_on_refresh": true,
+    "repeated_payments": 0
+  },
+  {
+    "event": "complete",
+    "elapsed_ms": 55592,
+    "passed": true
+  }
+]

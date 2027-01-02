@@ -1,0 +1,280 @@
+{
+  "exits": {
+    "matches": false,
+    "count": 29,
+    "nonzero": [
+      [
+        "logs/r8-browser.log",
+        "1"
+      ]
+    ]
+  },
+  "genesis": {
+    "matches": true,
+    "tests": 11
+  },
+  "time_identity": {
+    "matches": true,
+    "tests": 5
+  },
+  "pool": {
+    "matches": true,
+    "tests": 8
+  },
+  "backup": {
+    "matches": true,
+    "tests": 6
+  },
+  "compactsize": {
+    "matches": true,
+    "tests": 27
+  },
+  "clock": {
+    "matches": true,
+    "actual": [
+      {
+        "mock": true,
+        "age_s": -1,
+        "height": 0,
+        "result": "创世时间在未来，超前 1 秒。请等时钟自然追上，不要改系统时间或证明内容"
+      },
+      {
+        "mock": true,
+        "age_s": 0,
+        "height": 0,
+        "result": "通过模拟模板检查"
+      },
+      {
+        "mock": true,
+        "age_s": 300,
+        "height": 0,
+        "result": "通过模拟模板检查"
+      },
+      {
+        "mock": true,
+        "age_s": 86399,
+        "height": 0,
+        "result": "通过模拟模板检查"
+      },
+      {
+        "mock": true,
+        "age_s": 86400,
+        "height": 0,
+        "result": "创世已过 86400 秒，满 24 小时仍无第 1 块。请停止起链并核实，禁止启动矿池"
+      },
+      {
+        "mock": true,
+        "age_s": 86401,
+        "height": 0,
+        "result": "创世已过 86401 秒，满 24 小时仍无第 1 块。请停止起链并核实，禁止启动矿池"
+      },
+      {
+        "mock": true,
+        "age_s": 86401,
+        "height": 1,
+        "result": "通过模拟模板检查"
+      },
+      {
+        "mock": true,
+        "age_s": 172800,
+        "height": 720,
+        "result": "通过模拟模板检查"
+      }
+    ]
+  },
+  "wallet/worker": {
+    "matches": true,
+    "different_keys": []
+  },
+  "wallet/previous-v3": {
+    "matches": true,
+    "different_keys": []
+  },
+  "wallet/capacity": {
+    "matches": true,
+    "different_keys": [
+      "chrome",
+      "restoreMs",
+      "signMs"
+    ]
+  },
+  "wallet/full-import": {
+    "matches": true,
+    "different_keys": [
+      "chrome",
+      "restoreMs",
+      "signMs"
+    ]
+  },
+  "r8/recovery": {
+    "matches": true,
+    "different_keys": []
+  },
+  "r8/transfer": {
+    "matches": true,
+    "different_keys": [
+      "sha256"
+    ]
+  },
+  "difficulty": {
+    "matches": true,
+    "bits": "0x1a0290ef",
+    "seconds": 120.00031720289445,
+    "compared": {
+      "cases": 4,
+      "matched_bits": 4800,
+      "proof_of_work": false,
+      "source": "synthetic node timestamp series"
+    },
+    "identical_series": true
+  },
+  "parameters": {
+    "matches": true,
+    "checks": [
+      1024,
+      8336,
+      128
+    ],
+    "runtime_library": [
+      0,
+      0
+    ]
+  },
+  "subsidy": {
+    "matches": true,
+    "delta": 0
+  },
+  "identity": {
+    "matches": true
+  },
+  "foreign-peers": {
+    "matches": true,
+    "magic": [
+      "c3b8da62",
+      "b6c2a375",
+      "835cb1f3"
+    ]
+  },
+  "startup": {
+    "matches": true,
+    "cases": {
+      "no-seal": "requires a mined",
+      "bad-seal": "Invalid PQ genesis",
+      "missing-expected": "预期创世指纹",
+      "bad-expected": "预期创世指纹",
+      "bench-closed": "requires loopback",
+      "bench-lan": "requires loopback",
+      "subnet-first": "网段首地址",
+      "subnet-last": "广播地址",
+      "narrow-first": "网段首地址",
+      "narrow-last": "广播地址",
+      "peer-reserved": "广播地址"
+    }
+  },
+  "case-coverage-accept": {
+    "matches": true,
+    "count": 22
+  },
+  "case-coverage-authorization": {
+    "matches": true,
+    "count": 5
+  },
+  "case-coverage-budget": {
+    "matches": true,
+    "count": 4
+  },
+  "case-coverage-check_pool": {
+    "matches": true,
+    "count": 10
+  },
+  "case-coverage-identity": {
+    "matches": true,
+    "count": 8
+  },
+  "case-coverage-isolation": {
+    "matches": true,
+    "count": 39
+  },
+  "case-coverage-peers": {
+    "matches": true,
+    "count": 13
+  },
+  "case-coverage-policy": {
+    "matches": true,
+    "count": 1
+  },
+  "tx-budget": {
+    "matches": true
+  },
+  "block-budget": {
+    "matches": true
+  },
+  "pool-reorg": {
+    "matches": true
+  },
+  "fee": {
+    "matches": true,
+    "settings": {
+      "bytes": 3839,
+      "fee": 1000,
+      "mining_per_kB": [
+        1,
+        10000
+      ],
+      "pool_per_kB": [
+        0,
+        0
+      ],
+      "template_selected": [
+        true,
+        false
+      ],
+      "nodes": 2
+    }
+  },
+  "block-limits": {
+    "matches": true,
+    "runs": {
+      "fast": {
+        "limit": 1024,
+        "overflow": 1025,
+        "agree": true
+      },
+      "load": {
+        "limit": 8336,
+        "overflow": 8337,
+        "agree": true
+      }
+    },
+    "blocks": 6,
+    "submitted": 21060
+  },
+  "wallet-profiles": {
+    "matches": true,
+    "events": 18,
+    "profiles": 5
+  },
+  "browser-recovery": {
+    "matches": true,
+    "steps": [
+      "pay",
+      "paid",
+      "deliver",
+      "honest",
+      "fraud"
+    ],
+    "denials": 25
+  },
+  "browser-final": {
+    "matches": true,
+    "transactions": 15,
+    "records": 13,
+    "payment_requests": 2
+  },
+  "node-version": {
+    "matches": true
+  },
+  "previous-version": {
+    "matches": true
+  }
+}

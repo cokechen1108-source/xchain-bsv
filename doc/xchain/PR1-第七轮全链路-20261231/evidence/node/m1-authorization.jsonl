@@ -1,0 +1,5 @@
+{"block": "pq-signature", "candidate": "01ed477928e76b6804963ff73a787dbcd7cd8d73163e092b00433c1426ada728", "case": "second-input-wrong-source-amount", "pool": "16: pq-signature", "tip_unchanged": true}
+{"block": "pq-key-lock", "candidate": "0b11dad5f24e885ce4e14370e69c2bf6aea2ad5add8c9c1e8eff462c81dcef8e", "case": "unsigned-unrestricted-source", "pool": "16: pq-key-lock", "tip_unchanged": true}
+{"block": "pq-encoding", "candidate": "0ff3063851c6da7894479c58578616776aea6f5feb95ea7f4cce925389760ed1", "case": "extra-stack-value", "pool": "16: pq-encoding", "tip_unchanged": true}
+{"block": "pq-encoding", "candidate": "1495e61d21e7ff55fbfa08638f8e531ccaa8fc51c2c1178e0e0e2510e5268e5a", "case": "unapproved-sighash", "pool": "16: pq-encoding", "tip_unchanged": true}
+{"case": "same-sources-two-valid-inputs", "height": 507, "tip": "1d7591641839251b99590707f839da58414908293820a2139440db1ce290aca0", "txid": "04a087f15d2f66883f81985f375330c5f7eeaa6753f017433b7539bb5cdb82dc"}

@@ -1,0 +1,45 @@
+Tue Dec 29 05:48:30 UTC 2026
+table inet xchain_isolated {
+	chain output {
+		type filter hook output priority -50; policy drop;
+		oifname "lo" accept
+		ip daddr 192.168.5.2 tcp sport 22 ct state established accept
+		counter packets 326 bytes 70880 reject with icmpx admin-prohibited
+	}
+
+	chain input {
+		type filter hook input priority -50; policy drop;
+		iifname "lo" accept
+		ip saddr 192.168.5.2 tcp dport 22 accept
+	}
+
+	chain forward {
+		type filter hook forward priority -50; policy drop;
+	}
+}
+lo               UNKNOWN        127.0.0.1/8 ::1/128
+local 127.0.0.0/8 dev lo table local proto kernel scope host src 127.0.0.1
+local 127.0.0.1 dev lo table local proto kernel scope host src 127.0.0.1
+broadcast 127.255.255.255 dev lo table local proto kernel scope link src 127.0.0.1
+local ::1 dev lo table local proto kernel metric 0 pref medium
+guest blocked curl status=7
+xconly blocked curl status=7
+table inet xchain_isolated {
+	chain output {
+		type filter hook output priority -50; policy drop;
+		oifname "lo" accept
+		ip daddr 192.168.5.2 tcp sport 22 ct state established accept
+		counter packets 327 bytes 70940 reject with icmpx admin-prohibited
+	}
+
+	chain input {
+		type filter hook input priority -50; policy drop;
+		iifname "lo" accept
+		ip saddr 192.168.5.2 tcp dport 22 accept
+	}
+
+	chain forward {
+		type filter hook forward priority -50; policy drop;
+	}
+}
+Tue Dec 29 05:48:30 UTC 2026

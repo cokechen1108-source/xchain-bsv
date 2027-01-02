@@ -1,0 +1,351 @@
+{
+  "code": "6249d3a129601121bb16153b4da0d475ec26291a",
+  "global_pattern": "xchain-pq-(fast-|load-)?v3|xchain pq v3|closed pq v3|91b44d63|835cb1f3|d7513ae6|4bfb8c37|8fc30274|b76d19f1|12c005dc|1845a3b9|pq v3 network",
+  "excluded": "doc/xchain",
+  "global_matches": 12,
+  "also_checked": "v3 (case insensitive) in xchain",
+  "matches": [
+    {
+      "file": "xchain/m2/wallet/browser_qa.py",
+      "line": 223,
+      "reason": "完整备份格式版本，未改动",
+      "text": "# An earlier authenticated V3 snapshot cannot know about later payments."
+    },
+    {
+      "file": "xchain/m2/wallet/browser_qa.py",
+      "line": 228,
+      "reason": "完整备份格式版本，未改动",
+      "text": "passed('earlier-v3-snapshot-spent-input-independently-refused')"
+    },
+    {
+      "file": "xchain/m2/wallet/browser_qa.py",
+      "line": 321,
+      "reason": "完整备份格式版本，未改动",
+      "text": "passed('new-wallet-v3-authenticated-empty-history-lock-wrong-password-unlock')"
+    },
+    {
+      "file": "xchain/pr1/wallet/README.md",
+      "line": 69,
+      "reason": "旧版备份格式测试输出名",
+      "text": "node \"$LAB/test-previous.mjs\" \"$LAB/third-writer.mjs\" > \"$LAB/previous-v3.json\""
+    },
+    {
+      "file": "xchain/pr1/wallet/journal.mjs",
+      "line": 10,
+      "reason": "签字日志格式版本，域已包含网络名和创世指纹",
+      "text": "const domain = kind=>utf(network + '/signed/v3\\0' + genesis + '/' + kind)"
+    },
+    {
+      "file": "xchain/round3/verify.py",
+      "line": 29,
+      "reason": "第三轮证据中的奖励网络、历史快照与文件名",
+      "text": "require(summarize(BASE/'bench',Path(tmp),network_version='v3')==bench,'benchmark summary')"
+    },
+    {
+      "file": "xchain/round3/verify.py",
+      "line": 36,
+      "reason": "第三轮证据中的奖励网络、历史快照与文件名",
+      "text": "rewards['networks']['xchain-pq-v3']['genesis'] is None,'schedule')"
+    },
+    {
+      "file": "xchain/round3/verify.py",
+      "line": 72,
+      "reason": "第三轮证据中的奖励网络、历史快照与文件名",
+      "text": "peers = read(BASE/'chain/peers-v3.jsonl')"
+    },
+    {
+      "file": "xchain/round4/identity.py",
+      "line": 77,
+      "reason": "第三轮 v3 握手报文和旧魔数对照，仅用于拒绝测试",
+      "text": "cli.add_argument('--previous',type=Path,help='optional previous v3 loopback binary')"
+    },
+    {
+      "file": "xchain/round4/identity.py",
+      "line": 91,
+      "reason": "第三轮 v3 握手报文和旧魔数对照，仅用于拒绝测试",
+      "text": "# A v3 frame now has foreign magic. Its native IP ban must"
+    },
+    {
+      "file": "xchain/round4/identity.py",
+      "line": 95,
+      "reason": "第三轮 v3 握手报文和旧魔数对照，仅用于拒绝测试",
+      "text": "foreign_peer(args.previous,root/'v3-before',other,isolated,'91b44d63',['-pqfast=1'])"
+    },
+    {
+      "file": "xchain/round4/identity.py",
+      "line": 96,
+      "reason": "第三轮 v3 握手报文和旧魔数对照，仅用于拒绝测试",
+      "text": "report('previous-v3',disconnected=True,reason='v3 wire magic is not v4')"
+    },
+    {
+      "file": "xchain/round4/verify.py",
+      "line": 42,
+      "reason": "历史报告的文件名、格式、样本标签及网络版本",
+      "text": "and identity['same-expected']['connected'] and identity['previous-v3']['disconnected']"
+    },
+    {
+      "file": "xchain/round4/verify.py",
+      "line": 45,
+      "reason": "历史报告的文件名、格式、样本标签及网络版本",
+      "text": "hashes = [read(E/'bench'/f'xchain-pq-{name}-v3.jsonl')[0]['genesis'] for name in ('fast','load')]"
+    },
+    {
+      "file": "xchain/round4/verify.py",
+      "line": 59,
+      "reason": "历史报告的文件名、格式、样本标签及网络版本",
+      "text": "require(summarize(E/'bench',Path(tmp),network_version='v3')==bench,'block limits')"
+    },
+    {
+      "file": "xchain/round4/verify.py",
+      "line": 76,
+      "reason": "历史报告的文件名、格式、样本标签及网络版本",
+      "text": "old = data('wallet/previous-v3')"
+    },
+    {
+      "file": "xchain/round4/verify.py",
+      "line": 77,
+      "reason": "历史报告的文件名、格式、样本标签及网络版本",
+      "text": "require(old['passed'] and old['sameResult'] and old['duplicateRejected'],'prior v3')"
+    },
+    {
+      "file": "xchain/round5/BUILD-LINUX.md",
+      "line": 75,
+      "reason": "旧报告中的构建编号",
+      "text": "另一台 Mac 的隔离 Linux 补测已编出[第四轮](../../doc/xchain/PR1-Linux补测-20261229/evidence/build/B-v4/programs.sha256)、[第三轮](../../doc/xchain/PR1-Linux补测-20261229/evidence/build/B-v3/programs.sha256)和 [v2](../../doc/xchain/PR1-Linux补测-20261229/evidence/build/B-v2/programs.sha256) 节点，第四轮 12 项主回归在已测范围内与 macOS 一致。旧版本仅用于隔离对照。第五轮仅核对命令与已有记录，未重新执行 Linux 构建或回归。不能据此推断真实创世已启动、两机已同步或真实矿机已接入。"
+    },
+    {
+      "file": "xchain/round5/verify.py",
+      "line": 129,
+      "reason": "历史报告的文件名、格式、样本标签及网络版本",
+      "text": "and identity['same-expected']['connected'] and identity['previous-v3']['disconnected']"
+    },
+    {
+      "file": "xchain/round5/verify.py",
+      "line": 132,
+      "reason": "历史报告的文件名、格式、样本标签及网络版本",
+      "text": "hashes = [read(E/'bench'/f'xchain-pq-{name}-v3.jsonl')[0]['genesis'] for name in ('fast','load')]"
+    },
+    {
+      "file": "xchain/round5/verify.py",
+      "line": 146,
+      "reason": "历史报告的文件名、格式、样本标签及网络版本",
+      "text": "require(summarize(E/'bench',Path(tmp),network_version='v3')==bench,'block limits')"
+    },
+    {
+      "file": "xchain/round5/verify.py",
+      "line": 163,
+      "reason": "历史报告的文件名、格式、样本标签及网络版本",
+      "text": "old = data('wallet/previous-v3')"
+    },
+    {
+      "file": "xchain/round5/verify.py",
+      "line": 164,
+      "reason": "历史报告的文件名、格式、样本标签及网络版本",
+      "text": "require(old['passed'] and old['sameResult'] and old['duplicateRejected'],'prior v3')"
+    },
+    {
+      "file": "xchain/round5/verify.py",
+      "line": 53,
+      "reason": "历史报告的文件名、格式、样本标签及网络版本",
+      "text": "for version in ('B-v2','B-v3','B-v4'):"
+    },
+    {
+      "file": "xchain/round6/verify.py",
+      "line": 186,
+      "reason": "历史报告的文件名、格式、样本标签及网络版本",
+      "text": "and identity['same-expected']['connected'] and identity['previous-v3']['disconnected']"
+    },
+    {
+      "file": "xchain/round6/verify.py",
+      "line": 189,
+      "reason": "历史报告的文件名、格式、样本标签及网络版本",
+      "text": "hashes = [read(E/'bench'/f'xchain-pq-{name}-v3.jsonl')[0]['genesis'] for name in ('fast','load')]"
+    },
+    {
+      "file": "xchain/round6/verify.py",
+      "line": 203,
+      "reason": "历史报告的文件名、格式、样本标签及网络版本",
+      "text": "require(summarize(E/'bench',Path(tmp),network_version='v3')==bench,'block limits')"
+    },
+    {
+      "file": "xchain/round6/verify.py",
+      "line": 220,
+      "reason": "历史报告的文件名、格式、样本标签及网络版本",
+      "text": "old = data('wallet/previous-v3')"
+    },
+    {
+      "file": "xchain/round6/verify.py",
+      "line": 221,
+      "reason": "历史报告的文件名、格式、样本标签及网络版本",
+      "text": "require(old['passed'] and old['sameResult'] and old['duplicateRejected'],'prior v3')"
+    },
+    {
+      "file": "xchain/round7/identity.py",
+      "line": 41,
+      "reason": "历史魔数查重表",
+      "text": "['xchain-pq-v3','xchain-pq-fast-v3','xchain-pq-load-v3'],(2,5,1,4,0,3))]"
+    },
+    {
+      "file": "xchain/round7/legacy.md",
+      "line": 16,
+      "reason": "跨链负例及旧格式说明",
+      "text": "- `workers` 运行[扩展后台测试](../m4/wallet/test_worker.mjs)，以相同方式准备第五轮生成器。模拟浏览器接口验证第 100、101 笔备份，取回版本 2 历史原文并检查防重签。另按第六轮方法，把第三轮 `e7afdba` 签字日志写入模块与当前开发包一起构建，执行[旧格式测试](../pr1/wallet/test_previous.mjs)。这里的版本 3 和 `/signed/v3` 表示日志格式，与网络代际分开。"
+    },
+    {
+      "file": "xchain/round7/legacy.py",
+      "line": 129,
+      "reason": "历史备份、签名与当前身份的隔离负例",
+      "text": "# Load a private copy of the unmodified v3 writer modules, with a"
+    },
+    {
+      "file": "xchain/round7/legacy.py",
+      "line": 145,
+      "reason": "历史备份、签名与当前身份的隔离负例",
+      "text": "assert old.sdk.network == 'xchain-pq-v3' and old.sdk.genesis == sdk.genesis"
+    },
+    {
+      "file": "xchain/round7/legacy.py",
+      "line": 151,
+      "reason": "历史备份、签名与当前身份的隔离负例",
+      "text": "with redirect_stdout(io.StringIO()), patch.object(old.history,'registry',return_value=tmp/'v3'), \\"
+    },
+    {
+      "file": "xchain/round7/legacy.py",
+      "line": 164,
+      "reason": "历史备份、签名与当前身份的隔离负例",
+      "text": "old.restore_full(tmp/'v3-control',archive)"
+    },
+    {
+      "file": "xchain/round7/legacy.py",
+      "line": 165,
+      "reason": "历史备份、签名与当前身份的隔离负例",
+      "text": "assert len(old.load(tmp/'v3-control',password)['records'])==1"
+    },
+    {
+      "file": "xchain/round7/legacy.py",
+      "line": 172,
+      "reason": "历史备份、签名与当前身份的隔离负例",
+      "text": "raise AssertionError('v3 field backup restored under v4')"
+    },
+    {
+      "file": "xchain/round7/legacy.py",
+      "line": 23,
+      "reason": "历史备份、签名与当前身份的隔离负例",
+      "text": "OLD_FAST = 'xchain-pq-fast-v3'"
+    },
+    {
+      "file": "xchain/round7/legacy.py",
+      "line": 24,
+      "reason": "历史备份、签名与当前身份的隔离负例",
+      "text": "OLD_HASH = '12c005dcf35279c1142671e6d71ea8401604b4891f470848478647ed33d47f58'"
+    },
+    {
+      "file": "xchain/round7/legacy.py",
+      "line": 86,
+      "reason": "历史备份、签名与当前身份的隔离负例",
+      "text": "reject(rpc,lock,wire,'signed-by-v3-sdk','pq-signature')"
+    },
+    {
+      "file": "xchain/round7/legacy_domains.mjs",
+      "line": 12,
+      "reason": "旧签名负例的网络名断言",
+      "text": "assert.equal(old.network, 'xchain-pq-fast-v3')"
+    },
+    {
+      "file": "xchain/round7/legacy_domains.mjs",
+      "line": 1,
+      "reason": "旧签名负例的网络名断言",
+      "text": "// True sixth-round v3 credentials exist only in memory. No backup, secret"
+    },
+    {
+      "file": "xchain/round7/peers.py",
+      "line": 156,
+      "reason": "旧握手帧身份、旧目录及创世核对",
+      "text": "old = data/'xchain-pq-v3'"
+    },
+    {
+      "file": "xchain/round7/peers.py",
+      "line": 228,
+      "reason": "旧握手帧身份、旧目录及创世核对",
+      "text": "group = dict(m1=EARLY, m2=EARLY, v2=V2, current=cross).get(revision, V3)"
+    },
+    {
+      "file": "xchain/round7/peers.py",
+      "line": 29,
+      "reason": "旧握手帧身份、旧目录及创世核对",
+      "text": "V3 = {"
+    },
+    {
+      "file": "xchain/round7/peers.py",
+      "line": 30,
+      "reason": "旧握手帧身份、旧目录及创世核对",
+      "text": "'fast': ('xchain-pq-fast-v3', '91b44d63', '4bfb8c37',"
+    },
+    {
+      "file": "xchain/round7/peers.py",
+      "line": 31,
+      "reason": "旧握手帧身份、旧目录及创世核对",
+      "text": "'12c005dcf35279c1142671e6d71ea8401604b4891f470848478647ed33d47f58'),"
+    },
+    {
+      "file": "xchain/round7/peers.py",
+      "line": 32,
+      "reason": "旧握手帧身份、旧目录及创世核对",
+      "text": "'load': ('xchain-pq-load-v3', '835cb1f3', '8fc30274',"
+    },
+    {
+      "file": "xchain/round7/peers.py",
+      "line": 33,
+      "reason": "旧握手帧身份、旧目录及创世核对",
+      "text": "'1845a3b9de88546f9de0b5a4c91d906cba9782be2eaf68f81e34c37dbc9f828f'),"
+    },
+    {
+      "file": "xchain/round7/pool.md",
+      "line": 7,
+      "reason": "第五轮计时对照说明",
+      "text": "- [测量程序](pool_bench.py)用第五轮正式节点（代码 `ad31ba262ad5fb703cbe565367b77b1c152d2b50`，网络 v3）和本轮正式节点（网络 v4）。第五轮只从本地 Git 读出当时的 `accept.py`、`testkey.py` 和 `pq_network.py` 测试助手，在独立临时目录使用。每次运行的两端先检查实际网络名和创世哈希。"
+    },
+    {
+      "file": "xchain/round7/pool_bench.py",
+      "line": 43,
+      "reason": "第五轮计时对照",
+      "text": "version = 'v3' if side == 'fifth' else 'v4'"
+    },
+    {
+      "file": "xchain/round7/pool_summary.py",
+      "line": 24,
+      "reason": "第五轮计时对照复验",
+      "text": "for side, version in [('fifth','v3'), ('v4','v4')]:"
+    },
+    {
+      "file": "xchain/round7/regress.py",
+      "line": 15,
+      "reason": "第五轮旧域验证用例",
+      "text": "# Round six supplied both measurements. Read its unmodified v3 test code;"
+    },
+    {
+      "file": "xchain/round7/regress.py",
+      "line": 33,
+      "reason": "第五轮旧域验证用例",
+      "text": "assert not test.FIELD and test.CHAIN.endswith('-v3' if old else '-v4')"
+    },
+    {
+      "file": "xchain/round7/verify.py",
+      "line": 136,
+      "reason": "本轮旧域拒绝与版本对照",
+      "text": "require(peers['same-expected']['connected'] and peers['previous-v3']['disconnected']"
+    },
+    {
+      "file": "xchain/round7/verify.py",
+      "line": 60,
+      "reason": "本轮旧域拒绝与版本对照",
+      "text": "and not old['installed'] and old['stagingCleared'],'v3 signatures and wallet')"
+    },
+    {
+      "file": "xchain/round7/verify.py",
+      "line": 62,
+      "reason": "本轮旧域拒绝与版本对照",
+      "text": "require(field['passed'] and field['oldArchiveUnchanged'] and not field['newWalletCreated'],'v3 field')"
+    }
+  ]
+}

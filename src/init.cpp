@@ -3613,6 +3613,10 @@ bool AppInitMain(ConfigInit &config, boost::thread_group &threadGroup,
                 std::chrono::milliseconds{duration > 0 ? duration : 0});
     }
     CConnman &connman = *g_connman;
+    if (CBaseChainParams::IsPQ(chainparams.NetworkIDString()) &&
+        !gArgs.IsArgSet("-port")) {
+        connman.SetNetworkActive(false);
+    }
 
     peerLogic = std::make_unique<PeerLogicValidation>(&connman);
     if (gArgs.IsArgSet("-broadcastdelay")) {

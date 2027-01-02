@@ -1,0 +1,58 @@
+{
+  "daemon_sha256": "24cebd6749eaf4c10f2705e1be336ccf14a925dc13e0e649a5e5cec877028b19",
+  "cli_sha256": "2aaff86a49961d6dc4b4d219e527bea277bd7801e6fea9bf364d5aabad2a4708",
+  "core": [
+    {
+      "suite": "run-selected",
+      "passed": 290,
+      "assertions": 1330681,
+      "exit": 0
+    },
+    {
+      "suite": "consensus-extra",
+      "passed": 5,
+      "assertions": 21,
+      "exit": 0
+    }
+  ],
+  "core_total": 295,
+  "libraries": {
+    "src/crypto/libcrypto.a": "34b672a4207468c379ac3a98b76c5ad92776abd4c9aa0b7b07f11228ea64e76e",
+    "src/leveldb/crc32c/libcrc32c.a": "ee0552b533e2b407efd79c1140ddac112565d0b4cfd6f0db66830b60c839e83b",
+    "src/leveldb/libleveldb.a": "327471c796ffa5d10acad9a74547e1209c2183fcd8cfc30be721016d2a30215e",
+    "src/libbitcoinconsensus.a": "0b4c898cc29ba161964ef0af96c911386192b3ba0b455eb0bb56577c7edf331d",
+    "src/libcommon.a": "1fdd2a98c1985a319225d7cbd09811a26b1352d4b3034391f13e69cd121623ec",
+    "src/librpcclient.a": "8c2fed321105620fe2c7183234bd07ad4aa680e73fc443cdcba1bc115c103f17",
+    "src/libserver.a": "311fb9a145c8450d119cb724bb77c2f6de00b7dc4bfa54b7a2a7dd8df0839160",
+    "src/libutil.a": "67000c7f486f9236d21cc9b826d42906991d8edbc1ffd537f4b2e61cbb57206e",
+    "src/secp256k1/src/libsecp256k1.a": "8bae560ee2e92dc387cc1cedadbe74c4f5e44507767caf990d9a3c1fe67b35bc",
+    "src/univalue/libunivalue.a": "4347cc1cfcafc0784b11b2ed8c5a4055abed3ca5b51863400e8141d205a3fba5"
+  },
+  "compat": {
+    "apple-clang.cmake": "3abd96cd1d85671e027127e20334a33b7b6a87fd75b239761f0a41d1ce7fa795",
+    "darwin-memcpy.hpp": "cbd9990080edb4261b644aac675d6cc2de64351fc8bab57a6a200f734c627460",
+    "darwin-min.hpp": "0b3fe90302276954108336466e6fceb3d08ab7d0a93b0decddc6f6bc9060e095"
+  },
+  "exit_codes": {
+    "interop": 0,
+    "joint_node": 0,
+    "sdk_node": 0,
+    "pool": 0,
+    "isolation": 0,
+    "accept": 0,
+    "authorization": 0,
+    "policy": 0,
+    "budget": 0
+  },
+  "warnings": [
+    "Warning: Reducing -maxoutboundconnections from 8 to 0, because of system limitations"
+  ],
+  "chrome_verified_files": 9,
+  "chrome_zip_sha256": "b2a653d9d7d5cfa45bc204affde7d508b6fa4b0ac32f4254d51aa60ec97eacc3",
+  "chrome_events": 12,
+  "chrome_transactions": 5,
+  "joint_reject_two_layers": 12,
+  "joint_plus_budget_reject_two_layers": 13,
+  "node_wire_roundtrips": 6,
+  "source_tree": "b291487c2258ff390d9729892a8ec81106cc9422"
+}

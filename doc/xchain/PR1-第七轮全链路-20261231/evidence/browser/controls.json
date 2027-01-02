@@ -1,0 +1,51 @@
+{
+  "passed": true,
+  "signing": {
+    "pythonSDK": true,
+    "cliSignReward": true,
+    "cliIO": "mock",
+    "CLIapprovals": 2,
+    "rate": 1000,
+    "fee": 3885,
+    "recipientAndChangeRefused": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "accepted": 10,
+    "versionTwoRefused": [
+      "pay",
+      "refund",
+      "cumulative",
+      "release",
+      "split"
+    ],
+    "extraArgumentRefused": true,
+    "wire": 1
+  },
+  "access": {
+    "missingWrongRestarted": 401,
+    "wrongHostOriginRoute": 401,
+    "wrongExtensionExtraField": 400,
+    "preflight": [
+      204,
+      403
+    ],
+    "unauthorizedQueries": 0,
+    "valid": 200,
+    "allowedCalls": [
+      "getblockchaininfo",
+      "getblockhash",
+      "gettxout"
+    ],
+    "noTokenEcho": true,
+    "anonymousPipe": true,
+    "consoleAndRegularFileRejected": true
+  }
+}

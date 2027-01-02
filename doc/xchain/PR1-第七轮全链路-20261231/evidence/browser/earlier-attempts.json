@@ -1,0 +1,11 @@
+{
+  "initial": [
+    "SIGABRT",
+    "EPERM"
+  ],
+  "second": "Timeout 12000ms exceeded while waiting for event \"page\"",
+  "stage": "first pair(508)",
+  "diagnosticRerun": true,
+  "freshNormalRerun": "m2-fast.json",
+  "rootCause": "没有数据"
+}

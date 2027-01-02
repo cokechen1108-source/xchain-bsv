@@ -1,0 +1,39 @@
++zsh:15> date -u
+Tue Dec 29 07:47:51 UTC 2026
++zsh:16> wc -l pre-clean-check.txt
+     127 pre-clean-check.txt
++zsh:17> limactl list
+NAME                            STATUS     SSH                VMTYPE    ARCH       CPUS    MEMORY    DISK     DIR
+xchain-linux-retest-20261229    Running    127.0.0.1:56038    vz        aarch64    16      48GiB     54GiB    /private/tmp/xc-retest.9aYZBLvB/xchain-linux-retest-20261229
++zsh:18> limactl stop xchain-linux-retest-20261229
+time="2026-12-29T15:47:51+08:00" level=info msg="Sending SIGINT to hostagent process 67468"
+time="2026-12-29T15:47:51+08:00" level=info msg="Waiting for the host agent and the driver processes to shut down"
+time="2026-12-29T15:47:51+08:00" level=info msg="[hostagent] Received SIGINT, shutting down the host agent"
+time="2026-12-29T15:47:51+08:00" level=info msg="[hostagent] Shutting down the host agent"
+time="2026-12-29T15:47:51+08:00" level=info msg="[hostagent] Shutting down VZ"
+time="2026-12-29T15:47:51+08:00" level=info msg="[hostagent] [VZ] - vm state change: stopped"
+time="2026-12-29T15:47:51+08:00" level=error msg="[hostagent] accept tcp 127.0.0.1:56038: use of closed network connection"
+time="2026-12-29T15:47:52+08:00" level=info msg="Waiting for the instance to shut down"
+time="2026-12-29T15:47:52+08:00" level=info msg="The instance xchain-linux-retest-20261229 has shut down"
++zsh:19> limactl delete -y xchain-linux-retest-20261229
+time="2026-12-29T15:47:52+08:00" level=info msg="The vz driver process seems already stopped"
+time="2026-12-29T15:47:52+08:00" level=info msg="The host agent process seems already stopped"
+time="2026-12-29T15:47:52+08:00" level=info msg="Removing *.pid *.sock *.tmp under `/private/tmp/xc-retest.9aYZBLvB/xchain-linux-retest-20261229`"
+time="2026-12-29T15:47:52+08:00" level=info msg="Deleted `xchain-linux-retest-20261229` (`/private/tmp/xc-retest.9aYZBLvB/xchain-linux-retest-20261229`)"
++zsh:20> limactl list
+time="2026-12-29T15:47:53+08:00" level=warning msg="No instance found. Run `limactl create` to create an instance."
++zsh:21> test ! -e /private/tmp/xc-retest.9aYZBLvB/xchain-linux-retest-20261229
++zsh:22> echo 'VM absent'
+VM absent
++zsh:23> rm noble-server-cloudimg-arm64.img
++zsh:24> test ! -e noble-server-cloudimg-arm64.img
++zsh:25> echo 'image absent'
+image absent
++zsh:26> rm /private/tmp/xc-retest.9aYZBLvB/_config/user /private/tmp/xc-retest.9aYZBLvB/_config/user.pub /private/tmp/xc-retest.9aYZBLvB/_config/networks.yaml
++zsh:27> rmdir /private/tmp/xc-retest.9aYZBLvB/_config /private/tmp/xc-retest.9aYZBLvB
++zsh:28> limactl --version
+limactl version 2.2.0
++zsh:29> echo 'Lima retained'
+Lima retained
++zsh:30> date -u
+Tue Dec 29 07:47:53 UTC 2026

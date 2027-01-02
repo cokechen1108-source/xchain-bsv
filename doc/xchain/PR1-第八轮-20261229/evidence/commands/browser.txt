@@ -1,0 +1,46 @@
+#!/bin/bash
+set -eu
+umask 077
+export LAB="$S/webtest" NODE_PATH="$NODE_MODULES"
+export TMPDIR="$LAB/tmp" CLANG_MODULE_CACHE_PATH="$LAB/modules"
+mkdir -p "$LAB" "$TMPDIR" "$E/wallet" "$E/r8"
+cd "$W"
+record() {
+   local name="$1" output="$2" result=0
+   shift 2
+   printf '%s start %s\n' "$(date +%FT%T%z)" "$name" >> "$LAB/status.log"
+   "$@" >"$output" 2>"$LAB/$name.stderr" || result=$?
+   printf '%s done %s %s\n' "$(date +%FT%T%z)" "$name" "$result" >> "$LAB/status.log"
+   return "$result"
+}
+esbuild="$NODE_MODULES/esbuild/bin/esbuild"
+case "${1:-}" in
+build)
+   record m2-build "$LAB/m2-build.out" node xchain/m2/wallet/build.mjs "$NODE_MODULES" "$LAB/m2"
+   record web-build "$LAB/web-build.out" node xchain/m4/r8/build.mjs "$NODE_MODULES" "$LAB/web"
+   record extension "$LAB/extension.out" node xchain/m4/wallet/build.mjs "$NODE_MODULES" "$LAB/extension"
+   record worker-build "$LAB/worker-build.out" "$esbuild" xchain/m4/wallet/test_worker.mjs --platform=node --bundle --format=esm --outfile="$LAB/worker.mjs"
+   record worker "$E/wallet/worker.json" node "$LAB/worker.mjs" "$LAB/extension"
+   record transfer-build "$LAB/transfer-build.out" "$esbuild" xchain/m4/r8/test_transfer.mjs --bundle --format=esm --platform=node --outfile="$LAB/test_transfer.mjs"
+   record transfer "$E/r8/transfer.json" node "$LAB/test_transfer.mjs"
+   record recovery-build "$LAB/recovery-build.out" "$esbuild" xchain/round3/r8/test_recovery.mjs --bundle --format=esm --platform=node --outfile="$LAB/test_recovery.mjs"
+   record recovery "$E/r8/recovery.json" node "$LAB/test_recovery.mjs"
+   ;;
+capacity)
+   record capacity "$LAB/capacity.json" /usr/bin/python3 -B xchain/round3/wallet/capacity.py --chrome "$CHROME" --scratch "$LAB"
+   cp "$LAB/capacity.json" "$E/wallet/capacity.json"
+   ;;
+restore)
+   record restore "$LAB/full-import.json" /usr/bin/python3 -B xchain/round3/wallet/capacity.py --restore-form --chrome "$CHROME" --scratch "$LAB"
+   cp "$LAB/full-import.json" "$E/wallet/full-import.json"
+   ;;
+wallet)
+   record m2 "$LAB/m2.stdout" /usr/bin/python3 -B xchain/m2/wallet/browser_qa.py --chrome "$CHROME" --extension "$LAB/m2" --daemon "$DAEMON" --scratch "$LAB" --out "$LAB/m2-check"
+   cp "$LAB/m2-check/wallet.json" "$E/wallet/wallet.json"
+   ;;
+r8)
+   record r8 "$LAB/r8.stdout" /usr/bin/python3 -B -m xchain.m4.r8.browser_qa --daemon "$DAEMON" --web "$LAB/web" --extension "$LAB/extension" --chrome "$CHROME" --scratch "$LAB" --out "$LAB/r8-check"
+   cp "$LAB/r8-check/browser.json" "$E/r8/browser.json"
+   ;;
+*) exit 2;;
+esac

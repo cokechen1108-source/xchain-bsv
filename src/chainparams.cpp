@@ -5,6 +5,8 @@
 
 #include "chainparams.h"
 
+#include "arith_uint256.h"
+#include "util.h"
 #include "consensus/merkle.h"
 #include "logging.h"
 #include "policy/policy.h"
@@ -1558,6 +1560,95 @@ public:
     }
 };
 
+// One closed chain and two different loopback-only regression chains.
+// Without a seal the closed genesis is a template for offline arithmetic only.
+// SelectParams refuses to activate that template.
+static CBlock ClosedGenesis() {
+    const auto seal = gArgs.GetArg("-pqgenesis", "");
+    if (!seal.empty() && (seal.size() != 96 ||
+        seal.find_first_not_of("0123456789abcdef") != std::string::npos))
+        throw std::runtime_error("Invalid PQ genesis seal");
+    const auto input = seal.empty() ? std::string(96, '0') : seal;
+    const auto stamp = static_cast<uint32_t>(std::stoul(input.substr(0, 8), nullptr, 16));
+    const auto nonce = static_cast<uint32_t>(std::stoul(input.substr(8, 8), nullptr, 16));
+    CBlock result = CreateGenesisBlock("xChain PQ V4 | closed | 2026-12-29",
+        CScript() << OP_RETURN, stamp, nonce, 0x1a0290ef, 1, Amount{0});
+    CMutableTransaction coinbase{*result.vtx.front()};
+    coinbase.vin.front().scriptSig << ParseHex(input.substr(16, 16));
+    result.vtx.front() = MakeTransactionRef(std::move(coinbase));
+    result.hashMerkleRoot = BlockMerkleRoot(result);
+    if (!seal.empty() && (result.GetHash().GetHex() != seal.substr(32) ||
+        UintToArith256(result.GetHash()) > arith_uint256().SetCompact(result.nBits)))
+        throw std::runtime_error("Invalid PQ genesis hash or proof of work");
+    return result;
+}
+
+class XChainPQParams final : public CChainParams {
+public:
+    explicit XChainPQParams(const std::string& id) {
+        const bool load = id == CBaseChainParams::XCHAIN_LOAD;
+        const bool fast = load || id == CBaseChainParams::XCHAIN_FAST;
+        strNetworkID = id;
+        using Magic = CMessageHeader::MessageMagic;
+        netMagic = load ? Magic{0xf2, 0xf9, 0x3b, 0x1d} :
+                   fast ? Magic{0x87, 0xb2, 0x8d, 0x6c} : Magic{0x2d, 0x99, 0xc4, 0xad};
+        diskMagic = load ? Magic{0x1d, 0x23, 0x5c, 0xde} :
+                    fast ? Magic{0x03, 0x90, 0x6a, 0xac} : Magic{0x37, 0xfc, 0x15, 0x2b};
+        nDefaultPort = load ? 39683 : fast ? 39673 : 39663;
+        nPruneAfterHeight = 1000;
+        base58Prefixes[PUBKEY_ADDRESS] = {0x37};
+        base58Prefixes[SCRIPT_ADDRESS] = {0x75};
+        base58Prefixes[SECRET_KEY] = {0xb1};
+        base58Prefixes[EXT_PUBLIC_KEY] = {0x58, 0x50, 0x51, 0x02};
+        base58Prefixes[EXT_SECRET_KEY] = {0x58, 0x50, 0x52, 0x02};
+        consensus.subsidyFrequency = 5;
+        consensus.coinbaseMaturity = 5 * COINBASE_MATURITY;
+        consensus.nSubsidyHalvingInterval = 210000 * consensus.subsidyFrequency;
+        consensus.BIP34Height = consensus.BIP65Height = consensus.BIP66Height = 1;
+        consensus.BIP34Hash = uint256();
+        consensus.CSVHeight = consensus.genesisHeight = 1;
+        consensus.chronicleHeight = 1;
+        consensus.p2shHeight = P2SH_ACTIVATION_REGTEST;
+        consensus.uahfHeight = 0;
+        consensus.powLimit = fast
+            ? uint256S("1fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff")
+            : ArithToUint256(arith_uint256().SetCompact(0x1a0290ef) << 4);
+        consensus.nPowTargetSpacing = 120;
+        // Cash DAA requires the first median endpoint at height >= 3
+        // and a full 144-block sample. Bootstrap at the genesis target.
+        consensus.daaHeight = 147;
+        consensus.nPowTargetTimespan = 2016 * consensus.nPowTargetSpacing;
+        consensus.fPowAllowMinDifficultyBlocks = false;
+        consensus.fPowNoRetargeting = fast;
+        consensus.nMinimumChainWork = consensus.defaultAssumeValid = uint256();
+        genesis = fast ? CreateGenesisBlock(
+            load ? "xChain PQ V4 | load | 2026-12-29" : "xChain PQ V4 | fast | 2026-12-29",
+            CScript() << OP_RETURN, 1780272000, load ? 2 : 11, 0x201fffff, 1, Amount{0})
+            : ClosedGenesis();
+        consensus.hashGenesisBlock = genesis.GetHash();
+        if (fast && consensus.hashGenesisBlock != uint256S(load
+            ? "069d1ee389cd4a120b49c675a45eec7d5f6bd250aa3ebc01392cca8cf11441bd"
+            : "071a2aca7be97cc7ac37533d3640a72d4acd9362d34a45cf5ce9a362d04b0908"))
+            throw std::runtime_error("Unexpected PQ regression genesis");
+        checkpointData.mapCheckpoints = {{0, consensus.hashGenesisBlock}};
+        chainTxData = ChainTxData{0, 0, 0};
+        fMiningRequiresPeers = false;
+        fDefaultConsistencyChecks = false;
+        // BSV legacy standardness excludes native PQ scripts. Enforce the
+        // narrower PQ allowlist in the mempool instead, on all three networks.
+        fRequireStandard = false;
+        fMineBlocksOnDemand = fast;
+        fIsRegTest = fast;
+        fTestBlockCandidateValidity = false;
+        fDisableBIP30Checks = false;
+        fCanDisableBIP30Checks = false;
+        defaultBlockSizeParams = DefaultBlockSizeParams{
+            REGTEST_NEW_BLOCKSIZE_ACTIVATION_TIME, REGTEST_DEFAULT_MAX_BLOCK_SIZE,
+            REGTEST_DEFAULT_MAX_GENERATED_BLOCK_SIZE_BEFORE,
+            REGTEST_DEFAULT_MAX_GENERATED_BLOCK_SIZE_AFTER};
+    }
+};
+
 static std::unique_ptr<CChainParams> globalChainParams;
 
 const CChainParams &Params() {
@@ -1587,6 +1678,8 @@ bool HexToArray(const std::string& hexstring, CMessageHeader::MessageMagic& arra
 }
 
 std::unique_ptr<CChainParams> CreateChainParams(const std::string &chain) {
+    if (CBaseChainParams::IsPQ(chain))
+        return std::make_unique<XChainPQParams>(chain);
     if (chain == CBaseChainParams::MAIN) {
         return std::unique_ptr<CChainParams>(new CMainParams());
     }
@@ -1608,6 +1701,10 @@ std::unique_ptr<CChainParams> CreateChainParams(const std::string &chain) {
 }
 
 void SelectParams(const std::string &network, const std::optional<std::string>& magicBytes) {
+    if (CBaseChainParams::IsPQ(network) && magicBytes)
+        throw std::runtime_error("PQ v4 network magic is fixed");
+    if (network == CBaseChainParams::XCHAIN_PQ && gArgs.GetArg("-pqgenesis", "").empty())
+        throw std::runtime_error("Closed PQ v4 requires a mined -pqgenesis seal");
     SelectBaseParams(network);
     globalChainParams = CreateChainParams(network);
 

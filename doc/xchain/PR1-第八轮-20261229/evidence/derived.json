@@ -1,0 +1,34 @@
+{
+  "closed": {
+    "network": "xchain-pq-v4",
+    "label": "xChain PQ V4 | closed | 2026-12-29",
+    "net": "2d99c4ad",
+    "disk": "37fc152b",
+    "bits": "1a0290ef",
+    "nonce": null,
+    "genesis": null,
+    "unsealed_header": "010000000000000000000000000000000000000000000000000000000000000000000000fc7b76e6f9b39106bb01e8e23adc3faa4fe44fc00088f3e1865690c6282b46b400000000ef90021a00000000"
+  },
+  "fast": {
+    "network": "xchain-pq-fast-v4",
+    "label": "xChain PQ V4 | fast | 2026-12-29",
+    "net": "87b28d6c",
+    "disk": "03906aac",
+    "bits": "201fffff",
+    "stamp": 1780272000,
+    "nonce": 11,
+    "genesis": "071a2aca7be97cc7ac37533d3640a72d4acd9362d34a45cf5ce9a362d04b0908",
+    "header": "010000000000000000000000000000000000000000000000000000000000000000000000c5c8c39e59a5d1665ccba4268b7eed277024b4f4fdb1cb1a55691e53dea6828380cb1c6affff1f200b000000"
+  },
+  "load": {
+    "network": "xchain-pq-load-v4",
+    "label": "xChain PQ V4 | load | 2026-12-29",
+    "net": "f2f93b1d",
+    "disk": "1d235cde",
+    "bits": "201fffff",
+    "stamp": 1780272000,
+    "nonce": 2,
+    "genesis": "069d1ee389cd4a120b49c675a45eec7d5f6bd250aa3ebc01392cca8cf11441bd",
+    "header": "010000000000000000000000000000000000000000000000000000000000000000000000980ca26f78c97875323ffbc7665b0ca988a4e822a8dee67d696d649af297a48880cb1c6affff1f2002000000"
+  }
+}

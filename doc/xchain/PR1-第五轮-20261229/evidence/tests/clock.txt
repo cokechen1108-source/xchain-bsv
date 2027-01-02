@@ -1,0 +1,26 @@
+test_absolute_error_budget (xchain.round5.clock_tests.ClockTest) ... {"mock": true, "delta_s": 0, "bound_s": 0, "result": "通过"}
+{"mock": true, "delta_s": 1, "bound_s": 0, "result": "通过"}
+{"mock": true, "delta_s": -1, "bound_s": 0, "result": "通过"}
+{"mock": true, "delta_s": 2, "bound_s": 0, "result": "通过"}
+{"mock": true, "delta_s": -2, "bound_s": 0, "result": "通过"}
+{"mock": true, "delta_s": 3, "bound_s": 0, "result": "两机时钟相差超过 2 秒，请先对时再启动，不要改系统时间跳时、不要改证明。B 减 A 为 +3.000000000 秒，误差界 0.000000000 秒"}
+{"mock": true, "delta_s": -3, "bound_s": 0, "result": "两机时钟相差超过 2 秒，请先对时再启动，不要改系统时间跳时、不要改证明。B 减 A 为 -3.000000000 秒，误差界 0.000000000 秒"}
+{"mock": true, "delta_s": 1, "bound_s": 1, "equal_limit": true, "rejected_extra_ns": true}
+{"mock": true, "delta_s": -1, "bound_s": 1, "equal_limit": true, "rejected_extra_ns": true}
+ok
+test_lan_bounds_before_network (xchain.round5.clock_tests.ClockTest) ... ok
+test_listener_closes_on_timeout (xchain.round5.clock_tests.ClockTest) ... ok
+test_one_shot_loopback_closed (xchain.round5.clock_tests.ClockTest) ... {"same_host": true, "temporary_port_closed": true, "same_port_attempt": 1, "a_start_ns": 1798533162051080000, "a_end_ns": 1798533162051323000, "b_ns": 1798533162051246000, "elapsed_ns": 243667, "tick_ns": 2002, "a_mid_utc": "2026-12-29T08:32:42.051201500Z", "b_utc": "2026-12-29T08:32:42.051246000Z", "b_minus_a_ns": 44500, "bound_ns": 124503, "threshold_ns": 2000000000}
+{"same_host": true, "temporary_port_closed": true, "same_port_attempt": 2, "a_start_ns": 1798533162052953000, "a_end_ns": 1798533162053257000, "b_ns": 1798533162053073000, "elapsed_ns": 305250, "tick_ns": 2002, "a_mid_utc": "2026-12-29T08:32:42.053105000Z", "b_utc": "2026-12-29T08:32:42.053073000Z", "b_minus_a_ns": -32000, "bound_ns": 155877, "threshold_ns": 2000000000}
+ok
+test_preflight_recomputes_and_requires_latest_attempt (xchain.round5.clock_tests.ClockTest) ... {"mock": true, "record_checked": true, "expired_rejected": true, "failed_retry_blocks_old": true, "retry_passed": true}
+ok
+test_untrusted_measurement_and_nonzero_exit (xchain.round5.clock_tests.ClockTest) ... {"mock": true, "delta_s": 0, "rtt_s": 6, "exit": 1, "result": "对时失败，停止起链。对时结果不可信，请重新测量，暂勿启动节点，误差界 3.000000002 秒超过 2 秒"}
+{"mock": true, "delta_s": 3, "rtt_s": 1, "exit": 1, "result": "对时失败，停止起链。两机时钟相差超过 2 秒，请先对时再启动，不要改系统时间跳时、不要改证明。B 减 A 为 +3.000000000 秒，误差界 0.500000002 秒"}
+{"mock": true, "delta_s": -3, "rtt_s": 1, "exit": 1, "result": "对时失败，停止起链。两机时钟相差超过 2 秒，请先对时再启动，不要改系统时间跳时、不要改证明。B 减 A 为 -3.000000000 秒，误差界 0.500000002 秒"}
+ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.181s
+
+OK

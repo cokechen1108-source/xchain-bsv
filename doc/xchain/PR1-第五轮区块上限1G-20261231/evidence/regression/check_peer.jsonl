@@ -1,0 +1,25 @@
+{"case": "missing-list", "data_untouched": true, "event": "startup", "stopped_at": "requires at least one explicit -pqpeer"}
+{"case": "no-lan", "data_untouched": true, "event": "startup", "stopped_at": "-pqpeer requires -pqlan"}
+{"case": "fast", "data_untouched": true, "event": "startup", "stopped_at": "-pqpeer requires -pqlan"}
+{"case": "load", "data_untouched": true, "event": "startup", "stopped_at": "-pqpeer requires -pqlan"}
+{"case": "duplicate", "data_untouched": true, "event": "startup", "stopped_at": "Invalid -pqpeer"}
+{"case": "unlisted-outbound", "data_untouched": true, "event": "startup", "stopped_at": "target must be listed"}
+{"case": "valid-list-before-seal", "data_untouched": true, "event": "startup", "stopped_at": "requires a mined -pqgenesis seal"}
+{"case": "valid-multiple-before-seal", "data_untouched": true, "event": "startup", "stopped_at": "requires a mined -pqgenesis seal"}
+{"case": "invalid-", "data_untouched": true, "event": "startup", "stopped_at": "Invalid -pqpeer"}
+{"case": "invalid-192.168.50.0", "data_untouched": true, "event": "startup", "stopped_at": "Invalid -pqpeer"}
+{"case": "invalid-192.168.50.15", "data_untouched": true, "event": "startup", "stopped_at": "Invalid -pqpeer"}
+{"case": "invalid-192.168.50.10", "data_untouched": true, "event": "startup", "stopped_at": "Invalid -pqpeer"}
+{"case": "invalid-192.168.50.16", "data_untouched": true, "event": "startup", "stopped_at": "Invalid -pqpeer"}
+{"case": "invalid-192.168.50.11:1234", "data_untouched": true, "event": "startup", "stopped_at": "Invalid -pqpeer"}
+{"case": "invalid-192.168.50.11/32", "data_untouched": true, "event": "startup", "stopped_at": "Invalid -pqpeer"}
+{"case": "invalid-192.168.50.011", "data_untouched": true, "event": "startup", "stopped_at": "Invalid -pqpeer"}
+{"case": "invalid-127.0.0.1", "data_untouched": true, "event": "startup", "stopped_at": "Invalid -pqpeer"}
+{"case": "invalid-::1", "data_untouched": true, "event": "startup", "stopped_at": "Invalid -pqpeer"}
+{"case": "invalid-localhost", "data_untouched": true, "event": "startup", "stopped_at": "Invalid -pqpeer"}
+{"case": "invalid-*", "data_untouched": true, "event": "startup", "stopped_at": "Invalid -pqpeer"}
+{"accepted": true, "case": "named", "event": "native-admission", "peers": ["127.0.0.1"], "real_loopback_socket": true, "source": "127.0.0.1"}
+{"accepted": false, "case": "same-subnet-unlisted", "event": "native-admission", "peers": ["127.0.0.2"], "real_loopback_socket": true, "source": "127.0.0.1"}
+{"accepted": false, "case": "empty", "event": "native-admission", "peers": [], "real_loopback_socket": true, "source": "127.0.0.1"}
+{"changed_source_port": "same decision", "event": "native-in-memory", "fast_only": "127.0.0.1", "listed": 2, "outside": "denied", "unlisted_same_subnet": "denied"}
+{"daemon_sha256": "6d01042f882538bcc97aa8a713d6037c2af1cf51cb8be8d7909651b27db9ca6e", "event": "complete", "field_daemon": false, "passed": true}

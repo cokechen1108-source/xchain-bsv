@@ -1,0 +1,1796 @@
+{
+  "title": "第八轮审查第二批六项本机定向回归",
+  "task": "20270101-122214-xChain-BSV-第八轮审查剩余六项修复与回归",
+  "branch": "dev/minimal-pq-bsv",
+  "base": "d9dd8b98a63bf05a58c83e230a3b7e4f5cdfdd27",
+  "head": "d9dd8b98a63bf05a58c83e230a3b7e4f5cdfdd27",
+  "status": "本机定向回归通过。私链未验收，禁止合并。需独立专家审查。",
+  "originalAudit": {
+    "htmlSha256": "04bdba2db305bfb9b503c3236335ebc11c2fd8b618fc5db794f60fa2f5b890d9",
+    "issues": [
+      {
+        "id": "S-05",
+        "title": "压测网仍保留9,000个输出的历史特例",
+        "risk": "中"
+      },
+      {
+        "id": "S-06",
+        "title": "信用系统只允许买家评价卖家",
+        "risk": "中"
+      },
+      {
+        "id": "S-07",
+        "title": "旧 R8 演示仍保留已经取消的平台交付流程",
+        "risk": "中"
+      },
+      {
+        "id": "S-08",
+        "title": "按比例退款的订单流程尚未完整体现",
+        "risk": "中"
+      },
+      {
+        "id": "S-09",
+        "title": "长期独立运行仍存在恢复和可用性限制",
+        "risk": "中"
+      },
+      {
+        "id": "E-01",
+        "title": "卖家防回退记录随订单增加可能越来越慢",
+        "risk": "中"
+      }
+    ]
+  },
+  "worktree": {
+    "files": {
+      "xchain/m2/mining/README.md": {
+        "change": "modified",
+        "sha256": "404996891cec755e2b22062075d1a2d1e433bfdf766938f884e0635255a676b8"
+      },
+      "xchain/m2/mining/standard.py": {
+        "change": "modified",
+        "sha256": "364055f9540832517dd3dc76d76c37603bd11fd6343ca7425d4adbca57a6f28b"
+      },
+      "xchain/m2/mining/stratum.py": {
+        "change": "modified",
+        "sha256": "cccf43c557006c47825d4e43413314597ad0ab3555f0a9726334325b13bfb5ef"
+      },
+      "xchain/m2/sdk/__init__.py": {
+        "change": "modified",
+        "sha256": "16a154e4b160b388151b5ad78cc83713aa36c6506cd47a6b0727d08a2c740084"
+      },
+      "xchain/m2/sdk/sdk.mjs": {
+        "change": "modified",
+        "sha256": "337b20cfc0d70701863ad9287de34166836a0b709ec20effc3e9da788d44865c"
+      },
+      "xchain/m2/sdk/sdk.py": {
+        "change": "modified",
+        "sha256": "8995144ee36e2eb2d33377650c4c2e5beae4b25b7f432e37fcd331346e6c45a7"
+      },
+      "xchain/m2/wallet/popup.mjs": {
+        "change": "modified",
+        "sha256": "b9fcd3066f57743579d992f03ff2010b8df8bb4997e33d801afd983e0d3d0520"
+      },
+      "xchain/m2/wallet/wallet.html": {
+        "change": "modified",
+        "sha256": "7f0052fbbd84528ee823037f1c5c238581f646963740025515f8e4b57b3f5deb"
+      },
+      "xchain/m2/wallet/wallet.mjs": {
+        "change": "modified",
+        "sha256": "4a403e34ed064ffd15718505dcf7fafe517b9f27e595507a8b0e179a82e9e71f"
+      },
+      "xchain/m3/CREDIT.md": {
+        "change": "modified",
+        "sha256": "3789703e5be2b3cea361a9c12d0f9c1019dcbd15475326d94a499ec08ee4ac7d"
+      },
+      "xchain/m3/INDEX.md": {
+        "change": "modified",
+        "sha256": "d2828d468539a33e14fd7d7de3853b584795c0b0a4290ffb88cb69ccf1c80fc9"
+      },
+      "xchain/m3/README.md": {
+        "change": "modified",
+        "sha256": "edb546b7bc9e5d5f4fe64e6602ad8f32e578c33253419e98e02b537f176cf5d6"
+      },
+      "xchain/m3/chain.py": {
+        "change": "modified",
+        "sha256": "c6e0194bb303141dab0b0ffdc4c9af08b2450bf3128078f159fc053e78348162"
+      },
+      "xchain/m3/credit.py": {
+        "change": "modified",
+        "sha256": "233180482b3bac4c583f90c64b70dba01a0529986bbcb8d1570d7599a2cf7ed2"
+      },
+      "xchain/m3/index.py": {
+        "change": "modified",
+        "sha256": "26ec81fc7d3f6cb19fa4fd541cefe38b8cc6c316d26c982cca403cb392cb9214"
+      },
+      "xchain/m3/sdk.py": {
+        "change": "modified",
+        "sha256": "8a5d617dd06a5010a6efc371826219099b9c62977354a6f62813443836e9ffb7"
+      },
+      "xchain/m3/tests/acceptance.py": {
+        "change": "modified",
+        "sha256": "bbc33fcf6698a83388da19cb774e5fa9d8b490065210aade500bd7bd7ce538d1"
+      },
+      "xchain/m3/tests/test_credit.py": {
+        "change": "modified",
+        "sha256": "59bbadfabfa86af7994a03541ab1a8a1017d3eee4cc137828680abb51e1a100a"
+      },
+      "xchain/m3/tests/test_incremental.py": {
+        "change": "modified",
+        "sha256": "175502b54aa3d6e1921d6758af406c6b172ed472bb2fc0fee383ec0f908a941b"
+      },
+      "xchain/m4/README.md": {
+        "change": "modified",
+        "sha256": "368552d905986965b8f0788caaebc7b32e6cb1b10272f726de5ceb2b46977123"
+      },
+      "xchain/m4/market.py": {
+        "change": "added",
+        "sha256": "6f9ca5a596d646713042f8c1319d761b9313d0442098dcb66a0dc8360cbfa3af"
+      },
+      "xchain/m4/test_market.py": {
+        "change": "added",
+        "sha256": "c1a16ab59b4d3b454c42e4ee8689cee2e76bc8de3b141380dc99e196e76c6b05"
+      },
+      "xchain/m4/wallet/popup.mjs": {
+        "change": "modified",
+        "sha256": "b9603de875ba0555722fdf2e44bb451a7500ae39d3fd66b54e98b0795b82eb22"
+      },
+      "xchain/pr1/wallet/journal.mjs": {
+        "change": "modified",
+        "sha256": "2cad57592af4c5f4173a27ed050557b01d121d38108c17aa45d731e5224afbc9"
+      },
+      "xchain/pr1/wallet/order-popup.mjs": {
+        "change": "modified",
+        "sha256": "e555a39d4d3d3b231637d4ed859eb13f285fab86d5ac65dfc6a8205dd1456896"
+      },
+      "xchain/pr1/wallet/orders.mjs": {
+        "change": "modified",
+        "sha256": "2ebbc9bb966dbe9168ff0858feae8ac3ffbb6955e09e62b7ec3ceb4c8c814523"
+      },
+      "xchain/pr1/wallet/signer.mjs": {
+        "change": "modified",
+        "sha256": "60b3053b45dffd0baf57bbb49b34443a51224aaf5f1a4e2bc529838cc9ef5895"
+      },
+      "xchain/review1/orders/README.md": {
+        "change": "modified",
+        "sha256": "9ed66d94d9a9cb7ebd8838117714eac528ced91bf67fd9184bad7b1f52babd40"
+      },
+      "xchain/review1/orders/checkpoint.py": {
+        "change": "modified",
+        "sha256": "73e485e92e0306db0f4a2bf3b2f561f068e058d6b1b53cfefe7f0587f623fa81"
+      },
+      "xchain/review1/orders/history.py": {
+        "change": "modified",
+        "sha256": "1c5f8679ae15b88b048a663e115f876c4af117a410f49f664ef0c31d4e06d242"
+      },
+      "xchain/review1/orders/journal.py": {
+        "change": "modified",
+        "sha256": "4bb35efbd23e243090629f8ae2fa73fff65dce3649d3169b3350a0a176b7f196"
+      },
+      "xchain/review1/orders/ledger.py": {
+        "change": "modified",
+        "sha256": "de45617e08065965605af84ced24f81759ba8c191d9faf72cf74c18b342e4e08"
+      },
+      "xchain/review1/orders/seller.py": {
+        "change": "modified",
+        "sha256": "ab6c0e357bcfc26cda62f25094b039998f5bacf621a0c5f158b33ae2e0f94be7"
+      },
+      "xchain/review1/wallet/seller_console.py": {
+        "change": "modified",
+        "sha256": "70845466d377c5391a059621bdc6216cdc43ea12d75e9dc957f90c1fa2d977bb"
+      },
+      "xchain/review4/offline/README.md": {
+        "change": "modified",
+        "sha256": "81d5b664beb7389ea7a881ec89cacbd0c249abb4f1eb5edca9af200141d9eb6c"
+      },
+      "xchain/review4/offline/review_v4.py": {
+        "change": "modified",
+        "sha256": "dcf6a271ee4aff210420b42d532252e86e317bc79510aa7e5fae61dc33346db0"
+      },
+      "xchain/review4/test_watch.py": {
+        "change": "modified",
+        "sha256": "a3f16a3522f746c979f5cd0a0d5df1bc96dfb5543d0e65d036651d9b4f0c7e6c"
+      },
+      "xchain/review5/README.md": {
+        "change": "modified",
+        "sha256": "aa78d259809b372d959f2704491e45be706487ce6652209ae4120efd68118c90"
+      },
+      "xchain/review5/blocks.py": {
+        "change": "modified",
+        "sha256": "69e8d454a3568ad557e9d4e48486841a6fcd9ce22aec1c20dba028771fe0cf37"
+      },
+      "xchain/review5/regression/README.md": {
+        "change": "modified",
+        "sha256": "f4dda705d9bcf9a5860ab3922da7dfefccf42d4d31cc83ee0a4de75d7377feb2"
+      },
+      "xchain/review6/large_pool.py": {
+        "change": "modified",
+        "sha256": "711c5d2c661010726752b1d935f984710d5ecec64fb79febdcc71dbbbb21b7c5"
+      },
+      "xchain/review7/core/full_route.py": {
+        "change": "modified",
+        "sha256": "b3a4a534761ccd0a86940466a68c2c7ec93b4b22c57f039bc34f15eeafaa9362"
+      },
+      "xchain/review8/README.md": {
+        "change": "modified",
+        "sha256": "f372df8a2b2ce988c88e1c2499df57ddb7bbedc86941ac0128ec623c721ac38a"
+      },
+      "xchain/review8/core/inventory.py": {
+        "change": "modified",
+        "sha256": "156cf799528289aa8f62b7c88c07fc5d7a7bef3fbc214094446d7aa1742c1391"
+      },
+      "xchain/review8/core/test_capacity.py": {
+        "change": "added",
+        "sha256": "aec33a3ccd680d37036ccf7b0592f429216c8caf3784c2ce944fd4c0b6d4d3b0"
+      },
+      "xchain/review8/regress.py": {
+        "change": "modified",
+        "sha256": "3afd30526fae6c9dda5f7b623ebb2b66bb2aea68c2ea131b9ea755663569181b"
+      },
+      "xchain/review8/seller/agreement.py": {
+        "change": "added",
+        "sha256": "858a3ac57dad22567340dd6467de13316bf41e922f99a8d3a7a4412eb3ce3d4d"
+      },
+      "xchain/review8/seller/monitor.py": {
+        "change": "added",
+        "sha256": "d4f484ba94667a99f9475b972dea4827a5c6c6d001057fb0c27b9784adadb7fe"
+      },
+      "xchain/review8/seller/run.py": {
+        "change": "modified",
+        "sha256": "bc0625538ca1da93f1aedfa9cc6b3ab950a07387618fc96182fc66cf86948ec8"
+      },
+      "xchain/review8/seller/window_browser.py": {
+        "change": "modified",
+        "sha256": "304f44e26b484e3ce94764aaafdf926bc42db74d739916b1ef244bf02dbef83a"
+      },
+      "xchain/review8/start/RECOVERY.md": {
+        "change": "added",
+        "sha256": "4783843f661b1b4e200c6c592cc7dd51d2f20855889ded9ae8fd711b0278f684"
+      },
+      "xchain/review8/wall/README.md": {
+        "change": "modified",
+        "sha256": "9de29d243b0d7503a2d91fcee166827b4262342a625b288560960aff8350c50f"
+      },
+      "xchain/review8/wall/accept.py": {
+        "change": "modified",
+        "sha256": "7ad765b2352c05888c90ce6bf06f4872cec43386bfbdd3f21af2a602a4398eec"
+      },
+      "xchain/review8/wall/launch.py": {
+        "change": "modified",
+        "sha256": "57c46b8f28052f0176c2ef8f412208da9d95d89e5815123472c89090622d0a9d"
+      },
+      "xchain/review8/wall/run.py": {
+        "change": "modified",
+        "sha256": "db5cc7db79080e3890848a6d7a0403e2d906eb9a93804abd99c903007cc9a29c"
+      }
+    },
+    "modified": 49,
+    "added": 6,
+    "manifestSha256": "81ef7db2c370507eaf12ac1857d71a32bf1b3c2048ac8f461adf75242a35bdd9",
+    "diffCheck": true,
+    "astAndNodeSyntax": true,
+    "staged": false
+  },
+  "daemonSha256": "c155d4bfed7951c7aecbff7a992635a58e754d3143f15be7f4ea38cf01d629f0",
+  "batches": {
+    "route10": {
+      "run": "r8-ge6a1a7l",
+      "groups": [
+        "route"
+      ],
+      "passed": [
+        "route"
+      ],
+      "exit": 3,
+      "scope": "focused",
+      "overall": "incomplete",
+      "events": {
+        "route": [
+          {
+            "test": "route",
+            "result": "passed",
+            "exit": 0,
+            "seconds": 69.351,
+            "stdout": "5ee6ac32576f26db25f6d21598280af41b208822cd1cff0daa86b17a378a56e8",
+            "stderr": "9a1751ed74e4e967477276fc8030e4fc3f50c6ba86f9e241593a4e9f54955cbf"
+          }
+        ]
+      }
+    },
+    "base10": {
+      "run": "r8-wbze9owf",
+      "groups": [
+        "start",
+        "core",
+        "wall"
+      ],
+      "passed": [
+        "start",
+        "wall",
+        "core"
+      ],
+      "exit": 3,
+      "scope": "focused",
+      "overall": "incomplete",
+      "events": {
+        "start": [
+          {
+            "test": "start",
+            "result": "passed",
+            "exit": 0,
+            "seconds": 8.28,
+            "stdout": "5cf3427142b86ee5ffa9b8683895b821d8578ad75e7b36f0cfec5dc9302f758f",
+            "stderr": "41c9057d14c905937f7b3dde2780bd26f40468b28f49b6422f209356ce59ad3d"
+          }
+        ],
+        "core": [
+          {
+            "test": "core",
+            "result": "passed",
+            "exit": 0,
+            "seconds": 13.377,
+            "stdout": "74c4464f0c7d6e081a55ac7a13c1b0d31aa4a2fc6b66c7ff001b059004368c4d",
+            "stderr": "95fc6048b3cf89a9686efae15010bb383338a210917b93bbce5c24f7681f62c4"
+          }
+        ],
+        "wall": [
+          {
+            "test": "wall",
+            "result": "passed",
+            "exit": 0,
+            "seconds": 118.377,
+            "stdout": "b477d194381e11c7836c3667282e532a1633e357c3829aa874bd40b26e7cac14",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        ]
+      }
+    },
+    "original10": {
+      "run": "r8-9vab8anq",
+      "groups": [
+        "original"
+      ],
+      "passed": [
+        "original"
+      ],
+      "exit": 3,
+      "scope": "focused",
+      "overall": "incomplete",
+      "events": {
+        "original": [
+          {
+            "test": "size-field",
+            "result": "passed",
+            "exit": 0,
+            "seconds": 0.088,
+            "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr": "0ef5304367ede166278163b48c4d3944aaaf710418ed792ecd601f6e0e030101",
+            "tests": 5
+          },
+          {
+            "test": "capacity-field",
+            "result": "passed",
+            "exit": 0,
+            "seconds": 0.217,
+            "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr": "b8fb0f507a8a647bca2794df8439f4b423c1789133a903af0889c8f31b99bcf7",
+            "tests": 8
+          },
+          {
+            "test": "size-fast",
+            "result": "passed",
+            "exit": 0,
+            "seconds": 0.089,
+            "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr": "a5c92bd6b799122559618dc922d1c5b71bf5fb47d220e615257830258057b7bb",
+            "tests": 5
+          },
+          {
+            "test": "capacity-fast",
+            "result": "passed",
+            "exit": 0,
+            "seconds": 0.225,
+            "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr": "377f45fe60ef987922b45436a9e5ea2dac5e83c0290df82e48accb7749a0a261",
+            "tests": 8
+          },
+          {
+            "test": "size-load",
+            "result": "passed",
+            "exit": 0,
+            "seconds": 0.089,
+            "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr": "a5c92bd6b799122559618dc922d1c5b71bf5fb47d220e615257830258057b7bb",
+            "tests": 5
+          },
+          {
+            "test": "capacity-load",
+            "result": "passed",
+            "exit": 0,
+            "seconds": 0.227,
+            "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr": "377f45fe60ef987922b45436a9e5ea2dac5e83c0290df82e48accb7749a0a261",
+            "tests": 8
+          },
+          {
+            "test": "field",
+            "result": "passed",
+            "exit": 0,
+            "seconds": 25.063,
+            "stdout": "a41420ebc13beea9fba044c84496910da484ce7de64e2d53eeb61c54f4ea6def",
+            "stderr": "5be2036ba0973fbff3efe966b33142de8ecc7b247d1796b10acb948af7ff4dd1",
+            "tests": 55
+          },
+          {
+            "test": "window",
+            "result": "passed",
+            "exit": 0,
+            "seconds": 0.098,
+            "stdout": "e208cdedac02df0332a036ce47e7c91d59a74cffef648936aa80121489a1f4ff",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "test": "channel",
+            "result": "passed",
+            "exit": 0,
+            "seconds": 0.143,
+            "stdout": "a241bf789002e83cfb5bce48b1d1d859b5d8acc2556eb696769ffb0b6c55c43c",
+            "stderr": "11f1b520fe4e7382103e1b0e1132ecf0b0a6342752fa1cb9a62a450a456739cb",
+            "tests": 1
+          },
+          {
+            "test": "field-wait",
+            "result": "passed",
+            "exit": 0,
+            "seconds": 0.181,
+            "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr": "bf29ae70067bb8b89e06a58e41f54336f183f75ded0757195285851c527ae688",
+            "tests": 5
+          },
+          {
+            "test": "gateway-wait",
+            "result": "passed",
+            "exit": 0,
+            "seconds": 0.138,
+            "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr": "003a16c32b914bea670cd9c90a5eee2a89ddef6bd6ed3e658eff7bed0cdd5867",
+            "tests": 1
+          },
+          {
+            "test": "sessions-1",
+            "result": "passed",
+            "exit": 0,
+            "seconds": 1.359,
+            "stdout": "cac9a5c624ac0701f045ce56a432ddbc781247b3421d7af5d7221aca088ea3c2",
+            "stderr": "987c69e1280896ddd3e1cdebb9671addc48ae01aca3a67e8fa332de2aee71b18",
+            "tests": 3
+          },
+          {
+            "test": "sessions-2",
+            "result": "passed",
+            "exit": 0,
+            "seconds": 1.431,
+            "stdout": "cac9a5c624ac0701f045ce56a432ddbc781247b3421d7af5d7221aca088ea3c2",
+            "stderr": "87f98e66142d857fd8ddba78817b92843a994006381722e21929c843aaf5d66d",
+            "tests": 3
+          },
+          {
+            "test": "sessions-3",
+            "result": "passed",
+            "exit": 0,
+            "seconds": 1.419,
+            "stdout": "cac9a5c624ac0701f045ce56a432ddbc781247b3421d7af5d7221aca088ea3c2",
+            "stderr": "c37edfd6a9dc217410d183c81e702ef86edd4fe4f7fad5aa7547119025432d99",
+            "tests": 3
+          },
+          {
+            "test": "pool-0",
+            "result": "passed",
+            "exit": 0,
+            "seconds": 22.864,
+            "stdout": "64a7aefbd65807b6f28f05b7bd11be28826c90e604647f8f9d7f0be2bf22e27e",
+            "stderr": "4078d794414f499772460223c680169bc2be2ca68c98196cf1875d8249e0db33"
+          },
+          {
+            "test": "pool-1",
+            "result": "passed",
+            "exit": 0,
+            "seconds": 23.039,
+            "stdout": "8e81f90bdd7612ea57082609174e5fd47a00a16a63557774ebf50c8bac6c5319",
+            "stderr": "dcceb0a948c5af7d19998e92964be0b7fdfeca950f5c8de863d190838d5c8c55"
+          },
+          {
+            "test": "gateway",
+            "result": "passed",
+            "exit": 0,
+            "seconds": 6.374,
+            "stdout": "a73c19c71c2c8921d7638ee0c09da3e26c55e17d8d45e01c68d2a2148aa01f5a",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "test": "paths",
+            "result": "passed",
+            "exit": 0,
+            "seconds": 0.145,
+            "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr": "7c354582f749d3de30fe821bbab4bf0189cce7a910d0682170f592b86e92bfba",
+            "tests": 7
+          },
+          {
+            "test": "m3",
+            "result": "passed",
+            "exit": 0,
+            "seconds": 0.513,
+            "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr": "430637ee00737c20e2c0e03c4ed98596a9ebca6addf3429f32b8d8ec0e7ca5fc",
+            "tests": 34
+          },
+          {
+            "test": "m3js-build",
+            "result": "passed",
+            "exit": 0,
+            "seconds": 0.05,
+            "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "test": "m3js",
+            "result": "passed",
+            "exit": 0,
+            "seconds": 0.556,
+            "stdout": "e16cb50b136f71e18b08db9d0339d495ef32bd77ea9b328162e317451306578c",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "test": "adapt9-build",
+            "result": "passed",
+            "exit": 0,
+            "seconds": 0.048,
+            "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "test": "adapt9",
+            "result": "passed",
+            "exit": 0,
+            "seconds": 0.206,
+            "stdout": "3aa104c547949cbe8231ddaa6c7c4310eaaf1d6d3c3464c42639050a7300bad8",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "test": "adapt7",
+            "result": "passed",
+            "exit": 0,
+            "seconds": 3.723,
+            "stdout": "da77b2ae0fe140f5e12ed90a2803c4727c5fbc1f86e81273716b572aa70befbc",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "test": "index",
+            "result": "passed",
+            "exit": 0,
+            "seconds": 26.838,
+            "stdout": "315fdadf37e08701f79454c6246e4ee9a9df8c245f9eb4760decc85e571d766b",
+            "stderr": "e788093cfa0631215d3b8c5adf2f968a37bf2e4154a318cc0b7e3f77bce34e7e"
+          },
+          {
+            "test": "longpoll",
+            "result": "passed",
+            "exit": 0,
+            "seconds": 37.112,
+            "stdout": "1b432583af867a2f4561715b2bdf21243ae535dcd186b97c458f2ade4c7bf47b",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        ]
+      }
+    },
+    "final10": {
+      "run": "r8-llhmjnsh",
+      "groups": [
+        "seller",
+        "core",
+        "wall"
+      ],
+      "passed": [
+        "seller",
+        "wall",
+        "core"
+      ],
+      "exit": 3,
+      "scope": "focused",
+      "overall": "incomplete",
+      "events": {
+        "seller": [
+          {
+            "test": "seller",
+            "result": "passed",
+            "exit": 0,
+            "seconds": 30.456,
+            "stdout": "ac987e5ccb4e8dd5c460af87dc5545ecfa28d4be7751f46f09ac85882b964d58",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        ],
+        "core": [
+          {
+            "test": "core",
+            "result": "passed",
+            "exit": 0,
+            "seconds": 13.553,
+            "stdout": "ae0c8f72e46e3ea8dfa5e11f6418d120a6ad9f42900660c01dcebd409d415759",
+            "stderr": "22c869ded32cd3d577b964dac901059a5fd1b6303f8c9bb64e81ec0574c532dc"
+          }
+        ],
+        "wall": [
+          {
+            "test": "wall",
+            "result": "passed",
+            "exit": 0,
+            "seconds": 118.775,
+            "stdout": "7e00e9498ae4b249a685cb43c73e2296d181e5c70dae8c379148772563a0b09f",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        ]
+      }
+    },
+    "probe10": {
+      "run": "r8-aq2b2_cy",
+      "groups": [
+        "probe"
+      ],
+      "passed": [
+        "probe"
+      ],
+      "exit": 3,
+      "scope": "focused",
+      "overall": "incomplete",
+      "events": {
+        "probe": [
+          {
+            "test": "probe",
+            "result": "passed",
+            "exit": 0,
+            "seconds": 3.47,
+            "stdout": "150b809266f52bf222a0414bd050e71366ed8d27f574209834c0725f29c5e695",
+            "stderr": "e788093cfa0631215d3b8c5adf2f968a37bf2e4154a318cc0b7e3f77bce34e7e"
+          }
+        ]
+      }
+    },
+    "pool610": {
+      "run": "r8-a6naa2we",
+      "groups": [
+        "pool6"
+      ],
+      "passed": [
+        "pool6"
+      ],
+      "exit": 3,
+      "scope": "focused",
+      "overall": "incomplete",
+      "events": {
+        "pool6": [
+          {
+            "test": "pool6",
+            "result": "passed",
+            "exit": 0,
+            "seconds": 62.735,
+            "stdout": "bad5caca6b661f3906a0a66098e1fea433041ed52e7f4749d996d6b3c8e8b767",
+            "stderr": "82f41601cb619b41aa57662f2cd405b95310aa35a338a0e3b04bb87519518ac5"
+          }
+        ]
+      }
+    }
+  },
+  "selectedGroups": [
+    "route",
+    "start",
+    "core",
+    "wall",
+    "original",
+    "seller",
+    "probe",
+    "pool6"
+  ],
+  "unittest": {
+    "original": 151,
+    "regressAndProjection": 15
+  },
+  "seller": [
+    {
+      "test": "seller",
+      "passed": true,
+      "code": 0,
+      "seconds": 3.137
+    },
+    {
+      "test": "agreement",
+      "passed": true,
+      "code": 0,
+      "seconds": 0.738
+    },
+    {
+      "test": "monitor",
+      "passed": true,
+      "code": 0,
+      "seconds": 4.365
+    },
+    {
+      "test": "field-order",
+      "passed": true,
+      "code": 0,
+      "seconds": 1.87
+    },
+    {
+      "test": "handoff",
+      "passed": true,
+      "code": 0,
+      "seconds": 0.209
+    },
+    {
+      "test": "watch",
+      "passed": true,
+      "code": 0,
+      "seconds": 0.113
+    },
+    {
+      "test": "fixture",
+      "passed": true,
+      "code": 0,
+      "seconds": 0.414
+    },
+    {
+      "test": "different",
+      "passed": true,
+      "code": 0,
+      "seconds": 0.114
+    },
+    {
+      "test": "node",
+      "passed": true,
+      "code": 0,
+      "seconds": 11.017
+    },
+    {
+      "test": "receipt",
+      "passed": true,
+      "code": 0,
+      "seconds": 3.708
+    },
+    {
+      "test": "history",
+      "passed": true,
+      "code": 0,
+      "seconds": 4.721
+    }
+  ],
+  "agreement": [
+    {
+      "case": "S08-terms",
+      "invalid": 7,
+      "cancelled": true,
+      "changedDuringApproval": true,
+      "fiveConfirmationsBlocked": true
+    },
+    {
+      "case": "S08-console",
+      "sameAmountIsolated": true,
+      "reexportExact": true,
+      "mismatches": 3,
+      "signerCalls": 1,
+      "originalBidKept": true,
+      "retryOriginalOnly": true
+    },
+    {
+      "case": "S08-ratio",
+      "ratios": 4,
+      "withoutBid": true,
+      "remainderToBuyer": true
+    },
+    {
+      "case": "S08-refund",
+      "expiredExportBlocked": true,
+      "originalRefundWins": true,
+      "noFurtherRelay": true
+    },
+    {
+      "case": "S08-cutoff",
+      "crossedDuringSync": true,
+      "signingBlocked": true,
+      "restartBlocked": true
+    },
+    {
+      "case": "E01-mixed",
+      "orders": 3,
+      "isolatedCheckout": true,
+      "signs": 1,
+      "sends": 1
+    }
+  ],
+  "monitor": [
+    {
+      "case": "E01-monitor",
+      "orders": 32,
+      "advancedBy": 0,
+      "matching": true,
+      "tick": {
+        "seconds": 0.182078,
+        "fullReads": 32,
+        "signatures": 0,
+        "broadcasts": 0
+      },
+      "watch": {
+        "seconds": 0.028711,
+        "fullReads": 3,
+        "signatures": 0,
+        "broadcasts": 0
+      }
+    },
+    {
+      "case": "E01-monitor",
+      "orders": 32,
+      "advancedBy": 1,
+      "matching": true,
+      "tick": {
+        "seconds": 0.820436,
+        "fullReads": 160,
+        "signatures": 0,
+        "broadcasts": 0
+      },
+      "watch": {
+        "seconds": 0.084528,
+        "fullReads": 6,
+        "signatures": 0,
+        "broadcasts": 0
+      }
+    },
+    {
+      "case": "E01-restart",
+      "orders": 32,
+      "observationsPersisted": true
+    },
+    {
+      "case": "E01-fields",
+      "amount": true,
+      "phase": true,
+      "claim": true,
+      "refund": true,
+      "owner": true,
+      "duplicateRejected": true,
+      "signatures": 0,
+      "broadcasts": 0
+    },
+    {
+      "case": "E01-fault",
+      "stage": "between-orders",
+      "restartDenied": true,
+      "currentDenied": true,
+      "emitted": 0,
+      "signatures": 0,
+      "broadcasts": 0
+    },
+    {
+      "case": "E01-fault",
+      "stage": "before-head",
+      "restartDenied": true,
+      "currentDenied": true,
+      "emitted": 0,
+      "signatures": 0,
+      "broadcasts": 0
+    },
+    {
+      "case": "E01-fault",
+      "stage": "before-append",
+      "restartDenied": true,
+      "currentDenied": true,
+      "emitted": 0,
+      "signatures": 0,
+      "broadcasts": 0
+    },
+    {
+      "case": "E01-fault",
+      "stage": "before-ack",
+      "restartDenied": true,
+      "currentDenied": true,
+      "emitted": 0,
+      "signatures": 0,
+      "broadcasts": 0
+    },
+    {
+      "case": "E01-fault",
+      "stage": "tamper",
+      "restartDenied": true,
+      "currentDenied": true,
+      "emitted": 0,
+      "signatures": 0,
+      "broadcasts": 0
+    }
+  ],
+  "fastBrowser": {
+    "lockHeight": 530,
+    "earliestRefund": 573,
+    "pause": 10,
+    "deadline": 561,
+    "lastAddition": 557,
+    "opened": 557,
+    "clicked": 558,
+    "blocked": true,
+    "noJournalGrowth": true,
+    "unlockNoticeVisible": true,
+    "firstAccepted": 558,
+    "paidAt": 559,
+    "paidAmounts": [
+      30000,
+      20000
+    ],
+    "negotiated": {
+      "original": 7993900,
+      "seller": 5995425,
+      "buyer": 3996950,
+      "fee": 7625,
+      "confirmedAt": 536,
+      "transactions": 1,
+      "sellerApprovals": 1,
+      "buyerNewRecords": 1,
+      "duplicateBlocked": true,
+      "tamperedRejected": 4,
+      "originalRetained": true,
+      "reopened": true,
+      "competitionWarning": true
+    },
+    "passed": true,
+    "network": "xchain-pq-fast-v4",
+    "peers": 0,
+    "stopped": true
+  },
+  "walletRegression": {
+    "items": [
+      {
+        "test": "core-limits",
+        "status": 0,
+        "seconds": 0.33
+      },
+      {
+        "test": "controls",
+        "status": 0,
+        "seconds": 1.19
+      },
+      {
+        "test": "network",
+        "status": 0,
+        "seconds": 0.73
+      },
+      {
+        "test": "interop",
+        "status": 0,
+        "seconds": 1.42
+      },
+      {
+        "test": "bundle-base",
+        "status": 0,
+        "seconds": 0.05
+      },
+      {
+        "test": "bundle-previous",
+        "status": 0,
+        "seconds": 0.05
+      },
+      {
+        "test": "bundle-check",
+        "status": 0,
+        "seconds": 0.05
+      },
+      {
+        "test": "bundle-faults",
+        "status": 0,
+        "seconds": 0.05
+      },
+      {
+        "test": "bundle-interruption",
+        "status": 0,
+        "seconds": 0.05
+      },
+      {
+        "test": "bundle-test_worker",
+        "status": 0,
+        "seconds": 0.05
+      },
+      {
+        "test": "bundle-measure",
+        "status": 0,
+        "seconds": 0.05
+      },
+      {
+        "test": "check",
+        "status": 0,
+        "seconds": 1.7
+      },
+      {
+        "test": "faults",
+        "status": 0,
+        "seconds": 0.54
+      },
+      {
+        "test": "interruption",
+        "status": 0,
+        "seconds": 1.01
+      },
+      {
+        "test": "measure",
+        "status": 0,
+        "seconds": 5.29
+      },
+      {
+        "test": "build-m2",
+        "status": 0,
+        "seconds": 0.07
+      },
+      {
+        "test": "build-m2-field",
+        "status": 0,
+        "seconds": 0.06
+      },
+      {
+        "test": "build-m2-other",
+        "status": 0,
+        "seconds": 0.06
+      },
+      {
+        "test": "build-m4",
+        "status": 0,
+        "seconds": 0.06
+      },
+      {
+        "test": "build-m4-field",
+        "status": 0,
+        "seconds": 0.06
+      },
+      {
+        "test": "build-m4-other",
+        "status": 0,
+        "seconds": 0.06
+      },
+      {
+        "test": "worker",
+        "status": 0,
+        "seconds": 2.92
+      },
+      {
+        "test": "market",
+        "status": 0,
+        "seconds": 0.12
+      },
+      {
+        "test": "m2-extension",
+        "status": 0,
+        "seconds": 5.44
+      },
+      {
+        "test": "m2-field-launch",
+        "status": 0,
+        "seconds": 8.85
+      },
+      {
+        "test": "m2-field-r7",
+        "status": 0,
+        "seconds": 11.97
+      },
+      {
+        "test": "m2-fast-launch",
+        "status": 0,
+        "seconds": 11.6
+      },
+      {
+        "test": "m2-fast-r7",
+        "status": 0,
+        "seconds": 13.4
+      },
+      {
+        "test": "m4-extension",
+        "status": 0,
+        "seconds": 5.47
+      },
+      {
+        "test": "m4-field-launch",
+        "status": 0,
+        "seconds": 8.79
+      },
+      {
+        "test": "m4-field-r7",
+        "status": 0,
+        "seconds": 12.2
+      },
+      {
+        "test": "m4-fast-launch",
+        "status": 0,
+        "seconds": 11.91
+      },
+      {
+        "test": "m4-fast-r7",
+        "status": 0,
+        "seconds": 13.13
+      }
+    ],
+    "result": {
+      "scope": "full",
+      "result": "passed",
+      "tests": 33,
+      "skipped": [],
+      "omitted": [],
+      "actualField": "没有数据",
+      "offlineMedia": "没有数据"
+    }
+  },
+  "market": {
+    "passed": true,
+    "network": "xchain-pq-fast-v4",
+    "fields": 5,
+    "envelopeFields": 6,
+    "privateTokenOmitted": true,
+    "publicTokenRoundTrip": true,
+    "wrongSourceRejected": true,
+    "invalidOrLegacyRejected": true,
+    "demoRemoved": true,
+    "broadcast": false
+  },
+  "offlineRegression": [
+    {
+      "section": "offline",
+      "passed": true
+    },
+    {
+      "section": "M3_index",
+      "passed": true
+    },
+    {
+      "section": "not_quotable",
+      "passed": true
+    },
+    {
+      "section": "windows",
+      "passed": true
+    },
+    {
+      "section": "receipt_history",
+      "passed": true
+    },
+    {
+      "section": "direct",
+      "passed": true
+    },
+    {
+      "section": "natural_extension",
+      "passed": true
+    },
+    {
+      "section": "operator",
+      "passed": true
+    },
+    {
+      "section": "complete",
+      "passed": true
+    }
+  ],
+  "credit": {
+    "refund-dispute": {
+      "accepted": "ff739f51a5acaa3271cbf592979d1c386a97ac59beb47c02ef14ea3cac0fb8ab",
+      "case": "refund-dispute",
+      "counted_as_sale": false,
+      "height": 578,
+      "lock": "a5ed48dd2c39c6df478b6fafc3a61dfbc15bb8c19360d5c8e5367cdb8ef26ec9",
+      "refund": "a31a41fca9989fc9c907a2e8b715a9f4f4659ff0f6a113abdeea58dff94bdbcd",
+      "rejected": [
+        "68284a047e311d4ad4573a28dd94d7df19260023a8a2f5fa280547ad406dd65a",
+        "b794a87105f073632908fcf9e8b26ec369d140c296f97e8e13be7a7d6effbdac",
+        "ddd1c2ab7cf7535540b3fb67e015a03788612350c41a8fbf6f0382508ce07515"
+      ]
+    },
+    "reviews": {
+      "allegation": "4a73d1eade611d4eabe29b2bf163f8e681ff3f1932ef65805791046e45ba00bc",
+      "case": "reviews",
+      "delivery": "bfe16ede9ecc29d7285065598a48b0781cd10aa11405e54c07489cc84dcaa7ed",
+      "honest": "22e3c2d35bb638bb1a15b8d07ed818352c14177fddc4191448828e070dc540b7",
+      "invalid_credit": 12,
+      "isolation": true,
+      "mutual_without_delivery": true,
+      "other_namespace": "9f4bcb39a5cac00dc3b31162586b5be3ba54741cf43f84fcb5753d8a355e90d9",
+      "seller_review": "bab0b49b8437baa881485ae0272b71809ac00b7102839f262e33ebfe948e88c3"
+    },
+    "replay": {
+      "case": "replay",
+      "equal": true,
+      "fresh_node": true,
+      "js_query_types": [
+        "identity",
+        "honest",
+        "fraud",
+        "refund_dispute"
+      ],
+      "logical_bytes": 290410,
+      "query_groups": 13,
+      "rebuilt": "9ee914b70c948b3bdde3011d7bcf84d20945d38c1ec756455b7b3aa9c57f9142",
+      "recovered": "9ee914b70c948b3bdde3011d7bcf84d20945d38c1ec756455b7b3aa9c57f9142",
+      "table_hashes": {
+        "blocks": "4becaefbcfca3b3d826b6551cd88c41356bbc8ed9555c2e6f68c07b2db81f50e",
+        "participants": "694152e7b6644685f928b6917c8986b974383bed33e6749075dc58c28c32e28e",
+        "payments": "c02cb325ff56d98aea70cc30c42f20ddb2f2079ee43c4841c2521973a66695f9",
+        "records": "2d38b8c644a7fa8b52938de586a89a33cbdc2f239c9e57f07224fa8eb6285b29",
+        "rejected": "4d008a2910c856c5e987260f6c787a457b4b885e511e2ac7579e076c0452aa5e"
+      },
+      "tables": {
+        "blocks": 591,
+        "participants": 38,
+        "payments": 47,
+        "records": 24,
+        "rejected": 16
+      }
+    }
+  },
+  "startup": [
+    {
+      "case": "offline-field",
+      "tests": 30,
+      "socket": false,
+      "submissionsDuringFailedChecks": 0,
+      "checks": [
+        "test_clock_expired",
+        "test_clock_skew",
+        "test_device_swapped",
+        "test_device_table",
+        "test_expiry_after_build_before_notify",
+        "test_first_window_closed",
+        "test_live_pool_stops_on_device_change",
+        "test_missing_peer_blocks_only_mining",
+        "test_no_receipt",
+        "test_normal",
+        "test_pool_pauses_and_rechecks_after_refresh",
+        "test_previous_receipt",
+        "test_read_only_audit",
+        "test_refresh_being_written_or_started_mid_check",
+        "test_refresh_gap_then_valid_measurement",
+        "test_same_pid_reused",
+        "test_supervisor_changed",
+        "test_swapped_after_build_before_notify",
+        "test_unsupervised_daemon",
+        "test_clock_tamper_is_fatal_even_if_expired_and_no_neighbor",
+        "test_device_mismatch_before_spawn",
+        "test_empty_only",
+        "test_join_then_normal_restart",
+        "test_missing_neighbor_cannot_hide_registration_change",
+        "test_monitor_device_swap",
+        "test_monitor_keeps_node_alive_until_operator_stop",
+        "test_no_first_block_and_interrupt",
+        "test_start_missing_peer_is_still_blocked",
+        "test_sync_continues_without_ready_during_check_failure",
+        "test_wrong_genesis"
+      ]
+    },
+    {
+      "binary": "c155d4bfed7951c7aecbff7a992635a58e754d3143f15be7f4ea38cf01d629f0",
+      "blocks": 6,
+      "case": "fast-join",
+      "chain": "xchain-pq-fast-v4",
+      "connected": 1,
+      "headers": 6,
+      "joinSeconds": 0.404,
+      "joiningDirectoryEmpty": true,
+      "originalPeers": 0,
+      "sameFirstBlock": true,
+      "sameGenesis": true,
+      "sameTip": "132013d58efc7688ba93ac99cbaa336e75eefc8cb1ede1bdc6c5298422186c13",
+      "sourceBeforeJoin": 6,
+      "verifiedChildren": 2
+    },
+    {
+      "blocks": 6,
+      "case": "fast-restart",
+      "sameDirectory": true,
+      "templateBuildsOnSyncedTip": true,
+      "templateHeight": 7
+    },
+    {
+      "blockedTemplates": 2,
+      "case": "fast-mining-pause",
+      "confirmedRewardReads": 2,
+      "gate": "simulated",
+      "heights": [
+        6,
+        7
+      ],
+      "sameTip": true,
+      "transport": "loopback"
+    },
+    {
+      "case": "shutdown",
+      "cleanExit": true,
+      "nodes": 2,
+      "processes": 3
+    }
+  ],
+  "outputs": {
+    "outputs": {
+      "0": "dust",
+      "1": "dust",
+      "9": "dust",
+      "10": "passed",
+      "joint": "passed",
+      "reversed": "script",
+      "change": "dust",
+      "nonzero-data": "data",
+      "zero": "passed",
+      "unknown": "script",
+      "65536": "passed",
+      "65537": "data",
+      "sum": "data",
+      "before_submit": "changed payment and changed reward both rejected"
+    },
+    "abnormalReward": "rejected"
+  },
+  "capacity": {
+    "route": [
+      {
+        "binary": "c155d4bfed7951c7aecbff7a992635a58e754d3143f15be7f4ea38cf01d629f0",
+        "case": "start",
+        "network": "xchain-pq-load-v4"
+      },
+      {
+        "case": "runtime",
+        "chain": "xchain-pq-load-v4",
+        "maxPool": 2400000000,
+        "maxPoolDisk": 0,
+        "mine": 1000000000,
+        "node": "A",
+        "pruned": false,
+        "receive": 1000000000
+      },
+      {
+        "case": "funded",
+        "height": 1983,
+        "parent": "1406f2dcaab189d39fca9b82a9f0405d00f4b90967594043cab052877033b328",
+        "pool": {
+          "bytes": 0,
+          "maxmempool": 2400000000,
+          "maxmempoolsizedisk": 0,
+          "size": 0,
+          "usage": 0,
+          "usagedisk": 0
+        },
+        "seconds": 2.68810675
+      },
+      {
+        "case": "prepared",
+        "checks": 1478,
+        "count": 1478,
+        "dataScriptBytes": 65536,
+        "inputsPerTx": 1,
+        "ordinary": true,
+        "paidFromHeights": [
+          5,
+          1482
+        ],
+        "paymentOutputs": 2047,
+        "paymentScriptBytes": 37,
+        "pool": {
+          "bytes": 241661868,
+          "maxmempool": 2400000000,
+          "maxmempoolsizedisk": 0,
+          "size": 1478,
+          "usage": 442821600,
+          "usagedisk": 0
+        },
+        "seconds": 8.500112084000001,
+        "totalOutputs": 2048,
+        "txBytes": 163506,
+        "wireBytes": 241661868
+      },
+      {
+        "case": "runtime",
+        "chain": "xchain-pq-load-v4",
+        "maxPool": 2400000000,
+        "maxPoolDisk": 0,
+        "mine": 1000000000,
+        "node": "B",
+        "pruned": false,
+        "receive": 1000000000
+      },
+      {
+        "advertised": 128000000,
+        "case": "template",
+        "count": 1478,
+        "seconds": 2.280514709
+      },
+      {
+        "case": "proposal",
+        "seconds": 7.407684,
+        "sha256": "2fdc134be5f2110384a71ff5ce47c135313e5d6494940902049881e174aa0c9b",
+        "size": 241662084
+      },
+      {
+        "case": "submit",
+        "seconds": 9.447395541999999,
+        "sha256": "2fdc134be5f2110384a71ff5ce47c135313e5d6494940902049881e174aa0c9b",
+        "size": 241662084
+      },
+      {
+        "above10": true,
+        "case": "miner",
+        "login": [
+          10.0,
+          10.0,
+          180.0,
+          180.0
+        ],
+        "nextTask": [
+          180.0
+        ],
+        "restored": 10.0,
+        "seconds": 21.3155935,
+        "submit": [
+          300.0
+        ]
+      },
+      {
+        "block": "0a48fbdd54c2cdf5eef92fb1dc3d2e46dfe248859450e8dafeea8cf39d853aab",
+        "case": "pool",
+        "stages": [
+          "template",
+          "proposal",
+          "submit",
+          "next"
+        ],
+        "submissions": 1,
+        "ttl": 30
+      },
+      {
+        "blockMessageBytes": 241662108,
+        "case": "peer",
+        "submittedToB": false
+      },
+      {
+        "block": "0a48fbdd54c2cdf5eef92fb1dc3d2e46dfe248859450e8dafeea8cf39d853aab",
+        "case": "readback",
+        "height": 1984,
+        "node": "A",
+        "sha256": "2fdc134be5f2110384a71ff5ce47c135313e5d6494940902049881e174aa0c9b",
+        "size": 241662084
+      },
+      {
+        "block": "0a48fbdd54c2cdf5eef92fb1dc3d2e46dfe248859450e8dafeea8cf39d853aab",
+        "case": "readback",
+        "height": 1984,
+        "node": "B",
+        "sha256": "2fdc134be5f2110384a71ff5ce47c135313e5d6494940902049881e174aa0c9b",
+        "size": 241662084
+      },
+      {
+        "block": "0a48fbdd54c2cdf5eef92fb1dc3d2e46dfe248859450e8dafeea8cf39d853aab",
+        "case": "index",
+        "count": 1479,
+        "merkle": true,
+        "sameIds": true,
+        "seconds": 6.178625332999999
+      },
+      {
+        "case": "shutdown",
+        "rss": {
+          "A": 3949903872,
+          "B": 1526497280
+        },
+        "stopped": true
+      }
+    ],
+    "pool6": [
+      {
+        "binary": "c155d4bfed7951c7aecbff7a992635a58e754d3143f15be7f4ea38cf01d629f0",
+        "case": "start",
+        "network": "xchain-pq-load-v4"
+      },
+      {
+        "case": "runtime",
+        "chain": "xchain-pq-load-v4",
+        "maxPool": 2400000000,
+        "maxPoolDisk": 0,
+        "mine": 1000000000,
+        "node": "A",
+        "pruned": false,
+        "receive": 1000000000
+      },
+      {
+        "case": "funded",
+        "height": 1983,
+        "parent": "1d99790e0b47d14198adae5dd5cc3dbd3210cbd9642f2336d2b88f3398a9cfd2",
+        "pool": {
+          "bytes": 0,
+          "maxmempool": 2400000000,
+          "maxmempoolsizedisk": 0,
+          "size": 0,
+          "usage": 0,
+          "usagedisk": 0
+        },
+        "seconds": 2.664871666
+      },
+      {
+        "case": "prepared",
+        "checks": 1478,
+        "count": 1478,
+        "dataScriptBytes": 65536,
+        "inputsPerTx": 1,
+        "ordinary": true,
+        "paidFromHeights": [
+          5,
+          1482
+        ],
+        "paymentOutputs": 2047,
+        "paymentScriptBytes": 37,
+        "pool": {
+          "bytes": 241661868,
+          "maxmempool": 2400000000,
+          "maxmempoolsizedisk": 0,
+          "size": 1478,
+          "usage": 442821600,
+          "usagedisk": 0
+        },
+        "seconds": 8.517725,
+        "totalOutputs": 2048,
+        "txBytes": 163506,
+        "wireBytes": 241661868
+      },
+      {
+        "case": "runtime",
+        "chain": "xchain-pq-load-v4",
+        "maxPool": 2400000000,
+        "maxPoolDisk": 0,
+        "mine": 1000000000,
+        "node": "B",
+        "pruned": false,
+        "receive": 1000000000
+      },
+      {
+        "case": "template",
+        "seconds": 2.216606666999999,
+        "timeout": 120.0,
+        "transactions": 1478
+      },
+      {
+        "accepted": true,
+        "case": "proposal",
+        "seconds": 7.433526875000002,
+        "sha256": "2d4a93b1ce892011c7e7603a9b22b1947800578d64ddf0bbadf4e5375bc18201",
+        "size": 241662084,
+        "timeout": 120.0
+      },
+      {
+        "accepted": true,
+        "case": "submit",
+        "seconds": 9.269084208999999,
+        "sha256": "2d4a93b1ce892011c7e7603a9b22b1947800578d64ddf0bbadf4e5375bc18201",
+        "size": 241662084,
+        "timeout": 120.0
+      },
+      {
+        "accepted": 1,
+        "case": "pool",
+        "nextJob": true,
+        "ordinaryCalls": 79,
+        "ordinaryTimeout": 10,
+        "stages": [
+          "template",
+          "proposal",
+          "submit",
+          "template"
+        ],
+        "submissions": 1,
+        "ttl": 30
+      },
+      {
+        "block": "1a991ee2ca4eac9ce3812750c2e169062f249b52f6b11ed8d6d0bf3118f15a31",
+        "case": "readback",
+        "height": 1984,
+        "node": "A",
+        "sha256": "2d4a93b1ce892011c7e7603a9b22b1947800578d64ddf0bbadf4e5375bc18201",
+        "size": 241662084
+      },
+      {
+        "block": "1a991ee2ca4eac9ce3812750c2e169062f249b52f6b11ed8d6d0bf3118f15a31",
+        "case": "readback",
+        "height": 1984,
+        "node": "B",
+        "sha256": "2d4a93b1ce892011c7e7603a9b22b1947800578d64ddf0bbadf4e5375bc18201",
+        "size": 241662084
+      },
+      {
+        "blockMessageBytes": 241662108,
+        "case": "peer",
+        "submittedToB": false
+      },
+      {
+        "case": "complete",
+        "passed": true,
+        "stopped": true
+      }
+    ],
+    "probe": [
+      {
+        "binary": "c155d4bfed7951c7aecbff7a992635a58e754d3143f15be7f4ea38cf01d629f0",
+        "case": "start",
+        "mode": "probe",
+        "network": "xchain-pq-load-v4"
+      },
+      {
+        "case": "limits",
+        "mine": 1000000000,
+        "receive": 1000000000
+      },
+      {
+        "case": "funded",
+        "height": 529,
+        "parent": "050a7c0beb474e6f5f9faaffde3b47a1d0513c6c39e0d72d682bb6df89e5416e",
+        "pool": {
+          "bytes": 0,
+          "maxmempool": 2400000000,
+          "maxmempoolsizedisk": 0,
+          "size": 0,
+          "usage": 0,
+          "usagedisk": 0
+        },
+        "seconds": 0.67909675
+      },
+      {
+        "case": "prepared",
+        "checks": 24,
+        "count": 24,
+        "dataScriptBytes": 65536,
+        "inputsPerTx": 1,
+        "ordinary": true,
+        "paidFromHeights": [
+          5,
+          28
+        ],
+        "paymentOutputs": 2047,
+        "paymentScriptBytes": 37,
+        "pool": {
+          "bytes": 3924144,
+          "maxmempool": 2400000000,
+          "maxmempoolsizedisk": 0,
+          "size": 24,
+          "usage": 7190800,
+          "usagedisk": 0
+        },
+        "seconds": 0.13791279099999998,
+        "totalOutputs": 2048,
+        "txBytes": 163506,
+        "wireBytes": 3924144
+      },
+      {
+        "case": "complete",
+        "passed": true,
+        "stopped": true
+      }
+    ]
+  },
+  "checks": {
+    "storage": {
+      "probe10": {
+        "available_bytes": 24345874432,
+        "estimated_additional_peak_bytes": 268435456,
+        "required_headroom_bytes": 21474836480,
+        "allowed": true
+      },
+      "pool610": {
+        "available_bytes": 24343261184,
+        "estimated_additional_peak_bytes": 2684354560,
+        "required_headroom_bytes": 21474836480,
+        "allowed": true
+      },
+      "spill10": {
+        "available_bytes": 23048916992,
+        "estimated_additional_peak_bytes": 7730941133,
+        "required_headroom_bytes": 21474836480,
+        "allowed": false
+      }
+    },
+    "processes": 0,
+    "ports39566to39568": "无监听"
+  },
+  "rawLogSha256": {
+    "lab/r8-ge6a1a7l/categories.json": "9bbeb5d32f416b4f7fa4bef77474b56602449b721fe1bd19f57b6ca0f8dbe929",
+    "lab/r8-ge6a1a7l/summary.json": "aa77923a7b30ed14692c59d55486b7dc6a995c800319b6c87d45c6d8a5716fac",
+    "lab/r8-ge6a1a7l/route-1kkq8xjg/route.jsonl": "5ee6ac32576f26db25f6d21598280af41b208822cd1cff0daa86b17a378a56e8",
+    "lab/r8-ge6a1a7l/route-1kkq8xjg/route.err": "9a1751ed74e4e967477276fc8030e4fc3f50c6ba86f9e241593a4e9f54955cbf",
+    "lab/r8-wbze9owf/categories.json": "e6d6f81bfed54e10fed7d3b2179fea723f8d008de1faa7fac2043a7d4fc4ffa6",
+    "lab/r8-wbze9owf/summary.json": "097c6b0a65b3d7cffb1e18801243f78db9a81b9033d927bee4b7b33712d76f7f",
+    "lab/r8-wbze9owf/start-ttxr4zg9/start.jsonl": "5cf3427142b86ee5ffa9b8683895b821d8578ad75e7b36f0cfec5dc9302f758f",
+    "lab/r8-wbze9owf/start-ttxr4zg9/start.err": "41c9057d14c905937f7b3dde2780bd26f40468b28f49b6422f209356ce59ad3d",
+    "lab/r8-wbze9owf/core-6dfhy3yk/core.jsonl": "74c4464f0c7d6e081a55ac7a13c1b0d31aa4a2fc6b66c7ff001b059004368c4d",
+    "lab/r8-wbze9owf/core-6dfhy3yk/core.err": "95fc6048b3cf89a9686efae15010bb383338a210917b93bbce5c24f7681f62c4",
+    "lab/r8-wbze9owf/wall-urav0e39/wall.jsonl": "b477d194381e11c7836c3667282e532a1633e357c3829aa874bd40b26e7cac14",
+    "lab/r8-wbze9owf/wall-urav0e39/wall.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "lab/r8-9vab8anq/categories.json": "78b76e906c85729e7773f082c4eab6e14801124b3824793ef11683f0984e48d8",
+    "lab/r8-9vab8anq/summary.json": "c7b73e0f135510c6e97498455d87e39841e1011afeb2631a78a650b15b7b21f9",
+    "lab/r8-9vab8anq/original-nprcdwpm/size-field.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "lab/r8-9vab8anq/original-nprcdwpm/size-field.err": "0ef5304367ede166278163b48c4d3944aaaf710418ed792ecd601f6e0e030101",
+    "lab/r8-9vab8anq/original-nprcdwpm/capacity-field.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "lab/r8-9vab8anq/original-nprcdwpm/capacity-field.err": "b8fb0f507a8a647bca2794df8439f4b423c1789133a903af0889c8f31b99bcf7",
+    "lab/r8-9vab8anq/original-nprcdwpm/size-fast.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "lab/r8-9vab8anq/original-nprcdwpm/size-fast.err": "a5c92bd6b799122559618dc922d1c5b71bf5fb47d220e615257830258057b7bb",
+    "lab/r8-9vab8anq/original-nprcdwpm/capacity-fast.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "lab/r8-9vab8anq/original-nprcdwpm/capacity-fast.err": "377f45fe60ef987922b45436a9e5ea2dac5e83c0290df82e48accb7749a0a261",
+    "lab/r8-9vab8anq/original-nprcdwpm/size-load.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "lab/r8-9vab8anq/original-nprcdwpm/size-load.err": "a5c92bd6b799122559618dc922d1c5b71bf5fb47d220e615257830258057b7bb",
+    "lab/r8-9vab8anq/original-nprcdwpm/capacity-load.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "lab/r8-9vab8anq/original-nprcdwpm/capacity-load.err": "377f45fe60ef987922b45436a9e5ea2dac5e83c0290df82e48accb7749a0a261",
+    "lab/r8-9vab8anq/original-nprcdwpm/field.jsonl": "a41420ebc13beea9fba044c84496910da484ce7de64e2d53eeb61c54f4ea6def",
+    "lab/r8-9vab8anq/original-nprcdwpm/field.err": "5be2036ba0973fbff3efe966b33142de8ecc7b247d1796b10acb948af7ff4dd1",
+    "lab/r8-9vab8anq/original-nprcdwpm/window.jsonl": "e208cdedac02df0332a036ce47e7c91d59a74cffef648936aa80121489a1f4ff",
+    "lab/r8-9vab8anq/original-nprcdwpm/window.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "lab/r8-9vab8anq/original-nprcdwpm/channel.jsonl": "a241bf789002e83cfb5bce48b1d1d859b5d8acc2556eb696769ffb0b6c55c43c",
+    "lab/r8-9vab8anq/original-nprcdwpm/channel.err": "11f1b520fe4e7382103e1b0e1132ecf0b0a6342752fa1cb9a62a450a456739cb",
+    "lab/r8-9vab8anq/original-nprcdwpm/field-wait.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "lab/r8-9vab8anq/original-nprcdwpm/field-wait.err": "bf29ae70067bb8b89e06a58e41f54336f183f75ded0757195285851c527ae688",
+    "lab/r8-9vab8anq/original-nprcdwpm/gateway-wait.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "lab/r8-9vab8anq/original-nprcdwpm/gateway-wait.err": "003a16c32b914bea670cd9c90a5eee2a89ddef6bd6ed3e658eff7bed0cdd5867",
+    "lab/r8-9vab8anq/original-nprcdwpm/sessions-1.jsonl": "cac9a5c624ac0701f045ce56a432ddbc781247b3421d7af5d7221aca088ea3c2",
+    "lab/r8-9vab8anq/original-nprcdwpm/sessions-1.err": "987c69e1280896ddd3e1cdebb9671addc48ae01aca3a67e8fa332de2aee71b18",
+    "lab/r8-9vab8anq/original-nprcdwpm/sessions-2.jsonl": "cac9a5c624ac0701f045ce56a432ddbc781247b3421d7af5d7221aca088ea3c2",
+    "lab/r8-9vab8anq/original-nprcdwpm/sessions-2.err": "87f98e66142d857fd8ddba78817b92843a994006381722e21929c843aaf5d66d",
+    "lab/r8-9vab8anq/original-nprcdwpm/sessions-3.jsonl": "cac9a5c624ac0701f045ce56a432ddbc781247b3421d7af5d7221aca088ea3c2",
+    "lab/r8-9vab8anq/original-nprcdwpm/sessions-3.err": "c37edfd6a9dc217410d183c81e702ef86edd4fe4f7fad5aa7547119025432d99",
+    "lab/r8-9vab8anq/original-nprcdwpm/pool-0.jsonl": "64a7aefbd65807b6f28f05b7bd11be28826c90e604647f8f9d7f0be2bf22e27e",
+    "lab/r8-9vab8anq/original-nprcdwpm/pool-0.err": "4078d794414f499772460223c680169bc2be2ca68c98196cf1875d8249e0db33",
+    "lab/r8-9vab8anq/original-nprcdwpm/pool-1.jsonl": "8e81f90bdd7612ea57082609174e5fd47a00a16a63557774ebf50c8bac6c5319",
+    "lab/r8-9vab8anq/original-nprcdwpm/pool-1.err": "dcceb0a948c5af7d19998e92964be0b7fdfeca950f5c8de863d190838d5c8c55",
+    "lab/r8-9vab8anq/original-nprcdwpm/gateway.jsonl": "a73c19c71c2c8921d7638ee0c09da3e26c55e17d8d45e01c68d2a2148aa01f5a",
+    "lab/r8-9vab8anq/original-nprcdwpm/gateway.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "lab/r8-9vab8anq/original-nprcdwpm/paths.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "lab/r8-9vab8anq/original-nprcdwpm/paths.err": "7c354582f749d3de30fe821bbab4bf0189cce7a910d0682170f592b86e92bfba",
+    "lab/r8-9vab8anq/original-nprcdwpm/m3.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "lab/r8-9vab8anq/original-nprcdwpm/m3.err": "430637ee00737c20e2c0e03c4ed98596a9ebca6addf3429f32b8d8ec0e7ca5fc",
+    "lab/r8-9vab8anq/original-nprcdwpm/m3js-build.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "lab/r8-9vab8anq/original-nprcdwpm/m3js-build.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "lab/r8-9vab8anq/original-nprcdwpm/m3js.jsonl": "e16cb50b136f71e18b08db9d0339d495ef32bd77ea9b328162e317451306578c",
+    "lab/r8-9vab8anq/original-nprcdwpm/m3js.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "lab/r8-9vab8anq/original-nprcdwpm/adapt9-build.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "lab/r8-9vab8anq/original-nprcdwpm/adapt9-build.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "lab/r8-9vab8anq/original-nprcdwpm/adapt9.jsonl": "3aa104c547949cbe8231ddaa6c7c4310eaaf1d6d3c3464c42639050a7300bad8",
+    "lab/r8-9vab8anq/original-nprcdwpm/adapt9.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "lab/r8-9vab8anq/original-nprcdwpm/adapt7.jsonl": "da77b2ae0fe140f5e12ed90a2803c4727c5fbc1f86e81273716b572aa70befbc",
+    "lab/r8-9vab8anq/original-nprcdwpm/adapt7.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "lab/r8-9vab8anq/original-nprcdwpm/index.jsonl": "315fdadf37e08701f79454c6246e4ee9a9df8c245f9eb4760decc85e571d766b",
+    "lab/r8-9vab8anq/original-nprcdwpm/index.err": "e788093cfa0631215d3b8c5adf2f968a37bf2e4154a318cc0b7e3f77bce34e7e",
+    "lab/r8-9vab8anq/original-nprcdwpm/longpoll.jsonl": "1b432583af867a2f4561715b2bdf21243ae535dcd186b97c458f2ade4c7bf47b",
+    "lab/r8-9vab8anq/original-nprcdwpm/longpoll.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "lab/r8-llhmjnsh/categories.json": "7ede3cb3780e3b3213b369b4b77afa95235e5e096f4293826a9d711ab72671a9",
+    "lab/r8-llhmjnsh/summary.json": "da06f9482783421aa187e675a60a9160ccfc6c37c8f98c0b7ee46913a5a7ca2c",
+    "lab/r8-llhmjnsh/seller-48s87l_a/seller.jsonl": "ac987e5ccb4e8dd5c460af87dc5545ecfa28d4be7751f46f09ac85882b964d58",
+    "lab/r8-llhmjnsh/seller-48s87l_a/seller.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "lab/r8-llhmjnsh/core-4k_i3w9k/core.jsonl": "ae0c8f72e46e3ea8dfa5e11f6418d120a6ad9f42900660c01dcebd409d415759",
+    "lab/r8-llhmjnsh/core-4k_i3w9k/core.err": "22c869ded32cd3d577b964dac901059a5fd1b6303f8c9bb64e81ec0574c532dc",
+    "lab/r8-llhmjnsh/wall-tbj6gqj9/wall.jsonl": "7e00e9498ae4b249a685cb43c73e2296d181e5c70dae8c379148772563a0b09f",
+    "lab/r8-llhmjnsh/wall-tbj6gqj9/wall.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "lab/r8-aq2b2_cy/categories.json": "f604117392e95d04764e1ba34d8596aca8b5848ae53682779b365beec315722f",
+    "lab/r8-aq2b2_cy/summary.json": "37d74ab00b2d85c2b652a27706e7616391e89139d785e36ccd0956560354504f",
+    "lab/r8-aq2b2_cy/probe-xgvd8uq_/probe.jsonl": "150b809266f52bf222a0414bd050e71366ed8d27f574209834c0725f29c5e695",
+    "lab/r8-aq2b2_cy/probe-xgvd8uq_/probe.err": "e788093cfa0631215d3b8c5adf2f968a37bf2e4154a318cc0b7e3f77bce34e7e",
+    "lab/r8-a6naa2we/categories.json": "f05b865fa4c8909d794b7afd78e01f682eb62cbe1e836f687b494a4d2bb6199b",
+    "lab/r8-a6naa2we/summary.json": "ff97df0d84cee9e897389fcfc1bd1dbe34cfb74736236f3bddb9494b8102a406",
+    "lab/r8-a6naa2we/pool6-khfz6bd8/pool6.jsonl": "bad5caca6b661f3906a0a66098e1fea433041ed52e7f4749d996d6b3c8e8b767",
+    "lab/r8-a6naa2we/pool6-khfz6bd8/pool6.err": "82f41601cb619b41aa57662f2cd405b95310aa35a338a0e3b04bb87519518ac5",
+    "lab/r8-llhmjnsh/seller-48s87l_a/orders-utzbths2/agreement.jsonl": "81f4d9529d8bc16a6b9785c322ffa08c7e0a0e26f3c6dd7cc67863a94986d8c2",
+    "lab/r8-llhmjnsh/seller-48s87l_a/orders-utzbths2/monitor.jsonl": "ff2f913c609270cfdb1e28c2dbce85e432e85d774f265fef734a4ca2c035f38f",
+    "window1/report.json": "52d4345f9e2b7662cb5153a61fb8646293fb1c8863fff7de1206dd19dc304aba",
+    "sanity.err": "f64c774a3f1a244cfe1beb09a90f9a36f0d7d1bd86d42cb012b3b9caacf97eb9",
+    "probe10.check": "fd47d57c3352daa3f477a8de4c549275a5e8bcd23b1612e54ab3f7a60f653845",
+    "pool610.check": "f2290a5515dac9966a69c5167a5b6f16480ad4b5b2c706e308d3d573f61f2676",
+    "spill10.check": "b59c6b3026a9f733a4c207ad70dafcdf723969f9e4945e6755c52537d24580a4"
+  },
+  "noData": [
+    "507,522,840 字节全链路",
+    "1G 实际容量",
+    "真实封闭网和真实矿机",
+    "全网长停机冷启动",
+    "远期真实出块",
+    "跨机与独立介质",
+    "正式公链第三方接入和无公司依赖恢复",
+    "大规模长期监控",
+    "独立钱包分支兼容性",
+    "全套历史回归"
+  ]
+}

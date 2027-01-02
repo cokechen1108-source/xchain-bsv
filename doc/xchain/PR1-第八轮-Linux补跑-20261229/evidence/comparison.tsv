@@ -1,0 +1,6 @@
+序号	命令	退出码	Linux 结果	第七轮 Mac	第八轮 Mac
+1	round7.identity	0	三网参数吻合，6 个新识别码无冲突	一致	一致
+2	round7.peers · 快测	0	拒绝并封禁 13/13，快测旧目录和模拟封闭目录均未改写	一致	一致
+3	round7.peers · 压测	0	拒绝并封禁 13/13，压测旧目录未改写	一致	一致
+4	round7.regress eras before	0	第五轮三网从第 15,000 块启用，核对 64 组	一致	一致
+5	round7.regress eras after	0	第七轮三网从第 1 块启用，成熟期 500 块，核对 64 组	一致	一致

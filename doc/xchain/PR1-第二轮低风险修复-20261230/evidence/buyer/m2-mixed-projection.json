@@ -1,0 +1,45 @@
+{
+  "passed": true,
+  "network": "xchain-pq-fast-v4",
+  "peers": 0,
+  "variant": "m2",
+  "binaries": {
+    "daemon": "d4e67092f01f56296a6ee8f8ed47aede19aa367c9edfad4329ad4de6d276313d",
+    "baseline": "98d9dbb9f6f0517547553c520c55691e989c26b4ca9f443d7ca66811e3de7353",
+    "worker": "008c84b4fdb0ee3cb06a5f3578ebc391af313693d78b005b802016653c123b0d",
+    "wallet": "8b92ea5a217d00627f77c0af219aa38034e26cd341387c2ae0241691216838ae"
+  },
+  "chrome": "148.0.7778.96",
+  "baselineUnsealedExportContainsLock": true,
+  "legacyRestoredAndFiltered": true,
+  "wrongSerialAndFingerprintRejected": true,
+  "decodedAndAuthenticated": true,
+  "omittedParentsPerExport": [
+    1,
+    2,
+    2,
+    1,
+    0
+  ],
+  "serials": [
+    2,
+    4,
+    4,
+    5,
+    6
+  ],
+  "everyReceiptMatchesDownloadedBytes": true,
+  "receiptCannotOverrideMissingLock": true,
+  "readonlyAfterRestart": true,
+  "newLocksFromIncomplete": 0,
+  "partialExportInvalidated": true,
+  "mixedArchiveReadOnly": true,
+  "mixedSealedUnbroadcastPackageBlocked": true,
+  "mixedConfirmedLockRefundRecoveredExactly": true,
+  "mixedArchiveUnchangedAfterRecovery": true,
+  "activeBytesEqualAfterReloadAndRestart": true,
+  "sealedSignaturesAndWireEqual": true,
+  "submittedLock": "b46f916ce419b5262ac913edbbf15f97cb932352ae0414fac8f0165ab9e02cd9",
+  "confirmedJointOutput": true,
+  "height": 507
+}

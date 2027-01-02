@@ -18,6 +18,7 @@
 #include "mempool_msg.h"
 #include "miner_id/miner_info_tracker.h"
 #include "net/netbase.h"
+#include "net/pq_peer_admission.h"
 #include "netmessagemaker.h"
 #include "primitives/transaction.h"
 #include "scheduler.h"
@@ -368,6 +369,12 @@ bool CConnman::CheckIncomingNonce(uint64_t nonce)
 
 CNodePtr CConnman::ConnectNode(NodeConnectInfo& connect)
 {
+    if (CBaseChainParams::IsPQ(config_->GetChainParams().NetworkIDString())) {
+        const auto peers = gArgs.GetArgs("-connect");
+        if (!connect.pszDest || std::string_view{connect.pszDest} == "0" ||
+            std::find(peers.begin(), peers.end(), connect.pszDest) == peers.end())
+            return nullptr;
+    }
     if (connect.pszDest == nullptr) {
         if (IsLocal(connect.addrConnect)) {
             return nullptr;
@@ -1329,6 +1336,15 @@ void CConnman::AcceptConnection(const ListenSocket& hListenSocket)
         if(!addr.SetSockAddr((const struct sockaddr*)&sockaddr))
         {
             LogPrint(BCLog::NETCONN, "Warning: Unknown socket family\n");
+        }
+        if (CBaseChainParams::IsPQ(config_->GetChainParams().NetworkIDString())) {
+            // Immutable command-line policy. Use the accepted socket's source,
+            // before accounting, eviction, version messages or whitelist rules.
+            static const pq::PeerAdmission admission{gArgs};
+            if (!admission.allows(addr)) {
+                CloseSocket(hSocket);
+                return;
+            }
         }
     }
 

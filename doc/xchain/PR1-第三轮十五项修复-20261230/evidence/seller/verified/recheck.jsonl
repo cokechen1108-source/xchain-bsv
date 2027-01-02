@@ -1,0 +1,2 @@
+{"event": "recheck", "ledgerChanged": false, "newBroadcasts": 0, "observed": "PAID", "oldStatus": "QUEUED", "oldTip": 537, "originalCause": "没有数据", "peers": 0, "settlement": {"block": "1354fe92219e3a124f53de8e3fcc82ec72b6306dd24e5f691339febc70c5a9b7", "height": 538, "txid": "b689ac0fa2ed3bab242e812b84ed61b52b46973c11b5fe638c88e1eca034a6e8"}}
+{"event": "complete", "passed": true, "stopped": true}

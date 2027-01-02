@@ -1,0 +1,39 @@
++zsh:16> date -u
+Tue Dec 29 05:53:16 UTC 2026
++zsh:17> wc -l pre-clean-check.txt
+      68 pre-clean-check.txt
++zsh:18> limactl list
+NAME                     STATUS     SSH                VMTYPE    ARCH       CPUS    MEMORY    DISK     DIR
+xchain-linux-20261229    Running    127.0.0.1:59396    vz        aarch64    16      48GiB     54GiB    /private/tmp/xc-pr1.oPERxOns/xchain-linux-20261229
++zsh:19> limactl stop xchain-linux-20261229
+time="2026-12-29T13:53:16+08:00" level=info msg="Sending SIGINT to hostagent process 64922"
+time="2026-12-29T13:53:16+08:00" level=info msg="Waiting for the host agent and the driver processes to shut down"
+time="2026-12-29T13:53:16+08:00" level=info msg="[hostagent] Received SIGINT, shutting down the host agent"
+time="2026-12-29T13:53:16+08:00" level=info msg="[hostagent] Shutting down the host agent"
+time="2026-12-29T13:53:16+08:00" level=info msg="[hostagent] Shutting down VZ"
+time="2026-12-29T13:53:16+08:00" level=info msg="[hostagent] [VZ] - vm state change: stopped"
+time="2026-12-29T13:53:16+08:00" level=error msg="[hostagent] accept tcp 127.0.0.1:59396: use of closed network connection"
+time="2026-12-29T13:53:17+08:00" level=info msg="Waiting for the instance to shut down"
+time="2026-12-29T13:53:17+08:00" level=info msg="The instance xchain-linux-20261229 has shut down"
++zsh:20> limactl delete -y xchain-linux-20261229
+time="2026-12-29T13:53:17+08:00" level=info msg="The vz driver process seems already stopped"
+time="2026-12-29T13:53:17+08:00" level=info msg="The host agent process seems already stopped"
+time="2026-12-29T13:53:17+08:00" level=info msg="Removing *.pid *.sock *.tmp under `/private/tmp/xc-pr1.oPERxOns/xchain-linux-20261229`"
+time="2026-12-29T13:53:17+08:00" level=info msg="Deleted `xchain-linux-20261229` (`/private/tmp/xc-pr1.oPERxOns/xchain-linux-20261229`)"
++zsh:21> limactl list
+time="2026-12-29T13:53:17+08:00" level=warning msg="No instance found. Run `limactl create` to create an instance."
++zsh:22> test ! -e /private/tmp/xc-pr1.oPERxOns/xchain-linux-20261229
++zsh:23> echo 'VM absent'
+VM absent
++zsh:24> rm noble-server-cloudimg-arm64.img
++zsh:25> test ! -e noble-server-cloudimg-arm64.img
++zsh:26> echo 'image absent'
+image absent
++zsh:27> rm /private/tmp/xc-pr1.oPERxOns/_config/user /private/tmp/xc-pr1.oPERxOns/_config/user.pub /private/tmp/xc-pr1.oPERxOns/_config/networks.yaml
++zsh:28> rmdir /private/tmp/xc-pr1.oPERxOns/_config /private/tmp/xc-pr1.oPERxOns
++zsh:29> limactl --version
+limactl version 2.2.0
++zsh:30> echo 'Lima retained'
+Lima retained
++zsh:31> date -u
+Tue Dec 29 05:53:17 UTC 2026

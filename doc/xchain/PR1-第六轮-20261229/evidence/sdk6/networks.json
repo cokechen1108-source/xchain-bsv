@@ -1,0 +1,383 @@
+{
+  "contexts": [
+    {
+      "network": "xchain-pq-v3",
+      "synthetic_field_genesis": true,
+      "own": [
+        "xccl1:",
+        "xccl2:"
+      ],
+      "locks": [
+        "76a82025fbb760f0c460049d51c40ecdf5bea991c0c0aae26a4e9521b50025700ff6c588ac",
+        "76a82025fbb760f0c460049d51c40ecdf5bea991c0c0aae26a4e9521b50025700ff6c588ad76a820b4837bc11318ceb8ff197fb64351ef508f3f60695ceec1dad2b05bd301c2f9db88ac"
+      ],
+      "local_pool_single_accepted": true,
+      "local_pool_dual_rejected": true,
+      "parsing_only": true,
+      "denied": [
+        {
+          "parser": "sdk",
+          "kind": "single",
+          "prefix": "xcft1:",
+          "message": "地址不属于当前网络或使用旧前缀，请向收款人重新核对地址"
+        },
+        {
+          "parser": "payment",
+          "kind": "single",
+          "prefix": "xcft1:",
+          "message": "地址不属于当前网络或使用旧前缀，请向收款人重新核对地址"
+        },
+        {
+          "parser": "pool",
+          "kind": "single",
+          "prefix": "xcft1:",
+          "message": "地址不属于当前网络或使用旧前缀，请向收款人重新核对地址"
+        },
+        {
+          "parser": "sdk",
+          "kind": "single",
+          "prefix": "xcld1:",
+          "message": "地址不属于当前网络或使用旧前缀，请向收款人重新核对地址"
+        },
+        {
+          "parser": "payment",
+          "kind": "single",
+          "prefix": "xcld1:",
+          "message": "地址不属于当前网络或使用旧前缀，请向收款人重新核对地址"
+        },
+        {
+          "parser": "pool",
+          "kind": "single",
+          "prefix": "xcld1:",
+          "message": "地址不属于当前网络或使用旧前缀，请向收款人重新核对地址"
+        },
+        {
+          "parser": "sdk",
+          "kind": "single",
+          "prefix": "xcpq1:",
+          "message": "地址不属于当前网络或使用旧前缀，请向收款人重新核对地址"
+        },
+        {
+          "parser": "payment",
+          "kind": "single",
+          "prefix": "xcpq1:",
+          "message": "地址不属于当前网络或使用旧前缀，请向收款人重新核对地址"
+        },
+        {
+          "parser": "pool",
+          "kind": "single",
+          "prefix": "xcpq1:",
+          "message": "地址不属于当前网络或使用旧前缀，请向收款人重新核对地址"
+        },
+        {
+          "parser": "sdk",
+          "kind": "dual",
+          "prefix": "xcft2:",
+          "message": "地址不属于当前网络或使用旧前缀，请向收款人重新核对地址"
+        },
+        {
+          "parser": "payment",
+          "kind": "dual",
+          "prefix": "xcft2:",
+          "message": "地址不属于当前网络或使用旧前缀，请向收款人重新核对地址"
+        },
+        {
+          "parser": "pool",
+          "kind": "dual",
+          "prefix": "xcft2:",
+          "message": "地址不属于当前网络或使用旧前缀，请向收款人重新核对地址"
+        },
+        {
+          "parser": "sdk",
+          "kind": "dual",
+          "prefix": "xcld2:",
+          "message": "地址不属于当前网络或使用旧前缀，请向收款人重新核对地址"
+        },
+        {
+          "parser": "payment",
+          "kind": "dual",
+          "prefix": "xcld2:",
+          "message": "地址不属于当前网络或使用旧前缀，请向收款人重新核对地址"
+        },
+        {
+          "parser": "pool",
+          "kind": "dual",
+          "prefix": "xcld2:",
+          "message": "地址不属于当前网络或使用旧前缀，请向收款人重新核对地址"
+        },
+        {
+          "parser": "sdk",
+          "kind": "dual",
+          "prefix": "xcpq2:",
+          "message": "地址不属于当前网络或使用旧前缀，请向收款人重新核对地址"
+        },
+        {
+          "parser": "payment",
+          "kind": "dual",
+          "prefix": "xcpq2:",
+          "message": "地址不属于当前网络或使用旧前缀，请向收款人重新核对地址"
+        },
+        {
+          "parser": "pool",
+          "kind": "dual",
+          "prefix": "xcpq2:",
+          "message": "地址不属于当前网络或使用旧前缀，请向收款人重新核对地址"
+        }
+      ]
+    },
+    {
+      "network": "xchain-pq-fast-v3",
+      "synthetic_field_genesis": false,
+      "own": [
+        "xcft1:",
+        "xcft2:"
+      ],
+      "locks": [
+        "76a82025fbb760f0c460049d51c40ecdf5bea991c0c0aae26a4e9521b50025700ff6c588ac",
+        "76a82025fbb760f0c460049d51c40ecdf5bea991c0c0aae26a4e9521b50025700ff6c588ad76a820b4837bc11318ceb8ff197fb64351ef508f3f60695ceec1dad2b05bd301c2f9db88ac"
+      ],
+      "local_pool_single_accepted": true,
+      "local_pool_dual_rejected": true,
+      "parsing_only": true,
+      "denied": [
+        {
+          "parser": "sdk",
+          "kind": "single",
+          "prefix": "xccl1:",
+          "message": "地址不属于当前网络或使用旧前缀，请向收款人重新核对地址"
+        },
+        {
+          "parser": "payment",
+          "kind": "single",
+          "prefix": "xccl1:",
+          "message": "地址不属于当前网络或使用旧前缀，请向收款人重新核对地址"
+        },
+        {
+          "parser": "pool",
+          "kind": "single",
+          "prefix": "xccl1:",
+          "message": "地址不属于当前网络或使用旧前缀，请向收款人重新核对地址"
+        },
+        {
+          "parser": "sdk",
+          "kind": "single",
+          "prefix": "xcld1:",
+          "message": "地址不属于当前网络或使用旧前缀，请向收款人重新核对地址"
+        },
+        {
+          "parser": "payment",
+          "kind": "single",
+          "prefix": "xcld1:",
+          "message": "地址不属于当前网络或使用旧前缀，请向收款人重新核对地址"
+        },
+        {
+          "parser": "pool",
+          "kind": "single",
+          "prefix": "xcld1:",
+          "message": "地址不属于当前网络或使用旧前缀，请向收款人重新核对地址"
+        },
+        {
+          "parser": "sdk",
+          "kind": "single",
+          "prefix": "xcpq1:",
+          "message": "地址不属于当前网络或使用旧前缀，请向收款人重新核对地址"
+        },
+        {
+          "parser": "payment",
+          "kind": "single",
+          "prefix": "xcpq1:",
+          "message": "地址不属于当前网络或使用旧前缀，请向收款人重新核对地址"
+        },
+        {
+          "parser": "pool",
+          "kind": "single",
+          "prefix": "xcpq1:",
+          "message": "地址不属于当前网络或使用旧前缀，请向收款人重新核对地址"
+        },
+        {
+          "parser": "sdk",
+          "kind": "dual",
+          "prefix": "xccl2:",
+          "message": "地址不属于当前网络或使用旧前缀，请向收款人重新核对地址"
+        },
+        {
+          "parser": "payment",
+          "kind": "dual",
+          "prefix": "xccl2:",
+          "message": "地址不属于当前网络或使用旧前缀，请向收款人重新核对地址"
+        },
+        {
+          "parser": "pool",
+          "kind": "dual",
+          "prefix": "xccl2:",
+          "message": "地址不属于当前网络或使用旧前缀，请向收款人重新核对地址"
+        },
+        {
+          "parser": "sdk",
+          "kind": "dual",
+          "prefix": "xcld2:",
+          "message": "地址不属于当前网络或使用旧前缀，请向收款人重新核对地址"
+        },
+        {
+          "parser": "payment",
+          "kind": "dual",
+          "prefix": "xcld2:",
+          "message": "地址不属于当前网络或使用旧前缀，请向收款人重新核对地址"
+        },
+        {
+          "parser": "pool",
+          "kind": "dual",
+          "prefix": "xcld2:",
+          "message": "地址不属于当前网络或使用旧前缀，请向收款人重新核对地址"
+        },
+        {
+          "parser": "sdk",
+          "kind": "dual",
+          "prefix": "xcpq2:",
+          "message": "地址不属于当前网络或使用旧前缀，请向收款人重新核对地址"
+        },
+        {
+          "parser": "payment",
+          "kind": "dual",
+          "prefix": "xcpq2:",
+          "message": "地址不属于当前网络或使用旧前缀，请向收款人重新核对地址"
+        },
+        {
+          "parser": "pool",
+          "kind": "dual",
+          "prefix": "xcpq2:",
+          "message": "地址不属于当前网络或使用旧前缀，请向收款人重新核对地址"
+        }
+      ]
+    },
+    {
+      "network": "xchain-pq-load-v3",
+      "synthetic_field_genesis": false,
+      "own": [
+        "xcld1:",
+        "xcld2:"
+      ],
+      "locks": [
+        "76a82025fbb760f0c460049d51c40ecdf5bea991c0c0aae26a4e9521b50025700ff6c588ac",
+        "76a82025fbb760f0c460049d51c40ecdf5bea991c0c0aae26a4e9521b50025700ff6c588ad76a820b4837bc11318ceb8ff197fb64351ef508f3f60695ceec1dad2b05bd301c2f9db88ac"
+      ],
+      "local_pool_single_accepted": true,
+      "local_pool_dual_rejected": true,
+      "parsing_only": true,
+      "denied": [
+        {
+          "parser": "sdk",
+          "kind": "single",
+          "prefix": "xccl1:",
+          "message": "地址不属于当前网络或使用旧前缀，请向收款人重新核对地址"
+        },
+        {
+          "parser": "payment",
+          "kind": "single",
+          "prefix": "xccl1:",
+          "message": "地址不属于当前网络或使用旧前缀，请向收款人重新核对地址"
+        },
+        {
+          "parser": "pool",
+          "kind": "single",
+          "prefix": "xccl1:",
+          "message": "地址不属于当前网络或使用旧前缀，请向收款人重新核对地址"
+        },
+        {
+          "parser": "sdk",
+          "kind": "single",
+          "prefix": "xcft1:",
+          "message": "地址不属于当前网络或使用旧前缀，请向收款人重新核对地址"
+        },
+        {
+          "parser": "payment",
+          "kind": "single",
+          "prefix": "xcft1:",
+          "message": "地址不属于当前网络或使用旧前缀，请向收款人重新核对地址"
+        },
+        {
+          "parser": "pool",
+          "kind": "single",
+          "prefix": "xcft1:",
+          "message": "地址不属于当前网络或使用旧前缀，请向收款人重新核对地址"
+        },
+        {
+          "parser": "sdk",
+          "kind": "single",
+          "prefix": "xcpq1:",
+          "message": "地址不属于当前网络或使用旧前缀，请向收款人重新核对地址"
+        },
+        {
+          "parser": "payment",
+          "kind": "single",
+          "prefix": "xcpq1:",
+          "message": "地址不属于当前网络或使用旧前缀，请向收款人重新核对地址"
+        },
+        {
+          "parser": "pool",
+          "kind": "single",
+          "prefix": "xcpq1:",
+          "message": "地址不属于当前网络或使用旧前缀，请向收款人重新核对地址"
+        },
+        {
+          "parser": "sdk",
+          "kind": "dual",
+          "prefix": "xccl2:",
+          "message": "地址不属于当前网络或使用旧前缀，请向收款人重新核对地址"
+        },
+        {
+          "parser": "payment",
+          "kind": "dual",
+          "prefix": "xccl2:",
+          "message": "地址不属于当前网络或使用旧前缀，请向收款人重新核对地址"
+        },
+        {
+          "parser": "pool",
+          "kind": "dual",
+          "prefix": "xccl2:",
+          "message": "地址不属于当前网络或使用旧前缀，请向收款人重新核对地址"
+        },
+        {
+          "parser": "sdk",
+          "kind": "dual",
+          "prefix": "xcft2:",
+          "message": "地址不属于当前网络或使用旧前缀，请向收款人重新核对地址"
+        },
+        {
+          "parser": "payment",
+          "kind": "dual",
+          "prefix": "xcft2:",
+          "message": "地址不属于当前网络或使用旧前缀，请向收款人重新核对地址"
+        },
+        {
+          "parser": "pool",
+          "kind": "dual",
+          "prefix": "xcft2:",
+          "message": "地址不属于当前网络或使用旧前缀，请向收款人重新核对地址"
+        },
+        {
+          "parser": "sdk",
+          "kind": "dual",
+          "prefix": "xcpq2:",
+          "message": "地址不属于当前网络或使用旧前缀，请向收款人重新核对地址"
+        },
+        {
+          "parser": "payment",
+          "kind": "dual",
+          "prefix": "xcpq2:",
+          "message": "地址不属于当前网络或使用旧前缀，请向收款人重新核对地址"
+        },
+        {
+          "parser": "pool",
+          "kind": "dual",
+          "prefix": "xcpq2:",
+          "message": "地址不属于当前网络或使用旧前缀，请向收款人重新核对地址"
+        }
+      ]
+    }
+  ],
+  "distinct_prefixes": 6,
+  "identical_locks": true,
+  "rejected": 54,
+  "passed": true
+}

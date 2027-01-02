@@ -1,0 +1,2 @@
+seller:0
+acceptance:0

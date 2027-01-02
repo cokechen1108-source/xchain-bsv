@@ -1,0 +1,120 @@
+{
+  "passed": true,
+  "daemon": "d4e67092f01f56296a6ee8f8ed47aede19aa367c9edfad4329ad4de6d276313d",
+  "events": [
+    {
+      "case": "startup",
+      "browser": "148.0.7778.96",
+      "network": "xchain-pq-fast-v4",
+      "peers": 0,
+      "genesis": "071a2aca7be97cc7ac37533d3640a72d4acd9362d34a45cf5ce9a362d04b0908",
+      "worker": "008c84b4fdb0ee3cb06a5f3578ebc391af313693d78b005b802016653c123b0d"
+    },
+    {
+      "case": "5.1-3 dust",
+      "tinyChangeRejected": [
+        1,
+        5,
+        9
+      ],
+      "tinyRecipientsRejected": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "recordChangeAlsoBlocked": true,
+      "countBeforeValid": 0,
+      "inPoolAndMined": true,
+      "change": 10,
+      "txid": "c7040e1daec6ca0822a344a4980bacb6b07446c1a890159512301976a588bd94",
+      "height": 507
+    },
+    {
+      "case": "6.5 independent receipt",
+      "backup": "xchain-pq-backup.json",
+      "serial": "1",
+      "fingerprintChars": 64
+    },
+    {
+      "case": "7.3 without seller",
+      "pool": 0,
+      "returnedParent": false,
+      "changedFeeResign": false
+    },
+    {
+      "case": "7.4 invalid reply",
+      "blocked": [
+        "sequence",
+        "locktime",
+        "version",
+        "signature",
+        "outpoint",
+        "wire"
+      ],
+      "pool": 0,
+      "unchanged": true
+    },
+    {
+      "case": "7.2 restart and timeout",
+      "parent": "dbaea3e7c6ab5266fc45aeb8df91d54758db8f76e0026ab6407cb6b696472b23",
+      "rawSha256": "c3770ab0c51ae2fe121260107e69565bf19ab195e41c4dc40ed52d217b631525",
+      "pageReloadEqual": true,
+      "browserRestartEqual": true,
+      "rowsBeforeBroadcast": 4,
+      "expected": 508,
+      "lockHeight": 508
+    },
+    {
+      "case": "4 buyer approvals",
+      "popups": 2,
+      "highest": 50000,
+      "blocked": [
+        "same",
+        "lower",
+        "seller",
+        "rate",
+        "release"
+      ]
+    },
+    {
+      "case": "7.1 saved refund at F",
+      "H": 508,
+      "expected": 508,
+      "F": 551,
+      "childOnly": true,
+      "readOnlyRecovery": true,
+      "refund": "75f197985318ed6dacc536ea56833852b928c76c0979478f36d24bf4da0ebbe3",
+      "paidToBuyer": true,
+      "latePaymentBlocked": true
+    },
+    {
+      "case": "seller file bridge",
+      "privateReceipt": true,
+      "refundRecognized": true,
+      "lateCheckoutStopped": true
+    },
+    {
+      "case": "6.4 older archive stopped by retained checkpoint"
+    },
+    {
+      "case": "6.1-3 fresh profile",
+      "readOnly": true,
+      "serialOnly": false,
+      "wrongHead": false,
+      "validReceipt": true
+    },
+    {
+      "case": "7.5 separate synthetic control",
+      "first": "0c58d4aaf5bd6801067804c1f3ed70d2caf7a733de5e280c1face3e59841d9a9",
+      "second": "773e6071ae353bb5700e3f2a5ac827a1e6090597a0840868f63c5e32b52c782b",
+      "missingOriginal": true,
+      "error": "{'code': -25, 'message': 'Missing inputs'}"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+/usr/bin/ld: src/libcommon.a(chainparams.cpp.o): in function `XChainPQParams::XChainPQParams(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)':
+chainparams.cpp:(.text._ZN14XChainPQParamsC2ERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE[_ZN14XChainPQParamsC5ERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE]+0x20c): undefined reference to `arith_uint256::SetCompact(unsigned int, bool*, bool*)'
+/usr/bin/ld: chainparams.cpp:(.text._ZN14XChainPQParamsC2ERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE[_ZN14XChainPQParamsC5ERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE]+0x228): undefined reference to `base_uint<256u>::operator<<=(unsigned int)'
+/usr/bin/ld: chainparams.cpp:(.text._ZN14XChainPQParamsC2ERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE[_ZN14XChainPQParamsC5ERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE]+0x254): undefined reference to `ArithToUint256(arith_uint256 const&)'
+/usr/bin/ld: chainparams.cpp:(.text._ZN14XChainPQParamsC2ERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE[_ZN14XChainPQParamsC5ERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE]+0xee4): undefined reference to `UintToArith256(uint256 const&)'
+/usr/bin/ld: chainparams.cpp:(.text._ZN14XChainPQParamsC2ERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE[_ZN14XChainPQParamsC5ERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE]+0xf00): undefined reference to `arith_uint256::SetCompact(unsigned int, bool*, bool*)'
+/usr/bin/ld: chainparams.cpp:(.text._ZN14XChainPQParamsC2ERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE[_ZN14XChainPQParamsC5ERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE]+0xf0c): undefined reference to `base_uint<256u>::CompareTo(base_uint<256u> const&) const'
+collect2: error: ld returned 1 exit status
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/tester/r7/xchain/round7/regress.py", line 73, in <module>
+    exercise(args,Path(tmp).resolve())
+  File "/home/tester/r7/xchain/round7/regress.py", line 56, in exercise
+    result = chronicle.run(args.build,old,list(chronicle.fixtures()))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/tester/r7lab.eWuvVBho/tmpqlihi0z0/xchain/round6/chronicle.py", line 85, in run
+  File "/home/tester/r7lab.eWuvVBho/tmpqlihi0z0/xchain/round6/chronicle.py", line 50, in build
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/usr/bin/g++', '-O2', '-g0', '-Wno-error=address', '-Wl,-z,relro', '-Wl,-z,now', '-Wl,-z,noexecstack', '-Wl,-z,nodlopen', '-Wl,-pie', '-Wl,--dependency-file=src/CMakeFiles/bitcoind.dir/link.d', '/home/tester/r7lab.eWuvVBho/chronicle-sxwvo8p9/chronicle.o', '-o', '/home/tester/r7lab.eWuvVBho/chronicle-sxwvo8p9/chronicle', '-Wl,-rpath,/home/tester/xc-deps/lib', 'src/libserver.a', 'src/librpcclient.a', '-lrt', '/usr/lib/aarch64-linux-gnu/libevent.so', 'src/libbitcoinconsensus.a', 'src/libcommon.a', 'src/secp256k1/src/libsecp256k1.a', '/home/tester/xc-deps/lib/libcrypto.so', 'src/leveldb/libleveldb.a', 'src/leveldb/crc32c/libcrc32c.a', '/usr/lib/aarch64-linux-gnu/libevent_pthreads.so', 'src/libutil.a', 'src/univalue/libunivalue.a', 'src/crypto/libcrypto.a', '/home/tester/xc-deps/lib/libcrypto.so', '/usr/lib/aarch64-linux-gnu/libboost_chrono.so.1.83.0', '/usr/lib/aarch64-linux-gnu/libboost_filesystem.so.1.83.0', '/usr/lib/aarch64-linux-gnu/libboost_program_options.so.1.83.0', '/usr/lib/aarch64-linux-gnu/libboost_thread.so.1.83.0', '/usr/lib/aarch64-linux-gnu/libboost_atomic.so.1.83.0']' returned non-zero exit status 1.

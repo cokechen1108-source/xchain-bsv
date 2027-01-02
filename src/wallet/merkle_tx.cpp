@@ -5,6 +5,7 @@
 
 #include "block_index_store.h"
 #include "config.h"
+#include "chainparams.h"
 #include "txn_validator.h"
 #include "validation.h"
 
@@ -75,7 +76,7 @@ int CMerkleTx::GetBlocksToMaturity() const
         return 0;
     }
 
-    return std::max(0, (COINBASE_MATURITY + 1) - GetDepthInMainChain());
+    return std::max(0, (Params().GetConsensus().coinbaseMaturity + 1) - GetDepthInMainChain());
 }
 
 bool CMerkleTx::SubmitTxToMempool(const Amount nAbsurdFee, CValidationState& state)

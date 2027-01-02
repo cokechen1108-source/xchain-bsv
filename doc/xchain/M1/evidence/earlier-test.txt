@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "$SOURCE/xchain/m1/accept.py", line 356, in <module>
+    run(args.daemon, where, payer, recipient)
+  File "$SOURCE/xchain/m1/accept.py", line 304, in run
+    exercise(peers, key, other)
+  File "$SOURCE/xchain/m1/accept.py", line 268, in exercise
+    pack_from_template(peers, own, {
+  File "$SOURCE/xchain/m1/accept.py", line 224, in pack_from_template
+    check(all(peer('gettxout', tid, 0, False) for tid in expected), 'missing confirmed output')
+  File "$SOURCE/xchain/m1/accept.py", line 29, in check
+    raise AssertionError(label)
+AssertionError: missing confirmed output

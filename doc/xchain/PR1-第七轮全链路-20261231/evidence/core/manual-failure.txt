@@ -1,0 +1,6 @@
+xchain/review5/blocks.py", line 317, in <module>
+xchain/review5/blocks.py", line 312, in main
+xchain/review5/blocks.py", line 288, in exercise
+xchain/m3/chain.py", line 26, in read_block
+xchain/m3/local.py", line 41, in __call__
+OSError: [Errno 49] Can't assign requested address

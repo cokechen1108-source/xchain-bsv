@@ -1,0 +1,13 @@
+M	src/bitcoind.cpp
+M	src/chainparams.cpp
+M	src/chainparamsbase.cpp
+M	src/chainparamsbase.h
+M	src/consensus/params.h
+M	src/init.cpp
+M	src/mining/journaling_block_assembler.cpp
+M	src/net/net.cpp
+M	src/pow.cpp
+M	src/script/pq_signature.cpp
+M	src/script/pq_signature.h
+M	src/util.cpp
+M	src/validation.cpp

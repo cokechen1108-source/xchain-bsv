@@ -1,0 +1,14 @@
+test_actual_nonpool_account_denied_on_private_synthetic_cookie (xchain.review1.ops.test_start.Permissions) ... ok
+test_no_broad_files_foreign_owner_or_links (xchain.review1.ops.test_start.Permissions) ... ok
+test_nondedicated_current_account_denied_before_cookie (xchain.review1.ops.test_start.Permissions) ... ok
+test_bad_clock_blocks_node_and_pool_before_any_rpc (xchain.review1.ops.test_start.Startup) ... ok
+test_export_waits_for_both_files (xchain.review1.ops.test_start.Startup) ... ok
+test_only_clock_verified_peer_is_passed_to_node (xchain.review1.ops.test_start.Startup) ... ok
+test_pool_requires_same_node_and_private_file (xchain.review1.ops.test_start.Startup) ... ok
+test_pool_window_and_clock_expiry_during_prompt (xchain.review1.ops.test_start.Startup) ... ok
+test_reopened_empty_node_stops_and_live_height_one_runs (xchain.review1.ops.test_start.Startup) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 8.072s
+
+OK

@@ -1,0 +1,15 @@
+{
+  "mode": "baseline",
+  "total": 440,
+  "counts": {
+    "other_count": 436,
+    "crc32c_count": 4,
+    "crc32c_Werror": 4
+  },
+  "werror_files": [
+    "/home/tester/v4/src/leveldb/crc32c/src/crc32c.cc",
+    "/home/tester/v4/src/leveldb/crc32c/src/crc32c_arm64.cc",
+    "/home/tester/v4/src/leveldb/crc32c/src/crc32c_portable.cc",
+    "/home/tester/v4/src/leveldb/crc32c/src/crc32c_sse42.cc"
+  ]
+}

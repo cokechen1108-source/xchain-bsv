@@ -1,0 +1,26 @@
+{
+  "variant": "m4",
+  "network": "xchain-pq-v4",
+  "worker": "006fe7ac43f6294e2db618a757576c31d327363e47e191f6a940c958cd1745db",
+  "passed": true,
+  "realNode": false,
+  "realField": "没有数据",
+  "rpc": "in-memory fixture",
+  "chrome": "148.0.7778.96",
+  "wrongNodeRejected": [
+    "network",
+    "genesis"
+  ],
+  "matchingBackupRestored": true,
+  "crossImportBlocked": [
+    "fast to field",
+    "field to fast",
+    "different field pin",
+    "relabeled fast"
+  ],
+  "lockToFixture": 2,
+  "cumulativeAccepted": 20000,
+  "prematureRefundBlocked": true,
+  "dueRefundToFixture": true,
+  "gapVisibleAndRejected": true
+}

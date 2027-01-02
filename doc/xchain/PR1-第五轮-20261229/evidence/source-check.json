@@ -1,0 +1,15 @@
+{
+  "base": "a17ead1c2d4d2a6870bdf8b22f7c6885149cb8e8",
+  "upstream": "0b0bc2eb0554f953aaade611cb7e0c1820b8785a",
+  "round4": "91e121b0e06275af5bcf8bd5b3a6cd1af1e0a28f",
+  "unchanged_sha256": {
+    "src/bitcoind.cpp": "fa6ad817764b673078f0b71169ea689c0a026652c93e94ece1138e6df9c2cd14",
+    "src/chainparams.cpp": "49ea4198f5aa2cdcdac130f6a2a8f588e70fa78c44a9809ff7ad940a727b8c21",
+    "xchain/round3/genesis.py": "600a9ee71c519d26019c0b176bbec1ad9575d10a5ca06d1dc68afb21051171ee"
+  },
+  "src_diff": [],
+  "cmake_diff": [],
+  "check_time_identical": true,
+  "pool_time_calls_identical": true,
+  "src_tree": "8103bcf14439921c94e98fab3321729a0fff1078"
+}

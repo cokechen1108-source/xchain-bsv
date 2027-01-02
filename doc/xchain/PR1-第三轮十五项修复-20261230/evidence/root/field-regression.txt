@@ -1,0 +1,13 @@
+test_full_restore_exact_bytes_no_repeat_signature_or_prompt (xchain.round4.backup_test.RewardBackup) ... ok
+test_incomplete_reservation_stops_export_and_signing (xchain.round4.backup_test.RewardBackup) ... ok
+test_legacy_import_and_local_snapshot_rejected (xchain.round4.backup_test.RewardBackup) ... ok
+test_malformed_or_wrong_password_or_network_does_not_activate (xchain.round4.backup_test.RewardBackup) ... ok
+test_new_wallet_signed_once_and_backup_confidential (xchain.round4.backup_test.RewardBackup) ... ok
+test_no_seed_only_export (xchain.round4.backup_test.RewardBackup) ... ok
+test_rollback_and_blank_host (xchain.round6.backup_test.Restore) ... {"wallet": "field", "signed": 101, "snapshot": 100, "stale_refused": true, "latest_restored": 101, "exact_transactions": true, "duplicate_refused": true, "clean_host_readonly": true, "manual_confirmation_verified": true, "older_copy_blocked": true, "interrupted_reservation_blocked": true, "broadcasts": 0, "blocks": 0, "mempool": 0, "passed": true}
+ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 90.506s
+
+OK

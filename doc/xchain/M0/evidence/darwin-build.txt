@@ -1,0 +1,10 @@
+[1/10] Building CXX object src/CMakeFiles/util.dir/compat/glibc_sanity.cpp.o
+[2/10] Linking CXX static library src/libutil.a
+[3/10] Linking CXX static library src/librpcclient.a
+[4/10] Building CXX object src/CMakeFiles/common.dir/net/fixed_len_multi_parser.cpp.o
+[5/10] Building CXX object src/CMakeFiles/common.dir/net/tx_parser.cpp.o
+[6/10] Linking CXX static library src/libcommon.a
+[7/10] Linking CXX executable src/bitcoin-cli
+[8/10] Linking CXX static library src/libbitcoinconsensus.a
+[9/10] Linking CXX static library src/libserver.a
+[10/10] Linking CXX executable src/bitcoind

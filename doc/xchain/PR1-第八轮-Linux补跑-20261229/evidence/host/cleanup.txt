@@ -1,0 +1,39 @@
++ date -u
+Tue Dec 29 17:58:57 UTC 2026
++ wc -l pre-clean-check.txt
+     163 pre-clean-check.txt
++ limactl list
+NAME                              STATUS     SSH                VMTYPE    ARCH       CPUS    MEMORY    DISK     DIR
+xchain-r8-linux-rerun-20261229    Running    127.0.0.1:58439    vz        aarch64    16      48GiB     54GiB    /private/tmp/xc-r8.OuUAZNJA/xchain-r8-linux-rerun-20261229
++ limactl stop xchain-r8-linux-rerun-20261229
+time="2026-12-30T01:58:57+08:00" level=info msg="Sending SIGINT to hostagent process 78325"
+time="2026-12-30T01:58:57+08:00" level=info msg="Waiting for the host agent and the driver processes to shut down"
+time="2026-12-30T01:58:57+08:00" level=info msg="[hostagent] Received SIGINT, shutting down the host agent"
+time="2026-12-30T01:58:57+08:00" level=info msg="[hostagent] Shutting down the host agent"
+time="2026-12-30T01:58:57+08:00" level=info msg="[hostagent] Shutting down VZ"
+time="2026-12-30T01:59:01+08:00" level=info msg="[hostagent] [VZ] - vm state change: stopped"
+time="2026-12-30T01:59:01+08:00" level=error msg="[hostagent] accept tcp 127.0.0.1:58439: use of closed network connection"
+time="2026-12-30T01:59:01+08:00" level=info msg="Waiting for the instance to shut down"
+time="2026-12-30T01:59:02+08:00" level=info msg="The instance xchain-r8-linux-rerun-20261229 has shut down"
++ limactl delete -y xchain-r8-linux-rerun-20261229
+time="2026-12-30T01:59:02+08:00" level=info msg="The vz driver process seems already stopped"
+time="2026-12-30T01:59:02+08:00" level=info msg="The host agent process seems already stopped"
+time="2026-12-30T01:59:02+08:00" level=info msg="Removing *.pid *.sock *.tmp under `/private/tmp/xc-r8.OuUAZNJA/xchain-r8-linux-rerun-20261229`"
+time="2026-12-30T01:59:02+08:00" level=info msg="Deleted `xchain-r8-linux-rerun-20261229` (`/private/tmp/xc-r8.OuUAZNJA/xchain-r8-linux-rerun-20261229`)"
++ limactl list
+time="2026-12-30T01:59:02+08:00" level=warning msg="No instance found. Run `limactl create` to create an instance."
++ test '!' -e /private/tmp/xc-r8.OuUAZNJA/xchain-r8-linux-rerun-20261229
++ echo 'VM absent'
+VM absent
++ rm noble-server-cloudimg-arm64.img
++ test '!' -e noble-server-cloudimg-arm64.img
++ echo 'image absent'
+image absent
++ rm /private/tmp/xc-r8.OuUAZNJA/_config/user /private/tmp/xc-r8.OuUAZNJA/_config/user.pub /private/tmp/xc-r8.OuUAZNJA/_config/networks.yaml
++ rmdir /private/tmp/xc-r8.OuUAZNJA/_config /private/tmp/xc-r8.OuUAZNJA
++ limactl --version
+limactl version 2.2.0
++ echo 'Lima retained'
+Lima retained
++ date -u
+Tue Dec 29 17:59:02 UTC 2026

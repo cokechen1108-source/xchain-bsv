@@ -1,0 +1,16 @@
+{"binary": "c155d4bfed7951c7aecbff7a992635a58e754d3143f15be7f4ea38cf01d629f0", "case": "start", "mode": "manual", "network": "xchain-pq-fast-v4"}
+{"case": "runtime", "chain": "xchain-pq-fast-v4", "maxPool": 1000000000, "maxPoolDisk": 0, "mine": 1000000000, "node": "A", "pruned": false, "receive": 1000000000}
+{"case": "funded", "height": 1005, "parent": "16e4c7dc31aa2708730be9586f65ce066ac3bf21bb34d8c77807f2326f516311", "pool": {"bytes": 0, "maxmempool": 1000000000, "maxmempoolsizedisk": 0, "size": 0, "usage": 0, "usagedisk": 0}, "seconds": 12.508461791999999}
+{"case": "prepared", "checks": 500, "count": 500, "dataScriptBytes": 440000, "inputsPerTx": 1, "ordinary": false, "paidFromHeights": [5, 504], "paymentOutputs": 64, "paymentScriptBytes": 37, "pool": {"bytes": 0, "maxmempool": 1000000000, "maxmempoolsizedisk": 0, "size": 0, "usage": 0, "usagedisk": 0}, "seconds": 0.8021103329999999, "txBytes": 446750, "wireBytes": 223375000}
+{"case": "runtime", "chain": "xchain-pq-fast-v4", "maxPool": 1000000000, "maxPoolDisk": 0, "mine": 1000000000, "node": "B", "pruned": false, "receive": 1000000000}
+{"A": {"allocated": 11919360, "logical": 19766895}, "B": {"allocated": 21078016, "logical": 20087747}, "BPool": {"bytes": 0, "maxmempool": 1000000000, "maxmempoolsizedisk": 0, "size": 0, "usage": 0, "usagedisk": 0}, "case": "baseline", "height": 1005, "parent": "16e4c7dc31aa2708730be9586f65ce066ac3bf21bb34d8c77807f2326f516311", "peers": [1, 1]}
+{"case": "pack", "packSeconds": 0.16897183300000052, "poolJob": false, "templateSeconds": null}
+{"case": "candidate", "hash": "1dc9a9a188e7209b8a66c19e0f2a0b47ec7d5e3bd825fcfef39a95295b278b24", "height": 1006, "sha256": "71177323326ea2924c3f619398073e9af416c62db3359a1e02758e42db09144b", "size": 223375216}
+{"case": "relay", "message": "block", "messageBytes": 223375240, "observedSeconds": {"A": 6.1858689170000005, "B": 9.825642875, "payload": 7.891512834000004}, "pollError": null, "propagationObserved": 1.7056439170000033, "receiverSubmitted": false, "submitSeconds": 6.164981292}
+{"bytes": 223375216, "case": "readback", "hash": "1dc9a9a188e7209b8a66c19e0f2a0b47ec7d5e3bd825fcfef39a95295b278b24", "height": 1006, "node": "A", "sameBytes": true, "sha256": "71177323326ea2924c3f619398073e9af416c62db3359a1e02758e42db09144b"}
+{"bytes": 223375216, "case": "readback", "hash": "1dc9a9a188e7209b8a66c19e0f2a0b47ec7d5e3bd825fcfef39a95295b278b24", "height": 1006, "node": "B", "sameBytes": true, "sha256": "71177323326ea2924c3f619398073e9af416c62db3359a1e02758e42db09144b"}
+{"case": "receiverBench", "connectBlockMs": 173.31, "validateTransactionsMs": 147.77, "verifyInputsMs": 150.4}
+{"A": {"allocated": 238403584, "logical": 238137457}, "B": {"allocated": 239452160, "logical": 238458347}, "case": "afterBlock", "receiverPeers": 1}
+{"case": "indexRead", "count": 501, "merkleVerified": true, "seconds": 4.1029259999999965}
+{"A": {"allocated": 241795072, "logical": 240873056}, "B": {"allocated": 242843648, "logical": 241193996}, "case": "shutdown", "peakRssBytes": {"A": 2791014400, "B": 578289664}}
+{"case": "complete", "passed": true, "stopped": true}

@@ -1,0 +1,185 @@
+# --- execute.sh ---
+set -euo pipefail
+umask 077
+. ./env.sh
+for name in scripts/*.sh; do bash -n "$name"; done
+tar --no-xattrs -cf - scripts | offline tar xf -
+offline bash scripts/drive-build.sh 2>&1 | tee host/08-build.log
+
+# --- inventory.sh ---
+set -eu
+export PATH="$HOME/xc-deps/bin:$HOME/py/bin:$HOME/node-v22.23.2-linux-arm64/bin:$PATH"
+date -u
+id
+uname -a
+cat /etc/os-release
+lscpu
+nproc
+free -b
+df -h /
+ip -br addr
+ip route show table all
+gcc --version
+g++ --version
+clang --version
+clang++ --version
+cmake --version
+ninja --version
+openssl version -a
+openssl list -signature-algorithms | grep ML-DSA-44
+python3 --version
+node --version
+"$(cat "$HOME/chrome-path")" --version
+python3 -m pip freeze
+dpkg-query -W libevent-dev libboost1.83-dev libboost-thread-dev gcc g++ binutils clang
+
+# --- drive-build.sh ---
+set -euo pipefail
+umask 077
+cd "$HOME"
+mkdir -p evidence/build
+bash scripts/inventory.sh > evidence/build/environment.txt 2>&1
+for plan in baseline A B; do
+ status=0
+ bash scripts/build-release.sh "$plan" v4 || status=$?
+ echo "$plan-v4 status=$status"
+ if [[ $status -eq 0 ]]; then
+   if [[ "$plan" == baseline ]]; then
+    echo 'GCC baseline unexpectedly passed; proceed to requested A'
+    continue
+   fi
+   echo "$plan" > selected
+   break
+ fi
+ if [[ ! -s "evidence/build/$plan-v4/failed" ]]; then
+  echo "Inspection failed, check log before continuing"
+  exit 16
+ fi
+done
+test -s selected || exit 17
+plan=$(cat selected)
+for tree in v3 v2; do
+ status=0
+ bash scripts/build-release.sh "$plan" "$tree" || status=$?
+ echo "$plan-$tree status=$status"
+done
+
+# --- build-release.sh ---
+set -euo pipefail
+umask 077
+mode=$1
+tree=$2
+case "$tree" in v4|v3|v2) ;; *) exit 4;; esac
+export XCHAIN_DEPS="$HOME/xc-deps" CPATH="$HOME/xc-deps/include"
+export PATH="$XCHAIN_DEPS/bin:$HOME/py/bin:$HOME/node-v22.23.2-linux-arm64/bin:$PATH"
+unset XCHAIN_BENCH8336 XCHAIN_FIELD_GENESIS
+test "$(ip -o link show | wc -l)" = 1
+test -z "$(ip route)"
+dest="$HOME/evidence/build/$mode-$tree"
+build="$HOME/xc-$mode-$tree"
+mkdir -m 700 "$dest" "$build"
+cd "$HOME/$tree"
+flags='-O2 -g0'
+args=()
+case "$mode" in
+ baseline) test "$tree" = v4;;
+ A) args=(-DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++);;
+ B) test -f "$HOME/evidence/build/A-v4/failed"; flags='-O2 -g0 -Wno-error=address';;
+ *) exit 4;;
+esac
+echo "Starting $mode $tree $(date -u)"
+rc=0
+(
+ set -x
+ cmake -S . -B "$build" -G Ninja -DCMAKE_BUILD_TYPE=Release "${args[@]}" \
+  -DCMAKE_PREFIX_PATH="$XCHAIN_DEPS" -DOPENSSL_ROOT_DIR="$XCHAIN_DEPS" \
+  "-DCMAKE_C_FLAGS_RELEASE=$flags" "-DCMAKE_CXX_FLAGS_RELEASE=$flags" \
+  -DBUILD_BITCOIN_WALLET=OFF -DBUILD_BITCOIN_ZMQ=OFF -DBUILD_BITCOIN_UPNP=OFF \
+  -DBUILD_BITCOIN_BENCH=OFF -DENABLE_TCMALLOC=OFF -DUSE_HARDENING=ON -Denable_debug=OFF
+) > "$dest/configure.log" 2>&1 || rc=$?
+if ((rc)); then echo "configure status $rc" > "$dest/failed"; tail -25 "$dest/configure.log"; exit 11; fi
+(
+ cd "$build"
+ gzip -cn compile_commands.json > "$dest/compile_commands.json.gz"
+ ninja -t commands bitcoind bitcoin-cli | gzip -c > "$dest/ninja-commands.txt.gz"
+ grep -E '^(CMAKE_(C_COMPILER|CXX_COMPILER|CXX_FLAGS_RELEASE|C_FLAGS_RELEASE|BUILD_TYPE|PREFIX_PATH)|OPENSSL_|BUILD_BITCOIN_|USE_HARDENING|ENABLE_TCMALLOC|enable_debug|HAVE_ARM64_CRC32C|HAVE_STRONG_GETAUXVAL)' CMakeCache.txt > "$dest/config.txt"
+ python3 "$HOME/scripts/scope.py" "$mode" "$dest" > "$dest/scope.log" 2>&1
+)
+head -12 "$dest/scope.log"
+(
+ set -x
+ cmake --build "$build" --target bitcoind --target bitcoin-cli --parallel 16
+) > "$dest/build.log" 2>&1 || rc=$?
+if ((rc)); then
+ echo "compile status $rc" > "$dest/failed"
+ grep -E 'FAILED:|error:|stopped:' "$dest/build.log" | tail -20 || true
+ exit 12
+fi
+test -x "$build/src/bitcoind" && test -x "$build/src/bitcoin-cli"
+echo "compiled $mode $tree $(date -u)"
+cd "$build"
+sha256sum src/bitcoind src/bitcoin-cli > "$dest/programs.sha256"
+cat "$dest/programs.sha256"
+for bin in bitcoind bitcoin-cli; do
+ (
+ set -x
+ readelf -h -d "src/$bin"
+ readelf -Ws "src/$bin" | grep -E '__stack_chk_fail|__memcpy_chk' || true
+ ldd "src/$bin"
+ ) > "$dest/$bin-elf.txt" 2>&1
+done
+grep -nE 'f(DefaultConsistencyChecks|TestBlockCandidateValidity)' "$HOME/$tree/src/chainparams.cpp" | tail -2 > "$dest/source-flags.txt"
+python3 - <<'PY' > "$dest/preprocess.txt" 2>&1
+import json,shlex,subprocess
+for c in json.load(open('compile_commands.json')):
+ if c['file'].endswith(('/src/bitcoind.cpp','/src/bitcoin-cli.cpp')):
+  argv=shlex.split(c['command'])
+  argv=argv[:argv.index('-o')]+['-dM','-E',c['file']]
+  print(shlex.join(argv),flush=True)
+  output=subprocess.check_output(argv,text=True,cwd=c['directory'])
+  print('\n'.join(l for l in output.splitlines() if l.startswith(('#define _FORTIFY_SOURCE ', '#define __USE_FORTIFY_LEVEL ', '#define __SSP_ALL__ ', '#define __OPTIMIZE__ '))))
+PY
+echo "checked $mode $tree $(date -u)"
+
+# --- scope.py ---
+from pathlib import Path
+import subprocess,shlex,json,sys,collections
+mode=sys.argv[1]
+dest=Path(sys.argv[2])
+cmds=json.loads(Path('compile_commands.json').read_text())
+result=collections.Counter()
+checks=[]
+paths=set()
+exception='-Wno-error=address'
+for c in cmds:
+ a=shlex.split(c['command'])
+ iscrc='/src/leveldb/crc32c/' in c['file']
+ we='-Werror' in a
+ has=exception in a
+ group='crc32c' if iscrc else 'other'
+ result[group+'_count']+=1
+ if we:
+  result[group+'_Werror']+=1
+  paths.add(c['file'])
+ if has: result[group+'_exception']+=1
+ if has and we:
+  if a.index('-Werror')>a.index(exception): raise RuntimeError('wrong flag order '+c['file'])
+  result[group+'_effective']+=1
+ if iscrc or we or c['file'].endswith(('/src/bitcoind.cpp','/src/bitcoin-cli.cpp')):
+  checks.append(c)
+ assert '-w' not in a and '-Wno-error' not in a
+ if mode!='B': assert not has
+ if iscrc: assert we and has==(mode=='B')
+print(json.dumps(dict(mode=mode,total=len(cmds),counts=result,werror_files=sorted(paths)),indent=2),flush=True)
+(dest/'scope-commands.json').write_text(json.dumps(checks,indent=2)+'\n')
+assert any(c['file'].endswith('crc32c_arm64.cc') for c in checks)
+if mode=='B':
+ c,=[c for c in checks if c['file'].endswith('/crc32c/src/crc32c.cc')]
+ a=shlex.split(c['command'])
+ del a[a.index('-o'):a.index('-o')+2]
+ a[a.index('-c')]='-fsyntax-only'
+ print('Preflight:',shlex.join(a),flush=True)
+ p=subprocess.run(a,cwd=c['directory'],capture_output=True,text=True)
+ print(p.stdout,p.stderr,flush=True)
+ assert p.returncode==0 and '[-Waddress]' in p.stderr and 'getauxval' in p.stderr
+ print('address warning retained; exit 0')

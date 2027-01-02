@@ -37,6 +37,7 @@
 
 class CBlockIndex;
 class CBlockTreeDB;
+namespace pq { struct PeerChecks; }
 class CBloomFilter;
 class CChainParams;
 class CConnman;
@@ -908,7 +909,8 @@ std::optional<bool> CheckInputs(
     bool scriptCacheStore,
     const PrecomputedTransactionData& txdata,
     CFrozenTXOCheck& frozenTXOCheck,
-    std::vector<CScriptCheck>* pvChecks = nullptr);
+    std::vector<CScriptCheck>* pvChecks = nullptr,
+    pq::PeerChecks* poolPeer = nullptr);
 
 /** Apply the effects of this transaction on the UTXO set represented by view */
 void UpdateCoins(const CTransaction& tx, ICoinsViewCache& inputs, int32_t nHeight);
@@ -991,6 +993,11 @@ class CScriptCheck
     ScriptError error = SCRIPT_ERR_UNKNOWN_ERROR;
     PrecomputedTransactionData txdata;
     verify_script_params params_;
+    // The immutable chain parameters outlive all jobs, like ptxTo. Never
+    // retain a UTXO view or a reference to a shard's scratch space here.
+    const CChainParams* pqChain;
+    ProtocolEra pqOutputEra;
+    const char* pqReject{nullptr};
 
 public:
     CScriptCheck(const verify_script_params&,
@@ -1000,9 +1007,14 @@ public:
                  unsigned int nIn,
                  uint32_t flags,
                  bool cache,
-                 const PrecomputedTransactionData&);
+                 const PrecomputedTransactionData&,
+                 const CChainParams* pqChainIn = nullptr,
+                 ProtocolEra outputEra = ProtocolEra::Unknown);
+
+    const char* PQRejectReason() const { return pqReject; }
 
     std::optional<bool> operator()(const task::CCancellationToken& token);
+    std::optional<bool> Run(const task::CCancellationToken& token, pq::PeerChecks* poolPeer);
 
     ScriptError GetScriptError() const { return error; }
 

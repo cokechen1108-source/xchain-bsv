@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/tester/r7/xchain/round7/peers.py", line 248, in <module>
+    main()
+  File "/home/tester/r7/xchain/round7/peers.py", line 213, in main
+    check(sha256(path.read_bytes()).hexdigest() == expected, 'old binary ' + key)
+  File "/home/tester/r7/xchain/m1/accept.py", line 32, in check
+    raise AssertionError(label)
+AssertionError: old binary m1

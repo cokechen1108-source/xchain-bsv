@@ -1,0 +1,6 @@
+start 510 None None
+limit None None None
+single 511 1024 101.32718
+dual 512 512 100.25677
+mix 513 768 116.147086
+finish 513 None None

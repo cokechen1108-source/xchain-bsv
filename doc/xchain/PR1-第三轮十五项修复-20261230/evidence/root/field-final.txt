@@ -1,0 +1,25 @@
+test_zero_to_first_signature (xchain.review3.ops.test_field.InitialBackup) ... {"verifiedEmpty": true, "addressMatch": true, "sameHostReadonly": true, "newProfileReadonly": true, "wrongReceiptRejected": true, "wrongAddressRejected": true, "signedAfterConfirmation": 1, "zeroRollbackRejected": true, "legacyRefused": true, "mismatchedDomainRejected": true, "synthetic": true, "broadcasts": 0}
+ok
+test_cli_preflight_for_empty_directory (xchain.review3.ops.test_field.Join) ... ok
+test_existing_chain_sync_without_pool (xchain.review3.ops.test_field.Join) ... 加入已有链，仅允许核对与同步，不签发矿池就绪凭据。
+独立预期与创世证明一致 0000000000000000000000000000000000000000000000000000000000000001 文件 SHA-256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+对时通过，已验证临时报文认证，A UTC 2026-12-28T23:59:59.999999999Z B UTC 2026-12-28T23:59:59.999999999Z  B 减 A +0.000000000 秒，误差界 0.000000002 秒，阈值 2 秒
+对时通过，已验证临时报文认证，A UTC 2026-12-28T23:59:59.999999999Z B UTC 2026-12-28T23:59:59.999999999Z  B 减 A +0.000000000 秒，误差界 0.000000002 秒，阈值 2 秒
+加入已有链，仅允许核对与同步，不签发矿池就绪凭据。
+独立预期与创世证明一致 0000000000000000000000000000000000000000000000000000000000000001 文件 SHA-256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+对时通过，已验证临时报文认证，A UTC 2026-12-28T23:59:59.999999999Z B UTC 2026-12-28T23:59:59.999999999Z  B 减 A +0.000000000 秒，误差界 0.000000002 秒，阈值 2 秒
+对时通过，已验证临时报文认证，A UTC 2026-12-28T23:59:59.999999999Z B UTC 2026-12-28T23:59:59.999999999Z  B 减 A +0.000000000 秒，误差界 0.000000002 秒，阈值 2 秒
+本机已验证至当前已知区块头，高度 8 。同步专用进程将停止。核对双方链头后按正常流程重新启动。
+ok
+test_mismatched_or_unverified_proof_in_both_modes (xchain.review3.ops.test_field.Join) ... ok
+test_sync_cannot_waive_future_time_or_pool_deadline (xchain.review3.ops.test_field.Join) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 9.980s
+
+OK
+对时通过，已验证临时报文认证，A UTC 2026-12-28T23:59:59.999999999Z B UTC 2026-12-28T23:59:59.999999999Z  B 减 A +0.000000000 秒，误差界 0.000000002 秒，阈值 2 秒
+对时通过，已验证临时报文认证，A UTC 2026-12-28T23:59:59.999999999Z B UTC 2026-12-28T23:59:59.999999999Z  B 减 A +0.000000000 秒，误差界 0.000000002 秒，阈值 2 秒
+对时通过，已验证临时报文认证，A UTC 2026-12-28T23:59:59.999999999Z B UTC 2026-12-28T23:59:59.999999999Z  B 减 A +0.000000000 秒，误差界 0.000000002 秒，阈值 2 秒
+对时通过，已验证临时报文认证，A UTC 2026-12-28T23:59:59.999999999Z B UTC 2026-12-28T23:59:59.999999999Z  B 减 A +0.000000000 秒，误差界 0.000000002 秒，阈值 2 秒
+对时通过，已验证临时报文认证，A UTC 2026-12-28T23:59:59.999999999Z B UTC 2026-12-28T23:59:59.999999999Z  B 减 A +0.000000000 秒，误差界 0.000000002 秒，阈值 2 秒

@@ -1,0 +1,2 @@
+source=/home/tester/sixth
+build=/home/tester/xc-linux-release-r8-sixth

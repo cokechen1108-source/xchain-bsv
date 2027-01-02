@@ -1,0 +1,141 @@
+{
+  "single": {
+    "inputs": 256,
+    "calls": 256,
+    "dual": 0,
+    "pure": {
+      "samples": 256,
+      "min_ns": 70000,
+      "max_ns": 287833,
+      "mean_ns": 79902.96875,
+      "median_ns": 76708.5,
+      "p95_ns": 79708
+    },
+    "process_high_water_bytes": 179896320,
+    "profile_span_ns": 6909959,
+    "process_cpu_us": 53789,
+    "mean_cpu_percent": 778.4271947199687
+  },
+  "dual": {
+    "inputs": 256,
+    "calls": 512,
+    "dual": 256,
+    "pure": {
+      "samples": 256,
+      "min_ns": 150042,
+      "max_ns": 438999,
+      "mean_ns": 158826.0234375,
+      "median_ns": 153687.0,
+      "p95_ns": 170541
+    },
+    "process_high_water_bytes": 203898880,
+    "profile_span_ns": 12527833,
+    "process_cpu_us": 89294,
+    "mean_cpu_percent": 712.7649290982727
+  },
+  "attempts": 4608,
+  "rejected": 0,
+  "tx_per_second": 58.63173603210499,
+  "elapsed_ns": 78592249042,
+  "blocks": [
+    {
+      "height": 119,
+      "tip": "03b2d9fb3fd7eadc8f7ffa050db647d1a7f63133940195b1c5033851a59e1be8",
+      "joint": 256,
+      "credit": 512,
+      "checks": 1024,
+      "tx_bytes": 7840512,
+      "issued_ns": 1802739583,
+      "confirmed_ns": 11949882625,
+      "indexed_ns": 12926834750,
+      "indexed_records": 512,
+      "rejected": 0
+    },
+    {
+      "height": 120,
+      "tip": "0e34bfe6e0ac06931c75348a5f965a0526f3f2f9fbad85d5642c39c038edf315",
+      "joint": 256,
+      "credit": 512,
+      "checks": 1024,
+      "tx_bytes": 7840512,
+      "issued_ns": 1813114667,
+      "confirmed_ns": 12142570375,
+      "indexed_ns": 13103355625,
+      "indexed_records": 1024,
+      "rejected": 0
+    },
+    {
+      "height": 121,
+      "tip": "133f4c63fd5af387a8b486371ced13844fb2fb4887c329af35fd0b9d610236e6",
+      "joint": 256,
+      "credit": 512,
+      "checks": 1024,
+      "tx_bytes": 7840512,
+      "issued_ns": 1772084250,
+      "confirmed_ns": 12179716583,
+      "indexed_ns": 13142949500,
+      "indexed_records": 1536,
+      "rejected": 0
+    },
+    {
+      "height": 122,
+      "tip": "1bf7a63d9edba3ab1bf521f8ea87193e2d623b9e91a6d9667acec3745cbcc352",
+      "joint": 256,
+      "credit": 512,
+      "checks": 1024,
+      "tx_bytes": 7840512,
+      "issued_ns": 1770585541,
+      "confirmed_ns": 12054710166,
+      "indexed_ns": 13019337083,
+      "indexed_records": 2048,
+      "rejected": 0
+    },
+    {
+      "height": 123,
+      "tip": "197233a3c3344ec2a90f95414364482496933c6e4266bc8093b7ac4fd5dc8c09",
+      "joint": 256,
+      "credit": 512,
+      "checks": 1024,
+      "tx_bytes": 7840512,
+      "issued_ns": 1823715459,
+      "confirmed_ns": 12127784500,
+      "indexed_ns": 13082947375,
+      "indexed_records": 2560,
+      "rejected": 0
+    },
+    {
+      "height": 124,
+      "tip": "1404a99748452f4b4b9f11ff294e11e72fc73cd6a46fb4fa9c06dcb79e1a40f8",
+      "joint": 256,
+      "credit": 512,
+      "checks": 1024,
+      "tx_bytes": 7840512,
+      "issued_ns": 1777871000,
+      "confirmed_ns": 12328903250,
+      "indexed_ns": 13313822625,
+      "indexed_records": 3072,
+      "rejected": 0
+    }
+  ],
+  "mixed": {
+    "inputs": 18432,
+    "calls": 24576,
+    "dual": 6144,
+    "pure": {
+      "samples": 18432,
+      "min_ns": 69458,
+      "max_ns": 2410250,
+      "mean_ns": 105230.18516710069,
+      "median_ns": 76500.0,
+      "p95_ns": 154667
+    },
+    "process_high_water_bytes": 350601216,
+    "profile_span_ns": 68532005750,
+    "process_cpu_us": 21371977,
+    "mean_cpu_percent": 31.185395445689256
+  },
+  "index_records": 3072,
+  "node_sha256": "762063c378992aa7727588a314bf9f3315f51f83a6bc7810589721c110b24d03",
+  "probe_sha256": "68ff6fd0ee47d2ec38efcadecdcf4547e2527fff67d9ce3397786378c05bf2ae",
+  "passed": true
+}

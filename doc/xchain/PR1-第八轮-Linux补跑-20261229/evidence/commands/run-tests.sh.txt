@@ -1,0 +1,14 @@
+set -euo pipefail
+umask 077
+. ./env.sh
+grep '^guest blocked curl status=' host/09-before-tests.log
+grep '^xconly blocked curl status=' host/09-before-tests.log
+test "$(grep -c '^src/bitcoind: OK$' host/08b-pretest-programs.log)" -eq 8
+test "$(grep -c '^src/bitcoin-cli: OK$' host/08b-pretest-programs.log)" -eq 8
+test ! -e host/10-rerun.log
+bash -n run/five.sh
+tar --no-xattrs -cf - run/five.sh run/observe.py | offline tar xf -
+rc=0
+offline bash run/five.sh >host/10-rerun.log 2>&1 || rc=$?
+tail -20 host/10-rerun.log
+exit "$rc"

@@ -1081,8 +1081,8 @@ if test x$use_pkgconfig = xyes; then
   m4_ifdef(
     [PKG_CHECK_MODULES],
     [
-      PKG_CHECK_MODULES([SSL], [libssl],, [AC_MSG_ERROR(libssl  not found.)])
-      PKG_CHECK_MODULES([CRYPTO], [libcrypto],,[AC_MSG_ERROR(libcrypto  not found.)])
+      PKG_CHECK_MODULES([SSL], [libssl >= 3.5.0])
+      PKG_CHECK_MODULES([CRYPTO], [libcrypto >= 3.5.0])
       OPENSSL_LIBS="$SSL_LIBS $CRYPTO_LIBS"
 
       if test x$build_bitcoin_utils$build_bitcoind$use_tests != xnonono; then
@@ -1145,6 +1145,12 @@ fi
 
 save_CXXFLAGS="${CXXFLAGS}"
 CXXFLAGS="${CXXFLAGS} ${CRYPTO_CFLAGS} ${SSL_CFLAGS}"
+AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[
+  #include <openssl/opensslv.h>
+  #if OPENSSL_VERSION_NUMBER < 0x30500000L
+  #error OpenSSL 3.5 or later required for ML-DSA-44
+  #endif
+]], [[]])], [], [AC_MSG_ERROR([OpenSSL 3.5 or later required for ML-DSA-44])])
 AC_CHECK_DECLS([EVP_MD_CTX_new],,,[AC_INCLUDES_DEFAULT
 #include <openssl/x509_vfy.h>
 ])

@@ -1,0 +1,26 @@
+2026-12-29T23:57:53+0800 start m2-build
+2026-12-29T23:57:54+0800 done m2-build 0
+2026-12-29T23:57:54+0800 start web-build
+2026-12-29T23:57:54+0800 done web-build 0
+2026-12-29T23:57:54+0800 start extension
+2026-12-29T23:57:54+0800 done extension 0
+2026-12-29T23:57:54+0800 start worker-build
+2026-12-29T23:57:54+0800 done worker-build 0
+2026-12-29T23:57:54+0800 start worker
+2026-12-29T23:57:57+0800 done worker 0
+2026-12-29T23:57:57+0800 start transfer-build
+2026-12-29T23:57:57+0800 done transfer-build 0
+2026-12-29T23:57:57+0800 start transfer
+2026-12-29T23:57:57+0800 done transfer 0
+2026-12-29T23:57:57+0800 start recovery-build
+2026-12-29T23:57:57+0800 done recovery-build 0
+2026-12-29T23:57:57+0800 start recovery
+2026-12-29T23:57:57+0800 done recovery 0
+2026-12-29T23:58:08+0800 start capacity
+2026-12-29T23:58:27+0800 done capacity 0
+2026-12-29T23:58:35+0800 start restore
+2026-12-29T23:58:55+0800 done restore 0
+2026-12-29T23:59:01+0800 start m2
+2026-12-29T23:59:14+0800 done m2 0
+2026-12-29T23:59:20+0800 start r8
+2026-12-30T00:00:20+0800 done r8 0

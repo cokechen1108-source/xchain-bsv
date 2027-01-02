@@ -1,0 +1,455 @@
+{
+  "unit-genesis": {
+    "matches": true,
+    "tests": 11
+  },
+  "unit-time_identity": {
+    "matches": true,
+    "tests": 5
+  },
+  "unit-pool": {
+    "matches": true,
+    "tests": 8
+  },
+  "unit-backup": {
+    "matches": true,
+    "tests": 6
+  },
+  "unit-compactsize": {
+    "matches": true,
+    "tests": 27
+  },
+  "unit-clock": {
+    "matches": true,
+    "tests": 6
+  },
+  "unit-time_auth": {
+    "matches": true,
+    "tests": 5
+  },
+  "unit-identity": {
+    "matches": true,
+    "tests": 6
+  },
+  "unit-backup6/field": {
+    "matches": true,
+    "tests": 1
+  },
+  "unit-directory": {
+    "matches": true,
+    "tests": 1
+  },
+  "clock": {
+    "matches": true,
+    "actual": [
+      {
+        "mock": true,
+        "age_s": -1,
+        "height": 0,
+        "result": "创世时间在未来，超前 1 秒。请等时钟自然追上，不要改系统时间或证明内容"
+      },
+      {
+        "mock": true,
+        "age_s": 0,
+        "height": 0,
+        "result": "通过模拟模板检查"
+      },
+      {
+        "mock": true,
+        "age_s": 300,
+        "height": 0,
+        "result": "通过模拟模板检查"
+      },
+      {
+        "mock": true,
+        "age_s": 86399,
+        "height": 0,
+        "result": "通过模拟模板检查"
+      },
+      {
+        "mock": true,
+        "age_s": 86400,
+        "height": 0,
+        "result": "创世已过 86400 秒，满 24 小时仍无第 1 块。请停止起链并核实，禁止启动矿池"
+      },
+      {
+        "mock": true,
+        "age_s": 86401,
+        "height": 0,
+        "result": "创世已过 86401 秒，满 24 小时仍无第 1 块。请停止起链并核实，禁止启动矿池"
+      },
+      {
+        "mock": true,
+        "age_s": 86401,
+        "height": 1,
+        "result": "通过模拟模板检查"
+      },
+      {
+        "mock": true,
+        "age_s": 172800,
+        "height": 720,
+        "result": "通过模拟模板检查"
+      }
+    ]
+  },
+  "directory-integrity": {
+    "matches": true
+  },
+  "window": {
+    "matches": true
+  },
+  "difficulty": {
+    "matches": true
+  },
+  "retarget": {
+    "matches": true
+  },
+  "rewards": {
+    "matches": true
+  },
+  "startup-program": {
+    "matches": true
+  },
+  "v4-derivation-only": {
+    "matches": true,
+    "scope": "independent derivation compared with macOS registry only"
+  },
+  "v4-diff": {
+    "matches": true
+  },
+  "identity": {
+    "matches": true
+  },
+  "identity-third": {
+    "matches": true
+  },
+  "foreign-peers": {
+    "matches": true,
+    "magic": [
+      "c3b8da62",
+      "b6c2a375",
+      "f2f93b1d"
+    ]
+  },
+  "startup": {
+    "matches": true,
+    "cases": {
+      "no-seal": "requires a mined",
+      "bad-seal": "Invalid PQ genesis",
+      "missing-expected": "预期创世指纹",
+      "bad-expected": "预期创世指纹",
+      "bench-closed": "requires loopback",
+      "bench-lan": "requires loopback",
+      "subnet-first": "网段首地址",
+      "subnet-last": "广播地址",
+      "narrow-first": "网段首地址",
+      "narrow-last": "广播地址",
+      "peer-reserved": "广播地址",
+      "chronicle-override": "Unsupported -xchainpq argument",
+      "magic-override": "Unsupported"
+    }
+  },
+  "case-coverage-accept": {
+    "matches": true,
+    "count": 23
+  },
+  "case-coverage-authorization": {
+    "matches": true,
+    "count": 5
+  },
+  "case-coverage-budget": {
+    "matches": true,
+    "count": 4
+  },
+  "case-coverage-check_pool": {
+    "matches": true,
+    "count": 10
+  },
+  "case-coverage-identity": {
+    "matches": true,
+    "count": 8
+  },
+  "case-coverage-isolation": {
+    "matches": true,
+    "count": 40
+  },
+  "case-coverage-joint_node": {
+    "matches": true,
+    "count": 17
+  },
+  "case-coverage-peers": {
+    "matches": true,
+    "count": 13
+  },
+  "case-coverage-policy": {
+    "matches": true,
+    "count": 1
+  },
+  "case-coverage-sdk_node": {
+    "matches": true,
+    "count": 8
+  },
+  "tx-budget": {
+    "matches": true
+  },
+  "block-budget": {
+    "matches": true
+  },
+  "pool-reorg": {
+    "matches": true
+  },
+  "fee": {
+    "matches": true,
+    "settings": {
+      "bytes": 3839,
+      "fee": 1000,
+      "mining_per_kB": [
+        1,
+        10000
+      ],
+      "pool_per_kB": [
+        0,
+        0
+      ],
+      "template_selected": [
+        true,
+        false
+      ],
+      "nodes": 2
+    }
+  },
+  "block-limits": {
+    "matches": true,
+    "runs": {
+      "fast": {
+        "limit": 1024,
+        "overflow": 1025,
+        "agree": true
+      },
+      "load": {
+        "limit": 8336,
+        "overflow": 8337,
+        "agree": true
+      }
+    },
+    "blocks": 6,
+    "submitted": 21060
+  },
+  "wallet-profiles": {
+    "matches": true,
+    "events": 20,
+    "profiles": 5
+  },
+  "browser-recovery": {
+    "matches": true,
+    "steps": [
+      "pay",
+      "paid",
+      "deliver",
+      "honest",
+      "fraud"
+    ],
+    "denials": 25
+  },
+  "browser-final": {
+    "matches": true,
+    "transactions": 15,
+    "records": 13,
+    "payment_requests": 2
+  },
+  "browser-prompts": {
+    "matches": true
+  },
+  "wallet/capacity": {
+    "matches": true
+  },
+  "wallet/full-import": {
+    "matches": true
+  },
+  "r8/recovery": {
+    "matches": true,
+    "fields": [
+      "passed",
+      "accepted",
+      "rejected",
+      "refused"
+    ]
+  },
+  "worker": {
+    "matches": true
+  },
+  "workers": {
+    "matches": true
+  },
+  "legacy-acceptance": {
+    "matches": true
+  },
+  "legacy-rejection": {
+    "matches": true
+  },
+  "versions": {
+    "matches": true
+  },
+  "legacy7/versions": {
+    "matches": true,
+    "fields": [
+      "javascript_rejected_foreign_prefixes",
+      "javascript_rejected_legacy_prefixes",
+      "reject_changed_fee_version_or_wire"
+    ]
+  },
+  "sdk6/networks": {
+    "matches": true,
+    "fields": [
+      "passed",
+      "rejected",
+      "identical_locks",
+      "distinct_prefixes"
+    ]
+  },
+  "sdk6/interop": {
+    "matches": true,
+    "fields": [
+      "ok",
+      "matching_transactions",
+      "backup_both_ways",
+      "message_both_ways"
+    ]
+  },
+  "sdk6/m3-js": {
+    "matches": true,
+    "fields": [
+      "passed",
+      "invalidAuth",
+      "invalidNative",
+      "invalidContent"
+    ]
+  },
+  "credit": {
+    "matches": true
+  },
+  "chronicle-node-only": {
+    "matches": true,
+    "note": "eras library probes failed to link. No 64-case comparison."
+  },
+  "maturity-node-only": {
+    "matches": true
+  },
+  "ban": {
+    "matches": true,
+    "seconds": 15.556365795000033
+  },
+  "policy-before": {
+    "matches": true
+  },
+  "verify6/0-before": {
+    "matches": true,
+    "actual_calls": 3,
+    "observed": {
+      "dependent": {
+        "connect_ms": 77.93,
+        "threads": 1
+      },
+      "independent": {
+        "connect_ms": 8.57,
+        "threads": 16
+      }
+    }
+  },
+  "verify6/1-before": {
+    "matches": true,
+    "actual_calls": 3,
+    "observed": {
+      "dependent": {
+        "connect_ms": 645.01,
+        "threads": 1
+      },
+      "independent": {
+        "connect_ms": 59.81,
+        "threads": 16
+      }
+    }
+  },
+  "policy-after": {
+    "matches": true
+  },
+  "verify6/0-after": {
+    "matches": true,
+    "actual_calls": 2,
+    "observed": {
+      "dependent": {
+        "connect_ms": 11.74,
+        "threads": 9
+      },
+      "independent": {
+        "connect_ms": 8.73,
+        "threads": 16
+      }
+    }
+  },
+  "verify6/1-after": {
+    "matches": true,
+    "actual_calls": 2,
+    "observed": {
+      "dependent": {
+        "connect_ms": 94.6,
+        "threads": 9
+      },
+      "independent": {
+        "connect_ms": 66.22,
+        "threads": 16
+      }
+    }
+  },
+  "pool-totals": {
+    "matches": true
+  },
+  "pool7/0-fifth": {
+    "matches": true,
+    "linux_ms": [
+      8.35,
+      8.56,
+      11.14,
+      11.35,
+      13.26
+    ],
+    "median": 11.14,
+    "mac_median": 24.16
+  },
+  "pool7/0-v4": {
+    "matches": true,
+    "linux_ms": [
+      4.42,
+      4.31,
+      4.19,
+      5.69,
+      4.29
+    ],
+    "median": 4.31,
+    "mac_median": 12.94
+  },
+  "pool7/1-fifth": {
+    "matches": true,
+    "linux_ms": [
+      61.11,
+      62.06,
+      61.47,
+      63.22,
+      61.6
+    ],
+    "median": 61.6,
+    "mac_median": 145.44
+  },
+  "pool7/1-v4": {
+    "matches": true,
+    "linux_ms": [
+      28.79,
+      28.78,
+      28.92,
+      30.16,
+      30.68
+    ],
+    "median": 28.92,
+    "mac_median": 60.62
+  }
+}

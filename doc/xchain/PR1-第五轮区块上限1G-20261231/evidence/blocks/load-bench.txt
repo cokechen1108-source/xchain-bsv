@@ -1,0 +1,12 @@
+## A
+2026-12-30 19:05:24 [worker0-N-HTTPServer] Accepted block hash=039b1cef4b0b2094a8d6af241168ce97b1be9f899953d906546035dbcc039ea3, height=1006, size=241649216, num_tx=501, block-time=2026-12-30 19:05:14, file=blk00001.dat
+2026-12-30 19:05:27 [worker0-N-HTTPServer]         - Validate 501 transactions: 1556.88ms
+2026-12-30 19:05:27 [worker0-N-HTTPServer]     - Verify 500 txins: 1573.12ms (3.146ms/txin) [3.90s]
+2026-12-30 19:05:29 [worker0-N-HTTPServer] UpdateTip: new best=039b1cef4b0b2094a8d6af241168ce97b1be9f899953d906546035dbcc039ea3 height=1006 version=0x20000000 log2_work=12.975848 tx=1507 date='2026-12-30 19:05:14' progress=1.000000 cache=1011.6MiB(4500506txo)
+2026-12-30 19:05:29 [worker0-N-HTTPServer] - Connect block: 5640.09ms [13.84s]
+## B
+2026-12-30 19:05:35 [msghand] Accepted block hash=039b1cef4b0b2094a8d6af241168ce97b1be9f899953d906546035dbcc039ea3, height=1006, size=241649216, num_tx=501, block-time=2026-12-30 19:05:14, file=blk00001.dat
+2026-12-30 19:05:38 [worker0-N-CAsyncTaskPool]         - Validate 501 transactions: 1538.00ms
+2026-12-30 19:05:38 [worker0-N-CAsyncTaskPool]     - Verify 500 txins: 1549.44ms (3.099ms/txin) [5.20s]
+2026-12-30 19:05:41 [worker0-N-CAsyncTaskPool] UpdateTip: new best=039b1cef4b0b2094a8d6af241168ce97b1be9f899953d906546035dbcc039ea3 height=1006 version=0x20000000 log2_work=12.975848 tx=1507 date='2026-12-30 19:05:14' progress=1.000000 cache=1011.6MiB(4500506txo)
+2026-12-30 19:05:41 [worker0-N-CAsyncTaskPool] - Connect block: 5574.87ms [15.22s]

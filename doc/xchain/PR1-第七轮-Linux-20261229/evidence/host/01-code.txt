@@ -1,0 +1,36 @@
+git rev-parse HEAD
+f21204d9ad874a394ab69a3426192ab6ace32ad6
+git diff --numstat f0a33d0 6249d3a -- src
+1	1	src/bitcoind.cpp
+11	11	src/chainparams.cpp
+3	3	src/chainparamsbase.cpp
+git diff --stat 0b0bc2e 6249d3a -- src
+ src/CMakeLists.txt                        |  26 ++--
+ src/Makefile.am                           |   4 +-
+ src/bitcoind.cpp                          | 192 +++++++++++++++++++++++++-
+ src/chainparams.cpp                       |  97 ++++++++++++++
+ src/chainparamsbase.cpp                   |   9 ++
+ src/chainparamsbase.h                     |   6 +
+ src/consensus/params.h                    |   3 +
+ src/init.cpp                              |   4 +
+ src/mining/journaling_block_assembler.cpp |  13 ++
+ src/mining/journaling_block_assembler.h   |   1 +
+ src/net/net.cpp                           |  15 +++
+ src/net/net_processing.cpp                |  99 ++++++++++++--
+ src/pow.cpp                               |  11 +-
+ src/script/interpreter.cpp                |  16 ++-
+ src/script/interpreter.h                  |   5 +
+ src/script/pq_signature.cpp               | 215 ++++++++++++++++++++++++++++++
+ src/script/pq_signature.h                 |  37 +++++
+ src/txmempool.cpp                         |   2 +-
+ src/util.cpp                              |   9 ++
+ src/validation.cpp                        | 130 ++++++++++++++++--
+ src/validation.h                          |  11 +-
+ src/wallet/merkle_tx.cpp                  |   3 +-
+ 22 files changed, 870 insertions(+), 38 deletions(-)
+git diff --exit-code 6249d3a HEAD -- . :(exclude)doc/xchain/PR1-第七轮-20261229
+exit 0
+git diff --exit-code ad31ba2 b7127c0 -- src xchain
+exit 0
+git diff --exit-code 0b0bc2e HEAD -- src/leveldb/crc32c/src/crc32c_arm64_check.h src/leveldb/crc32c/CMakeLists.txt
+exit 0

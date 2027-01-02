@@ -1,0 +1,16 @@
+{
+  "ports": {
+    "39566": {
+      "assets_verified": 3,
+      "wrong_origin_status": 400
+    },
+    "39567": {
+      "assets_verified": 3,
+      "wrong_origin_status": 400
+    }
+  },
+  "isolated": true,
+  "connections": 0,
+  "payments": 0,
+  "initial_height": 0
+}

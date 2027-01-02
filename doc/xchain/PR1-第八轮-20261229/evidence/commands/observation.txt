@@ -1,0 +1,24 @@
+import sys, os, json, subprocess, importlib.abc, importlib.util
+from pathlib import Path
+root=Path(os.environ['W'])
+names={'xchain.round7.identity','xchain.round7.regress','xchain.round6.chronicle'}
+class Baseline(importlib.abc.MetaPathFinder, importlib.abc.SourceLoader):
+    def find_spec(self, name, path, target=None):
+        if name in names and (not path or Path(next(iter(path))).resolve().is_relative_to(root)):
+            return importlib.util.spec_from_loader(name, self)
+    def get_filename(self,name):
+        return str(root/(name.replace('.','/')+'.py'))
+    def get_data(self,p):
+        return subprocess.check_output(['git','show','133622b8a817135d475059b0c5ada4e029de8453:'+str(Path(p).relative_to(root))],cwd=root)
+if os.getenv("OBSERVE_OLD")=='1': sys.meta_path.insert(0,Baseline())
+def audit(event, a):
+    if event!='subprocess.Popen':return
+    cmd=a[1]
+    if not isinstance(cmd,list) or '-o' not in cmd or '-c' in cmd:return
+    name=Path(cmd[cmd.index('-o')+1])
+    if name.name not in ('chronicle','identity'):return
+    obj=str(name)+'.o'
+    assert any(str(v)==obj for v in cmd)
+    row=dict(name=name.name,cwd=str(a[2]),argv=list(map(str,cmd)))
+    with open(os.environ['OBSERVE_FILE'],'a') as f:print(json.dumps(row),file=f)
+sys.addaudithook(audit)

@@ -1,0 +1,25 @@
++ node xchain/m4/r8/build.mjs /home/tester/js/node_modules /home/tester/lab/web
++ node xchain/m4/wallet/build.mjs /home/tester/js/node_modules /home/tester/lab/extension
++ node xchain/m2/wallet/build.mjs /home/tester/js/node_modules /home/tester/lab/m2
++ /home/tester/js/node_modules/esbuild/bin/esbuild xchain/m4/r8/test_transfer.mjs --bundle --format=esm --platform=node --outfile=/home/tester/lab/test_transfer.mjs
+
+  ../lab/test_transfer.mjs  61.4kb
+
+⚡ Done in 7ms
++ /home/tester/js/node_modules/esbuild/bin/esbuild xchain/round3/r8/test_recovery.mjs --bundle --format=esm --platform=node --outfile=/home/tester/lab/test_recovery.mjs
+
+  ../lab/test_recovery.mjs  92.4kb
+
+⚡ Done in 10ms
++ /home/tester/js/node_modules/esbuild/bin/esbuild xchain/m4/wallet/test_worker.mjs --bundle --format=esm --platform=node --outfile=/home/tester/lab/test_worker.mjs
+
+  ../lab/test_worker.mjs  105.5kb
+
+⚡ Done in 10ms
++ cp /home/tester/v3/xchain/pr1/wallet/journal.mjs /home/tester/lab/third-journal.mjs
++ sha256sum /home/tester/lab/third-journal.mjs
+a5b5828a45bdfee1d1462aa81176bbce1eaa25b0f9fd6ccf8bc845e675a981e8  /home/tester/lab/third-journal.mjs
++ cd xchain/pr1/wallet
++ /home/tester/js/node_modules/esbuild/bin/esbuild --bundle --format=esm --platform=node --log-level=error --outfile=/home/tester/lab/third-writer.mjs
++ /home/tester/js/node_modules/esbuild/bin/esbuild xchain/pr1/wallet/test_previous.mjs --bundle --format=esm --platform=node --log-level=error --outfile=/home/tester/lab/test-previous.mjs
++ set +x

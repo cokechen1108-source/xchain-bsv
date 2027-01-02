@@ -8,6 +8,7 @@
 #include "block_index_store.h"
 #include "chain.h"
 #include "chainparams.h"
+#include "chainparamsbase.h"
 #include "config.h"
 #include "consensus/consensus.h"
 #include "consensus/merkle.h"
@@ -33,6 +34,7 @@
 #include "rpc/http_protocol.h"
 #include <primitives/block.h>
 #include <univalue.h>
+#include <algorithm>
 #include <cstdint>
 #include <memory>
 
@@ -686,6 +688,14 @@ void getblocktemplate(const Config& config,
     mining::UpdateTime(pblock, config, pindexPrev);
     pblock->nNonce = 0;
 
+    // Advertise the configured ceiling in bytes. The assembler and pool
+    // reserve their own space inside this ceiling; don't deduct it twice.
+    const auto& params = config.GetChainParams();
+    const uint64_t templateSizeLimit = CBaseChainParams::IsPQ(params.NetworkIDString())
+        ? std::min(config.GetMaxBlockSize(),
+                   config.GetMaxGeneratedBlockSize(pindexPrev->GetMedianTimePast()))
+        : params.GetDefaultBlockSizeParams().maxGeneratedBlockSizeAfter;
+
     // after start of writing chunks no exception must be thrown, otherwise JSON response will be invalid
     if (!processedInBatch)
     {
@@ -769,9 +779,7 @@ void getblocktemplate(const Config& config,
 
         jWriter.pushKV("noncerange", "00000000ffffffff");
 
-        // NOLINTNEXTLINE(*-narrowing-conversions)
-        int64_t defaultmaxBlockSize = config.GetChainParams().GetDefaultBlockSizeParams().maxGeneratedBlockSizeAfter;
-        jWriter.pushKV("sizelimit", defaultmaxBlockSize);
+        jWriter.pushKV("sizelimit", templateSizeLimit);
 
         jWriter.pushKV("curtime", pblock->GetBlockTime());
         jWriter.pushKV("bits", strprintf("%08x", pblock->nBits));

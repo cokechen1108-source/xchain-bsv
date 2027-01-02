@@ -1,0 +1,20 @@
+test_actual_monotonic_wait (xchain.round6.time_tests.ClockAuth) ... {"measured_wait_ns": 4004374791}
+ok
+test_authenticated_loopback (xchain.round6.time_tests.ClockAuth) ... {"same_host": true, "authenticated": true, "tampered_reply_rejected": true, "port_closed": true, "a_start_ns": 1798549680916345000, "a_end_ns": 1798549680916600000, "b_ns": 1798549680916537000, "elapsed_ns": 256292, "tick_ns": 2002, "a_mid_utc": "2026-12-29T13:08:00.916472500Z", "b_utc": "2026-12-29T13:08:00.916537000Z", "b_minus_a_ns": 64500, "bound_ns": 131440, "threshold_ns": 2000000000}
+ok
+test_messages_bound_to_each_other_and_peers (xchain.round6.time_tests.ClockAuth) ... {"phases": 4, "wrong_key": true, "swapped_peers": true, "wrong_phase": true, "fabricated": true, "truncated": true, "altered": true, "replay_rejected": true}
+ok
+test_no_reuse_of_unauthenticated_measurement_or_secret (xchain.round6.time_tests.ClockAuth) ... ok
+test_synthetic_handoff_both_directions (xchain.round6.time_tests.ClockAuth) ... {"mock": true, "b_minus_a_s": -3.0, "rejected": true}
+{"mock": true, "b_minus_a_s": -2.0, "wait_s": 4.0, "proof_age_s": 2, "proof_time_valid": true, "identity_valid": true, "real_proof": false}
+{"mock": true, "b_minus_a_s": -1.5, "wait_s": 4.0, "proof_age_s": 2, "proof_time_valid": true, "identity_valid": true, "real_proof": false}
+{"mock": true, "b_minus_a_s": 0.0, "wait_s": 4.0, "proof_age_s": 4, "proof_time_valid": true, "identity_valid": true, "real_proof": false}
+{"mock": true, "b_minus_a_s": 1.5, "wait_s": 4.0, "proof_age_s": 5, "proof_time_valid": true, "identity_valid": true, "real_proof": false}
+{"mock": true, "b_minus_a_s": 2.0, "wait_s": 4.0, "proof_age_s": 6, "proof_time_valid": true, "identity_valid": true, "real_proof": false}
+{"mock": true, "b_minus_a_s": 3.0, "rejected": true}
+ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 4.023s
+
+OK

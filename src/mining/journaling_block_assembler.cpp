@@ -9,6 +9,7 @@
 #include "logging.h"
 #include "mining/journal_builder.h"
 #include "protocol_era.h"
+#include "script/pq_signature.h"
 #include "timedata.h"
 #include "txmempool.h"
 #include "util.h"
@@ -292,6 +293,7 @@ void JournalingBlockAssembler::newBlock()
     mState.mBlockFees = Amount{0};
     mState.mBlockSigOps = COINBASE_SIG_OPS;
     mState.mBlockSize = COINBASE_SIZE;
+    mState.mPQChecks = 0;
 
     // Add dummy coinbase as first transaction
     mBlockTxns.emplace_back();
@@ -424,6 +426,17 @@ JournalingBlockAssembler::AddTransactionResult JournalingBlockAssembler::addTran
             // Can try skipping this txn
             return { AddTransactionResult::Result::SKIPPED };
         }
+    }
+
+    // Included in GroupCheckpoint so a group rollback also restores its budget.
+    if (CBaseChainParams::IsPQ(mConfig.GetChainParams().NetworkIDString()))
+    {
+        const auto cost = pq::SignatureCost(*txn);
+        const auto limit = pq::maxBlockChecks(
+            mConfig.GetChainParams().NetworkIDString() == CBaseChainParams::XCHAIN_LOAD);
+        if (cost > limit - mState.mPQChecks)
+            return { AddTransactionResult::Result::BLOCKFULL };
+        mState.mPQChecks += cost;
     }
 
     // Append next txn to the block template

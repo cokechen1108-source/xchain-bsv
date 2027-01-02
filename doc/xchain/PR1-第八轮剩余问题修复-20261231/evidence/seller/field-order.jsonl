@@ -1,0 +1,20 @@
+{"case": "F09-height", "left": 5, "height": 627, "automatic": 629, "state": "READY", "highest": 50000, "signs": 0, "phase": "OPEN"}
+{"case": "F09-height", "left": 4, "height": 628, "automatic": 629, "state": "READY", "highest": 50000, "signs": 0, "phase": "OPEN"}
+{"case": "F09-height", "left": 3, "height": 629, "automatic": 629, "state": "SENT", "highest": 50000, "signs": 1, "phase": "SEALED"}
+{"case": "F09-height", "left": 2, "height": 630, "automatic": 629, "state": "SENT", "highest": 50000, "signs": 1, "phase": "SEALED"}
+{"case": "F09-height", "left": 1, "height": 631, "automatic": 629, "state": "SENT", "highest": 50000, "signs": 1, "phase": "SEALED"}
+{"case": "F09-height", "left": 0, "height": 632, "automatic": 629, "state": "SENT", "highest": 50000, "signs": 1, "phase": "SEALED"}
+{"case": "F22-order", "domain": "xchain-pq-v4", "refundBeforeLock": true, "fiveRejected": true, "sixConfirmed": true, "cumulative": [20000, 50000], "automatic": true, "keylessRestartExactReplay": true, "refundWon": true, "stoppedAfterRefund": true}
+{"case": "F09-other", "noOfferNoSign": true, "fullRefund": true, "lateResume": true, "unlockRequired": true, "shortWindowFirstBidClosedNextPoll": true, "rejectedFurtherBids": true}
+{"case": "F22-guards", "wrongNetwork": true, "wrongGenesis": true, "missingPin": true, "changedCookie": true, "newSends": 0, "signatures": 0, "realField": "没有数据"}
+{"case": "F10-F25-rollback", "old": 20000, "highest": 50000, "rejected": 30000, "restartDenied": true, "checkoutDenied": true, "twoStoresDenied": true, "coldInPlaceOverwriteDenied": true, "threeStoresDeniedWithOfflineProof": true, "missingMalformedWrongProofsRejected": 5, "validOfflineProof": true, "inactiveBackup": true, "backupAliasesRejected": true, "concurrentCheckoutWinners": 1, "signatures": 1, "staleSends": 0}
+{"case": "F10-write-fault", "before": "order", "signatures": 0, "newSends": 0}
+{"case": "F10-write-fault", "before": "head", "signatures": 0, "newSends": 0}
+{"case": "F10-write-fault", "before": "append", "signatures": 0, "newSends": 0}
+{"case": "F10-write-fault", "before": "ack", "signatures": 0, "newSends": 0}
+{"case": "F10-write-fault", "before": "seal", "signatures": 0, "newSends": 0}
+{"case": "F10-write-fault", "before": "receipt", "signatures": 0, "newSends": 0}
+{"case": "F10-write-fault", "before": "reservation", "signatures": 0, "newSends": 0}
+{"case": "F10-write-fault", "before": "reservedAck", "signatures": 0, "newSends": 0}
+{"case": "F25-journal", "tornRejected": true, "alteredRejected": true, "missingRejected": true, "reinitializationRejected": true, "staleSends": 0}
+{"case": "F25-v1", "missingChainEvidenceRejected": true, "explicitUpgrade": true, "originalsIntact": true, "secondUpgradeDenied": true, "signatures": 0, "newSends": 0}

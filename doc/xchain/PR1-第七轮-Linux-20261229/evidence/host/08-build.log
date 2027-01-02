@@ -1,0 +1,146 @@
+Starting B r7 Tue Dec 29 14:59:07 UTC 2026
+{
+  "mode": "B",
+  "total": 440,
+  "counts": {
+    "other_count": 436,
+    "other_exception": 436,
+    "crc32c_count": 4,
+    "crc32c_Werror": 4,
+    "crc32c_exception": 4,
+    "crc32c_effective": 4
+  },
+  "werror_files": [
+compiled B r7 Tue Dec 29 14:59:52 UTC 2026
+968c1fc37b8ac337c34b25a8c59791c1c069ecbadd0ddaa7cd0164caa283d71c  src/bitcoind
+208d693179fe8655e2f84148fb95ffa6f7bcf3c9df347df2c6592dd210f94593  src/bitcoin-cli
+checked B r7 Tue Dec 29 14:59:52 UTC 2026
+r7	0
+Starting B sixth Tue Dec 29 14:59:52 UTC 2026
+{
+  "mode": "B",
+  "total": 440,
+  "counts": {
+    "other_count": 436,
+    "other_exception": 436,
+    "crc32c_count": 4,
+    "crc32c_Werror": 4,
+    "crc32c_exception": 4,
+    "crc32c_effective": 4
+  },
+  "werror_files": [
+compiled B sixth Tue Dec 29 15:00:37 UTC 2026
+9e04fbf2e8d6f0bbd50968a0e6c0cf97107b40f29b0a01bea1326e944ace610c  src/bitcoind
+9c657b7dcac58151ad84bfd23ac370c9123733d801238aee6879221169709c24  src/bitcoin-cli
+checked B sixth Tue Dec 29 15:00:37 UTC 2026
+sixth	0
+Starting B fifth Tue Dec 29 15:00:37 UTC 2026
+{
+  "mode": "B",
+  "total": 440,
+  "counts": {
+    "other_count": 436,
+    "other_exception": 436,
+    "crc32c_count": 4,
+    "crc32c_Werror": 4,
+    "crc32c_exception": 4,
+    "crc32c_effective": 4
+  },
+  "werror_files": [
+compiled B fifth Tue Dec 29 15:01:22 UTC 2026
+1574573053d5e41721214dc28325df3fe1b309020c22d4cde5ae12cb694ba65e  src/bitcoind
+eda89daffe5860e4e5ea0d23331f1e3028f88335a14cce5b922a0ea5fd03c20a  src/bitcoin-cli
+checked B fifth Tue Dec 29 15:01:22 UTC 2026
+fifth	0
+Starting B third Tue Dec 29 15:01:22 UTC 2026
+{
+  "mode": "B",
+  "total": 440,
+  "counts": {
+    "other_count": 436,
+    "other_exception": 436,
+    "crc32c_count": 4,
+    "crc32c_Werror": 4,
+    "crc32c_exception": 4,
+    "crc32c_effective": 4
+  },
+  "werror_files": [
+compiled B third Tue Dec 29 15:02:07 UTC 2026
+9897eb0bfe7e9dbb6349992b02b3ee44c9abf944bfbc57d9edb3d5895e7ca3c7  src/bitcoind
+c5c898385f15d3de079b0be417dd491cbbd485c25de9414f10ab8972b9fff5d5  src/bitcoin-cli
+checked B third Tue Dec 29 15:02:07 UTC 2026
+third	0
+Starting B v2 Tue Dec 29 15:02:07 UTC 2026
+{
+  "mode": "B",
+  "total": 440,
+  "counts": {
+    "other_count": 436,
+    "other_exception": 436,
+    "crc32c_count": 4,
+    "crc32c_Werror": 4,
+    "crc32c_exception": 4,
+    "crc32c_effective": 4
+  },
+  "werror_files": [
+compiled B v2 Tue Dec 29 15:02:53 UTC 2026
+0425f628bb38ca21197d8375e155829d7bbf630d1c1d4bd37550516a2231fac7  src/bitcoind
+8f721c0871c0e1b812aff6504c4bd747140f37ed9fcb3923cd087f2679c40173  src/bitcoin-cli
+checked B v2 Tue Dec 29 15:02:54 UTC 2026
+v2	0
+Starting B m1 Tue Dec 29 15:02:54 UTC 2026
+{
+  "mode": "B",
+  "total": 440,
+  "counts": {
+    "other_count": 436,
+    "other_exception": 436,
+    "crc32c_count": 4,
+    "crc32c_Werror": 4,
+    "crc32c_exception": 4,
+    "crc32c_effective": 4
+  },
+  "werror_files": [
+compiled B m1 Tue Dec 29 15:03:41 UTC 2026
+998e362ba550c56bb092dd9085943f62ad68404026609c5e4a260498342ec3df  src/bitcoind
+8ccf14dee0cb004695f0c7c7d443967a770a4db28aba90e0500af3918f753824  src/bitcoin-cli
+checked B m1 Tue Dec 29 15:03:42 UTC 2026
+m1	0
+Starting B m2 Tue Dec 29 15:03:42 UTC 2026
+{
+  "mode": "B",
+  "total": 440,
+  "counts": {
+    "other_count": 436,
+    "other_exception": 436,
+    "crc32c_count": 4,
+    "crc32c_Werror": 4,
+    "crc32c_exception": 4,
+    "crc32c_effective": 4
+  },
+  "werror_files": [
+compiled B m2 Tue Dec 29 15:04:28 UTC 2026
+99c6289910dacd52fb4c3e0be59e0939b5809eacad34e36188bc0adb098f70d8  src/bitcoind
+b662f09adffafafd4fb1e829730ba7eb5832b8861005de01b01f1901f301e3dc  src/bitcoin-cli
+checked B m2 Tue Dec 29 15:04:29 UTC 2026
+m2	0
+Starting B fourth Tue Dec 29 15:04:29 UTC 2026
+{
+  "mode": "B",
+  "total": 440,
+  "counts": {
+    "other_count": 436,
+    "other_exception": 436,
+    "crc32c_count": 4,
+    "crc32c_Werror": 4,
+    "crc32c_exception": 4,
+    "crc32c_effective": 4
+  },
+  "werror_files": [
+compiled B fourth Tue Dec 29 15:05:16 UTC 2026
+d5098b1ccb65aa6f3a6fa4a64c1b89104888eb4bb975c19c60ec72aa203108f9  src/bitcoind
+24568cf001528377c8c1907ded610b48dff7c0ef67702a816431b79ec8301d43  src/bitcoin-cli
+checked B fourth Tue Dec 29 15:05:16 UTC 2026
+fourth	0
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/vda1        52G  5.4G   46G  11% /

@@ -1,0 +1,30 @@
+[
+  {
+    "run": "133622b --previous",
+    "exit": 1,
+    "stderr_tail": "AssertionError: ('single', 'pq-signature')",
+    "retest_exit": 0
+  },
+  {
+    "run": "initial link-only --previous",
+    "exit": 1,
+    "stderr_tail": "AssertionError: ('single', 'pq-signature')",
+    "retest_exit": 0
+  },
+  {
+    "run": "offline harness preloaded v4 identity in old fixture",
+    "exit": 1,
+    "stderr_tail": "KeyError: 'xchain-pq-fast-v4'",
+    "retest_exit": 0
+  },
+  {
+    "run": "first sampler and bench-0",
+    "exit": 1,
+    "stderr_tail": [
+      "PermissionError: [Errno 1] Operation not permitted: '/bin/ps'",
+      "TimeoutError: resource sampler"
+    ],
+    "transaction_samples": 0,
+    "retest_exit": 0
+  }
+]

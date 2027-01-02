@@ -1,0 +1,41 @@
+{
+  "platform": "linux",
+  "machine": "aarch64",
+  "binaries": {
+    "m1": {
+      "commit": "91d69a8eded55805dd82f173aeeb2d5f4bc71b68",
+      "path": "/home/tester/xc-linux-release-r8-m1/src/bitcoind",
+      "sha256": "998e362ba550c56bb092dd9085943f62ad68404026609c5e4a260498342ec3df"
+    },
+    "m2": {
+      "commit": "9345d1b5e98a0a22ce7d7b1a5a8bdbf9250c6043",
+      "path": "/home/tester/xc-linux-release-r8-m2/src/bitcoind",
+      "sha256": "99c6289910dacd52fb4c3e0be59e0939b5809eacad34e36188bc0adb098f70d8"
+    },
+    "v2": {
+      "commit": "9301b8b2d6f5252bb212c96d5463fe62bf59b1fa",
+      "path": "/home/tester/xc-linux-release-r8-v2/src/bitcoind",
+      "sha256": "0425f628bb38ca21197d8375e155829d7bbf630d1c1d4bd37550516a2231fac7"
+    },
+    "third": {
+      "commit": "e7afdba7bcc4a82c9e4db4e7dba98ed071fa5c31",
+      "path": "/home/tester/xc-linux-release-r8-third/src/bitcoind",
+      "sha256": "9897eb0bfe7e9dbb6349992b02b3ee44c9abf944bfbc57d9edb3d5895e7ca3c7"
+    },
+    "fourth": {
+      "commit": "91e121b0e06275af5bcf8bd5b3a6cd1af1e0a28f",
+      "path": "/home/tester/xc-linux-release-r8-fourth/src/bitcoind",
+      "sha256": "d5098b1ccb65aa6f3a6fa4a64c1b89104888eb4bb975c19c60ec72aa203108f9"
+    },
+    "fifth": {
+      "commit": "ad31ba262ad5fb703cbe565367b77b1c152d2b50",
+      "path": "/home/tester/xc-linux-release-r8-fifth/src/bitcoind",
+      "sha256": "1574573053d5e41721214dc28325df3fe1b309020c22d4cde5ae12cb694ba65e"
+    },
+    "sixth": {
+      "commit": "21a9d37ce53ff3860c332a8b961c8dbb8f19582c",
+      "path": "/home/tester/xc-linux-release-r8-sixth/src/bitcoind",
+      "sha256": "9e04fbf2e8d6f0bbd50968a0e6c0cf97107b40f29b0a01bea1326e944ace610c"
+    }
+  }
+}

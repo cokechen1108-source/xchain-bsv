@@ -1,0 +1,36 @@
+{"binarySha256": "d4e67092f01f56296a6ee8f8ed47aede19aa367c9edfad4329ad4de6d276313d", "event": "environment", "network": "xchain-pq-fast-v4", "peers": 0}
+{"allowedHeights": 9, "candidate": 508, "event": "window", "firstPayment": 513, "pause": 30, "refund": 551, "relaySent": true, "sellerSigned": true}
+{"allowedHeights": 8, "candidate": 509, "event": "window", "firstPayment": 514, "pause": 30, "refund": 551, "relaySent": true, "sellerSigned": true}
+{"allowedHeights": 7, "candidate": 510, "event": "window", "firstPayment": 515, "pause": 30, "refund": 551, "relaySent": true, "sellerSigned": true}
+{"allowedHeights": 6, "candidate": 511, "event": "window", "firstPayment": 516, "pause": 30, "refund": 551, "relaySent": true, "sellerSigned": true}
+{"allowedHeights": 5, "candidate": 512, "event": "window", "firstPayment": 517, "pause": 30, "refund": 551, "relaySent": true, "sellerSigned": true}
+{"allowedHeights": 4, "candidate": 513, "event": "window", "firstPayment": 518, "pause": 30, "refund": 551, "relaySent": true, "sellerSigned": true}
+{"acceptedAt": 513, "confirmations": 6, "event": "firstPayment", "lockHeight": 508}
+{"allowedHeights": 3, "candidate": 514, "event": "window", "firstPayment": 519, "pause": 30, "refund": 551, "relaySent": true, "sellerSigned": true}
+{"acceptedAt": 514, "confirmations": 6, "event": "firstPayment", "lockHeight": 509}
+{"allowedHeights": 2, "candidate": 515, "event": "window", "firstPayment": 520, "pause": 30, "refund": 551, "relaySent": true, "sellerSigned": true}
+{"acceptedAt": 515, "confirmations": 6, "event": "firstPayment", "lockHeight": 510}
+{"allowedHeights": 1, "candidate": 516, "event": "window", "firstPayment": 521, "pause": 30, "refund": 551, "relaySent": true, "sellerSigned": true}
+{"acceptedAt": 516, "confirmations": 6, "event": "firstPayment", "lockHeight": 511}
+{"allowedHeights": 0, "candidate": 517, "event": "window", "firstPayment": 522, "pause": 30, "refund": 551, "relaySent": false, "sellerSigned": false}
+{"acceptedAt": 517, "confirmations": 6, "event": "firstPayment", "lockHeight": 512}
+{"allowedHeights": 0, "candidate": 518, "event": "window", "firstPayment": 523, "pause": 30, "refund": 551, "relaySent": false, "sellerSigned": false}
+{"acceptedAt": 518, "confirmations": 6, "event": "firstPayment", "lockHeight": 513}
+{"allowedHeights": 0, "candidate": 519, "event": "window", "firstPayment": 524, "pause": 30, "refund": 551, "relaySent": false, "sellerSigned": false}
+{"acceptedAt": 519, "confirmations": 6, "event": "firstPayment", "lockHeight": 514}
+{"allowedHeights": 0, "candidate": 520, "event": "window", "firstPayment": 525, "pause": 30, "refund": 551, "relaySent": false, "sellerSigned": false}
+{"acceptedAt": 520, "confirmations": 6, "event": "firstPayment", "lockHeight": 515}
+{"allowedHeights": 0, "candidate": 521, "event": "window", "firstPayment": 526, "pause": 30, "refund": 551, "relaySent": false, "sellerSigned": false}
+{"acceptedAt": 521, "confirmations": 6, "event": "firstPayment", "lockHeight": 516}
+{"allowedHeights": 0, "candidate": 522, "event": "window", "firstPayment": 527, "pause": 30, "refund": 551, "relaySent": false, "sellerSigned": false}
+{"changedRejected": true, "event": "fixedPause", "latePaymentRejected": true, "latestAccepted": 521, "order": 30, "refusedAt": 522, "startup": 20}
+{"event": "lateRefund", "lockHeight": 517, "noClaim": true, "originalLockId": "b23638e3343088659a485e60d06fe71f0fab29fe5654e52359c7f3d380da4682", "prematureRejected": true, "refundHeight": 551, "submittedAtTip": 515, "unchanged": true}
+{"event": "confirmed", "settlement": {"block": "1e86e805108ae99f769c0f63b4078c5b2566ba381d9c26280eea32604fc58275", "height": 523, "txid": "9a15a57cc25bfe4c46361ca84c38d022b2e2a2df244ee1b389145d5cff65f07f"}, "spentAgain": false, "state": "PAID"}
+{"event": "confirmed", "settlement": {"block": "081da42f9ddb2d0e1f4a0c6ec4db821a9c34338a4b443a705406f47579821c2a", "height": 551, "txid": "4572afdf83cce59f6af7f693a35ec28e49e04a31903c9b09c45d94ee399c8f6f"}, "spentAgain": false, "state": "REFUNDED"}
+{"elapsed": 127, "event": "history", "persisted": true, "spentAgain": true, "state": "PAID"}
+{"elapsed": 128, "event": "history", "persisted": true, "spentAgain": true, "state": "PAID"}
+{"elapsed": 129, "event": "history", "persisted": true, "spentAgain": true, "state": "PAID"}
+{"elapsed": 127, "event": "history", "persisted": true, "spentAgain": true, "state": "REFUNDED"}
+{"elapsed": 128, "event": "history", "persisted": true, "spentAgain": true, "state": "REFUNDED"}
+{"elapsed": 129, "event": "history", "persisted": true, "spentAgain": true, "state": "REFUNDED"}
+{"event":"failed","case":"missedRefund","reason":"dict_keys.intersection unavailable","corrected":"convert expected transaction IDs to a set before intersection"}

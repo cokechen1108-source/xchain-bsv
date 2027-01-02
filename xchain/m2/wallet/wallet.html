@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>xChain 测试钱包</title><link rel="stylesheet" href="style.css"></head>
+<body><main>
+<header><b><i>✳</i> xChain</b><span class="chip">本机测试链</span></header>
+<small>网络与创世指纹</small><output id="chain"></output>
+<p>只在专用隔离环境运行。启动前关闭崩溃转储，用完立即锁定钱包并关闭浏览器。临时明文无法保证从内存完全清除。</p>
+<details><summary>设置本次本机查账令牌</summary>
+  <form id="pairGuard" autocomplete="off">
+    <label>每次查账服务重启都要重新设置，切勿提供给网页。
+      <input id="guardToken" type="password" autocomplete="off" required maxlength="64" pattern="[0-9a-f]{64}">
+    </label>
+    <button type="submit">保存到本次浏览器会话</button>
+  </form>
+</details>
+<div id="notice" role="status" hidden></div>
+<form id="login" hidden>
+  <small>ML-DSA-44</small><h1 id="title">创建测试钱包</h1>
+  <p>使用全新的测试密码，至少 12 个字符。只存储加密备份，丢失密码无法找回。</p>
+  <label id="filegroup" hidden>选择带签字记录的最新第 3 版备份。核对独立回执后，只有缺少原文的订单受限。<input type="file" id="file" accept=".json"></label>
+  <label>测试密码<input id="password" type="password" autocomplete="off" minlength="12" maxlength="256" required></label>
+  <label id="again">再次输入<input id="confirm" type="password" autocomplete="off" maxlength="256"></label>
+  <div class="actions"><button id="enter" type="submit">创建钱包</button><button type="button" class="quiet" id="restore">从备份恢复</button></div>
+</form>
+<div id="dashboard" hidden>
+  <section class="account"><small>我的收款地址</small><output id="address"></output>
+    <div class="actions"><button id="copy">复制地址</button><button id="pickBackup">选择位置保存备份</button><button class="muted" id="backup">下载加密备份</button><button class="muted" id="receipt" disabled>另存独立回执</button><button class="muted" id="lock">锁定</button></div>
+  </section>
+  <p id="incomplete" class="warning" hidden>缺少锁款原文的订单仍占用原来源，不能取出或重签锁款。请保留原设备，遗失时请人工核对。核对回执后，其他订单和普通余额可照常使用。</p>
+  <section id="readonly" hidden>
+    <h1>已恢复为只读</h1>
+    <form id="confirmLatest">
+      <p>本机没有匹配的最新签字历史。请独立核对原设备、最新导出回执和未广播的签署记录，停用其他副本。只看链上余额不能证明备份最新。不能核实就保持只读。</p>
+      <label>最新回执的签字序号<input id="serial" type="text" inputmode="numeric" autocomplete="off" required pattern="0|[1-9][0-9]{0,5}"></label>
+      <label>最新回执上的完整历史指纹<input id="fingerprint" type="text" required autocomplete="off" pattern="[0-9a-f]{64}" maxlength="64"></label>
+      <p>只能从独立保存的最新回执输入，不能从正在恢复的备份读取。备份与回执一起回退时，本机无法识别。</p>
+      <label><input id="acknowledged" type="checkbox" required>已核实这是最新备份，已核对全部签字历史，并已停用其他可签字副本。</label>
+      <button id="enable" type="submit">记录人工确认并启用签字</button>
+    </form>
+  </section>
+  <section id="payments">
+    <h1>测试转账</h1>
+    <p>每次签字后请下载最新备份，另存含序号和完整历史指纹的回执。退款单保存前，备份不含对应的锁款原文和锁款签字，恢复时仅该单受限。请保留本机资料。</p>
+    <p>签字前由钱包独立核账。钱包不广播，签后须在本地节点另行提交。金额均为测试币最小单位。</p>
+    <form id="send">
+      <label>用途<select id="mode">
+        <option value="pay">直接付款</option><option value="pair">共签订单 · 一起签锁款和退款</option>
+        <option value="cumulative">共签订单 · 新增累计付款单</option>
+        <option value="negotiated">共签订单 · 协商分账退款</option>
+        <option value="joint">普通共同存款（没有预签退款）</option>
+        <option value="release">双方同意放款</option><option value="split">双方同意平分</option>
+      </select></label>
+      <label>来源交易编号<input id="txid" maxlength="64" pattern="[0-9a-f]{64}" required></label>
+      <div class="grid"><label>输出序号<input id="vout" value="0" type="number" min="0" required></label>
+      <label>来源金额<input id="value" type="number" min="1" required></label></div>
+      <label id="peerbox" hidden>另一方单签地址<input id="other"></label>
+      <label id="tobox">收款地址<input id="to"></label>
+      <label id="amountbox">付款金额<input id="amount" type="number" min="1"></label>
+      <label>打包费率（每千字节）<input id="rate" type="number" min="1" value="1000" required></label>
+      <fieldset id="terms" hidden disabled>
+        <legend>退款窗口（按块计）</legend>
+        <label>预计锁款高度（本机当前高度加一）<input id="height" type="number" min="1" required></label>
+        <div class="grid"><label>余量<input id="margin" type="number" min="0" value="6" required></label>
+        <label>暂停线<input id="pause" type="number" min="1" value="30" required></label></div>
+      </fieldset>
+      <label id="sharebox" hidden><span id="sharelabel">对方的部分签名（可选）</span><textarea id="share" rows="2" maxlength="12000" placeholder="贴入对方导出的签署结果"></textarea></label>
+      <p id="warning" class="warning" hidden>双方都同意才可花费。一方一直不签，资金可能永久锁定。</p>
+      <button id="review" type="submit">核对并签署</button>
+    </form>
+    <details id="sellerReply"><summary>收到卖家签好的完整退款单</summary>
+      <p>导入对应的退款单，钱包会核对原文、退款高度和双方签字。保存成功后才可导出锁款原文。签后不改费重签。</p>
+      <label>卖家返回的退款文件<input type="file" id="refundFile" accept=".json"></label>
+      <button id="seal">验签并保存退款单</button>
+    </details>
+    <div id="result" hidden><h2 id="outcome"></h2><output id="transaction"></output>
+      <p class="warning">请保存本次签署结果并更新加密备份。未花费时可从原文记录取回同一份签名，旧备份不含晚于备份的签名。</p>
+      <button id="download">保存签署结果</button>
+    </div>
+    <p id="feedback" role="status"></p>
+  </section>
+  <section>
+    <h2>取回签署原文</h2>
+    <p>中断后可在此下载原半签或完整签署结果。先核对来源与收件方。不会重签或自动付款，已花费来源不能重播。</p>
+    <button class="muted" id="history">查看已签记录</button>
+    <div id="journal" hidden>
+      <label>用途与来源<select id="saved"></select></label>
+      <button id="retrieve">核账并保存原文</button>
+    </div>
+    <p id="logstatus" role="status"></p>
+  </section>
+</div>
+<footer>仅限测试币 · 请勿使用真实资产或私钥</footer>
+</main><script src="wallet.js" type="module"></script></body></html>

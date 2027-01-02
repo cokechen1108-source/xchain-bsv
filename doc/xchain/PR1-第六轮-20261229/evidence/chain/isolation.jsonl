@@ -1,0 +1,40 @@
+{"case": "missing-chain", "option": "-pqfast=1", "rejected": true}
+{"case": "missing-chain", "option": "-pqlan=127.0.0.1/24", "rejected": true}
+{"case": "chronicle-override", "reason": "Unsupported -xchainpq argument", "rejected": true, "untouched": true}
+{"case": "no-seal", "reason": "requires a mined", "rejected": true, "untouched": true}
+{"case": "missing-expected", "reason": "\u9884\u671f\u521b\u4e16\u6307\u7eb9", "rejected": true, "untouched": true}
+{"case": "bad-expected", "reason": "\u9884\u671f\u521b\u4e16\u6307\u7eb9", "rejected": true, "untouched": true}
+{"case": "bad-seal", "reason": "Invalid PQ genesis", "rejected": true, "untouched": true}
+{"case": "no-closed-logging", "reason": "requires -pqfast=1", "rejected": true, "untouched": true}
+{"case": "bench-closed", "reason": "requires loopback", "rejected": true, "untouched": true}
+{"case": "bench-lan", "reason": "requires loopback", "rejected": true, "untouched": true}
+{"case": "no-seal-override", "reason": "Regression genesis", "rejected": true, "untouched": true}
+{"case": "subnet-first", "reason": "\u7f51\u6bb5\u9996\u5730\u5740", "rejected": true, "untouched": true}
+{"case": "subnet-last", "reason": "\u5e7f\u64ad\u5730\u5740", "rejected": true, "untouched": true}
+{"case": "narrow-first", "reason": "\u7f51\u6bb5\u9996\u5730\u5740", "rejected": true, "untouched": true}
+{"case": "narrow-last", "reason": "\u5e7f\u64ad\u5730\u5740", "rejected": true, "untouched": true}
+{"case": "peer-reserved", "reason": "\u5e7f\u64ad\u5730\u5740", "rejected": true, "untouched": true}
+{"case": "missing-dir", "reason": "dedicated absolute", "rejected": true, "untouched": true}
+{"case": "occupied-dir", "reason": "non-PQ data", "rejected": true, "untouched": true}
+{"case": "linked-dir", "reason": "dedicated absolute", "rejected": true, "untouched": true}
+{"case": "network-mix", "reason": "Unsupported", "rejected": true, "untouched": true}
+{"case": "magic-override", "reason": "Unsupported", "rejected": true, "untouched": true}
+{"case": "rpc-override", "reason": "Unsupported", "rejected": true, "untouched": true}
+{"case": "port-collision", "reason": "distinct unprivileged", "rejected": true, "untouched": true}
+{"case": "peer-without-opt-in", "reason": "PQ peer outside permitted subnet", "rejected": true, "untouched": true}
+{"case": "no-malformed-prefix", "reason": "Use -pqlan", "rejected": true, "untouched": true}
+{"case": "no-wildcard", "reason": "Use -pqlan", "rejected": true, "untouched": true}
+{"case": "no-global", "reason": "Use -pqlan", "rejected": true, "untouched": true}
+{"case": "no-wide-cidr", "reason": "Use -pqlan", "rejected": true, "untouched": true}
+{"case": "no-fast-lan", "reason": "Use -pqlan", "rejected": true, "untouched": true}
+{"case": "outside-cidr", "reason": "PQ peer outside permitted subnet", "rejected": true, "untouched": true}
+{"case": "other-loopback", "reason": "PQ peer outside permitted subnet", "rejected": true, "untouched": true}
+{"bits": "0x201fffff", "bytes": 80, "case": "default-isolation", "chain": "xchain-pq-fast-v3", "genesis": "12c005dcf35279c1142671e6d71ea8401604b4891f470848478647ed33d47f58", "p2p": false, "peers": 0}
+{"case": "restricted-rpc", "code": -32601, "method": "addnode"}
+{"case": "restricted-rpc", "code": -32601, "method": "setnetworkactive"}
+{"case": "restricted-rpc", "code": -32601, "method": "verifyscript"}
+{"case": "restricted-rpc", "code": -32601, "method": "signrawtransaction"}
+{"case": "restricted-rpc", "code": -32601, "method": "createrawtransaction"}
+{"case": "restricted-rpc", "code": -32601, "method": "validateaddress"}
+{"case": "local-restart", "disk_magic": "4bfb8c37", "net_magic": "91b44d63", "peer": "127.0.0.1"}
+{"case": "isolation-complete", "passed": true}

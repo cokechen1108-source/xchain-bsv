@@ -1,0 +1,2 @@
+source=/home/tester/fourth
+build=/home/tester/xc-linux-release-r8-fourth

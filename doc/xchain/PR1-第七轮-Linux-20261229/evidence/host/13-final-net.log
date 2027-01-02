@@ -1,0 +1,57 @@
++ date -u
+Tue Dec 29 15:13:18 UTC 2026
++ sudo nft list table inet xchain_isolated
+table inet xchain_isolated {
+	chain output {
+		type filter hook output priority -50; policy drop;
+		oifname "lo" accept
+		ip daddr 192.168.5.2 tcp sport 22 ct state established accept
+		counter packets 876 bytes 55828 reject with icmpx admin-prohibited
+	}
+
+	chain input {
+		type filter hook input priority -50; policy drop;
+		iifname "lo" accept
+		ip saddr 192.168.5.2 tcp dport 22 accept
+	}
+
+	chain forward {
+		type filter hook forward priority -50; policy drop;
+	}
+}
++ sudo ip netns exec xconly ip -br address
+lo               UNKNOWN        127.0.0.1/8 ::1/128
++ sudo ip netns exec xconly ip route show table all
+local 127.0.0.0/8 dev lo table local proto kernel scope host src 127.0.0.1
+local 127.0.0.1 dev lo table local proto kernel scope host src 127.0.0.1
+broadcast 127.255.255.255 dev lo table local proto kernel scope link src 127.0.0.1
+local ::1 dev lo table local proto kernel metric 0 pref medium
++ curl --noproxy '*' --connect-timeout 3 --max-time 5 -IsS https://1.1.1.1/
+curl: (7) Failed to connect to 1.1.1.1 port 443 after 0 ms: Couldn't connect to server
+guest blocked curl status=7
++ echo 'guest blocked curl status=7'
++ sudo ip netns exec xconly curl --noproxy '*' --connect-timeout 3 --max-time 5 -IsS https://1.1.1.1/
+curl: (7) Failed to connect to 1.1.1.1 port 443 after 0 ms: Couldn't connect to server
+xconly blocked curl status=7
++ echo 'xconly blocked curl status=7'
++ sudo nft list table inet xchain_isolated
+table inet xchain_isolated {
+	chain output {
+		type filter hook output priority -50; policy drop;
+		oifname "lo" accept
+		ip daddr 192.168.5.2 tcp sport 22 ct state established accept
+		counter packets 877 bytes 55888 reject with icmpx admin-prohibited
+	}
+
+	chain input {
+		type filter hook input priority -50; policy drop;
+		iifname "lo" accept
+		ip saddr 192.168.5.2 tcp dport 22 accept
+	}
+
+	chain forward {
+		type filter hook forward priority -50; policy drop;
+	}
+}
++ date -u
+Tue Dec 29 15:13:18 UTC 2026

@@ -1,0 +1,16 @@
+[
+  {
+    "output": "pilot.jsonl",
+    "exitCode": 1,
+    "reason": "AssertionError: queued",
+    "observed": "QUEUED",
+    "otherOrderDiagnostic": true,
+    "expectedDiagnosticCount": 0,
+    "actualDiagnosticCount": 1
+  },
+  {
+    "output": "second.jsonl",
+    "exitCode": 0,
+    "expectedInjectedWriteFault": true
+  }
+]

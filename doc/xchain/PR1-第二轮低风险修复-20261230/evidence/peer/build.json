@@ -1,0 +1,32 @@
+{
+  "source_base": "fbb1a415a004788fd7bb80fa9aef4b8decfd9376",
+  "platform": "Darwin arm64",
+  "compiler": "Apple clang 21.0.0",
+  "cmake": "3.31.10",
+  "ninja": "1.13.2.git.kitware.jobserver-pipe-1",
+  "python": "3.9.6",
+  "build": "independent Release build + updated network sources relinked; dry-run up to date",
+  "event_libraries": [
+    "libevent_core-2.1.7.dylib",
+    "libevent_extra-2.1.7.dylib",
+    "libevent_pthreads-2.1.7.dylib"
+  ],
+  "sha256": {
+    "before_rate_limit": "2cd254f8bf681171d3590d788db1535995220fcac6f0849b38552a833e97ffd2",
+    "after": "d4e67092f01f56296a6ee8f8ed47aede19aa367c9edfad4329ad4de6d276313d",
+    "cli": "58c6f03c93c66be3240c4b6c0c088312ac9ccd13e543383288e21e16fa4acaa2"
+  },
+  "ops_start": {
+    "first_run": "8/9; B confirm_closed triggered offline socket guard",
+    "retest": "9/9; only B local port probe simulated, arguments checked"
+  },
+  "preflight_cases": 20,
+  "real_loopback_test_socket": true,
+  "fast_daemon_p2p": true,
+  "field_daemon": "没有数据",
+  "real_two_source_p2p": "没有数据",
+  "actual_lan_impersonation": "没有数据",
+  "leftover_test_cookies": 0,
+  "validation_source_changed": false,
+  "consensus_limit_changed": false
+}

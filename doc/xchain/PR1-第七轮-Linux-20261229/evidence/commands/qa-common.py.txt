@@ -1,0 +1,20 @@
+from pathlib import Path
+import json,re,csv,hashlib,tarfile,io,shutil,subprocess
+repo=Path('../xchain-r7-linux')
+doc=repo/'doc/xchain/PR1-第七轮-Linux-20261229'
+ev=doc/'evidence'
+mac=repo/'doc/xchain/PR1-第七轮-20261229/evidence'
+prev=repo/'doc/xchain/PR1-第六轮-20261229/evidence'
+linux=Path('export')
+def sha(data):return hashlib.sha256(data).hexdigest()
+def js(p):return json.loads(p.read_text())
+def lines(p):return [json.loads(l) for l in p.read_text().splitlines() if l]
+def save(name,data):
+ p=ev/name
+ p.parent.mkdir(parents=True,exist_ok=True)
+ p.write_text(data.rstrip()+'\n')
+def dump(path,obj):save(path,json.dumps(obj,indent=2,ensure_ascii=False))
+def plain(p):
+ s=p.read_text().replace('<RUN>','<RUN>')
+ s=re.sub(r'\x1b\[[0-9;]*[mK]','',s)
+ return '\n'.join(l.rstrip() for l in s.splitlines()).rstrip()+'\n'

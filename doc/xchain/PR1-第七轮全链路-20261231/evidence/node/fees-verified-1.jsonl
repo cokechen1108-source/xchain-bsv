@@ -1,0 +1,4 @@
+{"case": "fee", "chain": "xchain-pq-load-v4", "daemon_sha256": "c155d4bfed7951c7aecbff7a992635a58e754d3143f15be7f4ea38cf01d629f0", "explicit": [false, true, true], "rates": [1000, 1, 10000]}
+{"base58_prefixes": [55, 117], "case": "legacy", "genesis": "069d1ee389cd4a120b49c675a45eec7d5f6bd250aa3ebc01392cca8cf11441bd", "same_payload_different_prefix_changed": [true, true], "validateaddress": -32601}
+{"bytes_per_payment": 3839, "case": "selection", "common_tip": "06c12a0067d0d1f27a5728ac0da74745f31f30c1aecb91e404f5468dcbef9835", "fees": [3838, 3839, 38390], "in_any_template": false, "lower_fee_block_accepted": true, "nonstandard": "pq-nonstandard-output", "pool_size": 3, "selected": [[false, true, true], [true, true, true], [false, false, true]]}
+{"case": "complete", "passed": true, "stopped": true}

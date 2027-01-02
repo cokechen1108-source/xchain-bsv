@@ -1,0 +1,215 @@
++ cmake -S . -B /home/tester/xc-linux-release-r7-third -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=/home/tester/xc-deps -DOPENSSL_ROOT_DIR=/home/tester/xc-deps '-DCMAKE_C_FLAGS_RELEASE=-O2 -g0 -Wno-error=address' '-DCMAKE_CXX_FLAGS_RELEASE=-O2 -g0 -Wno-error=address' -DBUILD_BITCOIN_WALLET=OFF -DBUILD_BITCOIN_ZMQ=OFF -DBUILD_BITCOIN_UPNP=OFF -DBUILD_BITCOIN_BENCH=OFF -DENABLE_TCMALLOC=OFF -DUSE_HARDENING=ON -Denable_debug=OFF
+-- The C compiler identification is GNU 13.3.0
+-- The CXX compiler identification is GNU 13.3.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/gcc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/g++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- GDB pretty printers: Created symlink /home/tester/third/.gdbinit -> contrib/gdb/.gdbinit
+-- GDB pretty printers: Created symlink /home/tester/third/src/.gdbinit -> ../contrib/gdb/.gdbinit
+-- GDB pretty printers: Created symlink /home/tester/third/src/test/.gdbinit -> ../../contrib/gdb/.gdbinit
+-- Found OpenSSL: /home/tester/xc-deps/lib/libcrypto.so (found suitable version "3.6.5", minimum required is "3.5")
+-- Looking for include file endian.h
+-- Looking for include file endian.h - found
+-- Looking for include file sys/endian.h
+-- Looking for include file sys/endian.h - not found
+-- Looking for htole16
+-- Looking for htole16 - found
+-- Looking for htobe16
+-- Looking for htobe16 - found
+-- Looking for be16toh
+-- Looking for be16toh - found
+-- Looking for le16toh
+-- Looking for le16toh - found
+-- Looking for htobe32
+-- Looking for htobe32 - found
+-- Looking for htole32
+-- Looking for htole32 - found
+-- Looking for be32toh
+-- Looking for be32toh - found
+-- Looking for le32toh
+-- Looking for le32toh - found
+-- Looking for htobe64
+-- Looking for htobe64 - found
+-- Looking for htole64
+-- Looking for htole64 - found
+-- Looking for be64toh
+-- Looking for be64toh - found
+-- Looking for le64toh
+-- Looking for le64toh - found
+-- Looking for include file byteswap.h
+-- Looking for include file byteswap.h - found
+-- Looking for bswap_16
+-- Looking for bswap_16 - found
+-- Looking for bswap_32
+-- Looking for bswap_32 - found
+-- Looking for bswap_64
+-- Looking for bswap_64 - found
+-- Looking for __builtin_clz
+-- Looking for __builtin_clz - found
+-- Looking for __builtin_clzl
+-- Looking for __builtin_clzl - found
+-- Looking for __builtin_clzll
+-- Looking for __builtin_clzll - found
+-- Looking for strnlen
+-- Looking for strnlen - found
+-- Looking for daemon
+-- Looking for daemon - found
+-- Looking for poll
+-- Looking for poll - found
+-- Looking for EVP_MD_CTX_new
+-- Looking for EVP_MD_CTX_new - found
+CMake Deprecation Warning at src/leveldb/CMakeLists.txt:5 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+
+
+-- Looking for unistd.h
+-- Looking for unistd.h - found
+-- Looking for snappy_compress in snappy
+-- Looking for snappy_compress in snappy - not found
+-- Looking for malloc in tcmalloc
+-- Looking for malloc in tcmalloc - not found
+CMake Deprecation Warning at src/leveldb/crc32c/CMakeLists.txt:5 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+
+
+-- Performing Test CRC32C_HAVE_NO_DEPRECATED
+-- Performing Test CRC32C_HAVE_NO_DEPRECATED - Success
+-- Performing Test CRC32C_HAVE_NO_SIGN_COMPARE
+-- Performing Test CRC32C_HAVE_NO_SIGN_COMPARE - Success
+-- Performing Test CRC32C_HAVE_NO_UNUSED_PARAMETER
+-- Performing Test CRC32C_HAVE_NO_UNUSED_PARAMETER - Success
+-- Performing Test CRC32C_HAVE_NO_MISSING_FIELD_INITIALIZERS
+-- Performing Test CRC32C_HAVE_NO_MISSING_FIELD_INITIALIZERS - Success
+-- Performing Test HAVE_BUILTIN_PREFETCH
+-- Performing Test HAVE_BUILTIN_PREFETCH - Success
+-- Performing Test HAVE_MM_PREFETCH
+-- Performing Test HAVE_MM_PREFETCH - Failed
+-- Performing Test HAVE_SSE42
+-- Performing Test HAVE_SSE42 - Failed
+-- Performing Test HAVE_ARM64_CRC32C
+-- Performing Test HAVE_ARM64_CRC32C - Success
+-- Performing Test HAVE_STRONG_GETAUXVAL
+-- Performing Test HAVE_STRONG_GETAUXVAL - Success
+-- Performing Test HAVE_WEAK_GETAUXVAL
+-- Performing Test HAVE_WEAK_GETAUXVAL - Success
+-- Looking for fdatasync
+-- Looking for fdatasync - found
+-- Looking for F_FULLFSYNC
+-- Looking for F_FULLFSYNC - not found
+-- Looking for O_CLOEXEC
+-- Looking for O_CLOEXEC - found
+-- Performing Test HAVE_CLANG_THREAD_SAFETY
+-- Performing Test HAVE_CLANG_THREAD_SAFETY - Failed
+-- Performing Test LEVELDB_HAVE_NO_MISSING_FIELD_INITIALIZERS
+-- Performing Test LEVELDB_HAVE_NO_MISSING_FIELD_INITIALIZERS - Success
+-- Performing Test HAVE_CXX17_HAS_INCLUDE
+-- Performing Test HAVE_CXX17_HAS_INCLUDE - Success
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Performing Test HAVE_X86_64_ASM
+-- Performing Test HAVE_X86_64_ASM - Failed
+-- Could NOT find Valgrind (missing: Valgrind_INCLUDE_DIR Valgrind_WORKS)
+-- Performing Test C_SUPPORTS__PEDANTIC
+-- Performing Test C_SUPPORTS__PEDANTIC - Success
+-- Performing Test C_SUPPORTS__WALL
+-- Performing Test C_SUPPORTS__WALL - Success
+-- Performing Test C_SUPPORTS__WCAST_ALIGN
+-- Performing Test C_SUPPORTS__WCAST_ALIGN - Success
+-- Performing Test C_SUPPORTS__WCAST_ALIGN_STRICT
+-- Performing Test C_SUPPORTS__WCAST_ALIGN_STRICT - Success
+-- Performing Test C_SUPPORTS__WCONDITIONAL_UNINITIALIZED
+-- Performing Test C_SUPPORTS__WCONDITIONAL_UNINITIALIZED - Failed
+-- Performing Test C_SUPPORTS__WEXTRA
+-- Performing Test C_SUPPORTS__WEXTRA - Success
+-- Performing Test C_SUPPORTS__WNESTED_EXTERNS
+-- Performing Test C_SUPPORTS__WNESTED_EXTERNS - Success
+-- Performing Test C_SUPPORTS__WNO_LONG_LONG
+-- Performing Test C_SUPPORTS__WNO_LONG_LONG - Success
+-- Performing Test C_SUPPORTS__WNO_OVERLENGTH_STRINGS
+-- Performing Test C_SUPPORTS__WNO_OVERLENGTH_STRINGS - Success
+-- Performing Test C_SUPPORTS__WNO_UNUSED_FUNCTION
+-- Performing Test C_SUPPORTS__WNO_UNUSED_FUNCTION - Success
+-- Performing Test C_SUPPORTS__WRESERVED_IDENTIFIER
+-- Performing Test C_SUPPORTS__WRESERVED_IDENTIFIER - Failed
+-- Performing Test C_SUPPORTS__WSHADOW
+-- Performing Test C_SUPPORTS__WSHADOW - Success
+-- Performing Test C_SUPPORTS__WSTRICT_PROTOTYPES
+-- Performing Test C_SUPPORTS__WSTRICT_PROTOTYPES - Success
+-- Performing Test C_SUPPORTS__WUNDEF
+-- Performing Test C_SUPPORTS__WUNDEF - Success
+
+
+secp256k1 configure summary
+===========================
+Build artifacts:
+  library type ........................ Static
+Optional modules:
+  ECDH ................................ ON
+  ECDSA pubkey recovery ............... ON
+  extrakeys ........................... OFF
+  schnorrsig .......................... OFF
+  ElligatorSwift ...................... OFF
+Parameters:
+  ecmult window size .................. 15
+  ecmult gen table size ............... 86 KiB
+Optional features:
+  assembly ............................ OFF
+  external callbacks .................. OFF
+Optional binaries:
+  benchmark ........................... ON
+  noverify_tests ...................... ON
+  tests ............................... ON
+  exhaustive tests .................... ON
+  ctime_tests ......................... OFF
+  examples ............................ OFF
+
+Cross compiling ....................... FALSE
+Valgrind .............................. OFF
+Preprocessor defined macros ........... ENABLE_MODULE_RECOVERY=1 ENABLE_MODULE_ECDH=1 ECMULT_WINDOW_SIZE=15 COMB_BLOCKS=43 COMB_TEETH=6
+C compiler ............................ GNU 13.3.0, /usr/bin/gcc
+CFLAGS ................................
+Compile options ....................... -Wall -Wcast-align -Wextra -Wformat -Wformat-security -Wshadow -Wvla $<$<COMPILE_LANGUAGE:C>:-Wnested-externs> $<$<COMPILE_LANGUAGE:C>:-Wstrict-prototypes> $<$<COMPILE_LANGUAGE:CXX>:-Wsuggest-override> -Wstack-protector -fstack-protector-all -fwrapv -pedantic -Wall -Wcast-align -Wcast-align=strict -Wextra -Wnested-externs -Wno-long-long -Wno-overlength-strings -Wno-unused-function -Wshadow -Wstrict-prototypes -Wundef
+Build type:
+ - CMAKE_BUILD_TYPE ................... Release
+ - CFLAGS ............................. -O2 -g0 -Wno-error=address
+ - LDFLAGS for executables ............
+ - LDFLAGS for shared libraries .......
+SECP256K1_APPEND_CFLAGS ...............  -Wno-unterminated-string-initialization
+
+CMake Deprecation Warning at src/univalue/CMakeLists.txt:3 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+
+
+-- Found Boost: /usr/lib/aarch64-linux-gnu/cmake/Boost-1.83.0/BoostConfig.cmake (found suitable version "1.83.0", minimum required is "1.74") found components: chrono filesystem program_options thread
+-- libevent: /usr/lib/aarch64-linux-gnu/libevent.so
+-- Found Event: /usr/include
+-- Found PythonInterp: /home/tester/py/bin/python3 (found suitable version "3.12.3", minimum required is "3")
+-- Found Boost: /usr/lib/aarch64-linux-gnu/cmake/Boost-1.83.0/BoostConfig.cmake (found suitable version "1.83.0", minimum required is "1.74") found components: unit_test_framework
+-- Performing Test BOOST_TEST_DYN_LINK
+-- Performing Test BOOST_TEST_DYN_LINK - Success
+-- Configuring done (2.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/tester/xc-linux-release-r7-third

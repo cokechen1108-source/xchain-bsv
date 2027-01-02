@@ -1,0 +1,70 @@
+{
+  "active_chain": {
+    "accept_link": 1,
+    "deliver": 1,
+    "fraud": 2,
+    "honest": 1,
+    "identity": 4,
+    "link": 1,
+    "paid": 3,
+    "promise": 3
+  },
+  "before_sha256": "68733f935403b91cb8ec4b63f3417de0872f9d4534db4b7cbe3800e07fd0b247",
+  "confirmed_invalid_by_reason": {
+    "author": 1,
+    "credit": 8,
+    "envelope": 2,
+    "shape": 1
+  },
+  "first_different_height": 140,
+  "foreign_key_check": true,
+  "independent_sql_read": true,
+  "integrity_check": true,
+  "logical_bytes": 228055,
+  "logical_sha256": "58aeffa81be877181e5db46d8094d97e7f285ad45b51562104482dbdc97085d7",
+  "metadata_match": true,
+  "old_chain": {
+    "accept_link": 1,
+    "deliver": 2,
+    "fraud": 1,
+    "honest": 2,
+    "identity": 4,
+    "link": 1,
+    "paid": 3,
+    "promise": 3
+  },
+  "tables": {
+    "blocks": {
+      "empty_start_sha256": "3ab62e8359f8a577e9a9bcd62da7d6a9ec9873edd16377bc74c063d8a8733820",
+      "identical": true,
+      "restored_sha256": "3ab62e8359f8a577e9a9bcd62da7d6a9ec9873edd16377bc74c063d8a8733820",
+      "rows": 143
+    },
+    "participants": {
+      "empty_start_sha256": "4ccd40e2953434110e8d2c02c2a171530fbce81ca79f5a2120f3643defbf6834",
+      "identical": true,
+      "restored_sha256": "4ccd40e2953434110e8d2c02c2a171530fbce81ca79f5a2120f3643defbf6834",
+      "rows": 34
+    },
+    "payments": {
+      "empty_start_sha256": "a9e921cf82be6fb8058f4299afbddae5bb8a16faebe1d32a66fca70367f5077e",
+      "identical": true,
+      "restored_sha256": "a9e921cf82be6fb8058f4299afbddae5bb8a16faebe1d32a66fca70367f5077e",
+      "rows": 40
+    },
+    "records": {
+      "empty_start_sha256": "d5ae57e476ef26c53dd98f4a65d948ddac6ead4e8e3fdc3f2d53220595cca2fe",
+      "identical": true,
+      "restored_sha256": "d5ae57e476ef26c53dd98f4a65d948ddac6ead4e8e3fdc3f2d53220595cca2fe",
+      "rows": 22
+    },
+    "rejected": {
+      "empty_start_sha256": "9d9278296c88b0f4672b0940e2c3803ad15d911f935d17c6d896870cf071b3e9",
+      "identical": true,
+      "restored_sha256": "9d9278296c88b0f4672b0940e2c3803ad15d911f935d17c6d896870cf071b3e9",
+      "rows": 12
+    }
+  },
+  "total_rows": 251,
+  "transaction_history_groups": 10
+}

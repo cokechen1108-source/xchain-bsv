@@ -1,0 +1,76 @@
+logs/source.diff	git diff f0a33d0 6249d3a -- src
+logs/upstream.tsv	git diff --name-status 0b0bc2e 6249d3a -- src
+logs/unchanged.txt	git diff --exit-code f0a33d0 6249d3a -- doc/xchain src/pow.cpp src/validation.cpp src/script src/consensus src/net xchain/m3/envelope.py xchain/round6/verify_bench.py
+derive.json	python3 -B -m xchain.round7.derive
+tests/clock.txt	python3 -B -m unittest -v xchain.round5.clock_tests
+tests/time_auth.txt	python3 -B -m unittest -v xchain.round6.time_tests
+clock6/window.jsonl	python3 -B -m xchain.round6.pool_window
+clock6/wait.txt	python3 -B -m xchain.round6.time_wait
+tests/genesis.txt	python3 -B -m unittest -v xchain.round3.test_genesis
+tests/time_identity.txt	env XCHAIN_FIELD_GENESIS=0000000000000000000000000000000000000000000000000000000000000001 python3 -B -m unittest -v xchain.round4.field_tests
+tests/identity.txt	env XCHAIN_FIELD_GENESIS=0000000000000000000000000000000000000000000000000000000000000001 python3 -B -m unittest -v xchain.round5.identity_tests
+tests/pool.txt	env XCHAIN_FIELD_GENESIS=0000000000000000000000000000000000000000000000000000000000000001 python3 -B -m unittest -v xchain.round3.field.test_field
+tests/backup.txt	env XCHAIN_FIELD_GENESIS=0000000000000000000000000000000000000000000000000000000000000001 python3 -B -m unittest -v xchain.round4.backup_test
+tests/backup6/field.txt	env XCHAIN_FIELD_GENESIS=0000000000000000000000000000000000000000000000000000000000000001 python3 -B -m unittest -v xchain.round6.backup_test
+tests/directory.jsonl	env XCHAIN_FIELD_GENESIS=0000000000000000000000000000000000000000000000000000000000000001 python3 -B -m unittest -v xchain.round5.wallet_directory
+tests/compactsize.txt	python3 -B -m unittest -v xchain.m3.tests.test_index xchain.m3.tests.test_credit xchain.m3.tests.test_envelope xchain.m3.tests.test_incremental xchain.m3.tests.test_compactsize
+sdk6/networks.json	python3 -B -m xchain.round6.sdk_networks
+sdk6/interop.json	python3 -B xchain/m2/sdk/check_interop.py --scratch /home/tester/r7lab.eWuvVBho
+logs/m3-build.txt	/home/tester/js/node_modules/esbuild/bin/esbuild xchain/m3/tests/test_js.mjs --bundle --platform=node --format=esm --outfile=/home/tester/r7lab.eWuvVBho/m3.mjs
+sdk6/m3-js.json	node /home/tester/r7lab.eWuvVBho/m3.mjs
+legacy7/field.json	env XCHAIN_FIELD_GENESIS=0000000000000000000000000000000000000000000000000000000000000001 python3 -B -m xchain.round7.legacy field --scratch /home/tester/r7lab.eWuvVBho
+legacy7/workers.json	python3 -B -m xchain.round7.legacy workers --scratch /home/tester/r7lab.eWuvVBho
+logs/m2-build.txt	node xchain/m2/wallet/build.mjs /home/tester/js/node_modules /home/tester/r7lab.eWuvVBho/m2
+logs/web-build.txt	node xchain/m4/r8/build.mjs /home/tester/js/node_modules /home/tester/r7lab.eWuvVBho/web
+logs/wallet-build.txt	node xchain/m4/wallet/build.mjs /home/tester/js/node_modules /home/tester/r7lab.eWuvVBho/extension
+logs/worker-build.txt	/home/tester/js/node_modules/esbuild/bin/esbuild xchain/m4/wallet/test_worker.mjs --platform=node --bundle --format=esm --outfile=/home/tester/r7lab.eWuvVBho/worker.mjs
+wallet/worker.json	node /home/tester/r7lab.eWuvVBho/worker.mjs /home/tester/r7lab.eWuvVBho/extension
+logs/transfer-build.txt	/home/tester/js/node_modules/esbuild/bin/esbuild xchain/m4/r8/test_transfer.mjs --bundle --format=esm --platform=node --outfile=/home/tester/r7lab.eWuvVBho/test_transfer.mjs
+r8/transfer.json	node /home/tester/r7lab.eWuvVBho/test_transfer.mjs
+logs/recovery-build.txt	/home/tester/js/node_modules/esbuild/bin/esbuild xchain/round3/r8/test_recovery.mjs --bundle --format=esm --platform=node --outfile=/home/tester/r7lab.eWuvVBho/test_recovery.mjs
+r8/recovery.json	node /home/tester/r7lab.eWuvVBho/test_recovery.mjs
+wallet/capacity.json	python3 -B xchain/round3/wallet/capacity.py --chrome /home/tester/.cache/ms-playwright/chromium-1223/chrome-linux/chrome --scratch /home/tester/r7lab.eWuvVBho
+wallet/full-import.json	python3 -B xchain/round3/wallet/capacity.py --restore-form --chrome /home/tester/.cache/ms-playwright/chromium-1223/chrome-linux/chrome --scratch /home/tester/r7lab.eWuvVBho
+logs/m2-browser.log	python3 -B xchain/m2/wallet/browser_qa.py --chrome /home/tester/.cache/ms-playwright/chromium-1223/chrome-linux/chrome --extension /home/tester/r7lab.eWuvVBho/m2 --daemon /home/tester/xc-linux-release-r7/src/bitcoind --scratch /home/tester/r7lab.eWuvVBho --out /home/tester/r7lab.eWuvVBho/m2-check
+cpp/startup.json	python3 -B -m xchain.round5.startup --build /home/tester/xc-linux-release-r7
+identity.json	python3 -B -m xchain.round7.identity --build /home/tester/xc-linux-release-r7
+chain/identity.jsonl	python3 -B -m xchain.round4.identity --daemon /home/tester/xc-linux-release-r7/src/bitcoind --previous /home/tester/xc-linux-release-r7-sixth/src/bitcoind
+chain/identity-third.jsonl	python3 -B -m xchain.round4.identity --daemon /home/tester/xc-linux-release-r7/src/bitcoind --previous /home/tester/xc-linux-release-r7-third/src/bitcoind
+chain/peers.jsonl	python3 -B -m xchain.round3.isolation --daemon /home/tester/xc-linux-release-r7/src/bitcoind --v2 /home/tester/xc-linux-release-r7-v2/src/bitcoind
+peers7/target-0.jsonl	env XCHAIN_BENCH8336=0 python3 -B -m xchain.round7.peers --scratch /home/tester/r7lab.eWuvVBho --daemon /home/tester/xc-linux-release-r7/src/bitcoind --m1 /home/tester/xc-linux-release-r7-m1/src/bitcoind --m2 /home/tester/xc-linux-release-r7-m2/src/bitcoind --v2 /home/tester/xc-linux-release-r7-v2/src/bitcoind --third /home/tester/xc-linux-release-r7-third/src/bitcoind --fourth /home/tester/xc-linux-release-r7-fourth/src/bitcoind --fifth /home/tester/xc-linux-release-r7-fifth/src/bitcoind --sixth /home/tester/xc-linux-release-r7-sixth/src/bitcoind
+peers7/target-1.jsonl	env XCHAIN_BENCH8336=1 python3 -B -m xchain.round7.peers --scratch /home/tester/r7lab.eWuvVBho --daemon /home/tester/xc-linux-release-r7/src/bitcoind --m1 /home/tester/xc-linux-release-r7-m1/src/bitcoind --m2 /home/tester/xc-linux-release-r7-m2/src/bitcoind --v2 /home/tester/xc-linux-release-r7-v2/src/bitcoind --third /home/tester/xc-linux-release-r7-third/src/bitcoind --fourth /home/tester/xc-linux-release-r7-fourth/src/bitcoind --fifth /home/tester/xc-linux-release-r7-fifth/src/bitcoind --sixth /home/tester/xc-linux-release-r7-sixth/src/bitcoind
+logs/difficulty.txt	python3 -B xchain/round3/difficulty.py --build /home/tester/xc-linux-release-r7 --th 234 --out /home/tester/r7lab.eWuvVBho/daa
+sim/compare.json	python3 -B -m xchain.round3.check_series /home/tester/r7lab.eWuvVBho/daa
+sim/rewards.json	python3 -B xchain/pr1/subsidy/check.py --build /home/tester/xc-linux-release-r7 --scratch /home/tester/r7lab.eWuvVBho
+credit/acceptance.jsonl	python3 -B -m xchain.m3.tests.acceptance --daemon /home/tester/xc-linux-release-r7/src/bitcoind --scratch /home/tester/r7lab.eWuvVBho
+chain/isolation.jsonl	python3 -B xchain/m1/isolation.py --daemon /home/tester/xc-linux-release-r7/src/bitcoind --scratch /home/tester/r7lab.eWuvVBho
+chain/accept.jsonl	python3 -B xchain/m1/accept.py --daemon /home/tester/xc-linux-release-r7/src/bitcoind --scratch /home/tester/r7lab.eWuvVBho
+chain/authorization.jsonl	python3 -B xchain/m1/authorization.py --daemon /home/tester/xc-linux-release-r7/src/bitcoind --scratch /home/tester/r7lab.eWuvVBho
+chain/policy.jsonl	python3 -B xchain/m1/policy.py --daemon /home/tester/xc-linux-release-r7/src/bitcoind --scratch /home/tester/r7lab.eWuvVBho
+chain/budget.jsonl	python3 -B xchain/m1/budget.py --daemon /home/tester/xc-linux-release-r7/src/bitcoind --scratch /home/tester/r7lab.eWuvVBho
+chain/check_pool.jsonl	python3 -B xchain/m2/mining/check_pool.py --daemon /home/tester/xc-linux-release-r7/src/bitcoind --scratch /home/tester/r7lab.eWuvVBho
+chain/joint_node.jsonl	python3 -B xchain/m2/tests/joint_node.py --daemon /home/tester/xc-linux-release-r7/src/bitcoind --scratch /home/tester/r7lab.eWuvVBho
+chain/sdk_node.jsonl	python3 -B xchain/m2/tests/sdk_node.py --daemon /home/tester/xc-linux-release-r7/src/bitcoind --scratch /home/tester/r7lab.eWuvVBho
+chronicle/node.json	python3 -B -m xchain.round6.chronicle_node --daemon /home/tester/xc-linux-release-r7/src/bitcoind --scratch /home/tester/r7lab.eWuvVBho
+node6/handshake.json	python3 -B -m xchain.round6.handshake --daemon /home/tester/xc-linux-release-r7/src/bitcoind
+legacy7/versions.json	python3 -B -m xchain.round7.legacy versions --daemon /home/tester/xc-linux-release-r7/src/bitcoind --scratch /home/tester/r7lab.eWuvVBho
+legacy7/domains.json	python3 -B -m xchain.round7.legacy domains --daemon /home/tester/xc-linux-release-r7/src/bitcoind --scratch /home/tester/r7lab.eWuvVBho
+chronicle/before.json	python3 -B -m xchain.round7.regress eras before --build /home/tester/xc-linux-release-r7-fifth
+verify6/0-before.jsonl	env XCHAIN_BENCH8336=0 python3 -B -m xchain.round7.regress direct before --build /home/tester/xc-linux-release-r7-fifth
+verify6/1-before.jsonl	env XCHAIN_BENCH8336=1 python3 -B -m xchain.round7.regress direct before --build /home/tester/xc-linux-release-r7-fifth
+policy6/before.jsonl	python3 -B -m xchain.round7.regress policy before --build /home/tester/xc-linux-release-r7-fifth
+chronicle/after.json	python3 -B -m xchain.round7.regress eras after --build /home/tester/xc-linux-release-r7
+verify6/0-after.jsonl	env XCHAIN_BENCH8336=0 python3 -B -m xchain.round7.regress direct after --build /home/tester/xc-linux-release-r7
+verify6/1-after.jsonl	env XCHAIN_BENCH8336=1 python3 -B -m xchain.round7.regress direct after --build /home/tester/xc-linux-release-r7
+policy6/after.jsonl	python3 -B -m xchain.round7.regress policy after --build /home/tester/xc-linux-release-r7
+pool7/0-fifth.jsonl	env XCHAIN_BENCH8336=0 python3 -B -m xchain.round7.pool_bench --side fifth --daemon /home/tester/xc-linux-release-r7-fifth/src/bitcoind --scratch /home/tester/r7lab.eWuvVBho --blocks 5
+pool7/0-v4.jsonl	env XCHAIN_BENCH8336=0 python3 -B -m xchain.round7.pool_bench --side v4 --daemon /home/tester/xc-linux-release-r7/src/bitcoind --scratch /home/tester/r7lab.eWuvVBho --blocks 5
+pool7/1-v4.jsonl	env XCHAIN_BENCH8336=1 python3 -B -m xchain.round7.pool_bench --side v4 --daemon /home/tester/xc-linux-release-r7/src/bitcoind --scratch /home/tester/r7lab.eWuvVBho --blocks 5
+pool7/1-fifth.jsonl	env XCHAIN_BENCH8336=1 python3 -B -m xchain.round7.pool_bench --side fifth --daemon /home/tester/xc-linux-release-r7-fifth/src/bitcoind --scratch /home/tester/r7lab.eWuvVBho --blocks 5
+pool7/summary.json	python3 -B -m xchain.round7.pool_summary /home/tester/r7lab.eWuvVBho/pool7
+logs/bench-0.log	env XCHAIN_BENCH8336=0 python3 -B -m xchain.round3.bench --daemon /home/tester/xc-linux-release-r7/src/bitcoind --lab /home/tester/r7lab.eWuvVBho/limits --blocks 1
+logs/bench-1.log	env XCHAIN_BENCH8336=1 python3 -B -m xchain.round3.bench --daemon /home/tester/xc-linux-release-r7/src/bitcoind --lab /home/tester/r7lab.eWuvVBho/limits --blocks 1
+logs/summarize.log	python3 -B -m xchain.round3.summarize --lab /home/tester/r7lab.eWuvVBho/limits --out /home/tester/evidence/bench
+logs/r8-browser.log	python3 -B -m xchain.m4.r8.browser_qa --daemon /home/tester/xc-linux-release-r7/src/bitcoind --web /home/tester/r7lab.eWuvVBho/web --extension /home/tester/r7lab.eWuvVBho/extension --chrome /home/tester/.cache/ms-playwright/chromium-1223/chrome-linux/chrome --scratch /home/tester/r7lab.eWuvVBho --out /home/tester/r7lab.eWuvVBho/r8-check
+logs/mac-74.txt	bash -c cd\ doc/xchain/PR1-第七轮-20261229\ \&\&\ sha256sum\ -c\ SHA256SUMS
+logs/mac-verify.txt	python3 -B -m xchain.round7.verify

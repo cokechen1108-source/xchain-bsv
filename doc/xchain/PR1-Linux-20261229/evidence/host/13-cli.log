@@ -1,0 +1,44 @@
+sudo: unable to resolve host lima-xchain-linux-20261229: Temporary failure in name resolution
+lo               UNKNOWN        127.0.0.1/8 ::1/128
+checking v4 at Tue Dec 29 05:48:01 UTC 2026
++ echo 'src/bitcoind unavailable'
+src/bitcoind unavailable
+79a48d95abb417d52b4e87cab92c3145705db63d3aa8d44fb53c7504b29456a3  src/bitcoin-cli
+  Type:                              DYN (Position-Independent Executable file)
+ 0x000000006ffffffb (FLAGS_1)            Flags: NOW PIE
+#define _FORTIFY_SOURCE 3
+#define __USE_FORTIFY_LEVEL 3
+#define __USE_FORTIFY_LEVEL 3
+#define _FORTIFY_SOURCE 3
+#define __SSP_ALL__ 2
+#define __USE_FORTIFY_LEVEL 3
+#define _FORTIFY_SOURCE 3
+#define __SSP_ALL__ 2
+checking v3 at Tue Dec 29 05:48:02 UTC 2026
++ echo 'src/bitcoind unavailable'
+src/bitcoind unavailable
+d88f3b2eae7c38dc5782cf84aa00a0ce69c0fcab8827b25ddf8dfc0e7f32791d  src/bitcoin-cli
+  Type:                              DYN (Position-Independent Executable file)
+ 0x000000006ffffffb (FLAGS_1)            Flags: NOW PIE
+#define _FORTIFY_SOURCE 3
+#define __USE_FORTIFY_LEVEL 3
+#define __USE_FORTIFY_LEVEL 3
+#define _FORTIFY_SOURCE 3
+#define __SSP_ALL__ 2
+#define __USE_FORTIFY_LEVEL 3
+#define _FORTIFY_SOURCE 3
+#define __SSP_ALL__ 2
+checking v2 at Tue Dec 29 05:48:03 UTC 2026
++ echo 'src/bitcoind unavailable'
+src/bitcoind unavailable
+240d66ebf914f8085bea6a6700b4e062859182c64a47dbc7afe1bcb5c4426319  src/bitcoin-cli
+  Type:                              DYN (Position-Independent Executable file)
+ 0x000000006ffffffb (FLAGS_1)            Flags: NOW PIE
+#define _FORTIFY_SOURCE 3
+#define __USE_FORTIFY_LEVEL 3
+#define __USE_FORTIFY_LEVEL 3
+#define _FORTIFY_SOURCE 3
+#define __SSP_ALL__ 2
+#define __USE_FORTIFY_LEVEL 3
+#define _FORTIFY_SOURCE 3
+#define __SSP_ALL__ 2

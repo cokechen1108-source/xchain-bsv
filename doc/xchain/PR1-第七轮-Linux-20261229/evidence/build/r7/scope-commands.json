@@ -1,0 +1,38 @@
+[
+  {
+    "directory": "/home/tester/xc-linux-release-r7",
+    "command": "/usr/bin/g++ -DBOOST_AC_USE_STD_ATOMIC -DBOOST_ATOMIC_DYN_LINK -DBOOST_ATOMIC_NO_LIB -DBOOST_CHRONO_DYN_LINK -DBOOST_CHRONO_NO_LIB -DBOOST_FILESYSTEM_DYN_LINK -DBOOST_FILESYSTEM_NO_LIB -DBOOST_PROGRAM_OPTIONS_DYN_LINK -DBOOST_PROGRAM_OPTIONS_NO_LIB -DBOOST_SP_USE_STD_ATOMIC -DBOOST_THREAD_DYN_LINK -DBOOST_THREAD_NO_LIB -DHAVE_CONFIG_H -I/home/tester/xc-linux-release-r7/src/crypto/.. -isystem /home/tester/r7/src/secp256k1/include -isystem /home/tester/r7/src/univalue/include -isystem /home/tester/r7/src -O2 -g0 -Wno-error=address -std=gnu++20 -fvisibility=hidden   -UNDEBUG -Wall -Wcast-align -Wextra -Wformat -Wformat-security -Wshadow -Wvla -Wsuggest-override -Wstack-protector -fstack-protector-all -fwrapv -o src/CMakeFiles/bitcoin-cli.dir/bitcoin-cli.cpp.o -c /home/tester/r7/src/bitcoin-cli.cpp",
+    "file": "/home/tester/r7/src/bitcoin-cli.cpp",
+    "output": "src/CMakeFiles/bitcoin-cli.dir/bitcoin-cli.cpp.o"
+  },
+  {
+    "directory": "/home/tester/xc-linux-release-r7",
+    "command": "/usr/bin/g++ -DBOOST_AC_USE_STD_ATOMIC -DBOOST_ATOMIC_DYN_LINK -DBOOST_ATOMIC_NO_LIB -DBOOST_CHRONO_DYN_LINK -DBOOST_CHRONO_NO_LIB -DBOOST_FILESYSTEM_DYN_LINK -DBOOST_FILESYSTEM_NO_LIB -DBOOST_PROGRAM_OPTIONS_DYN_LINK -DBOOST_PROGRAM_OPTIONS_NO_LIB -DBOOST_SP_USE_STD_ATOMIC -DBOOST_THREAD_DYN_LINK -DBOOST_THREAD_NO_LIB -DHAVE_CONFIG_H -I/home/tester/xc-linux-release-r7/src/crypto/.. -I/home/tester/r7/src/leveldb/crc32c/include -isystem /home/tester/r7/src/leveldb/include -isystem /home/tester/r7/src/secp256k1/include -isystem /home/tester/r7/src/univalue/include -isystem /home/tester/r7/src -isystem /home/tester/xc-deps/include -O2 -g0 -Wno-error=address -std=gnu++20 -fvisibility=hidden   -UNDEBUG -Wall -Wcast-align -Wextra -Wformat -Wformat-security -Wshadow -Wvla -Wsuggest-override -Wstack-protector -fstack-protector-all -fwrapv -o src/CMakeFiles/bitcoind.dir/bitcoind.cpp.o -c /home/tester/r7/src/bitcoind.cpp",
+    "file": "/home/tester/r7/src/bitcoind.cpp",
+    "output": "src/CMakeFiles/bitcoind.dir/bitcoind.cpp.o"
+  },
+  {
+    "directory": "/home/tester/xc-linux-release-r7",
+    "command": "/usr/bin/g++ -DCRC32C_HAVE_CONFIG_H=1 -I/home/tester/xc-linux-release-r7/src/leveldb/crc32c/include  -Wall -Wextra -Werror -fno-exceptions -fno-rtti -O2 -g0 -Wno-error=address -std=gnu++20 -fvisibility=hidden   -UNDEBUG -Wall -Wcast-align -Wextra -Wformat -Wformat-security -Wshadow -Wvla -Wsuggest-override -Wstack-protector -fstack-protector-all -fwrapv -march=armv8-a+crc+crypto -o src/leveldb/crc32c/CMakeFiles/crc32c_arm64.dir/src/crc32c_arm64.cc.o -c /home/tester/r7/src/leveldb/crc32c/src/crc32c_arm64.cc",
+    "file": "/home/tester/r7/src/leveldb/crc32c/src/crc32c_arm64.cc",
+    "output": "src/leveldb/crc32c/CMakeFiles/crc32c_arm64.dir/src/crc32c_arm64.cc.o"
+  },
+  {
+    "directory": "/home/tester/xc-linux-release-r7",
+    "command": "/usr/bin/g++ -DCRC32C_HAVE_CONFIG_H=1 -I/home/tester/xc-linux-release-r7/src/leveldb/crc32c/include  -Wall -Wextra -Werror -fno-exceptions -fno-rtti -O2 -g0 -Wno-error=address -std=gnu++20 -fvisibility=hidden   -UNDEBUG -Wall -Wcast-align -Wextra -Wformat -Wformat-security -Wshadow -Wvla -Wsuggest-override -Wstack-protector -fstack-protector-all -fwrapv -o src/leveldb/crc32c/CMakeFiles/crc32c_sse42.dir/src/crc32c_sse42.cc.o -c /home/tester/r7/src/leveldb/crc32c/src/crc32c_sse42.cc",
+    "file": "/home/tester/r7/src/leveldb/crc32c/src/crc32c_sse42.cc",
+    "output": "src/leveldb/crc32c/CMakeFiles/crc32c_sse42.dir/src/crc32c_sse42.cc.o"
+  },
+  {
+    "directory": "/home/tester/xc-linux-release-r7",
+    "command": "/usr/bin/g++ -DCRC32C_HAVE_CONFIG_H=1 -I/home/tester/xc-linux-release-r7/src/leveldb/crc32c/include -I/home/tester/r7/src/leveldb/crc32c/include  -Wall -Wextra -Werror -fno-exceptions -fno-rtti -O2 -g0 -Wno-error=address -std=gnu++20 -fvisibility=hidden   -UNDEBUG -Wall -Wcast-align -Wextra -Wformat -Wformat-security -Wshadow -Wvla -Wsuggest-override -Wstack-protector -fstack-protector-all -fwrapv -o src/leveldb/crc32c/CMakeFiles/crc32c.dir/src/crc32c_portable.cc.o -c /home/tester/r7/src/leveldb/crc32c/src/crc32c_portable.cc",
+    "file": "/home/tester/r7/src/leveldb/crc32c/src/crc32c_portable.cc",
+    "output": "src/leveldb/crc32c/CMakeFiles/crc32c.dir/src/crc32c_portable.cc.o"
+  },
+  {
+    "directory": "/home/tester/xc-linux-release-r7",
+    "command": "/usr/bin/g++ -DCRC32C_HAVE_CONFIG_H=1 -I/home/tester/xc-linux-release-r7/src/leveldb/crc32c/include -I/home/tester/r7/src/leveldb/crc32c/include  -Wall -Wextra -Werror -fno-exceptions -fno-rtti -O2 -g0 -Wno-error=address -std=gnu++20 -fvisibility=hidden   -UNDEBUG -Wall -Wcast-align -Wextra -Wformat -Wformat-security -Wshadow -Wvla -Wsuggest-override -Wstack-protector -fstack-protector-all -fwrapv -o src/leveldb/crc32c/CMakeFiles/crc32c.dir/src/crc32c.cc.o -c /home/tester/r7/src/leveldb/crc32c/src/crc32c.cc",
+    "file": "/home/tester/r7/src/leveldb/crc32c/src/crc32c.cc",
+    "output": "src/leveldb/crc32c/CMakeFiles/crc32c.dir/src/crc32c.cc.o"
+  }
+]

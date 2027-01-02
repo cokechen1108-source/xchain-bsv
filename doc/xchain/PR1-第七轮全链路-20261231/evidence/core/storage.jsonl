@@ -1,0 +1,11 @@
+{"check":"openSpace","available":23961174016,"peak":2319282340,"reserve":21474836480,"allowed":true}
+{"check":"pool6gate","available":24805052416,"peak":1438814045,"reserve":21474836480,"allowed":true}
+{"check":"route2gate","available":23555325952,"peak":1438814045,"reserve":21474836480,"allowed":true}
+{"check":"live7gate","available":23439761408,"peak":225485784,"reserve":21474836480,"allowed":true}
+{"check":"manualgate","available":23935246336,"peak":891205714,"reserve":21474836480,"allowed":true}
+{"check":"manual2gate","available":24929366016,"peak":858993460,"reserve":21474836480,"allowed":true}
+{"check":"singlegate","available":24468320256,"peak":934155387,"reserve":21474836480,"allowed":true}
+{"check":"jointgate","available":23824736256,"peak":1256277935,"reserve":21474836480,"allowed":true}
+{"check":"loadgate","available":33905569792,"peak":1621350155,"reserve":21474836480,"allowed":true}
+{"check":"probegate","available":32708173824,"peak":204010947,"reserve":21474836480,"allowed":true}
+{"check":"spillgate","available":32753025024,"peak":7730941133,"reserve":21474836480,"allowed":true}

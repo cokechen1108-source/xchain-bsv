@@ -123,6 +123,7 @@ class JournalingBlockAssembler : public BlockAssembler
     {
         uint64_t mBlockSigOps {COINBASE_SIG_OPS};
         uint64_t mBlockSize {COINBASE_SIZE};
+        size_t mPQChecks {0};
         // Amount of fees in the current block template
         Amount mBlockFees {0};
     };

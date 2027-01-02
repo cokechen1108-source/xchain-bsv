@@ -1,0 +1,13 @@
+{"H": 530, "binarySha256": "d4e67092f01f56296a6ee8f8ed47aede19aa367c9edfad4329ad4de6d276313d", "event": "identity", "genesis": "071a2aca7be97cc7ac37533d3640a72d4acd9362d34a45cf5ce9a362d04b0908", "network": "xchain-pq-fast-v4", "peers": 0}
+{"event": "preflight", "existingUtxoDenied": true, "expiredOrFarFutureDenied": true, "oneBlockLateAccepted": true, "wrongFundingAmountDenied": true}
+{"count": 12, "event": "locks_confirmed", "height": 530, "refundSavedBeforeSending": true, "tenChangeInPoolAndBlock": true}
+{"event": "late_confirmation", "paused": true, "remaining": 23}
+{"confirmed": 531, "event": "unsafe_control", "locktime": 566, "sequence": "0xffffffff"}
+{"accepts": 16, "changedRateRejected": true, "event": "delivery", "frozenRejectsNew": true, "lowerOrEqualRejected": true, "noBroadcast": true, "openCheckoutRefused": true}
+{"claimId": "ee013944c8ab3e0f1a4cac60eee2bb82cb590220253eb2e01984ac6985daf26b", "confirmed": 536, "event": "concurrent_checkout", "heightSent": 535, "receiptChecked": true, "repeatRefused": true, "requests": 2, "signatures": 1, "winnerAmount": 6000000}
+{"event": "disk_fault", "localSigns": 0, "returnedSignature": false, "sent": false, "stage": "reserve"}
+{"event": "disk_fault", "localSigns": 1, "returnedSignature": false, "sent": false, "stage": "save"}
+{"event": "rollback", "independentGuardRetained": true, "staleOrderRestored": true, "staleSettlementRefused": true, "unspentAtAttempt": true}
+{"event": "watcher_only_restart", "foundInPool": true, "safeStatus": true, "unsignedRecovery": true}
+{"corrupt": "CHECK_REQUIRED", "event": "isolation", "missing": "CHECK_REQUIRED", "unrelatedOrderTracked": true}
+{"event":"failed","case":"restart-after-mining","reason":"First repeat did not report PAID at height 538, previous persisted state QUEUED at 537. Original test does not report the exception. Cause unknown."}

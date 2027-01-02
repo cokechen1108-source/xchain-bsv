@@ -1,0 +1,40 @@
+{
+  "height": 115,
+  "tip": "40de8459bb2bd0fbbe7b22b91927027f51c3bfaaedc6887b34f292c2980427b2",
+  "added": 116,
+  "removed": 0,
+  "records": 11,
+  "rejected": 0,
+  "orders": [
+    {
+      "number": 1,
+      "txid": "9e371b458be72695da51fa7be3137494524d0536dd2100832c2fbef4b9374bf5",
+      "rating_type": "honest",
+      "review": "a67d38d93df89b84e36d60977d6a660af7dd483a6f8105d3cf059e566e332ba9",
+      "data_sha256": "64d48f2591beb589610c1b00c55b18b9a0f0719915565180742e5b1bac1d6480",
+      "seller_received": 900001,
+      "confirmations": 9,
+      "delivery_confirmed": true
+    },
+    {
+      "number": 2,
+      "txid": "f5c8e5975f22df8ae93b3d42fe4851af1aa654a037c07717a5b32cc158315abd",
+      "rating_type": "fraud",
+      "review": "105e4291a6801f535d46702d538420db7e95c6050c44360ae59ac70545b7aef7",
+      "data_sha256": "cd6d3613349b4e2c9ada403bd4f6b5ab28dfcef92b42a2c2509df8f16c4c198c",
+      "seller_received": 900001,
+      "confirmations": 3,
+      "delivery_confirmed": false
+    }
+  ],
+  "matched": true,
+  "other_node_restart": true,
+  "logical_sha256": "68cf6a549658d79cb940ee8fb9644148610b3d8030e238b14e5f7fa5ba1e78d0",
+  "tables": {
+    "records": 11,
+    "blocks": 116,
+    "payments": 15,
+    "participants": 18,
+    "rejected": 0
+  }
+}

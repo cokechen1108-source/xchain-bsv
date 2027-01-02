@@ -1,0 +1,42 @@
+/usr/bin/ld: src/libcommon.a(chainparams.cpp.o): in function `CreateGenesisBlock(char const*, CScript const&, unsigned int, unsigned int, unsigned int, int, Amount) [clone .constprop.0]':
+chainparams.cpp:(.text+0xed4): undefined reference to `CMutableTransaction::CMutableTransaction()'
+/usr/bin/ld: chainparams.cpp:(.text+0xf20): undefined reference to `CScript::push_int64(long)'
+/usr/bin/ld: chainparams.cpp:(.text+0xf3c): undefined reference to `CScriptNum::CScriptNum(long const&, unsigned long)'
+/usr/bin/ld: chainparams.cpp:(.text+0xf48): undefined reference to `CScript::operator<<(CScriptNum const&)'
+/usr/bin/ld: chainparams.cpp:(.text+0x10ac): undefined reference to `bsv::bint::empty_bn_deleter::operator()(bignum_st*) const'
+/usr/bin/ld: chainparams.cpp:(.text+0x1200): undefined reference to `CTransaction::CTransaction(CMutableTransaction&&)'
+/usr/bin/ld: chainparams.cpp:(.text+0x1880): undefined reference to `bsv::bint::empty_bn_deleter::operator()(bignum_st*) const'
+/usr/bin/ld: src/libcommon.a(chainparams.cpp.o): in function `XChainPQParams::XChainPQParams(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)':
+chainparams.cpp:(.text._ZN14XChainPQParamsC2ERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE[_ZN14XChainPQParamsC5ERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE]+0x1f8): undefined reference to `arith_uint256::SetCompact(unsigned int, bool*, bool*)'
+/usr/bin/ld: chainparams.cpp:(.text._ZN14XChainPQParamsC2ERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE[_ZN14XChainPQParamsC5ERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE]+0x214): undefined reference to `base_uint<256u>::operator<<=(unsigned int)'
+/usr/bin/ld: chainparams.cpp:(.text._ZN14XChainPQParamsC2ERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE[_ZN14XChainPQParamsC5ERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE]+0x240): undefined reference to `ArithToUint256(arith_uint256 const&)'
+/usr/bin/ld: chainparams.cpp:(.text._ZN14XChainPQParamsC2ERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE[_ZN14XChainPQParamsC5ERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE]+0x9d0): undefined reference to `CMutableTransaction::CMutableTransaction(CTransaction const&)'
+/usr/bin/ld: chainparams.cpp:(.text._ZN14XChainPQParamsC2ERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE[_ZN14XChainPQParamsC5ERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE]+0xa94): undefined reference to `CTransaction::CTransaction(CMutableTransaction&&)'
+/usr/bin/ld: chainparams.cpp:(.text._ZN14XChainPQParamsC2ERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE[_ZN14XChainPQParamsC5ERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE]+0xedc): undefined reference to `UintToArith256(uint256 const&)'
+/usr/bin/ld: chainparams.cpp:(.text._ZN14XChainPQParamsC2ERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE[_ZN14XChainPQParamsC5ERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE]+0xef8): undefined reference to `arith_uint256::SetCompact(unsigned int, bool*, bool*)'
+/usr/bin/ld: chainparams.cpp:(.text._ZN14XChainPQParamsC2ERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE[_ZN14XChainPQParamsC5ERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE]+0xf04): undefined reference to `base_uint<256u>::CompareTo(base_uint<256u> const&) const'
+/usr/bin/ld: src/libcommon.a(block.cpp.o): in function `CBlock::GetSizeWithoutCoinbase()':
+block.cpp:(.text+0x2cc): undefined reference to `CTransaction::GetTotalSize() const'
+/usr/bin/ld: src/libcommon.a(block.cpp.o): in function `CBlock::GetHeightFromCoinbase() const':
+block.cpp:(.text+0x45c): undefined reference to `CScriptNum::CScriptNum(std::span<unsigned char const, 18446744073709551615ul>, min_encoding_check, unsigned long, bool)'
+/usr/bin/ld: block.cpp:(.text+0x464): undefined reference to `CScriptNum::getint() const'
+/usr/bin/ld: block.cpp:(.text+0x48c): undefined reference to `bsv::bint::empty_bn_deleter::operator()(bignum_st*) const'
+/usr/bin/ld: block.cpp:(.text+0x58c): undefined reference to `bsv::bint::empty_bn_deleter::operator()(bignum_st*) const'
+/usr/bin/ld: src/libcommon.a(block.cpp.o): in function `ser_size(CBlock const&)':
+block.cpp:(.text+0x660): undefined reference to `ser_size(CTransaction const&)'
+/usr/bin/ld: src/libcommon.a(block.cpp.o): in function `CBlock::ToString[abi:cxx11]() const':
+block.cpp:(.text+0x1080): undefined reference to `CTransaction::ToString[abi:cxx11]() const'
+collect2: error: ld returned 1 exit status
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/tester/r7/xchain/round7/identity.py", line 106, in <module>
+    run(parser.parse_args().build.resolve())
+  File "/home/tester/r7/xchain/round7/identity.py", line 83, in run
+    rows = inspect(build, Path(tmp).resolve())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/tester/r7/xchain/round7/identity.py", line 69, in inspect
+    subprocess.run(link,cwd=build,check=True)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/usr/bin/g++', '-O2', '-g0', '-Wno-error=address', '-Wl,-z,relro', '-Wl,-z,now', '-Wl,-z,noexecstack', '-Wl,-z,nodlopen', '-Wl,-pie', '-Wl,--dependency-file=src/CMakeFiles/bitcoind.dir/link.d', PosixPath('/home/tester/r7lab.eWuvVBho/tmpxoxw6cvc/identity.o'), '-o', PosixPath('/home/tester/r7lab.eWuvVBho/tmpxoxw6cvc/identity'), '-Wl,-rpath,/home/tester/xc-deps/lib', 'src/libserver.a', 'src/librpcclient.a', '-lrt', '/usr/lib/aarch64-linux-gnu/libevent.so', 'src/libbitcoinconsensus.a', 'src/libcommon.a', 'src/secp256k1/src/libsecp256k1.a', '/home/tester/xc-deps/lib/libcrypto.so', 'src/leveldb/libleveldb.a', 'src/leveldb/crc32c/libcrc32c.a', '/usr/lib/aarch64-linux-gnu/libevent_pthreads.so', 'src/libutil.a', 'src/univalue/libunivalue.a', 'src/crypto/libcrypto.a', '/home/tester/xc-deps/lib/libcrypto.so', '/usr/lib/aarch64-linux-gnu/libboost_chrono.so.1.83.0', '/usr/lib/aarch64-linux-gnu/libboost_filesystem.so.1.83.0', '/usr/lib/aarch64-linux-gnu/libboost_program_options.so.1.83.0', '/usr/lib/aarch64-linux-gnu/libboost_thread.so.1.83.0', '/usr/lib/aarch64-linux-gnu/libboost_atomic.so.1.83.0']' returned non-zero exit status 1.

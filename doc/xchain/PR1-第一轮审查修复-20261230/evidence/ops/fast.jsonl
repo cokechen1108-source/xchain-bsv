@@ -1,0 +1,51 @@
+{"case": "binary", "sha256": "08a18eb4dbc38ce06c090452e46f31a40b81f6752ba42aed728d6b70ed548bde"}
+{"case": "permissions", "modes": ["0o700", "0o700", "0o600"]}
+{"case": "loopback", "endpoints": ["127.0.0.1:39672", "127.0.0.1:39673"]}
+{"case": "loopback", "endpoints": ["127.0.0.1:39568", "127.0.0.1:39772"]}
+{"when": 1798636204, "route": "/source", "status": 401}
+{"when": 1798636204, "route": "/source", "status": 401}
+{"when": 1798636204, "route": "/broadcast", "status": 401}
+{"when": 1798636204, "route": "/broadcast", "status": 401}
+{"when": 1798636204, "route": "-", "status": 404}
+{"when": 1798636204, "route": "-", "status": 404}
+{"when": 1798636204, "route": "/source", "status": 400}
+{"when": 1798636204, "route": "/broadcast", "status": 400}
+{"when": 1798636204, "route": "/source", "status": 400}
+{"case": "filters", "anonymous": 401, "wrong_token": 401, "management": 404, "override": 400, "malformed_wire": 400, "forged_forward": 400, "simulated_remote_rejected": true, "real_ssh": "没有数据"}
+{"when": 1798636204, "route": "/source", "status": 200}
+{"when": 1798636204, "route": "/broadcast", "status": 200}
+{"when": 1798636204, "route": "/source", "status": 200}
+{"case": "real_fast_v4", "mempool": true, "included": 505, "confirmations": 1, "tip": 505, "peers": 0}
+{"when": 1798636204, "route": "/source", "status": 200}
+{"when": 1798636204, "route": "/source", "status": 200}
+{"when": 1798636204, "route": "/source", "status": 200}
+{"when": 1798636204, "route": "/source", "status": 200}
+{"when": 1798636204, "route": "/source", "status": 200}
+{"when": 1798636204, "route": "/source", "status": 200}
+{"when": 1798636204, "route": "/source", "status": 200}
+{"when": 1798636204, "route": "/source", "status": 200}
+{"when": 1798636204, "route": "/source", "status": 200}
+{"when": 1798636204, "route": "/source", "status": 200}
+{"when": 1798636204, "route": "/source", "status": 200}
+{"when": 1798636204, "route": "/source", "status": 200}
+{"when": 1798636204, "route": "/source", "status": 200}
+{"when": 1798636204, "route": "/source", "status": 200}
+{"when": 1798636204, "route": "/source", "status": 200}
+{"when": 1798636204, "route": "/source", "status": 200}
+{"when": 1798636204, "route": "/source", "status": 200}
+{"when": 1798636204, "route": "/source", "status": 200}
+{"when": 1798636204, "route": "/source", "status": 200}
+{"when": 1798636204, "route": "/source", "status": 200}
+{"when": 1798636204, "route": "/source", "status": 200}
+{"when": 1798636204, "route": "/source", "status": 200}
+{"when": 1798636204, "route": "/source", "status": 200}
+{"when": 1798636204, "route": "/source", "status": 200}
+{"when": 1798636204, "route": "/source", "status": 200}
+{"when": 1798636204, "route": "/source", "status": 200}
+{"when": 1798636204, "route": "/source", "status": 429}
+{"when": 1798636204, "route": "/broadcast", "status": 400}
+{"when": 1798636204, "route": "/broadcast", "status": 400}
+{"when": 1798636204, "route": "/broadcast", "status": 400}
+{"when": 1798636204, "route": "/broadcast", "status": 429}
+{"case": "limited", "status": 429, "per_minute": {"/source": 30, "/broadcast": 5}}
+{"case": "shutdown", "exited": 0, "cookie_removed": true, "closed": [39673, 39672, 39568, 39772]}

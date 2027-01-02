@@ -1,0 +1,234 @@
+{
+  "allocated_run_bytes": 35766272,
+  "confirmation_nodes": 2,
+  "confirmed_both": 3360,
+  "confirmed_change_outputs": 45,
+  "confirmed_tps": 26.5086,
+  "daemon": "762063c378992aa7727588a314bf9f3315f51f83a6bc7810589721c110b24d03",
+  "errors": 0,
+  "fee_per_kb": 1000,
+  "final_height": 276,
+  "final_tip": "052220f54b3afc1c0a1aaed77bb5abf05096a6055e1641e89160274790775db1",
+  "free_end": 22060056576,
+  "free_start": 22170935296,
+  "genesis": "1b19d18b39fc6a848dbfb6ce9a031b3c6f4cc58c990c961d720e9f8236b02f40",
+  "load_seconds": 126.751395958,
+  "network": "xchain-pq-v2",
+  "phases": [
+    {
+      "actual_tps": 9.9574,
+      "admission_ns": {
+        "maximum": 5521042,
+        "mean": 2628325.826,
+        "minimum": 1382208,
+        "n": 420,
+        "p50": 2612500,
+        "p95": 3633000
+      },
+      "block_bytes": {
+        "maximum": 39064,
+        "mean": 39064.0,
+        "minimum": 39064,
+        "n": 42,
+        "p50": 39064,
+        "p95": 39064
+      },
+      "blocks": 42,
+      "confirmed_both": 420,
+      "dual_confirm_ns": {
+        "maximum": 283291708,
+        "mean": 268934892.024,
+        "minimum": 146677042,
+        "n": 42,
+        "p50": 270508958,
+        "p95": 280390000
+      },
+      "end_ns": 52365041125,
+      "rss_bytes": {
+        "a": {
+          "maximum": 161447936,
+          "mean": 160559154.568,
+          "minimum": 158466048,
+          "n": 81,
+          "p50": 160710656,
+          "p95": 161349632
+        },
+        "b": {
+          "maximum": 159662080,
+          "mean": 159428051.753,
+          "minimum": 158515200,
+          "n": 81,
+          "p50": 159531008,
+          "p95": 159645696
+        }
+      },
+      "seconds": 42.179838125,
+      "start_ns": 10185203000,
+      "submit_block_ns": {
+        "maximum": 17895709,
+        "mean": 15565508.976,
+        "minimum": 10328625,
+        "n": 42,
+        "p50": 16400875,
+        "p95": 17623125
+      },
+      "successful": 420,
+      "target": 10,
+      "unix_end_ns": 1798464346887623000,
+      "unix_start_ns": 1798464304709583000,
+      "verify_ns": {
+        "maximum": 1435041,
+        "mean": 234560.502,
+        "minimum": 95292,
+        "n": 420,
+        "p50": 183583,
+        "p95": 452042
+      }
+    },
+    {
+      "actual_tps": 24.8384,
+      "admission_ns": {
+        "maximum": 38743000,
+        "mean": 2272763.687,
+        "minimum": 1126625,
+        "n": 1050,
+        "p50": 2136625,
+        "p95": 3260458
+      },
+      "block_bytes": {
+        "maximum": 97339,
+        "mean": 97339.0,
+        "minimum": 97339,
+        "n": 42,
+        "p50": 97339,
+        "p95": 97339
+      },
+      "blocks": 42,
+      "confirmed_both": 1050,
+      "dual_confirm_ns": {
+        "maximum": 290907916,
+        "mean": 281822463.238,
+        "minimum": 270275875,
+        "n": 42,
+        "p50": 281910083,
+        "p95": 288307500
+      },
+      "end_ns": 94638500833,
+      "rss_bytes": {
+        "a": {
+          "maximum": 167280640,
+          "mean": 164968497.951,
+          "minimum": 161480704,
+          "n": 82,
+          "p50": 165167104,
+          "p95": 167051264
+        },
+        "b": {
+          "maximum": 160612352,
+          "mean": 160372785.951,
+          "minimum": 159678464,
+          "n": 82,
+          "p50": 160432128,
+          "p95": 160595968
+        }
+      },
+      "seconds": 42.273251833,
+      "start_ns": 52365249000,
+      "submit_block_ns": {
+        "maximum": 27775541,
+        "mean": 24138499.024,
+        "minimum": 19109625,
+        "n": 42,
+        "p50": 24903333,
+        "p95": 26935916
+      },
+      "successful": 1050,
+      "target": 25,
+      "unix_end_ns": 1798464389159280000,
+      "unix_start_ns": 1798464346887830000,
+      "verify_ns": {
+        "maximum": 1403458,
+        "mean": 163564.785,
+        "minimum": 84375,
+        "n": 1050,
+        "p50": 144542,
+        "p95": 281458
+      }
+    },
+    {
+      "actual_tps": 44.6833,
+      "admission_ns": {
+        "maximum": 19809625,
+        "mean": 1835890.969,
+        "minimum": 1116208,
+        "n": 1890,
+        "p50": 1839458,
+        "p95": 2392500
+      },
+      "block_bytes": {
+        "maximum": 175039,
+        "mean": 175039.0,
+        "minimum": 175039,
+        "n": 42,
+        "p50": 175039,
+        "p95": 175039
+      },
+      "blocks": 42,
+      "confirmed_both": 1890,
+      "dual_confirm_ns": {
+        "maximum": 323937208,
+        "mean": 289071465.214,
+        "minimum": 164369833,
+        "n": 42,
+        "p50": 290991000,
+        "p95": 299907000
+      },
+      "end_ns": 136936598958,
+      "rss_bytes": {
+        "a": {
+          "maximum": 177356800,
+          "mean": 172802447.61,
+          "minimum": 167395328,
+          "n": 82,
+          "p50": 172687360,
+          "p95": 177029120
+        },
+        "b": {
+          "maximum": 162398208,
+          "mean": 161907687.024,
+          "minimum": 160612352,
+          "n": 82,
+          "p50": 162021376,
+          "p95": 162365440
+        }
+      },
+      "seconds": 42.297705708,
+      "start_ns": 94638893250,
+      "submit_block_ns": {
+        "maximum": 41844791,
+        "mean": 32630417.619,
+        "minimum": 30561042,
+        "n": 42,
+        "p50": 32299417,
+        "p95": 34549250
+      },
+      "successful": 1890,
+      "target": 45,
+      "unix_end_ns": 1798464431455573000,
+      "unix_start_ns": 1798464389159671000,
+      "verify_ns": {
+        "maximum": 494792,
+        "mean": 120868.738,
+        "minimum": 83833,
+        "n": 1890,
+        "p50": 119125,
+        "p95": 163042
+      }
+    }
+  ],
+  "rejections": 0,
+  "restart_checked_on_both": true,
+  "rss_samples": 246,
+  "started_utc": "2026-12-28T13:25:04.709139+00:00",
+  "warmup_blocks": 150
+}

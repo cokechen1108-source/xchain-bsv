@@ -1,0 +1,38 @@
+sudo: unable to resolve host lima-xchain-linux-20261229: Temporary failure in name resolution
+Tue Dec 29 05:48:29 UTC 2026
+lo               UNKNOWN        127.0.0.1/8 ::1/128
+local 127.0.0.0/8 dev lo table local proto kernel scope host src 127.0.0.1
+local 127.0.0.1 dev lo table local proto kernel scope host src 127.0.0.1
+broadcast 127.255.255.255 dev lo table local proto kernel scope link src 127.0.0.1
+local ::1 dev lo table local proto kernel metric 0 pref medium
+v4 original tracked regular file count 2274
+v4 all original regular file SHA-256 values match
+new CMake helper links (guest work copy)
+   804977      0 lrwxrwxrwx   1 tester   tester         26 Dec 29 05:45 ./src/test/.gdbinit -> ../../contrib/gdb/.gdbinit
+   804976      0 lrwxrwxrwx   1 tester   tester         23 Dec 29 05:45 ./src/.gdbinit -> ../contrib/gdb/.gdbinit
+   804975      0 lrwxrwxrwx   1 tester   tester         20 Dec 29 05:45 ./.gdbinit -> contrib/gdb/.gdbinit
+archive compare (ignore directory metadata)
+source files and symlinks unchanged 2274 extra entries ['v4/.gdbinit', 'v4/src/.gdbinit', 'v4/src/test/.gdbinit']
+79a48d95abb417d52b4e87cab92c3145705db63d3aa8d44fb53c7504b29456a3  /home/tester/xc-linux-release-v4/src/bitcoin-cli
+/home/tester/v4/src/leveldb/crc32c/src/./crc32c_arm64_check.h:43:37: error: the address of ‘long unsigned int getauxval(long unsigned int)’ will never be NULL [-Werror=address]
+v3 original tracked regular file count 2267
+v3 all original regular file SHA-256 values match
+new CMake helper links (guest work copy)
+   805385      0 lrwxrwxrwx   1 tester   tester         26 Dec 29 05:46 ./src/test/.gdbinit -> ../../contrib/gdb/.gdbinit
+   805384      0 lrwxrwxrwx   1 tester   tester         23 Dec 29 05:46 ./src/.gdbinit -> ../contrib/gdb/.gdbinit
+   805383      0 lrwxrwxrwx   1 tester   tester         20 Dec 29 05:46 ./.gdbinit -> contrib/gdb/.gdbinit
+archive compare (ignore directory metadata)
+source files and symlinks unchanged 2267 extra entries ['v3/.gdbinit', 'v3/src/.gdbinit', 'v3/src/test/.gdbinit']
+d88f3b2eae7c38dc5782cf84aa00a0ce69c0fcab8827b25ddf8dfc0e7f32791d  /home/tester/xc-linux-release-v3/src/bitcoin-cli
+/home/tester/v3/src/leveldb/crc32c/src/./crc32c_arm64_check.h:43:37: error: the address of ‘long unsigned int getauxval(long unsigned int)’ will never be NULL [-Werror=address]
+v2 original tracked regular file count 2210
+v2 all original regular file SHA-256 values match
+new CMake helper links (guest work copy)
+   805722      0 lrwxrwxrwx   1 tester   tester         26 Dec 29 05:47 ./src/test/.gdbinit -> ../../contrib/gdb/.gdbinit
+   805721      0 lrwxrwxrwx   1 tester   tester         23 Dec 29 05:47 ./src/.gdbinit -> ../contrib/gdb/.gdbinit
+   805720      0 lrwxrwxrwx   1 tester   tester         20 Dec 29 05:47 ./.gdbinit -> contrib/gdb/.gdbinit
+archive compare (ignore directory metadata)
+source files and symlinks unchanged 2210 extra entries ['v2/.gdbinit', 'v2/src/.gdbinit', 'v2/src/test/.gdbinit']
+240d66ebf914f8085bea6a6700b4e062859182c64a47dbc7afe1bcb5c4426319  /home/tester/xc-linux-release-v2/src/bitcoin-cli
+/home/tester/v2/src/leveldb/crc32c/src/./crc32c_arm64_check.h:43:37: error: the address of ‘long unsigned int getauxval(long unsigned int)’ will never be NULL [-Werror=address]
+Tue Dec 29 05:48:30 UTC 2026

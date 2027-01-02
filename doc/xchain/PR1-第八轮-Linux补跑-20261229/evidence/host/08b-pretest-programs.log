@@ -1,0 +1,194 @@
++ umask 077
++ cd /home/tester
++ date -u
+Tue Dec 29 17:56:46 UTC 2026
++ git -C runner rev-parse HEAD
+7d89635b1707eccb0d2deb3e456a158988813c11
++ git -C runner diff --exit-code HEAD
++ sha256sum -c evidence/build-records.sha256
+evidence/build/fifth/commit.txt: OK
+evidence/build/fifth/programs.sha256: OK
+evidence/build/fourth/commit.txt: OK
+evidence/build/fourth/programs.sha256: OK
+evidence/build/m1/commit.txt: OK
+evidence/build/m1/programs.sha256: OK
+evidence/build/m2/commit.txt: OK
+evidence/build/m2/programs.sha256: OK
+evidence/build/r7/commit.txt: OK
+evidence/build/r7/programs.sha256: OK
+evidence/build/sixth/commit.txt: OK
+evidence/build/sixth/programs.sha256: OK
+evidence/build/third/commit.txt: OK
+evidence/build/third/programs.sha256: OK
+evidence/build/v2/commit.txt: OK
+evidence/build/v2/programs.sha256: OK
++ ip -br address
+lo               UNKNOWN        127.0.0.1/8 ::1/128
++ ip route show table all
+local 127.0.0.0/8 dev lo table local proto kernel scope host src 127.0.0.1
+local 127.0.0.1 dev lo table local proto kernel scope host src 127.0.0.1
+broadcast 127.255.255.255 dev lo table local proto kernel scope link src 127.0.0.1
+local ::1 dev lo table local proto kernel metric 0 pref medium
++ for tree in r7 sixth fifth third v2 m1 m2 fourth
++ cd /home/tester/r7
++ git rev-parse HEAD
+f21204d9ad874a394ab69a3426192ab6ace32ad6
++ git diff --stat HEAD
++ git diff --exit-code HEAD
++ git status --porcelain
+?? .gdbinit
+?? src/.gdbinit
+?? src/test/.gdbinit
+++ git rev-parse HEAD
+++ cat /home/tester/evidence/build/r7/commit.txt
++ test f21204d9ad874a394ab69a3426192ab6ace32ad6 = f21204d9ad874a394ab69a3426192ab6ace32ad6
++ build=/home/tester/xc-linux-release-r8-r7
++ [[ r7 == r7 ]]
++ build=/home/tester/xc-linux-release-r8
++ [[ ! -s /home/tester/evidence/build/r7/programs.sha256 ]]
++ cd /home/tester/xc-linux-release-r8
++ sha256sum -c /home/tester/evidence/build/r7/programs.sha256
+src/bitcoind: OK
+src/bitcoin-cli: OK
++ for tree in r7 sixth fifth third v2 m1 m2 fourth
++ cd /home/tester/sixth
++ git rev-parse HEAD
+21a9d37ce53ff3860c332a8b961c8dbb8f19582c
++ git diff --stat HEAD
++ git diff --exit-code HEAD
++ git status --porcelain
+?? .gdbinit
+?? src/.gdbinit
+?? src/test/.gdbinit
+++ git rev-parse HEAD
+++ cat /home/tester/evidence/build/sixth/commit.txt
++ test 21a9d37ce53ff3860c332a8b961c8dbb8f19582c = 21a9d37ce53ff3860c332a8b961c8dbb8f19582c
++ build=/home/tester/xc-linux-release-r8-sixth
++ [[ sixth == r7 ]]
++ [[ ! -s /home/tester/evidence/build/sixth/programs.sha256 ]]
++ cd /home/tester/xc-linux-release-r8-sixth
++ sha256sum -c /home/tester/evidence/build/sixth/programs.sha256
+src/bitcoind: OK
+src/bitcoin-cli: OK
++ for tree in r7 sixth fifth third v2 m1 m2 fourth
++ cd /home/tester/fifth
++ git rev-parse HEAD
+ad31ba262ad5fb703cbe565367b77b1c152d2b50
++ git diff --stat HEAD
++ git diff --exit-code HEAD
++ git status --porcelain
+?? .gdbinit
+?? src/.gdbinit
+?? src/test/.gdbinit
+++ git rev-parse HEAD
+++ cat /home/tester/evidence/build/fifth/commit.txt
++ test ad31ba262ad5fb703cbe565367b77b1c152d2b50 = ad31ba262ad5fb703cbe565367b77b1c152d2b50
++ build=/home/tester/xc-linux-release-r8-fifth
++ [[ fifth == r7 ]]
++ [[ ! -s /home/tester/evidence/build/fifth/programs.sha256 ]]
++ cd /home/tester/xc-linux-release-r8-fifth
++ sha256sum -c /home/tester/evidence/build/fifth/programs.sha256
+src/bitcoind: OK
+src/bitcoin-cli: OK
++ for tree in r7 sixth fifth third v2 m1 m2 fourth
++ cd /home/tester/third
++ git rev-parse HEAD
+e7afdba7bcc4a82c9e4db4e7dba98ed071fa5c31
++ git diff --stat HEAD
++ git diff --exit-code HEAD
++ git status --porcelain
+?? .gdbinit
+?? src/.gdbinit
+?? src/test/.gdbinit
+++ git rev-parse HEAD
+++ cat /home/tester/evidence/build/third/commit.txt
++ test e7afdba7bcc4a82c9e4db4e7dba98ed071fa5c31 = e7afdba7bcc4a82c9e4db4e7dba98ed071fa5c31
++ build=/home/tester/xc-linux-release-r8-third
++ [[ third == r7 ]]
++ [[ ! -s /home/tester/evidence/build/third/programs.sha256 ]]
++ cd /home/tester/xc-linux-release-r8-third
++ sha256sum -c /home/tester/evidence/build/third/programs.sha256
+src/bitcoind: OK
+src/bitcoin-cli: OK
++ for tree in r7 sixth fifth third v2 m1 m2 fourth
++ cd /home/tester/v2
++ git rev-parse HEAD
+9301b8b2d6f5252bb212c96d5463fe62bf59b1fa
++ git diff --stat HEAD
++ git diff --exit-code HEAD
++ git status --porcelain
+?? .gdbinit
+?? src/.gdbinit
+?? src/test/.gdbinit
+++ git rev-parse HEAD
+++ cat /home/tester/evidence/build/v2/commit.txt
++ test 9301b8b2d6f5252bb212c96d5463fe62bf59b1fa = 9301b8b2d6f5252bb212c96d5463fe62bf59b1fa
++ build=/home/tester/xc-linux-release-r8-v2
++ [[ v2 == r7 ]]
++ [[ ! -s /home/tester/evidence/build/v2/programs.sha256 ]]
++ cd /home/tester/xc-linux-release-r8-v2
++ sha256sum -c /home/tester/evidence/build/v2/programs.sha256
+src/bitcoind: OK
+src/bitcoin-cli: OK
++ for tree in r7 sixth fifth third v2 m1 m2 fourth
++ cd /home/tester/m1
++ git rev-parse HEAD
+91d69a8eded55805dd82f173aeeb2d5f4bc71b68
++ git diff --stat HEAD
++ git diff --exit-code HEAD
++ git status --porcelain
+?? .gdbinit
+?? src/.gdbinit
+?? src/test/.gdbinit
+++ git rev-parse HEAD
+++ cat /home/tester/evidence/build/m1/commit.txt
++ test 91d69a8eded55805dd82f173aeeb2d5f4bc71b68 = 91d69a8eded55805dd82f173aeeb2d5f4bc71b68
++ build=/home/tester/xc-linux-release-r8-m1
++ [[ m1 == r7 ]]
++ [[ ! -s /home/tester/evidence/build/m1/programs.sha256 ]]
++ cd /home/tester/xc-linux-release-r8-m1
++ sha256sum -c /home/tester/evidence/build/m1/programs.sha256
+src/bitcoind: OK
+src/bitcoin-cli: OK
++ for tree in r7 sixth fifth third v2 m1 m2 fourth
++ cd /home/tester/m2
++ git rev-parse HEAD
+9345d1b5e98a0a22ce7d7b1a5a8bdbf9250c6043
++ git diff --stat HEAD
++ git diff --exit-code HEAD
++ git status --porcelain
+?? .gdbinit
+?? src/.gdbinit
+?? src/test/.gdbinit
+++ git rev-parse HEAD
+++ cat /home/tester/evidence/build/m2/commit.txt
++ test 9345d1b5e98a0a22ce7d7b1a5a8bdbf9250c6043 = 9345d1b5e98a0a22ce7d7b1a5a8bdbf9250c6043
++ build=/home/tester/xc-linux-release-r8-m2
++ [[ m2 == r7 ]]
++ [[ ! -s /home/tester/evidence/build/m2/programs.sha256 ]]
++ cd /home/tester/xc-linux-release-r8-m2
++ sha256sum -c /home/tester/evidence/build/m2/programs.sha256
+src/bitcoind: OK
+src/bitcoin-cli: OK
++ for tree in r7 sixth fifth third v2 m1 m2 fourth
++ cd /home/tester/fourth
++ git rev-parse HEAD
+91e121b0e06275af5bcf8bd5b3a6cd1af1e0a28f
++ git diff --stat HEAD
++ git diff --exit-code HEAD
++ git status --porcelain
+?? .gdbinit
+?? src/.gdbinit
+?? src/test/.gdbinit
+++ git rev-parse HEAD
+++ cat /home/tester/evidence/build/fourth/commit.txt
++ test 91e121b0e06275af5bcf8bd5b3a6cd1af1e0a28f = 91e121b0e06275af5bcf8bd5b3a6cd1af1e0a28f
++ build=/home/tester/xc-linux-release-r8-fourth
++ [[ fourth == r7 ]]
++ [[ ! -s /home/tester/evidence/build/fourth/programs.sha256 ]]
++ cd /home/tester/xc-linux-release-r8-fourth
++ sha256sum -c /home/tester/evidence/build/fourth/programs.sha256
+src/bitcoind: OK
+src/bitcoin-cli: OK
++ date -u
+Tue Dec 29 17:56:46 UTC 2026

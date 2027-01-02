@@ -1,0 +1,11 @@
+{"H": 530, "binarySha256": "d4e67092f01f56296a6ee8f8ed47aede19aa367c9edfad4329ad4de6d276313d", "event": "identity", "genesis": "071a2aca7be97cc7ac37533d3640a72d4acd9362d34a45cf5ce9a362d04b0908", "network": "xchain-pq-fast-v4", "peers": 0}
+{"event": "preflight", "existingUtxoDenied": true, "expiredOrFarFutureDenied": true, "oneBlockLateAccepted": true, "wrongFundingAmountDenied": true}
+{"count": 12, "event": "locks_confirmed", "height": 530, "refundSavedBeforeSending": true, "tenChangeInPoolAndBlock": true}
+{"event": "late_confirmation", "paused": true, "remaining": 23}
+{"confirmed": 531, "event": "unsafe_control", "locktime": 566, "sequence": "0xffffffff"}
+{"accepts": 16, "changedRateRejected": true, "event": "delivery", "frozenRejectsNew": true, "lowerOrEqualRejected": true, "noBroadcast": true, "openCheckoutRefused": true}
+{"claimId": "76f876efd6b2c3c5902b45e6b546dff4a1039a975826f63145b380ae466c33a6", "confirmed": 536, "event": "concurrent_checkout", "heightSent": 535, "receiptChecked": true, "repeatRefused": true, "requests": 2, "signatures": 1, "winnerAmount": 6000000}
+{"event": "disk_fault", "localSigns": 0, "returnedSignature": false, "sent": false, "stage": "reserve"}
+{"event": "disk_fault", "localSigns": 1, "returnedSignature": false, "sent": false, "stage": "save"}
+{"event": "rollback", "independentGuardRetained": true, "staleOrderRestored": true, "staleSettlementRefused": true, "unspentAtAttempt": true}
+{"diagnostics": [{"error": "ValueError", "event": "watch_error", "file": "xchain/review1/orders/ledger.py", "line": 186, "lockId": "43661746de30a140809915928734929d9bb12f8b3a5dbd024ea9806e52b099a6"}], "event": "watch_sample", "exitCode": 0, "stage": "queued", "states": {"4f2d090af67d6ced89f5bfaea012a27d03c9246198f7ec6e9d580536962fe96b": "QUEUED"}, "unexpectedOutput": false}

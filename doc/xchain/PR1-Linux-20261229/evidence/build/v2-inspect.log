@@ -1,0 +1,224 @@
++ grep -E '^(CMAKE_(CXX|C)_FLAGS_RELEASE|CMAKE_BUILD_TYPE|CMAKE_PREFIX_PATH|OPENSSL_|BUILD_BITCOIN_|USE_HARDENING|ENABLE_TCMALLOC|enable_debug|HAVE_ARM64_CRC32C|HAVE_STRONG_GETAUXVAL|HAVE_WEAK_GETAUXVAL)' CMakeCache.txt
+BUILD_BITCOIN_BENCH:BOOL=OFF
+BUILD_BITCOIN_CLI:BOOL=ON
+BUILD_BITCOIN_MINER:BOOL=ON
+BUILD_BITCOIN_TX:BOOL=ON
+BUILD_BITCOIN_UPNP:BOOL=OFF
+BUILD_BITCOIN_WALLET:BOOL=OFF
+BUILD_BITCOIN_ZMQ:BOOL=OFF
+CMAKE_BUILD_TYPE:STRING=Release
+CMAKE_CXX_FLAGS_RELEASE:STRING=-O2 -g0
+CMAKE_C_FLAGS_RELEASE:STRING=-O2 -g0
+CMAKE_PREFIX_PATH:UNINITIALIZED=/home/tester/xc-deps
+ENABLE_TCMALLOC:BOOL=OFF
+OPENSSL_CRYPTO_LIBRARY:FILEPATH=/home/tester/xc-deps/lib/libcrypto.so
+OPENSSL_INCLUDE_DIR:PATH=/home/tester/xc-deps/include
+OPENSSL_ROOT_DIR:UNINITIALIZED=/home/tester/xc-deps
+OPENSSL_SSL_LIBRARY:FILEPATH=/home/tester/xc-deps/lib/libssl.so
+USE_HARDENING:BOOL=ON
+enable_debug:BOOL=OFF
+CMAKE_CXX_FLAGS_RELEASE-ADVANCED:INTERNAL=1
+CMAKE_C_FLAGS_RELEASE-ADVANCED:INTERNAL=1
+HAVE_ARM64_CRC32C:INTERNAL=1
+HAVE_STRONG_GETAUXVAL:INTERNAL=1
+HAVE_WEAK_GETAUXVAL:INTERNAL=1
+OPENSSL_CRYPTO_LIBRARY-ADVANCED:INTERNAL=1
+OPENSSL_INCLUDE_DIR-ADVANCED:INTERNAL=1
+OPENSSL_SSL_LIBRARY-ADVANCED:INTERNAL=1
++ cat src/leveldb/crc32c/include/crc32c/crc32c_config.h
+// Copyright 2017 The CRC32C Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file. See the AUTHORS file for names of contributors.
+
+#ifndef CRC32C_CRC32C_CONFIG_H_
+#define CRC32C_CRC32C_CONFIG_H_
+
+// Define to 1 if building for a big-endian platform.
+#define BYTE_ORDER_BIG_ENDIAN 0
+
+// Define to 1 if the compiler has the __builtin_prefetch intrinsic.
+#define HAVE_BUILTIN_PREFETCH 1
+
+// Define to 1 if targeting X86 and the compiler has the _mm_prefetch intrinsic.
+#define HAVE_MM_PREFETCH 0
+
+// Define to 1 if targeting X86 and the compiler has the _mm_crc32_u{8,32,64}
+// intrinsics.
+#define HAVE_SSE42 0
+
+// Define to 1 if targeting ARM and the compiler has the __crc32c{b,h,w,d} and
+// the vmull_p64 intrinsics.
+#define HAVE_ARM64_CRC32C 1
+
+// Define to 1 if the system libraries have the getauxval function in the
+// <sys/auxv.h> header. Should be true on Linux and Android API level 20+.
+#define HAVE_STRONG_GETAUXVAL 1
+
+// Define to 1 if the compiler supports defining getauxval as a weak symbol.
+// Should be true for any compiler that supports __attribute__((weak)).
+#define HAVE_WEAK_GETAUXVAL 1
+
+// Define to 1 if CRC32C tests have been built with Google Logging.
+#define CRC32C_TESTS_BUILT_WITH_GLOG 0
+
+#endif  // CRC32C_CRC32C_CONFIG_H_
++ ninja -t commands bitcoind
++ grep -E ' -c .*/src/bitcoind.cpp$| -o src/bitcoind '
+/usr/bin/c++ -DBOOST_AC_USE_STD_ATOMIC -DBOOST_ATOMIC_DYN_LINK -DBOOST_ATOMIC_NO_LIB -DBOOST_CHRONO_DYN_LINK -DBOOST_CHRONO_NO_LIB -DBOOST_FILESYSTEM_DYN_LINK -DBOOST_FILESYSTEM_NO_LIB -DBOOST_PROGRAM_OPTIONS_DYN_LINK -DBOOST_PROGRAM_OPTIONS_NO_LIB -DBOOST_SP_USE_STD_ATOMIC -DBOOST_THREAD_DYN_LINK -DBOOST_THREAD_NO_LIB -DHAVE_CONFIG_H -I/home/tester/xc-linux-release-v2/src/crypto/.. -I/home/tester/v2/src/leveldb/crc32c/include -isystem /home/tester/v2/src/leveldb/include -isystem /home/tester/v2/src/secp256k1/include -isystem /home/tester/v2/src/univalue/include -isystem /home/tester/v2/src -isystem /home/tester/xc-deps/include -O2 -g0 -std=gnu++20 -fvisibility=hidden   -UNDEBUG -Wall -Wcast-align -Wextra -Wformat -Wformat-security -Wshadow -Wvla -Wsuggest-override -Wstack-protector -fstack-protector-all -fwrapv -MD -MT src/CMakeFiles/bitcoind.dir/bitcoind.cpp.o -MF src/CMakeFiles/bitcoind.dir/bitcoind.cpp.o.d -o src/CMakeFiles/bitcoind.dir/bitcoind.cpp.o -c /home/tester/v2/src/bitcoind.cpp
+: && /usr/bin/c++ -O2 -g0 -Wl,-z,relro -Wl,-z,now -Wl,-z,noexecstack -Wl,-z,nodlopen -Wl,-pie -Wl,--dependency-file=src/CMakeFiles/bitcoind.dir/link.d src/CMakeFiles/bitcoind.dir/bitcoind.cpp.o -o src/bitcoind  -Wl,-rpath,/home/tester/xc-deps/lib  src/libserver.a  src/librpcclient.a  -lrt  /usr/lib/aarch64-linux-gnu/libevent.so  src/libbitcoinconsensus.a  src/libcommon.a  src/secp256k1/src/libsecp256k1.a  /home/tester/xc-deps/lib/libcrypto.so  src/leveldb/libleveldb.a  src/leveldb/crc32c/libcrc32c.a  /usr/lib/aarch64-linux-gnu/libevent_pthreads.so  src/libutil.a  src/univalue/libunivalue.a  src/crypto/libcrypto.a  /home/tester/xc-deps/lib/libcrypto.so  /usr/lib/aarch64-linux-gnu/libboost_chrono.so.1.83.0  /usr/lib/aarch64-linux-gnu/libboost_filesystem.so.1.83.0  /usr/lib/aarch64-linux-gnu/libboost_program_options.so.1.83.0  /usr/lib/aarch64-linux-gnu/libboost_thread.so.1.83.0  /usr/lib/aarch64-linux-gnu/libboost_atomic.so.1.83.0 && :
++ ninja -t commands bitcoin-cli
++ grep -E ' -c .*/src/bitcoin-cli.cpp$| -o src/bitcoin-cli '
+/usr/bin/c++ -DBOOST_AC_USE_STD_ATOMIC -DBOOST_ATOMIC_DYN_LINK -DBOOST_ATOMIC_NO_LIB -DBOOST_CHRONO_DYN_LINK -DBOOST_CHRONO_NO_LIB -DBOOST_FILESYSTEM_DYN_LINK -DBOOST_FILESYSTEM_NO_LIB -DBOOST_PROGRAM_OPTIONS_DYN_LINK -DBOOST_PROGRAM_OPTIONS_NO_LIB -DBOOST_SP_USE_STD_ATOMIC -DBOOST_THREAD_DYN_LINK -DBOOST_THREAD_NO_LIB -DHAVE_CONFIG_H -I/home/tester/xc-linux-release-v2/src/crypto/.. -isystem /home/tester/v2/src/secp256k1/include -isystem /home/tester/v2/src/univalue/include -isystem /home/tester/v2/src -O2 -g0 -std=gnu++20 -fvisibility=hidden   -UNDEBUG -Wall -Wcast-align -Wextra -Wformat -Wformat-security -Wshadow -Wvla -Wsuggest-override -Wstack-protector -fstack-protector-all -fwrapv -MD -MT src/CMakeFiles/bitcoin-cli.dir/bitcoin-cli.cpp.o -MF src/CMakeFiles/bitcoin-cli.dir/bitcoin-cli.cpp.o.d -o src/CMakeFiles/bitcoin-cli.dir/bitcoin-cli.cpp.o -c /home/tester/v2/src/bitcoin-cli.cpp
+: && /usr/bin/c++ -O2 -g0 -Wl,-z,relro -Wl,-z,now -Wl,-z,noexecstack -Wl,-z,nodlopen -Wl,-pie -Wl,--dependency-file=src/CMakeFiles/bitcoin-cli.dir/link.d src/CMakeFiles/bitcoin-cli.dir/bitcoin-cli.cpp.o -o src/bitcoin-cli  -Wl,-rpath,/home/tester/xc-deps/lib  src/libcommon.a  src/librpcclient.a  /usr/lib/aarch64-linux-gnu/libevent.so  src/secp256k1/src/libsecp256k1.a  src/libutil.a  src/univalue/libunivalue.a  src/crypto/libcrypto.a  /home/tester/xc-deps/lib/libcrypto.so  /usr/lib/aarch64-linux-gnu/libboost_chrono.so.1.83.0  /usr/lib/aarch64-linux-gnu/libboost_filesystem.so.1.83.0  /usr/lib/aarch64-linux-gnu/libboost_program_options.so.1.83.0  /usr/lib/aarch64-linux-gnu/libboost_thread.so.1.83.0  /usr/lib/aarch64-linux-gnu/libboost_atomic.so.1.83.0 && :
++ for bin in src/bitcoind src/bitcoin-cli
++ [[ -x src/bitcoind ]]
++ echo 'src/bitcoind unavailable'
+src/bitcoind unavailable
++ for bin in src/bitcoind src/bitcoin-cli
++ [[ -x src/bitcoin-cli ]]
++ sha256sum src/bitcoin-cli
+240d66ebf914f8085bea6a6700b4e062859182c64a47dbc7afe1bcb5c4426319  src/bitcoin-cli
++ readelf -h -d src/bitcoin-cli
+ELF Header:
+  Magic:   7f 45 4c 46 02 01 01 03 00 00 00 00 00 00 00 00
+  Class:                             ELF64
+  Data:                              2's complement, little endian
+  Version:                           1 (current)
+  OS/ABI:                            UNIX - GNU
+  ABI Version:                       0
+  Type:                              DYN (Position-Independent Executable file)
+  Machine:                           AArch64
+  Version:                           0x1
+  Entry point address:               0x14680
+  Start of program headers:          64 (bytes into file)
+  Start of section headers:          1006080 (bytes into file)
+  Flags:                             0x0
+  Size of this header:               64 (bytes)
+  Size of program headers:           56 (bytes)
+  Number of program headers:         10
+  Size of section headers:           64 (bytes)
+  Number of section headers:         31
+  Section header string table index: 30
+
+Dynamic section at offset 0xbf418 contains 38 entries:
+  Tag        Type                         Name/Value
+ 0x0000000000000001 (NEEDED)             Shared library: [libevent-2.1.so.7]
+ 0x0000000000000001 (NEEDED)             Shared library: [libcrypto.so.3]
+ 0x0000000000000001 (NEEDED)             Shared library: [libboost_chrono.so.1.83.0]
+ 0x0000000000000001 (NEEDED)             Shared library: [libboost_filesystem.so.1.83.0]
+ 0x0000000000000001 (NEEDED)             Shared library: [libboost_program_options.so.1.83.0]
+ 0x0000000000000001 (NEEDED)             Shared library: [libboost_thread.so.1.83.0]
+ 0x0000000000000001 (NEEDED)             Shared library: [libstdc++.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libm.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [ld-linux-aarch64.so.1]
+ 0x000000000000001d (RUNPATH)            Library runpath: [/home/tester/xc-deps/lib]
+ 0x000000000000000c (INIT)               0xce50
+ 0x000000000000000d (FINI)               0x90610
+ 0x0000000000000019 (INIT_ARRAY)         0xccf40
+ 0x000000000000001b (INIT_ARRAYSZ)       120 (bytes)
+ 0x000000000000001a (FINI_ARRAY)         0xccfb8
+ 0x000000000000001c (FINI_ARRAYSZ)       8 (bytes)
+ 0x000000006ffffef5 (GNU_HASH)           0x2d0
+ 0x0000000000000005 (STRTAB)             0x25e0
+ 0x0000000000000006 (SYMTAB)             0x4b0
+ 0x000000000000000a (STRSZ)              11888 (bytes)
+ 0x000000000000000b (SYMENT)             24 (bytes)
+ 0x0000000000000015 (DEBUG)              0x0
+ 0x0000000000000003 (PLTGOT)             0xcf6b8
+ 0x0000000000000002 (PLTRELSZ)           5760 (bytes)
+ 0x0000000000000014 (PLTREL)             RELA
+ 0x0000000000000017 (JMPREL)             0xb7d0
+ 0x0000000000000007 (RELA)               0x5908
+ 0x0000000000000008 (RELASZ)             24264 (bytes)
+ 0x0000000000000009 (RELAENT)            24 (bytes)
+ 0x000000000000001e (FLAGS)              BIND_NOW
+ 0x000000006ffffffb (FLAGS_1)            Flags: NOW PIE
+ 0x000000006ffffffe (VERNEED)            0x5718
+ 0x000000006fffffff (VERNEEDNUM)         6
+ 0x000000006ffffff0 (VERSYM)             0x5450
+ 0x000000006ffffff9 (RELACOUNT)          821
+ 0x0000000000000000 (NULL)               0x0
++ readelf -Ws src/bitcoin-cli
++ grep -E '__stack_chk_fail|__memcpy_chk'
+   271: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND __stack_chk_fail@GLIBC_2.17 (3)
+  3271: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND __stack_chk_fail@GLIBC_2.17
++ ldd src/bitcoin-cli
+	linux-vdso.so.1 (0x0000f85950ea7000)
+	libevent-2.1.so.7 => /lib/aarch64-linux-gnu/libevent-2.1.so.7 (0x0000f85950d00000)
+	libcrypto.so.3 => /home/tester/xc-deps/lib/libcrypto.so.3 (0x0000f85950710000)
+	libboost_chrono.so.1.83.0 => /lib/aarch64-linux-gnu/libboost_chrono.so.1.83.0 (0x0000f859506e0000)
+	libboost_filesystem.so.1.83.0 => /lib/aarch64-linux-gnu/libboost_filesystem.so.1.83.0 (0x0000f859506a0000)
+	libboost_program_options.so.1.83.0 => /lib/aarch64-linux-gnu/libboost_program_options.so.1.83.0 (0x0000f85950640000)
+	libboost_thread.so.1.83.0 => /lib/aarch64-linux-gnu/libboost_thread.so.1.83.0 (0x0000f85950600000)
+	libstdc++.so.6 => /lib/aarch64-linux-gnu/libstdc++.so.6 (0x0000f85950370000)
+	libm.so.6 => /lib/aarch64-linux-gnu/libm.so.6 (0x0000f859502c0000)
+	libgcc_s.so.1 => /lib/aarch64-linux-gnu/libgcc_s.so.1 (0x0000f85950280000)
+	libc.so.6 => /lib/aarch64-linux-gnu/libc.so.6 (0x0000f859500c0000)
+	/lib/ld-linux-aarch64.so.1 (0x0000f85950e60000)
++ c++ -O2 -g0 -dM -E -x c++ -include features.h /dev/null
++ grep -E 'FORTIFY|STACK_PROTECTOR'
+#define __REDIRECT_FORTIFY __REDIRECT
+#define _FORTIFY_SOURCE 3
+#define __USE_FORTIFY_LEVEL 3
+#define __REDIRECT_FORTIFY_NTH __REDIRECT_NTH
+#define __bos(ptr) __builtin_object_size (ptr, __USE_FORTIFY_LEVEL > 1)
++ python3 -
+Macro check /usr/bin/c++ -DBOOST_AC_USE_STD_ATOMIC -DBOOST_ATOMIC_DYN_LINK -DBOOST_ATOMIC_NO_LIB -DBOOST_CHRONO_DYN_LINK -DBOOST_CHRONO_NO_LIB -DBOOST_FILESYSTEM_DYN_LINK -DBOOST_FILESYSTEM_NO_LIB -DBOOST_PROGRAM_OPTIONS_DYN_LINK -DBOOST_PROGRAM_OPTIONS_NO_LIB -DBOOST_SP_USE_STD_ATOMIC -DBOOST_THREAD_DYN_LINK -DBOOST_THREAD_NO_LIB -DHAVE_CONFIG_H -I/home/tester/xc-linux-release-v2/src/crypto/.. -isystem /home/tester/v2/src/secp256k1/include -isystem /home/tester/v2/src/univalue/include -isystem /home/tester/v2/src -O2 -g0 -std=gnu++20 -fvisibility=hidden -UNDEBUG -Wall -Wcast-align -Wextra -Wformat -Wformat-security -Wshadow -Wvla -Wsuggest-override -Wstack-protector -fstack-protector-all -fwrapv -dM -E /home/tester/v2/src/bitcoin-cli.cpp
+#define __USE_FORTIFY_LEVEL 3
+#define _FORTIFY_SOURCE 3
+#define __OPTIMIZE__ 1
+#define __SSP_ALL__ 2
+Macro check /usr/bin/c++ -DBOOST_AC_USE_STD_ATOMIC -DBOOST_ATOMIC_DYN_LINK -DBOOST_ATOMIC_NO_LIB -DBOOST_CHRONO_DYN_LINK -DBOOST_CHRONO_NO_LIB -DBOOST_FILESYSTEM_DYN_LINK -DBOOST_FILESYSTEM_NO_LIB -DBOOST_PROGRAM_OPTIONS_DYN_LINK -DBOOST_PROGRAM_OPTIONS_NO_LIB -DBOOST_SP_USE_STD_ATOMIC -DBOOST_THREAD_DYN_LINK -DBOOST_THREAD_NO_LIB -DHAVE_CONFIG_H -I/home/tester/xc-linux-release-v2/src/crypto/.. -I/home/tester/v2/src/leveldb/crc32c/include -isystem /home/tester/v2/src/leveldb/include -isystem /home/tester/v2/src/secp256k1/include -isystem /home/tester/v2/src/univalue/include -isystem /home/tester/v2/src -isystem /home/tester/xc-deps/include -O2 -g0 -std=gnu++20 -fvisibility=hidden -UNDEBUG -Wall -Wcast-align -Wextra -Wformat -Wformat-security -Wshadow -Wvla -Wsuggest-override -Wstack-protector -fstack-protector-all -fwrapv -dM -E /home/tester/v2/src/bitcoind.cpp
+#define __OPTIMIZE__ 1
+#define __USE_FORTIFY_LEVEL 3
+#define _FORTIFY_SOURCE 3
+#define __SSP_ALL__ 2
++ grep -nE 'fDefaultConsistencyChecks|fTestBlockCandidateValidity' /home/tester/v2/src/chainparams.cpp
++ tail -2
+1607:        fDefaultConsistencyChecks = true;
+1611:        fTestBlockCandidateValidity = true;
++ nl -ba /home/tester/v2/src/leveldb/crc32c/CMakeLists.txt
++ sed -n 49,58p
+    49	  if(NOT CMAKE_CXX_FLAGS MATCHES "-Wextra")
+    50	    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wextra")
+    51	  endif(NOT CMAKE_CXX_FLAGS MATCHES "-Wextra")
+    52
+    53	  # Use -Werror for clang and gcc.
+    54	  if(NOT CMAKE_CXX_FLAGS MATCHES "-Werror")
+    55	    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Werror")
+    56	  endif(NOT CMAKE_CXX_FLAGS MATCHES "-Werror")
+    57
+    58	  # Disable C++ exceptions.
++ nl -ba /home/tester/v2/src/leveldb/crc32c/src/crc32c_arm64_check.h
++ sed -n 17,45p
+    17	#if HAVE_ARM64_CRC32C
+    18
+    19	#ifdef __linux__
+    20	#if HAVE_STRONG_GETAUXVAL
+    21	#include <sys/auxv.h>
+    22	#elif HAVE_WEAK_GETAUXVAL
+    23	// getauxval() is not available on Android until API level 20. Link it as a weak
+    24	// symbol.
+    25	extern "C" unsigned long getauxval(unsigned long type) __attribute__((weak));
+    26
+    27	#define AT_HWCAP 16
+    28	#endif  // HAVE_STRONG_GETAUXVAL || HAVE_WEAK_GETAUXVAL
+    29	#endif  // defined (__linux__)
+    30
+    31	#ifdef __APPLE__
+    32	#include <sys/types.h>
+    33	#include <sys/sysctl.h>
+    34	#endif  // defined (__APPLE__)
+    35
+    36	namespace crc32c {
+    37
+    38	inline bool CanUseArm64Crc32() {
+    39	#if defined (__linux__) && (HAVE_STRONG_GETAUXVAL || HAVE_WEAK_GETAUXVAL)
+    40	  // From 'arch/arm64/include/uapi/asm/hwcap.h' in Linux kernel source code.
+    41	  constexpr unsigned long kHWCAP_PMULL = 1 << 4;
+    42	  constexpr unsigned long kHWCAP_CRC32 = 1 << 7;
+    43	  unsigned long hwcap = (&getauxval != nullptr) ? getauxval(AT_HWCAP) : 0;
+    44	  return (hwcap & (kHWCAP_PMULL | kHWCAP_CRC32)) ==
+    45	         (kHWCAP_PMULL | kHWCAP_CRC32);

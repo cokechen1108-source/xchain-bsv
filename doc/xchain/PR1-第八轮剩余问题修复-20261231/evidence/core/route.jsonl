@@ -1,0 +1,15 @@
+{"binary": "c155d4bfed7951c7aecbff7a992635a58e754d3143f15be7f4ea38cf01d629f0", "case": "start", "network": "xchain-pq-load-v4"}
+{"case": "runtime", "chain": "xchain-pq-load-v4", "maxPool": 2400000000, "maxPoolDisk": 0, "mine": 1000000000, "node": "A", "pruned": false, "receive": 1000000000}
+{"case": "funded", "height": 1005, "parent": "0ef00537ecba6b7a8fae6289e491b0c6ff10ce3ee0be5a5b2577750c5869384d", "pool": {"bytes": 0, "maxmempool": 2400000000, "maxmempoolsizedisk": 0, "size": 0, "usage": 0, "usagedisk": 0}, "seconds": 12.250842625}
+{"case": "prepared", "checks": 500, "count": 500, "dataScriptBytes": 65536, "inputsPerTx": 1, "ordinary": true, "paidFromHeights": [5, 504], "paymentOutputs": 8999, "paymentScriptBytes": 37, "pool": {"bytes": 241649000, "maxmempool": 2400000000, "maxmempoolsizedisk": 0, "size": 500, "usage": 539118400, "usagedisk": 0}, "seconds": 8.6093675, "txBytes": 483298, "wireBytes": 241649000}
+{"case": "runtime", "chain": "xchain-pq-load-v4", "maxPool": 2400000000, "maxPoolDisk": 0, "mine": 1000000000, "node": "B", "pruned": false, "receive": 1000000000}
+{"advertised": 128000000, "case": "template", "count": 500, "seconds": 2.663089042000003}
+{"case": "proposal", "seconds": 9.196620334000002, "sha256": "f7cccd392aab16a7558bb2ec8d3f2dd16506b3cb0f7e0e362e2e789fe862a9ad", "size": 241649216}
+{"case": "submit", "seconds": 12.035510667000004, "sha256": "f7cccd392aab16a7558bb2ec8d3f2dd16506b3cb0f7e0e362e2e789fe862a9ad", "size": 241649216}
+{"above10": true, "case": "miner", "login": [10.0, 10.0, 180.0, 180.0], "nextTask": [180.0], "restored": 10.0, "seconds": 26.349250542000007, "submit": [300.0]}
+{"block": "07479801af39086580b15a8f8c88eda1494c061f2ce6ae6467cd90c0b0805b8b", "case": "pool", "stages": ["template", "proposal", "submit", "next"], "submissions": 1, "ttl": 30}
+{"blockMessageBytes": 241649240, "case": "peer", "submittedToB": false}
+{"block": "07479801af39086580b15a8f8c88eda1494c061f2ce6ae6467cd90c0b0805b8b", "case": "readback", "height": 1006, "node": "A", "sha256": "f7cccd392aab16a7558bb2ec8d3f2dd16506b3cb0f7e0e362e2e789fe862a9ad", "size": 241649216}
+{"block": "07479801af39086580b15a8f8c88eda1494c061f2ce6ae6467cd90c0b0805b8b", "case": "readback", "height": 1006, "node": "B", "sha256": "f7cccd392aab16a7558bb2ec8d3f2dd16506b3cb0f7e0e362e2e789fe862a9ad", "size": 241649216}
+{"block": "07479801af39086580b15a8f8c88eda1494c061f2ce6ae6467cd90c0b0805b8b", "case": "index", "count": 501, "merkle": true, "sameIds": true, "seconds": 7.593317374999998}
+{"case": "shutdown", "rss": {"A": 5524357120, "B": 2525691904}, "stopped": true}

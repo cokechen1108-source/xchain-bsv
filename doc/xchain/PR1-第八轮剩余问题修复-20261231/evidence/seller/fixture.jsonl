@@ -1,0 +1,5 @@
+{"case": "fixture-field-client", "onlyLoopback": true, "refusedChangedCookie": true, "deniedWrongChain": true, "deniedWrongGenesis": true}
+{"case": "fixture-mismatch", "field": "network", "denied": ["seller", "console", "relay"]}
+{"case": "fixture-mismatch", "field": "genesis", "denied": ["seller", "console", "relay"]}
+{"case": "fixture-claim", "consoleInit": true, "lock": true, "refundSigned": true, "highest": 50000, "early": true, "retryIdentical": true, "simulatedReceipt": true}
+{"case": "fixture-refund", "prematureRejected": true, "submittedToFixture": true}

@@ -1,0 +1,116 @@
+{
+  "multi": {
+    "inputs": 2,
+    "amount": 1200000000,
+    "txid": "6dc7bd9536530596cef6c4e84dd6b908e67bac2a2962132264e74b00251c97ce",
+    "bytes": 7668,
+    "receipt": "b034e8c105e014b5d9c8f608a58104f18b6419def236967af506e46e03b2fadb",
+    "delivery": "f595a810b94db659af2bab9eda8fe88dfe85edcc2af16c50811e8c83b536c587",
+    "honest": "c486566e8f68cab51deb7c3c3438a799ae741f1a42376881c9297418f52db392"
+  },
+  "joint": {
+    "inputs": 1,
+    "signers": 2,
+    "deposit": "2d298047039955ba1158dd588902a4f85a13126b553d8f16b7e41331339e4105",
+    "release": "10638b01a59fe488406ce8d8e9ca072a0a0e40a2440f0fc52d2184bb43cf5d69",
+    "amount": 1998961,
+    "bytes": 7579,
+    "receipt": "0158dc23ba34714542b72912bd773a39f1ee807226edcf520183914d89bc1bf4",
+    "fraud": "8535f46c8bd1cad32a73eaf8145bd46e75916f609db087cedc75b3dbd3824742"
+  },
+  "after_multi": {
+    "height": 515,
+    "tip": "04b6a0c002253a74a68fcd7465107c69c119283205bd86bf307bac643a92fafd",
+    "added": 516,
+    "removed": 0,
+    "records": 6,
+    "rejected": 0
+  },
+  "after_release": {
+    "height": 520,
+    "tip": "086bd443f35b5741d70f113e1180665a8b48e197d54b7ff60b8ca1b22d39dbdd",
+    "added": 5,
+    "removed": 0,
+    "records": 9,
+    "rejected": 0
+  },
+  "funding": {
+    "first_height": 5,
+    "last_height": 9,
+    "tip": 508,
+    "min_confirmations": 500,
+    "units_per_reward": 1000000000
+  },
+  "common": {
+    "height": 521,
+    "tip": "1d8977d10213b5eabddadae005cd357b2eb1015f83b5b9d53931d2c442504d7c",
+    "added": 1,
+    "removed": 0,
+    "records": 10,
+    "rejected": 0
+  },
+  "former": {
+    "height": 524,
+    "tip": "0c66719895f58f2b3dc51b1993001c9b652e6ed0374badeeab2574febf3b1eab",
+    "added": 3,
+    "removed": 0,
+    "records": 11,
+    "rejected": 0
+  },
+  "current": {
+    "height": 525,
+    "tip": "0ffb232ad04e26703501772c5e4d8bb59543abfc5dcc8d28d24fb15d3d2d753e",
+    "added": 4,
+    "removed": 3,
+    "records": 10,
+    "rejected": 0
+  },
+  "wallet_before": [
+    {
+      "status": "AVAILABLE",
+      "signed": false
+    },
+    {
+      "status": "SIGNED",
+      "signed": true
+    },
+    {
+      "status": "SPENT",
+      "signed": true
+    }
+  ],
+  "old_output": {
+    "status": "AVAILABLE",
+    "signed": false
+  },
+  "wallet_after": {
+    "old_grant": {
+      "status": "SPENT",
+      "signed": true
+    },
+    "old_change": {
+      "status": "SPENT",
+      "signed": true
+    },
+    "orphan_output": {
+      "status": "SPENT",
+      "signed": false
+    },
+    "replacement": {
+      "status": "AVAILABLE",
+      "signed": false
+    }
+  },
+  "restored_signatures": 2,
+  "nodes_agree": true,
+  "replay_equal": true,
+  "old_payment": "946003a420ca4f4bc54bd3a07e33f314c1f564d867e217112b486de5e4a3e0a6",
+  "old_receipt": "a6ee80fd5af58628ebca3ab9f67f50d89d8d96f9dd089e82dcbcb6aa8ac34b39",
+  "replacement": "83d68f7fc98bb5d66f5d131b16cf7387273b242a23681cf77848eb38fc9b23b0",
+  "replacement_units": 2600000,
+  "logical_sha256": "7e3b34e6242daed38d4547d9911c8dd4114fc08cc42743f39fc995936a84bf92",
+  "network": "xchain-pq-fast-v4",
+  "genesis": "071a2aca7be97cc7ac37533d3640a72d4acd9362d34a45cf5ce9a362d04b0908",
+  "daemon_sha256": "d4e67092f01f56296a6ee8f8ed47aede19aa367c9edfad4329ad4de6d276313d",
+  "peer_sha256": "38bc777fd47cced3b140396299023e6d8233cdf3d96633dd5c91307328e46560"
+}

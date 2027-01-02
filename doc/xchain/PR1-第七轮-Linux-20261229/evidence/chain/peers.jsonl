@@ -1,0 +1,13 @@
+{"allowed_private_parser": true, "case": "pool-interface", "denied_reserved": 4, "fast_lan": false}
+{"case": "correct-digest-insufficient-work", "rejected": true, "untouched": true}
+{"binary_sha256": "0425f628bb38ca21197d8375e155829d7bbf630d1c1d4bd37550516a2231fac7", "case": "foreign-peer", "disconnected": true, "old_magic": "c3b8da62", "old_message": "version", "peers": 0, "via": "loopback relay"}
+{"binary_sha256": "0425f628bb38ca21197d8375e155829d7bbf630d1c1d4bd37550516a2231fac7", "case": "foreign-peer", "disconnected": true, "old_magic": "b6c2a375", "old_message": "version", "peers": 0, "via": "loopback relay"}
+{"binary_sha256": "968c1fc37b8ac337c34b25a8c59791c1c069ecbadd0ddaa7cd0164caa283d71c", "case": "foreign-peer", "disconnected": true, "old_magic": "f2f93b1d", "old_message": "version", "peers": 0, "via": "loopback relay"}
+{"accepted": false, "case": "legacy", "pool": {"code": -26, "message": "64: pq-nonstandard-output"}}
+{"accepted": false, "case": "reversed", "pool": {"code": -26, "message": "64: pq-nonstandard-output"}}
+{"accepted": false, "case": "duplicate", "pool": {"code": -26, "message": "64: pq-nonstandard-output"}}
+{"accepted": false, "case": "truncated", "pool": {"code": -26, "message": "64: pq-nonstandard-output"}}
+{"accepted": false, "case": "nonzero-memo", "pool": {"code": -26, "message": "64: pq-nonstandard-output"}}
+{"accepted": false, "case": "zero-unknown", "pool": {"code": -26, "message": "64: pq-nonstandard-output"}}
+{"case": "pool-outputs", "dual": 74, "memo_value": 0, "single": 37, "spend_confirmed": true}
+{"case": "network-isolation", "passed": true}
